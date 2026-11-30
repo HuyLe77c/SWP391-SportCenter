@@ -68,7 +68,7 @@ export const ROLE_MENUS = {
     { key: '/member/ai-assistant', label: 'Trợ lý AI SportHub', icon: 'Bot', owner: 'FE1' },
   ],
   [ROLES.RECEPTIONIST]: [
-    { key: '/receptionist/members', label: 'Quản lý & Đăng ký hội viên', icon: 'UserPlus', owner: 'FE2' },
+    { key: '/receptionist/members', label: 'Hội viên & Đăng ký', icon: 'UserPlus', owner: 'FE2' },
     { key: '/receptionist/checkin', label: 'Điểm danh tại quầy', icon: 'ScanLine', owner: 'FE2' },
     { key: '/receptionist/booking', label: 'Đặt / Hủy lớp hộ HV', icon: 'CalendarCheck', owner: 'FE2' },
     { key: '/payment/transactions', label: 'Thu phí & In hóa đơn', icon: 'Receipt', owner: 'FE1' },

@@ -136,10 +136,16 @@ export default function PaymentTransactionsPage() {
 
   const columns = [
     {
-      title: 'Mã hóa đơn',
+      title: 'Mã HĐ & Thời gian',
       dataIndex: 'id',
       key: 'id',
-      render: (id) => <span className="font-mono text-xs font-bold text-slate-900">{id}</span>,
+      width: 155,
+      render: (id, r) => (
+        <div>
+          <p className="font-mono text-xs font-bold text-slate-900">{id}</p>
+          <p className="text-[11px] text-slate-500">{r.createdAt}</p>
+        </div>
+      ),
     },
     ...(isStaff
       ? [
@@ -147,6 +153,7 @@ export default function PaymentTransactionsPage() {
             title: 'Thành viên',
             dataIndex: 'memberName',
             key: 'memberName',
+            width: 155,
             render: (v) => <span className="font-semibold text-slate-800">{v}</span>,
           },
         ]
@@ -155,31 +162,29 @@ export default function PaymentTransactionsPage() {
       title: 'Nội dung thanh toán',
       dataIndex: 'itemName',
       key: 'itemName',
+      render: (item, r) => (
+        <div>
+          <p className="text-sm text-slate-800">{item}</p>
+          <Tag color="blue" className="mt-1 m-0 text-[11px]">
+            {r.method}
+          </Tag>
+        </div>
+      ),
     },
     {
       title: 'Số tiền',
       dataIndex: 'amount',
       key: 'amount',
+      width: 130,
       render: (v) => <span className="font-bold text-emerald-600">{formatVND(v)}</span>,
-    },
-    {
-      title: 'Phương thức',
-      dataIndex: 'method',
-      key: 'method',
-      render: (m) => <Tag color="blue">{m}</Tag>,
-    },
-    {
-      title: 'Thời gian',
-      dataIndex: 'createdAt',
-      key: 'createdAt',
-      render: (t) => <span className="text-xs text-slate-500">{t}</span>,
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
+      width: 120,
       render: (s) => (
-        <Tag color={s === 'Paid' ? 'green' : 'gold'}>
+        <Tag color={s === 'Paid' ? 'green' : 'gold'} className="m-0">
           {s === 'Paid' ? 'Đã thanh toán' : 'Chờ thanh toán'}
         </Tag>
       ),
@@ -188,6 +193,7 @@ export default function PaymentTransactionsPage() {
       title: 'Thao tác',
       key: 'actions',
       align: 'right',
+      width: 185,
       render: (_, record) => (
         <Space size="small">
           {record.status === 'Pending' && isStaff && (
