@@ -10,6 +10,13 @@
     color: #111827;
     margin: 0;
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #0a0c10;
+    color: #f3f4f6;
   }
 }
 
@@ -17,9 +24,8 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== ENTERPRISE ANT DESIGN OVERRIDES ==================== */
+/* ==================== ENTERPRISE LIGHT MODE (DEFAULT) ==================== */
 
-/* Card tinh gọn chuẩn Stripe/Linear: viền mảnh 1px, đổ bóng siêu nhẹ */
 .ant-card {
   border: 1px solid #e5e7eb !important;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
@@ -37,7 +43,6 @@
   padding: 20px;
 }
 
-/* Bảng dữ liệu chuẩn Enterprise */
 .ant-table-wrapper .ant-table {
   font-size: 13.5px;
 }
@@ -67,7 +72,6 @@
   background-color: #f9fafb !important;
 }
 
-/* Tabs sắc nét tối giản */
 .ant-tabs .ant-tabs-ink-bar {
   background: #111827 !important;
   height: 2px !important;
@@ -82,14 +86,12 @@
   color: #111827 !important;
 }
 
-/* Tag tinh tế không chói */
 .ant-tag {
   border-radius: 6px !important;
   font-weight: 500;
   font-size: 12px;
 }
 
-/* Nút bấm doanh nghiệp sắc sảo */
 .ant-btn {
   font-weight: 500 !important;
   box-shadow: none !important;
@@ -127,7 +129,6 @@
   color: #111827 !important;
 }
 
-/* Modal & Drawer trắng đặc 100% + viền sắc nét */
 .ant-modal .ant-modal-content,
 .ant-drawer .ant-drawer-content {
   background-color: #ffffff !important;
@@ -149,7 +150,6 @@
   backdrop-filter: blur(3px);
 }
 
-/* Căn ngang icon và nhãn Segmented */
 .ant-segmented {
   background-color: #f3f4f6 !important;
   padding: 3px !important;
@@ -170,6 +170,198 @@
   gap: 6px;
 }
 
+/* ==================== ENTERPRISE DARK MODE (LINEAR / VERCEL OBSIDIAN) ==================== */
+
+html.dark .ant-card {
+  background-color: #11141b !important;
+  border-color: #242938 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.dark .ant-card .ant-card-head {
+  border-bottom-color: #1d2230 !important;
+  color: #f3f4f6 !important;
+}
+
+html.dark .ant-table-wrapper .ant-table {
+  background-color: #11141b !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-thead > tr > th {
+  background-color: #161a24 !important;
+  color: #9ca3af !important;
+  border-bottom-color: #242938 !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: #1d2230 !important;
+  color: #e5e7eb !important;
+  background-color: transparent !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background-color: #171c28 !important;
+}
+
+html.dark .ant-tabs .ant-tabs-ink-bar {
+  background: #f9fafb !important;
+}
+
+html.dark .ant-tabs .ant-tabs-tab {
+  color: #9ca3af !important;
+}
+
+html.dark .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn,
+html.dark .ant-tabs .ant-tabs-tab:hover {
+  color: #f9fafb !important;
+}
+
+html.dark .ant-btn-primary {
+  background-color: #f9fafb !important;
+  border-color: #f9fafb !important;
+  color: #0a0c10 !important;
+}
+
+html.dark .ant-btn-primary:hover:not(:disabled) {
+  background-color: #e5e7eb !important;
+  border-color: #e5e7eb !important;
+}
+
+html.dark .ant-btn-primary.ant-btn-background-ghost {
+  background-color: transparent !important;
+  color: #f3f4f6 !important;
+  border-color: #32394c !important;
+}
+
+html.dark .ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
+  background-color: #181d29 !important;
+  border-color: #f3f4f6 !important;
+}
+
+html.dark .ant-btn-default {
+  background-color: #161a24 !important;
+  border-color: #2b3142 !important;
+  color: #e5e7eb !important;
+}
+
+html.dark .ant-btn-default:hover:not(:disabled) {
+  border-color: #4b5563 !important;
+  color: #ffffff !important;
+}
+
+html.dark .ant-modal .ant-modal-content,
+html.dark .ant-drawer .ant-drawer-content {
+  background-color: #11141b !important;
+  border: 1px solid #242938;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark .ant-modal .ant-modal-header {
+  background-color: #11141b !important;
+  border-bottom-color: #242938 !important;
+}
+
+html.dark .ant-segmented {
+  background-color: #161a24 !important;
+}
+
+html.dark .ant-segmented-item {
+  color: #9ca3af !important;
+}
+
+html.dark .ant-segmented-item-selected {
+  background-color: #242938 !important;
+  color: #f9fafb !important;
+  box-shadow: none !important;
+}
+
+html.dark .ant-radio-button-wrapper {
+  background-color: #161a24;
+  border-color: #2b3142;
+  color: #d1d5db;
+}
+
+html.dark .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background-color: #f9fafb !important;
+  border-color: #f9fafb !important;
+  color: #0a0c10 !important;
+}
+
+/* Tự động chuyển tông hài hòa cho toàn bộ các trang quản lý bên trong Workspace (trừ tờ hóa đơn in giấy trắng) */
+html.dark .workspace-content .bg-white:not(.keep-light),
+html.dark .ant-modal-body .bg-white:not(.keep-light),
+html.dark .ant-drawer-body .bg-white:not(.keep-light) {
+  background-color: #161a24 !important;
+}
+
+html.dark .workspace-content .bg-slate-50:not(.keep-light),
+html.dark .workspace-content .bg-slate-50\/70:not(.keep-light),
+html.dark .ant-modal-body .bg-slate-50:not(.keep-light),
+html.dark .ant-drawer-body .bg-slate-50:not(.keep-light) {
+  background-color: #0e1118 !important;
+}
+
+html.dark .workspace-content .bg-emerald-50\/50,
+html.dark .workspace-content .bg-emerald-50\/70,
+html.dark .ant-modal-body .bg-emerald-50,
+html.dark .ant-modal-body .bg-emerald-50\/30,
+html.dark .ant-modal-body .bg-emerald-50\/40,
+html.dark .ant-modal-body .bg-emerald-50\/50 {
+  background-color: rgba(15, 118, 110, 0.14) !important;
+}
+
+html.dark .workspace-content .border-slate-200,
+html.dark .workspace-content .border-slate-200\/80,
+html.dark .workspace-content .border-slate-200\/90,
+html.dark .workspace-content .border-slate-100,
+html.dark .ant-modal-body .border-slate-200,
+html.dark .ant-drawer-body .border-slate-200 {
+  border-color: #242938 !important;
+}
+
+html.dark .workspace-content .text-slate-900,
+html.dark .ant-modal-body .text-slate-900,
+html.dark .ant-drawer-body .text-slate-900 {
+  color: #f3f4f6 !important;
+}
+
+html.dark .workspace-content .text-slate-800,
+html.dark .ant-modal-body .text-slate-800,
+html.dark .ant-drawer-body .text-slate-800 {
+  color: #e5e7eb !important;
+}
+
+html.dark .workspace-content .text-slate-700,
+html.dark .ant-modal-body .text-slate-700,
+html.dark .ant-drawer-body .text-slate-700 {
+  color: #d1d5db !important;
+}
+
+html.dark .workspace-content .text-slate-600,
+html.dark .ant-modal-body .text-slate-600,
+html.dark .ant-drawer-body .text-slate-600 {
+  color: #9ca3af !important;
+}
+
+html.dark .workspace-content .text-slate-500,
+html.dark .ant-modal-body .text-slate-500,
+html.dark .ant-drawer-body .text-slate-500 {
+  color: #9ca3af !important;
+}
+
+html.dark .workspace-content .text-emerald-800 {
+  color: #5eead4 !important;
+}
+
+html.dark .workspace-content .text-emerald-600 {
+  color: #2dd4bf !important;
+}
+
+html.dark .workspace-content .text-indigo-600,
+html.dark .workspace-content .text-sky-600 {
+  color: #7dd3fc !important;
+}
+
 /* Scrollbar siêu mảnh */
 ::-webkit-scrollbar {
   width: 6px;
@@ -185,8 +377,16 @@
   border-radius: 9999px;
 }
 
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2b3142;
+}
+
 ::-webkit-scrollbar-thumb:hover {
   background: #9ca3af;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
 }
 
 /* In hóa đơn chuẩn PDF */
@@ -199,5 +399,6 @@
   }
   body {
     background: #ffffff !important;
+    color: #111827 !important;
   }
 }

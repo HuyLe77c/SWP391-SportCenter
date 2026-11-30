@@ -29,12 +29,12 @@ export default function ModulePlaceholder({
 
       <Card>
         <div className="mb-4 flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#374151]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#374151] dark:border-[#242938] dark:bg-[#161A24] dark:text-[#D1D5DB]">
             <Layers className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-sm font-semibold text-[#111827]">Phân hệ đang chờ triển khai giao diện</h3>
-            <p className="text-xs text-[#6B7280]">
+            <h3 className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">Phân hệ đang chờ triển khai giao diện</h3>
+            <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               Danh sách hạng mục chức năng cần hoàn thiện cho màn hình này:
             </p>
           </div>
@@ -43,9 +43,9 @@ export default function ModulePlaceholder({
         <List
           dataSource={tasks}
           renderItem={(item) => (
-            <List.Item className="border-[#F1F3F5] px-0 py-2.5">
-              <div className="flex items-center gap-2.5 text-[13.5px] text-[#374151]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E]" />
+            <List.Item className="border-[#F1F3F5] px-0 py-2.5 dark:border-[#1E2330]">
+              <div className="flex items-center gap-2.5 text-[13.5px] text-[#374151] dark:text-[#D1D5DB]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                 <span>{item}</span>
               </div>
             </List.Item>

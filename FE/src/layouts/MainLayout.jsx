@@ -17,11 +17,13 @@ import {
   History,
   LogOut,
   Menu,
+  Moon,
   Receipt,
   RotateCcw,
   ScanLine,
   ShieldCheck,
   Sparkles,
+  Sun,
   TrendingUp,
   User,
   UserPlus,
@@ -30,6 +32,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { usePermission } from '@/hooks/usePermission';
 import { ROLES, ROLE_MENUS, ROLE_META } from '@/constants/roles';
 import { ENV } from '@/config/env';
@@ -76,6 +79,7 @@ const ICON_MAP = {
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
   const { notifications, resetMockStore } = useData();
+  const { isDark, toggleTheme } = useTheme();
   const { can } = usePermission();
   const navigate = useNavigate();
   const location = useLocation();
@@ -124,11 +128,13 @@ export default function MainLayout() {
 
   const notificationContent = (
     <div className="w-80">
-      <div className="mb-2.5 flex items-center justify-between border-b border-gray-100 pb-2.5">
-        <span className="text-sm font-semibold text-gray-900">Thông báo ({unreadCount} mới)</span>
+      <div className="mb-2.5 flex items-center justify-between border-b border-gray-100 pb-2.5 dark:border-[#242938]">
+        <span className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          Thông báo ({unreadCount} mới)
+        </span>
         <button
           type="button"
-          className="text-xs font-medium text-[#0F766E] hover:underline"
+          className="text-xs font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
           onClick={() => navigate('/member/notices')}
         >
           Xem tất cả
@@ -140,12 +146,12 @@ export default function MainLayout() {
             key={item.id}
             className={`rounded-lg border p-2.5 text-xs transition ${
               item.read
-                ? 'border-transparent bg-gray-50/70'
-                : 'border-[#CCFBF1] bg-[#F0FDF9]'
+                ? 'border-transparent bg-gray-50/70 dark:bg-[#181C26]'
+                : 'border-[#CCFBF1] bg-[#F0FDF9] dark:border-[#134E4A] dark:bg-[#0F766E]/15'
             }`}
           >
-            <p className="font-semibold text-gray-900">{item.title}</p>
-            <p className="mt-0.5 text-gray-600 leading-relaxed">{item.content}</p>
+            <p className="font-semibold text-gray-900 dark:text-gray-100">{item.title}</p>
+            <p className="mt-0.5 leading-relaxed text-gray-600 dark:text-gray-300">{item.content}</p>
             <p className="mt-1 text-[11px] text-gray-400">{item.time}</p>
           </div>
         ))}
@@ -154,29 +160,31 @@ export default function MainLayout() {
   );
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-white text-[#111827]">
-      {/* Brand Lockup — Architectural Monochrome */}
-      <div className="flex h-14 items-center justify-between border-b border-[#E5E7EB] px-4">
+    <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-white text-[#111827] dark:border-[#1E2330] dark:bg-[#0E1117] dark:text-[#F3F4F6]">
+      {/* Brand Lockup */}
+      <div className="flex h-14 items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-[#1E2330]">
         <button
           type="button"
           className="flex items-center gap-2.5 text-left"
           onClick={() => navigate(roleMeta.homePath || '/')}
         >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white dark:bg-[#F9FAFB] dark:text-[#0A0C10]">
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
               <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
           <div>
-            <p className="text-[13.5px] font-bold tracking-[0.06em] text-[#111827] leading-none">
+            <p className="text-[13.5px] font-bold tracking-[0.06em] text-[#111827] leading-none dark:text-white">
               SPORTHUB
             </p>
-            <p className="mt-0.5 text-[10.5px] font-medium text-[#6B7280]">Enterprise Platform</p>
+            <p className="mt-0.5 text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+              Enterprise Platform
+            </p>
           </div>
         </button>
         <button
           type="button"
-          className="rounded-md p-1 text-gray-400 hover:bg-gray-100 lg:hidden"
+          className="rounded-md p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1B202C] lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-label="Đóng menu"
         >
@@ -186,7 +194,7 @@ export default function MainLayout() {
 
       {/* Navigation Group */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9CA3AF]">
+        <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9CA3AF] dark:text-[#6B7280]">
           {ROLE_SECTION_TITLES[role] || 'Điều hướng'}
         </p>
 
@@ -204,16 +212,18 @@ export default function MainLayout() {
                 }}
                 className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition ${
                   isActive
-                    ? 'bg-[#F3F4F6] font-semibold text-[#111827]'
-                    : 'font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827]'
+                    ? 'bg-[#F3F4F6] font-semibold text-[#111827] dark:bg-[#1B202C] dark:text-white'
+                    : 'font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#151923] dark:hover:text-[#F3F4F6]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#111827]" />
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#111827] dark:bg-[#2DD4BF]" />
                 )}
                 <IconComponent
                   className={`h-[17px] w-[17px] shrink-0 transition ${
-                    isActive ? 'text-[#111827]' : 'text-[#9CA3AF] group-hover:text-[#4B5563]'
+                    isActive
+                      ? 'text-[#111827] dark:text-white'
+                      : 'text-[#9CA3AF] group-hover:text-[#4B5563] dark:text-[#6B7280] dark:group-hover:text-[#D1D5DB]'
                   }`}
                   strokeWidth={isActive ? 2.1 : 1.75}
                 />
@@ -224,22 +234,22 @@ export default function MainLayout() {
         </nav>
       </div>
 
-      {/* Sidebar Footer — Clean Corporate Meta */}
-      <div className="border-t border-[#E5E7EB] p-3.5">
-        <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5">
+      {/* Sidebar Footer */}
+      <div className="border-t border-[#E5E7EB] p-3.5 dark:border-[#1E2330]">
+        <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 dark:border-[#242938] dark:bg-[#141822]">
           <div className="flex items-center justify-between text-[11.5px]">
-            <span className="font-semibold text-[#374151]">SportHub Flagship</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F766E]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />
+            <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">SportHub Flagship</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
               {ENV.USE_MOCK ? 'Sandbox' : 'Live'}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#6B7280]">Chi nhánh Quận 1 · TP.HCM</p>
+          <p className="mt-0.5 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">Chi nhánh Quận 1 · TP.HCM</p>
           {ENV.USE_MOCK && (
             <button
               type="button"
               onClick={resetMockStore}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white py-1 text-[11.5px] font-medium text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#111827]"
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white py-1 text-[11.5px] font-medium text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#111827] dark:border-[#2B3142] dark:bg-[#1B202C] dark:text-[#D1D5DB] dark:hover:border-[#4B5563] dark:hover:text-white"
             >
               <RotateCcw className="h-3 w-3" />
               Khôi phục dữ liệu mẫu
@@ -251,7 +261,7 @@ export default function MainLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7F9]">
+    <div className="flex min-h-screen bg-[#F6F7F9] dark:bg-[#0A0C10]">
       {/* Desktop Sidebar */}
       <aside className="no-print hidden shrink-0 lg:block" style={{ width: 256 }}>
         <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
@@ -260,7 +270,7 @@ export default function MainLayout() {
       {/* Mobile Drawer Sidebar */}
       {mobileOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
-          <div className="fixed inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
+          <div className="fixed inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setMobileOpen(false)} />
           <div className="relative z-10 h-full w-64">{renderSidebarContent()}</div>
         </div>
       )}
@@ -268,11 +278,11 @@ export default function MainLayout() {
       {/* Workspace Container */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Utility Header */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm lg:px-7">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm dark:border-[#1E2330] dark:bg-[#0E1117]/95 lg:px-7">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
-              className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 lg:hidden"
+              className="rounded-md p-1.5 text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-[#1B202C] lg:hidden"
               onClick={() => setMobileOpen(true)}
               aria-label="Mở menu"
             >
@@ -281,22 +291,22 @@ export default function MainLayout() {
 
             {/* Enterprise Breadcrumb */}
             <div className="hidden items-center gap-1.5 text-[13px] sm:flex">
-              <span className="font-medium text-[#6B7280]">{roleMeta.label}</span>
+              <span className="font-medium text-[#6B7280] dark:text-[#9CA3AF]">{roleMeta.label}</span>
               {activeItem && (
                 <>
-                  <ChevronRight className="h-3.5 w-3.5 text-[#D1D5DB]" />
-                  <span className="font-semibold text-[#111827]">{activeItem.label}</span>
+                  <ChevronRight className="h-3.5 w-3.5 text-[#D1D5DB] dark:text-[#4B5563]" />
+                  <span className="font-semibold text-[#111827] dark:text-[#F9FAFB]">{activeItem.label}</span>
                 </>
               )}
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {/* Understated Enterprise Role Switcher (Dev Sandbox) */}
+          <div className="flex items-center gap-2">
+            {/* Understated Role Switcher */}
             {ENV.USE_MOCK && (
               <Tooltip title="Chuyển nhanh vai trò trong môi trường dữ liệu mẫu">
-                <div className="hidden items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 md:flex">
-                  <span className="text-[11.5px] font-medium text-[#6B7280]">Vai trò:</span>
+                <div className="hidden items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 dark:border-[#242938] dark:bg-[#141822] md:flex">
+                  <span className="text-[11.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">Vai trò:</span>
                   <Select
                     size="small"
                     variant="borderless"
@@ -316,43 +326,60 @@ export default function MainLayout() {
             <Button
               type="text"
               size="small"
-              className="hidden text-xs font-medium text-[#6B7280] hover:text-[#111827] xl:inline-flex"
+              className="hidden text-xs font-medium text-[#6B7280] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-white xl:inline-flex"
               icon={<ExternalLink className="h-3.5 w-3.5" />}
               onClick={() => navigate('/')}
             >
               Trang chủ
             </Button>
 
+            {/* Dark Mode Toggle Button */}
+            <Tooltip title={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối (Dark Mode)'}>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label="Chuyển đổi chế độ Sáng / Tối"
+                className="flex h-8 w-8 items-center justify-center rounded-lg border border-transparent text-[#4B5563] transition hover:border-[#E5E7EB] hover:bg-[#F3F4F6] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:border-[#242938] dark:hover:bg-[#1B202C] dark:hover:text-[#FBBF24]"
+              >
+                {isDark ? <Sun className="h-[17px] w-[17px]" strokeWidth={1.9} /> : <Moon className="h-[17px] w-[17px]" strokeWidth={1.9} />}
+              </button>
+            </Tooltip>
+
             <Popover content={notificationContent} trigger="click" placement="bottomRight">
               <button
                 type="button"
-                className="relative flex h-8 w-8 items-center justify-center rounded-lg text-[#4B5563] transition hover:bg-[#F3F4F6] hover:text-[#111827]"
+                className="relative flex h-8 w-8 items-center justify-center rounded-lg text-[#4B5563] transition hover:bg-[#F3F4F6] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1B202C] dark:hover:text-white"
                 aria-label="Thông báo"
               >
-                <Badge count={unreadCount} size="small" color="#0F766E">
-                  <Bell className="h-[18px] w-[18px] text-[#4B5563]" strokeWidth={1.8} />
+                <Badge count={unreadCount} size="small" color={isDark ? '#14B8A6' : '#0F766E'}>
+                  <Bell className="h-[18px] w-[18px] text-[#4B5563] dark:text-[#9CA3AF]" strokeWidth={1.8} />
                 </Badge>
               </button>
             </Popover>
 
-            <div className="h-5 w-px bg-[#E5E7EB]" />
+            <div className="h-5 w-px bg-[#E5E7EB] dark:bg-[#242938]" />
 
             <Dropdown menu={{ items: userDropdownItems }} trigger={['click']} placement="bottomRight">
               <button
                 type="button"
-                className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 transition hover:bg-[#F3F4F6]"
+                className="flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 transition hover:bg-[#F3F4F6] dark:hover:bg-[#1B202C]"
               >
                 <Avatar
                   size={30}
-                  style={{ backgroundColor: '#111827', fontSize: 12, fontWeight: 600 }}
+                  style={{
+                    backgroundColor: isDark ? '#F9FAFB' : '#111827',
+                    color: isDark ? '#0A0C10' : '#FFFFFF',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
                 >
                   {user?.avatar || user?.fullName?.charAt(0) || 'U'}
                 </Avatar>
                 <div className="hidden text-left sm:block">
-                  <p className="text-[13px] font-semibold leading-tight text-[#111827]">
+                  <p className="text-[13px] font-semibold leading-tight text-[#111827] dark:text-[#F3F4F6]">
                     {user?.fullName}
                   </p>
-                  <p className="text-[11px] text-[#6B7280]">{roleMeta.shortLabel}</p>
+                  <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{roleMeta.shortLabel}</p>
                 </div>
               </button>
             </Dropdown>
@@ -360,7 +387,7 @@ export default function MainLayout() {
         </header>
 
         {/* Page Body */}
-        <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 lg:px-7">
+        <main className="workspace-content mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 lg:px-7">
           <Outlet />
         </main>
       </div>

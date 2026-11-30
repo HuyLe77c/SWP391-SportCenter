@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Divider, Form, Input } from 'antd';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { Button, Divider, Form, Input, Tooltip } from 'antd';
+import { ArrowLeft, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useTheme } from '@/contexts/ThemeContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
 import { DEMO_ACCOUNTS } from '@/mocks/mockData';
 import { ENV } from '@/config/env';
@@ -10,6 +11,7 @@ import { notify } from '@/utils/notify';
 
 export default function LoginPage() {
   const { login, switchDemoRole } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
 
@@ -33,7 +35,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-12">
+    <div className="grid min-h-screen grid-cols-1 bg-white dark:bg-[#0A0C10] lg:grid-cols-12">
       {/* Left Architectural Visual Panel */}
       <div className="relative hidden overflow-hidden bg-[#111827] lg:col-span-7 lg:block">
         <img
@@ -68,22 +70,34 @@ export default function LoginPage() {
       </div>
 
       {/* Right Clean Sign-in Workspace */}
-      <div className="flex flex-col justify-between px-6 py-8 sm:px-12 lg:col-span-5 lg:px-14">
-        <div>
+      <div className="flex flex-col justify-between px-6 py-8 dark:bg-[#0E1117] sm:px-12 lg:col-span-5 lg:px-14">
+        <div className="flex items-center justify-between">
           <button
             type="button"
             onClick={() => navigate('/')}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] transition hover:text-[#111827]"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[#6B7280] transition hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:text-white"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Quay về trang giới thiệu
           </button>
+          <Tooltip title={isDark ? 'Chuyển sang chế độ Sáng' : 'Chuyển sang chế độ Tối'}>
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label="Chuyển đổi Dark Mode"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#E5E7EB] text-[#4B5563] transition hover:bg-[#F3F4F6] dark:border-[#242938] dark:text-[#9CA3AF] dark:hover:bg-[#1B202C] dark:hover:text-[#FBBF24]"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+          </Tooltip>
         </div>
 
         <div className="mx-auto my-10 w-full max-w-sm">
           <div className="mb-8">
-            <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#111827]">Đăng nhập tài khoản</h1>
-            <p className="mt-1.5 text-sm text-[#6B7280]">
+            <h1 className="text-2xl font-bold tracking-[-0.02em] text-[#111827] dark:text-white">
+              Đăng nhập tài khoản
+            </h1>
+            <p className="mt-1.5 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
               Nhập email và mật khẩu được cấp để truy cập hệ thống SportHub.
             </p>
           </div>
@@ -91,7 +105,7 @@ export default function LoginPage() {
           <Form layout="vertical" onFinish={onFinish} size="large" requiredMark={false}>
             <Form.Item
               name="email"
-              label={<span className="text-xs font-semibold text-[#374151]">Email công việc / hội viên</span>}
+              label={<span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">Email công việc / hội viên</span>}
               rules={[{ required: true, message: 'Vui lòng nhập email' }]}
             >
               <Input
@@ -102,7 +116,7 @@ export default function LoginPage() {
 
             <Form.Item
               name="password"
-              label={<span className="text-xs font-semibold text-[#374151]">Mật khẩu</span>}
+              label={<span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">Mật khẩu</span>}
               rules={[{ required: true, message: 'Vui lòng nhập mật khẩu' }]}
             >
               <Input.Password
@@ -127,10 +141,10 @@ export default function LoginPage() {
                     type="button"
                     key={r}
                     onClick={() => handleQuickLogin(r)}
-                    className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 text-left transition hover:border-[#111827] hover:bg-white"
+                    className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 text-left transition hover:border-[#111827] hover:bg-white dark:border-[#242938] dark:bg-[#141822] dark:hover:border-[#4B5563] dark:hover:bg-[#1B202C]"
                   >
-                    <p className="text-xs font-semibold text-[#111827]">{ROLE_META[r].shortLabel}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-[#6B7280]">{DEMO_ACCOUNTS[r].email}</p>
+                    <p className="text-xs font-semibold text-[#111827] dark:text-white">{ROLE_META[r].shortLabel}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{DEMO_ACCOUNTS[r].email}</p>
                   </button>
                 ))}
               </div>
