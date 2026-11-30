@@ -19,6 +19,14 @@ import MemberClassesPage from '@/pages/member/MemberClassesPage';
 import MemberSchedulePage from '@/pages/member/MemberSchedulePage';
 import PaymentTransactionsPage from '@/pages/payment/PaymentTransactionsPage';
 
+// Flow 4 & 5: Coach Portal (FE1 - Đã hoàn thiện đủ 8 chức năng)
+import CoachSchedulePage from '@/pages/coach/CoachSchedulePage';
+import CoachStudentsPage from '@/pages/coach/CoachStudentsPage';
+import CoachPlansPage from '@/pages/coach/CoachPlansPage';
+import CoachAttendancePage from '@/pages/coach/CoachAttendancePage';
+import CoachResultsPage from '@/pages/coach/CoachResultsPage';
+import CoachAiRecommendPage from '@/pages/coach/CoachAiRecommendPage';
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -113,22 +121,12 @@ export default function AppRoutes() {
           }
         />
 
-        {/* ==================== COACH ROUTES (FE1 - Optional Tuần 2-3) ==================== */}
+        {/* ==================== COACH ROUTES (FE1 - Đủ 8 chức năng Flow 4 & 5) ==================== */}
         <Route
           path="/coach/schedule"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="Lịch dạy & Lớp phụ trách"
-                subtitle="Xem lịch giảng dạy theo tuần và danh sách học viên trong lớp"
-                owner="FE1"
-                flow="Flow 2 & 4"
-                deadline="Ngày 13–14"
-                tasks={[
-                  'Xem lịch dạy theo tuần/ngày của bản thân',
-                  'Xem danh sách học viên đã đăng ký từng lớp phụ trách',
-                ]}
-              />
+              <CoachSchedulePage />
             </ProtectedRoute>
           }
         />
@@ -136,17 +134,7 @@ export default function AppRoutes() {
           path="/coach/students"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="Học viên & Mục tiêu tập luyện"
-                subtitle="Theo dõi thông tin cơ bản và mục tiêu của từng học viên"
-                owner="FE1"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 13–14"
-                tasks={[
-                  'Xem hồ sơ cơ bản, thể trạng và mục tiêu tập luyện từng học viên',
-                  'Gửi thông báo hoặc bài tập về nhà cho học viên',
-                ]}
-              />
+              <CoachStudentsPage />
             </ProtectedRoute>
           }
         />
@@ -154,17 +142,7 @@ export default function AppRoutes() {
           path="/coach/plans"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="Kế hoạch tập luyện"
-                subtitle="Tạo và cập nhật lộ trình tập cho cá nhân hoặc cả lớp"
-                owner="FE1"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 15–16"
-                tasks={[
-                  'Tạo kế hoạch tập luyện chi tiết theo buổi/tuần cho cá nhân hoặc cả lớp',
-                  'Chỉnh sửa, nhân bản và gán kế hoạch cho học viên',
-                ]}
-              />
+              <CoachPlansPage />
             </ProtectedRoute>
           }
         />
@@ -172,17 +150,7 @@ export default function AppRoutes() {
           path="/coach/attendance"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="Điểm danh học viên trong buổi tập"
-                subtitle="Ghi nhận tình trạng có mặt/vắng mặt từng buổi dạy"
-                owner="FE1"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 13–14"
-                tasks={[
-                  'Chọn buổi học và tick nhanh Có mặt / Vắng / Đi muộn',
-                  'Lưu danh sách điểm danh và xem thống kê chuyên cần',
-                ]}
-              />
+              <CoachAttendancePage />
             </ProtectedRoute>
           }
         />
@@ -190,17 +158,7 @@ export default function AppRoutes() {
           path="/coach/results"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="Kết quả tập luyện & Đánh giá tiến độ"
-                subtitle="Ghi nhận kết quả sau mỗi buổi và gửi nhận xét cho học viên"
-                owner="FE1"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 15–16"
-                tasks={[
-                  'Ghi nhận kết quả buổi tập (chỉ số, hoàn thành bài tập)',
-                  'Đánh giá tiến độ, ghi nhận xét và giao bài tập về nhà',
-                ]}
-              />
+              <CoachResultsPage />
             </ProtectedRoute>
           }
         />
@@ -208,18 +166,7 @@ export default function AppRoutes() {
           path="/coach/ai-recommend"
           element={
             <ProtectedRoute allowedRoles={[ROLES.COACH]}>
-              <ModulePlaceholder
-                title="AI Gợi ý bài tập cho học viên"
-                subtitle="Tạo lộ trình bài tập tự động theo mục tiêu, trình độ và lịch sử tập"
-                owner="FE1"
-                flow="Flow 5 (Optional)"
-                deadline="Ngày 17–18"
-                tasks={[
-                  'Chọn học viên hoặc nhập mục tiêu, trình độ, lịch sử tập luyện',
-                  'Gọi API AI gợi ý bài tập chi tiết',
-                  'Áp dụng ngay gợi ý vào Kế hoạch tập luyện chỉ với 1 click',
-                ]}
-              />
+              <CoachAiRecommendPage />
             </ProtectedRoute>
           }
         />

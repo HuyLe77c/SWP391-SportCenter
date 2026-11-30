@@ -15,6 +15,7 @@ const MODULE_COLORS = {
   Schedule: 'purple',
   Payment: 'gold',
   Permission: 'volcano',
+  Training: 'cyan',
 };
 
 export default function ManagerAuditLogsPage() {
@@ -128,6 +129,7 @@ export default function ManagerAuditLogsPage() {
               { value: 'Schedule', label: 'Schedule (Lớp & Lịch)' },
               { value: 'Payment', label: 'Payment (Thanh toán)' },
               { value: 'Permission', label: 'Permission (Phân quyền)' },
+              { value: 'Training', label: 'Training (Huấn luyện)' },
             ]}
           />
         </div>

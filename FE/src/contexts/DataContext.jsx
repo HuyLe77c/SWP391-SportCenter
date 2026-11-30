@@ -13,7 +13,7 @@ import {
 } from '@/mocks/mockData';
 import { ROLES } from '@/constants/roles';
 
-const STORE_KEY = 'sporthub_mock_store_v1';
+const STORE_KEY = 'sporthub_mock_store_v2';
 
 const DEFAULT_ROLE_PERMISSIONS = {
   [ROLES.MANAGER]: {
@@ -58,33 +58,161 @@ const INITIAL_BOOKINGS = [
   { id: 1, memberId: 3, classId: 101, bookedAt: '2026-11-28 10:00', status: 'Confirmed' },
   { id: 2, memberId: 3, classId: 102, bookedAt: '2026-11-29 08:30', status: 'Confirmed' },
   { id: 3, memberId: 7, classId: 103, bookedAt: '2026-11-27 16:20', status: 'Confirmed' },
+  { id: 4, memberId: 7, classId: 101, bookedAt: '2026-11-28 11:15', status: 'Confirmed' },
+  { id: 5, memberId: 8, classId: 103, bookedAt: '2026-11-26 09:00', status: 'Confirmed' },
 ];
 
+const INITIAL_WORKOUT_PLANS = [
+  {
+    id: 1,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    title: 'Lộ trình Đốt Mỡ & Tăng Sức Bền 4 Tuần',
+    scope: 'Individual',
+    targetId: 3,
+    targetName: 'Lê Thị Thu Hà',
+    level: 'Trung bình',
+    durationWeeks: 4,
+    goal: 'Giảm 5kg mỡ & tăng sức bền tim mạch',
+    createdAt: '2026-11-25',
+    exercises: [
+      { name: 'Chạy bộ biến tốc HIIT (Treadmill)', sets: 4, reps: '3 phút chạy / 1 phút đi bộ', note: 'Giữ nhịp tim 145–160 bpm' },
+      { name: 'Kettlebell Swing', sets: 4, reps: '15 lần', note: 'Siết core, đẩy hông dứt khoát' },
+      { name: 'Burpees cơ bản', sets: 3, reps: '12 lần', note: 'Nghỉ 45 giây giữa hiệp' },
+      { name: 'Plank giữ thẳng thân', sets: 3, reps: '60 giây', note: 'Không võng lưng dưới' },
+    ],
+  },
+  {
+    id: 2,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    title: 'Giáo án CrossFit Nền Tảng Cả Lớp',
+    scope: 'Class',
+    targetId: 101,
+    targetName: 'CrossFit Đốt Mỡ Sáng',
+    level: 'Cơ bản',
+    durationWeeks: 6,
+    goal: 'Xây dựng nền tảng thể lực toàn thân cho lớp sáng',
+    createdAt: '2026-11-20',
+    exercises: [
+      { name: 'Air Squat khởi động', sets: 3, reps: '20 lần', note: 'Mở gối theo mũi chân' },
+      { name: 'Push-up / Knee Push-up', sets: 4, reps: '12 lần', note: 'Hạ ngực có kiểm soát' },
+      { name: 'Box Step-up / Box Jump', sets: 4, reps: '14 lần', note: 'Tiếp đất nhẹ nhàng' },
+    ],
+  },
+];
+
+const INITIAL_ATTENDANCE = [
+  {
+    id: '101_2026-11-28',
+    classId: 101,
+    className: 'CrossFit Đốt Mỡ Sáng',
+    coachId: 2,
+    date: '2026-11-28',
+    records: [
+      { memberId: 3, memberName: 'Lê Thị Thu Hà', status: 'Present', note: 'Hoàn thành tốt bài HIIT' },
+      { memberId: 7, memberName: 'Ngô Quang Huy', status: 'Present', note: 'Thể lực ổn định' },
+    ],
+  },
+  {
+    id: '103_2026-11-27',
+    classId: 103,
+    className: 'Boxing Cơ Bản & Tự Vệ',
+    coachId: 2,
+    date: '2026-11-27',
+    records: [
+      { memberId: 7, memberName: 'Ngô Quang Huy', status: 'Present', note: 'Đấm tổ hợp Jab-Cross tốt' },
+      { memberId: 8, memberName: 'Bùi Thanh Tùng', status: 'Late', note: 'Đến muộn 10 phút' },
+    ],
+  },
+];
+
+const INITIAL_TRAINING_RESULTS = [
+  {
+    id: 1,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    memberId: 3,
+    memberName: 'Lê Thị Thu Hà',
+    classId: 101,
+    className: 'CrossFit Đốt Mỡ Sáng',
+    date: '2026-11-28',
+    durationMins: 60,
+    caloriesBurned: 480,
+    completionRate: 95,
+    metrics: 'Plank 65s (+10s), HIIT hoàn thành 4/4 hiệp',
+    progressStatus: 'Vượt mục tiêu',
+    rating: 5,
+    feedback: 'Sức bền tim mạch cải thiện rõ rệt so với tuần trước, giữ nhịp thở rất tốt!',
+  },
+  {
+    id: 2,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    memberId: 7,
+    memberName: 'Ngô Quang Huy',
+    classId: 103,
+    className: 'Boxing Cơ Bản & Tự Vệ',
+    date: '2026-11-27',
+    durationMins: 75,
+    caloriesBurned: 620,
+    completionRate: 90,
+    metrics: 'Bench Press 65kg x 8, Footwork 5 hiệp',
+    progressStatus: 'Đúng tiến độ',
+    rating: 4,
+    feedback: 'Lực tay và phản xạ tốt, cần chú ý xoay hông sâu hơn khi tung cú Hook.',
+  },
+];
+
+const INITIAL_COACH_MESSAGES = [
+  {
+    id: 1,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    targetType: 'Individual',
+    targetId: 3,
+    targetName: 'Lê Thị Thu Hà',
+    category: 'Homework',
+    title: 'Bài tập về nhà cuối tuần — Core & Giãn cơ',
+    content: 'Thực hiện 3 hiệp Plank 45 giây + giãn cơ hông 10 phút trước khi ngủ vào Chủ Nhật.',
+    dueDate: '2026-12-01',
+    createdAt: '2026-11-29 19:00',
+  },
+];
+
+const getDefaultSeed = () => ({
+  users: MOCK_USERS,
+  packages: MOCK_PACKAGES,
+  sports: MOCK_SPORTS,
+  rooms: MOCK_ROOMS,
+  classes: MOCK_CLASSES,
+  bookings: INITIAL_BOOKINGS,
+  transactions: MOCK_TRANSACTIONS,
+  revenueSeries: MOCK_REVENUE_SERIES,
+  auditLogs: MOCK_AUDIT_LOGS,
+  notifications: MOCK_NOTIFICATIONS,
+  rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+  workoutPlans: INITIAL_WORKOUT_PLANS,
+  attendanceRecords: INITIAL_ATTENDANCE,
+  trainingResults: INITIAL_TRAINING_RESULTS,
+  coachMessages: INITIAL_COACH_MESSAGES,
+});
+
 const getInitialState = () => {
+  const defaults = getDefaultSeed();
   try {
     const raw = localStorage.getItem(STORE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.classes)) {
-        return parsed;
+        // Luôn merge với defaultSeed để không bao giờ bị undefined khi bổ sung module mới
+        return { ...defaults, ...parsed };
       }
     }
   } catch {
     // fallback to default seed
   }
-  return {
-    users: MOCK_USERS,
-    packages: MOCK_PACKAGES,
-    sports: MOCK_SPORTS,
-    rooms: MOCK_ROOMS,
-    classes: MOCK_CLASSES,
-    bookings: INITIAL_BOOKINGS,
-    transactions: MOCK_TRANSACTIONS,
-    revenueSeries: MOCK_REVENUE_SERIES,
-    auditLogs: MOCK_AUDIT_LOGS,
-    notifications: MOCK_NOTIFICATIONS,
-    rolePermissions: DEFAULT_ROLE_PERMISSIONS,
-  };
+  return defaults;
 };
 
 const DataContext = createContext(null);
@@ -594,6 +722,149 @@ export function DataProvider({ children }) {
     });
   };
 
+  // ===================== FLOW 4 & 5: COACH PORTAL =====================
+  const saveWorkoutPlan = (payload, actorName) => {
+    setState((prev) => {
+      const exists = payload.id && prev.workoutPlans.some((p) => p.id === payload.id);
+      const nextPlans = exists
+        ? prev.workoutPlans.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+        : [
+            {
+              ...payload,
+              id: Math.max(0, ...prev.workoutPlans.map((p) => p.id)) + 1,
+              createdAt: dayjs().format('YYYY-MM-DD'),
+            },
+            ...prev.workoutPlans,
+          ];
+      return {
+        ...prev,
+        workoutPlans: nextPlans,
+        notifications: [
+          {
+            id: Date.now() + 2,
+            title: exists ? 'Kế hoạch tập luyện được cập nhật' : 'HLV vừa giao kế hoạch tập luyện mới',
+            content: `${payload.title} (${payload.targetName}) — ${payload.exercises?.length || 0} bài tập.`,
+            time: 'Vừa xong',
+            read: false,
+            type: 'coach',
+          },
+          ...prev.notifications,
+        ],
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật kế hoạch tập "${payload.title}"` : `Tạo kế hoạch tập "${payload.title}"`,
+          'Training',
+          `Áp dụng cho: ${payload.targetName} (${payload.scope === 'Class' ? 'Cả lớp' : 'Cá nhân'})`
+        ),
+      };
+    });
+  };
+
+  const deleteWorkoutPlan = (planId, actorName) => {
+    setState((prev) => {
+      const target = prev.workoutPlans.find((p) => p.id === planId);
+      return {
+        ...prev,
+        workoutPlans: prev.workoutPlans.filter((p) => p.id !== planId),
+        auditLogs: appendAudit(prev, actorName, `Xóa kế hoạch tập "${target?.title || planId}"`, 'Training', ''),
+      };
+    });
+  };
+
+  const saveAttendanceSession = (payload, actorName) => {
+    const sessionId = `${payload.classId}_${payload.date}`;
+    setState((prev) => {
+      const exists = prev.attendanceRecords.some((a) => a.id === sessionId);
+      const nextItem = { ...payload, id: sessionId };
+      const nextList = exists
+        ? prev.attendanceRecords.map((a) => (a.id === sessionId ? nextItem : a))
+        : [nextItem, ...prev.attendanceRecords];
+      const presentCount = (payload.records || []).filter((r) => r.status === 'Present').length;
+      return {
+        ...prev,
+        attendanceRecords: nextList,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          `Lưu điểm danh lớp ${payload.className} (${payload.date})`,
+          'Training',
+          `Có mặt: ${presentCount}/${payload.records?.length || 0} học viên`
+        ),
+      };
+    });
+  };
+
+  const saveTrainingResult = (payload, actorName) => {
+    setState((prev) => {
+      const exists = payload.id && prev.trainingResults.some((r) => r.id === payload.id);
+      const nextResults = exists
+        ? prev.trainingResults.map((r) => (r.id === payload.id ? { ...r, ...payload } : r))
+        : [
+            {
+              ...payload,
+              id: Math.max(0, ...prev.trainingResults.map((r) => r.id)) + 1,
+            },
+            ...prev.trainingResults,
+          ];
+      return {
+        ...prev,
+        trainingResults: nextResults,
+        notifications: [
+          {
+            id: Date.now() + 3,
+            title: `Nhận xét & Kết quả buổi tập từ HLV ${payload.coachName}`,
+            content: `${payload.memberName} (${payload.className}): ${payload.feedback}`,
+            time: 'Vừa xong',
+            read: false,
+            type: 'coach',
+          },
+          ...prev.notifications,
+        ],
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          `Ghi nhận kết quả & đánh giá cho ${payload.memberName}`,
+          'Training',
+          `${payload.className} (${payload.date}) — ${payload.progressStatus} (${payload.rating}/5★)`
+        ),
+      };
+    });
+  };
+
+  const sendCoachMessage = (payload, actorName) => {
+    const newMsg = {
+      ...payload,
+      id: Date.now(),
+      createdAt: nowStr(),
+    };
+    setState((prev) => ({
+      ...prev,
+      coachMessages: [newMsg, ...prev.coachMessages],
+      notifications: [
+        {
+          id: Date.now() + 4,
+          title:
+            payload.category === 'Homework'
+              ? `Bài tập về nhà mới: ${payload.title}`
+              : `Thông báo từ HLV: ${payload.title}`,
+          content: `${payload.content}${payload.dueDate ? ` (Hạn: ${payload.dueDate})` : ''}`,
+          time: 'Vừa xong',
+          read: false,
+          type: 'coach',
+        },
+        ...prev.notifications,
+      ],
+      auditLogs: appendAudit(
+        prev,
+        actorName,
+        `Gửi ${payload.category === 'Homework' ? 'bài tập về nhà' : 'thông báo'} cho ${payload.targetName}`,
+        'Training',
+        payload.title
+      ),
+    }));
+  };
+
   const resetMockStore = () => {
     localStorage.removeItem(STORE_KEY);
     setState(getInitialState());
@@ -602,6 +873,7 @@ export function DataProvider({ children }) {
   return (
     <DataContext.Provider
       value={{
+        ...getDefaultSeed(),
         ...state,
         saveUser,
         toggleUserStatus,
@@ -618,6 +890,11 @@ export function DataProvider({ children }) {
         cancelBooking,
         createTransaction,
         confirmTransactionPaid,
+        saveWorkoutPlan,
+        deleteWorkoutPlan,
+        saveAttendanceSession,
+        saveTrainingResult,
+        sendCoachMessage,
         resetMockStore,
       }}
     >
