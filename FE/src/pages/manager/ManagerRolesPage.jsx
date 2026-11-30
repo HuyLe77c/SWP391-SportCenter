@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Alert, Button, Card, Checkbox, Space, Table, Tabs, Tag, message } from 'antd';
+import { Alert, Button, Card, Checkbox, Space, Table, Tabs, Tag } from 'antd';
 import { RotateCcw, Save, ShieldCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
+import { notify } from '@/utils/notify';
 
 const MODULES = [
   { key: 'users', name: 'Quản lý Thành viên & Nhân sự', desc: 'Xem, tạo, cập nhật và khóa tài khoản' },
@@ -20,7 +21,8 @@ export default function ManagerRolesPage() {
   const { rolePermissions, saveRolePermissions, resetRolePermissions } = useData();
   const { user } = useAuth();
 
-  const [selectedRole, setSelectedRole] = useState(ROLES.RECEPTIONIST);
+  // Mở mặc định tab đầu tiên (Manager) để thanh tab luôn căn trái gọn gàng
+  const [selectedRole, setSelectedRole] = useState(ROLES.MANAGER);
   const [draft, setDraft] = useState(rolePermissions);
   const [dirty, setDirty] = useState(false);
 
@@ -48,13 +50,13 @@ export default function ManagerRolesPage() {
   const handleSave = () => {
     saveRolePermissions(draft, `${user?.fullName} (${user?.role})`);
     setDirty(false);
-    message.success(`Đã lưu cấu hình phân quyền cho vai trò ${ROLE_META[selectedRole].label}!`);
+    notify.success(`Đã lưu cấu hình phân quyền cho vai trò ${ROLE_META[selectedRole].label}!`);
   };
 
   const handleReset = () => {
     resetRolePermissions(`${user?.fullName} (${user?.role})`);
     setDirty(false);
-    message.info('Đã khôi phục cấu hình phân quyền mặc định.');
+    notify.info('Đã khôi phục cấu hình phân quyền mặc định.');
   };
 
   const roleData = MODULES.map((m) => ({
@@ -67,7 +69,7 @@ export default function ManagerRolesPage() {
     dataIndex: field,
     key: field,
     align: 'center',
-    width: 110,
+    width: 105,
     render: (checked, record) => (
       <Checkbox
         checked={Boolean(checked)}
@@ -99,7 +101,7 @@ export default function ManagerRolesPage() {
     <div>
       <PageHeader
         title="Phân quyền truy cập hệ thống"
-        subtitle="Thiết lập chi tiết quyền hạn cho từng vai trò trong trung tâm thể thao"
+        subtitle="Thiết lập chi tiết quyền hạn cho từng vai trò — thay đổi có hiệu lực trực tiếp lên menu vai trò tương ứng"
         extra={
           <Space>
             <Button icon={<RotateCcw className="h-4 w-4" />} onClick={handleReset}>
@@ -124,21 +126,28 @@ export default function ManagerRolesPage() {
           items={Object.values(ROLES).map((r) => ({
             key: r,
             label: (
-              <span className="flex items-center gap-2 font-medium">
+              <span className="flex items-center gap-1.5 font-medium">
                 <ShieldCheck className="h-4 w-4" />
                 {ROLE_META[r].label}
-                {r === ROLES.MANAGER && <Tag color="geekblue">Toàn quyền</Tag>}
+                {r === ROLES.MANAGER && <Tag color="geekblue" className="mr-0">Toàn quyền</Tag>}
               </span>
             ),
           }))}
         />
 
-        {isManagerLocked && (
+        {isManagerLocked ? (
           <Alert
             type="info"
             showIcon
             className="mb-4 rounded-xl"
             message="Vai trò Quản lý Trung tâm (Manager) được bảo vệ mặc định toàn quyền để tránh khóa quyền quản trị hệ thống."
+          />
+        ) : (
+          <Alert
+            type="success"
+            showIcon
+            className="mb-4 rounded-xl"
+            message={`Đang chỉnh sửa quyền cho ${ROLE_META[selectedRole].label}. Bỏ tick cột "Xem" và bấm Lưu sẽ tự động ẩn phân hệ tương ứng khỏi menu của vai trò này.`}
           />
         )}
 
@@ -147,7 +156,7 @@ export default function ManagerRolesPage() {
           columns={columns}
           dataSource={roleData}
           pagination={false}
-          scroll={{ x: 640 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>

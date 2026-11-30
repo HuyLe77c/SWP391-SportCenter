@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Col, Row, Segmented, Table, Tag } from 'antd';
+import { Button, Card, Col, DatePicker, Row, Segmented, Table, Tag } from 'antd';
+import dayjs from 'dayjs';
 import {
   Area,
   AreaChart,
@@ -8,6 +9,8 @@ import {
   CartesianGrid,
   Cell,
   Legend,
+  Line,
+  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -21,17 +24,29 @@ import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { ROLES } from '@/constants/roles';
 import { exportToCsv, formatVND } from '@/utils/format';
+import { notify } from '@/utils/notify';
 
+const { RangePicker } = DatePicker;
 const PIE_COLORS = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b'];
 
 export default function ManagerDashboardPage() {
   const { users, packages, classes, transactions, revenueSeries } = useData();
   const [period, setPeriod] = useState('6M');
+  const [dateRange, setDateRange] = useState(null);
 
   const chartSeries = useMemo(() => {
     if (period === '3M') return revenueSeries.slice(-3);
     return revenueSeries;
   }, [revenueSeries, period]);
+
+  const filteredTransactions = useMemo(() => {
+    if (!dateRange || !dateRange[0] || !dateRange[1]) return transactions;
+    const [start, end] = dateRange;
+    return transactions.filter((t) => {
+      const d = dayjs(t.createdAt);
+      return d.isValid() && !d.isBefore(start, 'day') && !d.isAfter(end, 'day');
+    });
+  }, [transactions, dateRange]);
 
   const totalRevenueLatest = revenueSeries[revenueSeries.length - 1]?.revenue || 0;
   const memberCount = users.filter((u) => u.role === ROLES.MEMBER).length;
@@ -67,6 +82,7 @@ export default function ManagerDashboardPage() {
       ['Tháng', 'Doanh thu (VNĐ)', 'Số hội viên', 'Lượt đăng ký lớp'],
       chartSeries.map((item) => [item.month, item.revenue, item.members, item.bookings])
     );
+    notify.success(`Đã xuất file báo cáo sporthub-report-${period}.csv thành công!`);
   };
 
   const txColumns = [
@@ -77,7 +93,7 @@ export default function ManagerDashboardPage() {
       render: (v) => <span className="font-mono text-xs font-bold">{v}</span>,
     },
     { title: 'Thành viên', dataIndex: 'memberName', key: 'memberName' },
-    { title: 'Nội dung', dataIndex: 'itemName', key: 'itemName' },
+    { title: 'Nội dung', dataIndex: 'itemName', key: 'itemName', ellipsis: true },
     {
       title: 'Số tiền',
       dataIndex: 'amount',
@@ -100,18 +116,25 @@ export default function ManagerDashboardPage() {
     <div>
       <PageHeader
         title="Tổng quan Trung tâm & Báo cáo Thống kê"
-        subtitle="Theo dõi tăng trưởng thành viên, tỷ lệ lấp đầy lớp học và doanh thu theo thời gian"
+        subtitle="Báo cáo số lượng thành viên, tình trạng đăng ký lớp và doanh thu theo thời gian"
         extra={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <RangePicker
+              format="DD/MM/YYYY"
+              placeholder={['Từ ngày', 'Đến ngày']}
+              value={dateRange}
+              onChange={setDateRange}
+              allowClear
+            />
             <Segmented
               value={period}
               onChange={setPeriod}
               options={[
-                { value: '3M', label: '3 tháng gần nhất' },
-                { value: '6M', label: '6 tháng gần nhất' },
+                { value: '3M', label: '3 tháng' },
+                { value: '6M', label: '6 tháng' },
               ]}
             />
-            <Button icon={<Download className="h-4 w-4" />} onClick={handleExportReport}>
+            <Button type="primary" ghost icon={<Download className="h-4 w-4" />} onClick={handleExportReport}>
               Xuất báo cáo CSV
             </Button>
           </div>
@@ -142,19 +165,19 @@ export default function ManagerDashboardPage() {
           accent="indigo"
         />
         <StatCard
-          title="Tổng giao dịch ghi nhận"
-          value={transactions.length}
-          subtitle={`${transactions.filter((t) => t.status === 'Paid').length} giao dịch đã thanh toán`}
+          title="Giao dịch trong kỳ lọc"
+          value={filteredTransactions.length}
+          subtitle={`${filteredTransactions.filter((t) => t.status === 'Paid').length} giao dịch đã thanh toán`}
           icon={CreditCard}
           accent="amber"
         />
       </div>
 
-      {/* Charts Row 1 */}
+      {/* Charts Row 1: Doanh thu & Tăng trưởng Thành viên theo thời gian */}
       <Row gutter={[16, 16]} className="mb-6">
-        <Col xs={24} lg={15}>
+        <Col xs={24} lg={12}>
           <Card
-            title={<span className="font-bold text-slate-800">Biểu đồ Doanh thu theo thời gian</span>}
+            title={<span className="font-bold text-slate-800">Doanh thu theo thời gian</span>}
             className="rounded-2xl border-slate-200/80 shadow-sm"
           >
             <div className="h-72 w-full">
@@ -189,7 +212,66 @@ export default function ManagerDashboardPage() {
           </Card>
         </Col>
 
-        <Col xs={24} lg={9}>
+        <Col xs={24} lg={12}>
+          <Card
+            title={<span className="font-bold text-slate-800">Số lượng thành viên & Lượt đăng ký lớp theo thời gian</span>}
+            className="rounded-2xl border-slate-200/80 shadow-sm"
+          >
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartSeries}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
+                  <YAxis stroke="#64748b" fontSize={12} />
+                  <Tooltip />
+                  <Legend wrapperStyle={{ fontSize: 12 }} />
+                  <Line
+                    type="monotone"
+                    dataKey="members"
+                    name="Số lượng thành viên"
+                    stroke="#6366f1"
+                    strokeWidth={2.5}
+                    dot={{ r: 4 }}
+                  />
+                  <Line
+                    type="monotone"
+                    dataKey="bookings"
+                    name="Lượt đăng ký lớp"
+                    stroke="#0ea5e9"
+                    strokeWidth={2.5}
+                    dot={{ r: 4 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </Col>
+      </Row>
+
+      {/* Charts Row 2: Tình trạng lớp + Cơ cấu gói tập */}
+      <Row gutter={[16, 16]} className="mb-6">
+        <Col xs={24} lg={14}>
+          <Card
+            title={<span className="font-bold text-slate-800">Tình trạng đăng ký từng lớp học</span>}
+            className="rounded-2xl border-slate-200/80 shadow-sm"
+          >
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={classOccupancyData} layout="vertical" margin={{ left: 10 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                  <XAxis type="number" stroke="#64748b" fontSize={12} />
+                  <YAxis type="category" dataKey="name" width={135} stroke="#475569" fontSize={11} />
+                  <Tooltip />
+                  <Legend />
+                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill="#10b981" />
+                  <Bar dataKey="remaining" name="Còn trống" stackId="a" fill="#cbd5e1" radius={[0, 6, 6, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </Col>
+
+        <Col xs={24} lg={10}>
           <Card
             title={<span className="font-bold text-slate-800">Cơ cấu hội viên theo Gói tập</span>}
             className="rounded-2xl border-slate-200/80 shadow-sm"
@@ -204,7 +286,7 @@ export default function ManagerDashboardPage() {
                     cx="50%"
                     cy="48%"
                     innerRadius={52}
-                    outerRadius={88}
+                    outerRadius={86}
                     paddingAngle={4}
                   >
                     {packageShareData.map((_, idx) => (
@@ -220,44 +302,19 @@ export default function ManagerDashboardPage() {
         </Col>
       </Row>
 
-      {/* Charts Row 2 + Recent Transactions */}
-      <Row gutter={[16, 16]}>
-        <Col xs={24} lg={11}>
-          <Card
-            title={<span className="font-bold text-slate-800">Tình trạng đăng ký từng lớp học</span>}
-            className="rounded-2xl border-slate-200/80 shadow-sm"
-          >
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={classOccupancyData} layout="vertical" margin={{ left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis type="number" stroke="#64748b" fontSize={12} />
-                  <YAxis type="category" dataKey="name" width={125} stroke="#475569" fontSize={11} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="remaining" name="Còn trống" stackId="a" fill="#cbd5e1" radius={[0, 6, 6, 0]} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </Card>
-        </Col>
-
-        <Col xs={24} lg={13}>
-          <Card
-            title={<span className="font-bold text-slate-800">Giao dịch thanh toán gần nhất</span>}
-            className="rounded-2xl border-slate-200/80 shadow-sm"
-          >
-            <Table
-              rowKey="id"
-              columns={txColumns}
-              dataSource={transactions.slice(0, 5)}
-              pagination={false}
-              scroll={{ x: 560 }}
-            />
-          </Card>
-        </Col>
-      </Row>
+      {/* Recent Transactions */}
+      <Card
+        title={<span className="font-bold text-slate-800">Giao dịch thanh toán gần nhất</span>}
+        className="rounded-2xl border-slate-200/80 shadow-sm"
+      >
+        <Table
+          rowKey="id"
+          columns={txColumns}
+          dataSource={filteredTransactions.slice(0, 6)}
+          pagination={false}
+          scroll={{ x: 'max-content' }}
+        />
+      </Card>
     </div>
   );
 }

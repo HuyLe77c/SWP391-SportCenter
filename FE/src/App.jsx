@@ -1,9 +1,10 @@
 import { BrowserRouter } from 'react-router-dom';
-import { ConfigProvider } from 'antd';
+import { App as AntdApp, ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { DataProvider } from '@/contexts/DataContext';
 import AppRoutes from '@/routes/AppRoutes';
+import { NotifyBridge } from '@/utils/notify';
 
 const themeConfig = {
   token: {
@@ -12,18 +13,28 @@ const themeConfig = {
     borderRadius: 10,
     fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
   },
+  components: {
+    Modal: {
+      contentBg: '#ffffff',
+      headerBg: '#ffffff',
+      footerBg: '#ffffff',
+    },
+  },
 };
 
 export default function App() {
   return (
     <ConfigProvider locale={viVN} theme={themeConfig}>
-      <AuthProvider>
-        <DataProvider>
-          <BrowserRouter>
-            <AppRoutes />
-          </BrowserRouter>
-        </DataProvider>
-      </AuthProvider>
+      <AntdApp>
+        <NotifyBridge />
+        <AuthProvider>
+          <DataProvider>
+            <BrowserRouter>
+              <AppRoutes />
+            </BrowserRouter>
+          </DataProvider>
+        </AuthProvider>
+      </AntdApp>
     </ConfigProvider>
   );
 }

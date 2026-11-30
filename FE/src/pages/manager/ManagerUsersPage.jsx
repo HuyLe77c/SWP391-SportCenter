@@ -14,7 +14,6 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from 'antd';
 import { Eye, Lock, Pencil, Plus, Search, Unlock, UserCheck, UserX, Users } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
@@ -23,6 +22,7 @@ import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
 import { formatDate } from '@/utils/format';
+import { notify } from '@/utils/notify';
 
 export default function ManagerUsersPage() {
   const { users, packages, saveUser, toggleUserStatus } = useData();
@@ -84,7 +84,7 @@ export default function ManagerUsersPage() {
         editingUser ? { ...editingUser, ...values } : values,
         `${currentUser?.fullName} (${currentUser?.role})`
       );
-      message.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
+      notify.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
       setModalOpen(false);
       form.resetFields();
     } catch {
@@ -94,11 +94,11 @@ export default function ManagerUsersPage() {
 
   const handleToggleLock = (record) => {
     if (record.id === currentUser?.id) {
-      message.warning('Không thể tự khóa tài khoản đang đăng nhập.');
+      notify.warning('Không thể tự khóa tài khoản đang đăng nhập.');
       return;
     }
     toggleUserStatus(record.id, `${currentUser?.fullName} (${currentUser?.role})`);
-    message.success(
+    notify.success(
       record.status === 'Active'
         ? `Đã khóa tài khoản ${record.fullName}`
         : `Đã mở khóa tài khoản ${record.fullName}`

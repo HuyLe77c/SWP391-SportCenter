@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Avatar, Button, Card, Empty, Modal, Popconfirm, Tag, message } from 'antd';
+import { Avatar, Button, Card, Empty, Modal, Popconfirm, Tag } from 'antd';
+import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
 import { CalendarDays, Clock, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
@@ -54,7 +55,7 @@ export default function MemberSchedulePage() {
 
   const handleCancel = (classId) => {
     const res = cancelBooking(user.id, classId);
-    if (res.ok) message.info(res.message);
+    if (res.ok) notify.info(res.message);
   };
 
   const openCoach = (coachId) => {

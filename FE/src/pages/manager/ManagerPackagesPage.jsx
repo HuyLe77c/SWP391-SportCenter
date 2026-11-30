@@ -12,13 +12,13 @@ import {
   Switch,
   Table,
   Tag,
-  message,
 } from 'antd';
 import { Calendar, CheckCircle2, CreditCard, LayoutGrid, List, Pencil, Plus, Users } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatVND } from '@/utils/format';
+import { notify } from '@/utils/notify';
 
 export default function ManagerPackagesPage() {
   const { packages, savePackage, togglePackageStatus } = useData();
@@ -46,7 +46,7 @@ export default function ManagerPackagesPage() {
     try {
       const values = await form.validateFields();
       savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
-      message.success(editingPkg ? 'Đã cập nhật gói thành viên!' : 'Đã tạo gói thành viên mới!');
+      notify.success(editingPkg ? 'Đã cập nhật gói thành viên!' : 'Đã tạo gói thành viên mới!');
       setModalOpen(false);
     } catch {
       // validation error
@@ -55,7 +55,7 @@ export default function ManagerPackagesPage() {
 
   const handleToggle = (pkg) => {
     togglePackageStatus(pkg.id, `${user?.fullName} (${user?.role})`);
-    message.success(
+    notify.success(
       pkg.status === 'Active' ? `Đã tạm ngưng bán "${pkg.name}"` : `Đã mở bán lại "${pkg.name}"`
     );
   };
@@ -68,7 +68,7 @@ export default function ManagerPackagesPage() {
       render: (name, r) => (
         <div>
           <p className="font-semibold text-slate-900">{name}</p>
-          <p className="max-w-md truncate text-xs text-slate-500">{r.description}</p>
+          <p className="max-w-xs truncate text-xs text-slate-500">{r.description}</p>
         </div>
       ),
     },
@@ -76,30 +76,35 @@ export default function ManagerPackagesPage() {
       title: 'Học phí',
       dataIndex: 'price',
       key: 'price',
+      width: 135,
       render: (v) => <span className="font-bold text-emerald-600">{formatVND(v)}</span>,
     },
     {
       title: 'Thời hạn',
       dataIndex: 'durationDays',
       key: 'durationDays',
+      width: 95,
       render: (d) => <Tag color="blue">{d} ngày</Tag>,
     },
     {
-      title: 'Giới hạn lớp/tuần',
+      title: 'Lớp/tuần',
       dataIndex: 'maxClassesPerWeek',
       key: 'maxClassesPerWeek',
-      render: (n) => (n >= 99 ? 'Không giới hạn' : `${n} lớp / tuần`),
+      width: 115,
+      render: (n) => (n >= 99 ? 'Không giới hạn' : `${n} lớp/tuần`),
     },
     {
-      title: 'Hội viên đang dùng',
+      title: 'Hội viên',
       dataIndex: 'activeMembers',
       key: 'activeMembers',
+      width: 85,
       render: (n) => <span className="font-semibold">{n}</span>,
     },
     {
       title: 'Mở bán',
       dataIndex: 'status',
       key: 'status',
+      width: 80,
       render: (status, r) => (
         <Switch checked={status === 'Active'} onChange={() => handleToggle(r)} />
       ),
@@ -108,9 +113,10 @@ export default function ManagerPackagesPage() {
       title: 'Thao tác',
       key: 'actions',
       align: 'right',
+      width: 105,
       render: (_, r) => (
         <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(r)}>
-          Chỉnh sửa
+          Sửa
         </Button>
       ),
     },
@@ -201,7 +207,7 @@ export default function ManagerPackagesPage() {
         </div>
       ) : (
         <Card className="rounded-2xl border-slate-200/80 shadow-sm">
-          <Table rowKey="id" columns={columns} dataSource={packages} pagination={false} scroll={{ x: 820 }} />
+          <Table rowKey="id" columns={columns} dataSource={packages} pagination={false} scroll={{ x: 'max-content' }} />
         </Card>
       )}
 

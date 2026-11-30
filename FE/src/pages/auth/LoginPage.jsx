@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Button, Card, Divider, Form, Input, message } from 'antd';
+import { Button, Card, Divider, Form, Input } from 'antd';
+import { notify } from '@/utils/notify';
 import { Activity, Lock, Mail } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
@@ -16,10 +17,10 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const user = await login(values);
-      message.success(`Chào mừng ${user.fullName} quay trở lại!`);
+      notify.success(`Chào mừng ${user.fullName} quay trở lại!`);
       navigate(ROLE_META[user.role]?.homePath || '/');
     } catch (err) {
-      message.error(err.message || 'Đăng nhập thất bại');
+      notify.error(err.message || 'Đăng nhập thất bại');
     } finally {
       setLoading(false);
     }
@@ -27,7 +28,7 @@ export default function LoginPage() {
 
   const handleQuickLogin = (role) => {
     switchDemoRole(role);
-    message.success(`Đã đăng nhập nhanh với vai trò ${ROLE_META[role].label}`);
+    notify.success(`Đã đăng nhập nhanh với vai trò ${ROLE_META[role].label}`);
     navigate(ROLE_META[role].homePath);
   };
 

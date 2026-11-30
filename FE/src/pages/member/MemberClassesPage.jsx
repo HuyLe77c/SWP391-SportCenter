@@ -11,8 +11,8 @@ import {
   Progress,
   Select,
   Tag,
-  message,
 } from 'antd';
+import { notify } from '@/utils/notify';
 import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users } from 'lucide-react';
 import dayjs from 'dayjs';
 import PageHeader from '@/components/common/PageHeader';
@@ -66,13 +66,13 @@ export default function MemberClassesPage() {
 
   const handleBook = (classId) => {
     const res = bookClass(currentMember.id, classId);
-    if (res.ok) message.success(res.message);
-    else message.error(res.message);
+    if (res.ok) notify.success(res.message);
+    else notify.error(res.message);
   };
 
   const handleCancel = (classId) => {
     const res = cancelBooking(currentMember.id, classId);
-    if (res.ok) message.info(res.message);
+    if (res.ok) notify.info(res.message);
   };
 
   const openCoachInfo = (coachId) => {

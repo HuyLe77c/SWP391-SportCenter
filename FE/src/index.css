@@ -11,6 +11,27 @@
   }
 }
 
+/* Đảm bảo nền Modal & Drawer luôn trắng đặc 100%, không bị lộ chữ phía sau */
+.ant-modal .ant-modal-content,
+.ant-drawer .ant-drawer-content {
+  background-color: #ffffff !important;
+  opacity: 1 !important;
+}
+
+.ant-modal-mask,
+.ant-drawer-mask {
+  background-color: rgba(15, 23, 42, 0.52) !important;
+  backdrop-filter: blur(2px);
+}
+
+/* Căn icon và nhãn Segmented nằm ngang gọn gàng */
+.ant-segmented-item-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+}
+
 /* Custom scrollbar nhẹ nhàng cho sidebar & bảng */
 ::-webkit-scrollbar {
   width: 6px;

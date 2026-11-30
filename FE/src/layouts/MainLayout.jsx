@@ -28,8 +28,20 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
+import { usePermission } from '@/hooks/usePermission';
 import { ROLES, ROLE_MENUS, ROLE_META } from '@/constants/roles';
 import { ENV } from '@/config/env';
+
+const ROUTE_PERMISSION_MAP = {
+  '/payment/transactions': 'payments',
+  '/receptionist/members': 'users',
+  '/receptionist/booking': 'classes',
+  '/member/packages': 'packages',
+  '/member/classes': 'classes',
+  '/member/schedule': 'classes',
+  '/coach/schedule': 'classes',
+  '/coach/students': 'users',
+};
 
 const ICON_MAP = {
   BarChart3,
@@ -55,11 +67,15 @@ const ICON_MAP = {
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
   const { notifications, resetMockStore } = useData();
+  const { can } = usePermission();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  const menuItems = ROLE_MENUS[role] || [];
+  const menuItems = (ROLE_MENUS[role] || []).filter((item) => {
+    const mod = ROUTE_PERMISSION_MAP[item.key];
+    return mod ? can(mod, 'view') : true;
+  });
   const roleMeta = ROLE_META[role] || {};
   const unreadCount = notifications.filter((n) => !n.read).length;
 

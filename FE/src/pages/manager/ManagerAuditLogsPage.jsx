@@ -1,9 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Input, Select, Table, Tag } from 'antd';
+import { Button, Card, DatePicker, Input, Select, Table, Tag } from 'antd';
+import dayjs from 'dayjs';
 import { Download, Search } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { exportToCsv } from '@/utils/format';
+import { notify } from '@/utils/notify';
+
+const { RangePicker } = DatePicker;
 
 const MODULE_COLORS = {
   Users: 'blue',
@@ -17,10 +21,17 @@ export default function ManagerAuditLogsPage() {
   const { auditLogs } = useData();
   const [moduleFilter, setModuleFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
+  const [dateRange, setDateRange] = useState(null);
 
   const filtered = useMemo(() => {
     return auditLogs.filter((log) => {
       if (moduleFilter !== 'ALL' && log.module !== moduleFilter) return false;
+      if (dateRange && dateRange[0] && dateRange[1]) {
+        const d = dayjs(log.timestamp);
+        if (!d.isValid() || d.isBefore(dateRange[0], 'day') || d.isAfter(dateRange[1], 'day')) {
+          return false;
+        }
+      }
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
         const hit =
@@ -31,7 +42,7 @@ export default function ManagerAuditLogsPage() {
       }
       return true;
     });
-  }, [auditLogs, moduleFilter, keyword]);
+  }, [auditLogs, moduleFilter, dateRange, keyword]);
 
   const handleExport = () => {
     exportToCsv(
@@ -39,6 +50,7 @@ export default function ManagerAuditLogsPage() {
       ['Thời gian', 'Người thực hiện', 'Phân hệ', 'Hành động', 'Chi tiết'],
       filtered.map((l) => [l.timestamp, l.actor, l.module, l.action, l.detail])
     );
+    notify.success(`Đã xuất ${filtered.length} bản ghi lịch sử thao tác ra file CSV!`);
   };
 
   const columns = [
@@ -46,34 +58,33 @@ export default function ManagerAuditLogsPage() {
       title: 'Thời gian',
       dataIndex: 'timestamp',
       key: 'timestamp',
-      width: 170,
+      width: 140,
       render: (t) => <span className="font-mono text-xs text-slate-600">{t}</span>,
     },
     {
       title: 'Người thực hiện',
       dataIndex: 'actor',
       key: 'actor',
-      width: 220,
-      render: (a) => <span className="font-medium text-slate-800">{a}</span>,
+      width: 195,
+      render: (a) => <span className="text-sm font-medium text-slate-800">{a}</span>,
     },
     {
       title: 'Phân hệ',
       dataIndex: 'module',
       key: 'module',
-      width: 130,
+      width: 110,
       render: (m) => <Tag color={MODULE_COLORS[m] || 'default'}>{m}</Tag>,
     },
     {
-      title: 'Hành động',
+      title: 'Hành động & Chi tiết thay đổi',
       dataIndex: 'action',
       key: 'action',
-      render: (a) => <span className="font-semibold text-slate-900">{a}</span>,
-    },
-    {
-      title: 'Chi tiết thay đổi',
-      dataIndex: 'detail',
-      key: 'detail',
-      render: (d) => <span className="text-xs text-slate-500">{d || '—'}</span>,
+      render: (action, record) => (
+        <div>
+          <p className="font-semibold text-slate-900">{action}</p>
+          {record.detail && <p className="mt-0.5 text-xs text-slate-500">{record.detail}</p>}
+        </div>
+      ),
     },
   ];
 
@@ -83,26 +94,33 @@ export default function ManagerAuditLogsPage() {
         title="Lịch sử thao tác hệ thống (Audit Logs)"
         subtitle="Tự động ghi nhận mọi thao tác quan trọng về tài khoản, gói tập, lịch học, phân quyền và thanh toán"
         extra={
-          <Button icon={<Download className="h-4 w-4" />} onClick={handleExport}>
+          <Button type="primary" ghost icon={<Download className="h-4 w-4" />} onClick={handleExport}>
             Xuất CSV
           </Button>
         }
       />
 
       <Card className="rounded-2xl border-slate-200/80 shadow-sm">
-        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center">
           <Input
             allowClear
             prefix={<Search className="h-4 w-4 text-slate-400" />}
             placeholder="Tìm theo người thực hiện, hành động hoặc nội dung..."
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            className="sm:max-w-md"
+            className="flex-1"
+          />
+          <RangePicker
+            format="DD/MM/YYYY"
+            placeholder={['Từ ngày', 'Đến ngày']}
+            value={dateRange}
+            onChange={setDateRange}
+            allowClear
           />
           <Select
             value={moduleFilter}
             onChange={setModuleFilter}
-            style={{ width: 200 }}
+            style={{ width: 195 }}
             options={[
               { value: 'ALL', label: 'Tất cả phân hệ' },
               { value: 'Users', label: 'Users (Tài khoản)' },
@@ -119,7 +137,7 @@ export default function ManagerAuditLogsPage() {
           columns={columns}
           dataSource={filtered}
           pagination={{ pageSize: 10, showTotal: (t) => `Tổng ${t} bản ghi` }}
-          scroll={{ x: 860 }}
+          scroll={{ x: 'max-content' }}
         />
       </Card>
     </div>

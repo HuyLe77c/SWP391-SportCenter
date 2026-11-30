@@ -12,8 +12,8 @@ import {
   Space,
   Table,
   Tag,
-  message,
 } from 'antd';
+import { notify } from '@/utils/notify';
 import {
   Activity,
   CheckCircle2,
@@ -101,7 +101,7 @@ export default function PaymentTransactionsPage() {
         },
         `${user?.fullName} (${role})`
       );
-      message.success(`Đã tạo hóa đơn ${created.id} thành công!`);
+      notify.success(`Đã tạo hóa đơn ${created.id} thành công!`);
       setCreateOpen(false);
       form.resetFields();
       setInvoiceTx(created);
@@ -112,7 +112,7 @@ export default function PaymentTransactionsPage() {
 
   const handleConfirmPaid = (tx, methodOverride) => {
     confirmTransactionPaid(tx.id, methodOverride || tx.method, `${user?.fullName} (${role})`);
-    message.success(`Hóa đơn ${tx.id} đã được xác nhận thanh toán!`);
+    notify.success(`Hóa đơn ${tx.id} đã được xác nhận thanh toán!`);
     setPayTx(null);
   };
 
@@ -131,6 +131,7 @@ export default function PaymentTransactionsPage() {
         t.cashier,
       ])
     );
+    notify.success(`Đã xuất ${visibleTransactions.length} giao dịch ra file CSV!`);
   };
 
   const columns = [

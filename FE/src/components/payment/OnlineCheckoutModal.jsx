@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Alert, Button, Divider, Input, Modal, Radio, Steps, Tag, message } from 'antd';
+import { Alert, Button, Divider, Input, Modal, Radio, Steps, Tag } from 'antd';
+import { notify } from '@/utils/notify';
 import dayjs from 'dayjs';
 import { CheckCircle2, CreditCard, QrCode, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
@@ -89,11 +90,11 @@ export default function OnlineCheckoutModal({
 
   const handlePayNow = () => {
     if (!selectedPkg) {
-      message.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
+      notify.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
       return;
     }
     if (method === 'Thẻ tín dụng' && (!cardNumber.trim() || !cardHolder.trim())) {
-      message.warning('Vui lòng nhập số thẻ và tên chủ thẻ.');
+      notify.warning('Vui lòng nhập số thẻ và tên chủ thẻ.');
       return;
     }
 
@@ -113,7 +114,7 @@ export default function OnlineCheckoutModal({
       );
 
       setProcessing(false);
-      message.success(`Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`);
+      notify.success(`Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`);
       onClose?.();
       onSuccess?.(createdTx);
     }, 650);

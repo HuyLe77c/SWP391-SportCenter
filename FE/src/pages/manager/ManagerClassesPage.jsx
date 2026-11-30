@@ -14,13 +14,24 @@ import {
   Table,
   Tabs,
   Tag,
-  message,
 } from 'antd';
-import { Building2, CalendarDays, Dumbbell, Pencil, Plus, Search, Trash2, UserCheck } from 'lucide-react';
+import {
+  Building2,
+  CalendarDays,
+  Clock,
+  Dumbbell,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+  UserCheck,
+} from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
+import { notify } from '@/utils/notify';
 
 const WEEK_DAYS = [
   { label: 'Thứ 2', value: '2' },
@@ -29,7 +40,7 @@ const WEEK_DAYS = [
   { label: 'Thứ 5', value: '5' },
   { label: 'Thứ 6', value: '6' },
   { label: 'Thứ 7', value: '7' },
-  { label: 'CN', value: 'CN' },
+  { label: 'Chủ Nhật', value: 'CN' },
 ];
 
 const parseDayArray = (dayOfWeekStr) =>
@@ -64,6 +75,10 @@ export default function ManagerClassesPage() {
   const [keyword, setKeyword] = useState('');
   const [sportFilter, setSportFilter] = useState('ALL');
 
+  // Filters for Weekly Timetable tab
+  const [timetableRoom, setTimetableRoom] = useState('ALL');
+  const [timetableCoach, setTimetableCoach] = useState('ALL');
+
   // Class Modal
   const [classModalOpen, setClassModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
@@ -94,6 +109,27 @@ export default function ManagerClassesPage() {
     });
   }, [classes, sportFilter, keyword]);
 
+  const timetableByDay = useMemo(() => {
+    const map = {};
+    WEEK_DAYS.forEach((d) => {
+      map[d.value] = [];
+    });
+    const list = classes
+      .filter((c) => {
+        if (timetableRoom !== 'ALL' && c.roomId !== timetableRoom) return false;
+        if (timetableCoach !== 'ALL' && c.coachId !== timetableCoach) return false;
+        return true;
+      })
+      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+
+    list.forEach((cls) => {
+      parseDayArray(cls.dayOfWeek).forEach((dKey) => {
+        if (map[dKey]) map[dKey].push(cls);
+      });
+    });
+    return map;
+  }, [classes, timetableRoom, timetableCoach]);
+
   // Class handlers
   const openCreateClass = () => {
     setEditingClass(null);
@@ -121,7 +157,7 @@ export default function ManagerClassesPage() {
     try {
       const values = await classForm.validateFields();
       if (values.startTime >= values.endTime) {
-        message.error('Giờ kết thúc phải lớn hơn giờ bắt đầu!');
+        notify.error('Giờ kết thúc phải lớn hơn giờ bắt đầu!');
         return;
       }
       const payload = {
@@ -133,10 +169,10 @@ export default function ManagerClassesPage() {
 
       const res = saveClass(payload, actorName);
       if (!res.ok) {
-        message.error(res.message);
+        notify.error(res.message);
         return;
       }
-      message.success(editingClass ? 'Đã cập nhật lớp học & phân công HLV!' : 'Đã tạo lớp học mới!');
+      notify.success(editingClass ? 'Đã cập nhật lớp học & phân công HLV!' : 'Đã tạo lớp học mới!');
       setClassModalOpen(false);
     } catch {
       // form validation
@@ -155,7 +191,7 @@ export default function ManagerClassesPage() {
     try {
       const values = await sportForm.validateFields();
       saveSport(editingSport ? { ...editingSport, ...values } : values, actorName);
-      message.success(editingSport ? 'Đã cập nhật bộ môn!' : 'Đã thêm bộ môn mới!');
+      notify.success(editingSport ? 'Đã cập nhật bộ môn!' : 'Đã thêm bộ môn mới!');
       setSportModalOpen(false);
     } catch {
       // validation
@@ -174,7 +210,7 @@ export default function ManagerClassesPage() {
     try {
       const values = await roomForm.validateFields();
       saveRoom(editingRoom ? { ...editingRoom, ...values } : values, actorName);
-      message.success(editingRoom ? 'Đã cập nhật phòng tập!' : 'Đã thêm phòng tập mới!');
+      notify.success(editingRoom ? 'Đã cập nhật phòng tập!' : 'Đã thêm phòng tập mới!');
       setRoomModalOpen(false);
     } catch {
       // validation
@@ -196,27 +232,25 @@ export default function ManagerClassesPage() {
       ),
     },
     {
-      title: 'HLV phụ trách',
-      dataIndex: 'coachName',
-      key: 'coachName',
-      render: (name) => (
-        <span className="flex items-center gap-1.5 font-medium text-slate-700">
-          <UserCheck className="h-4 w-4 text-emerald-500" />
-          {name}
-        </span>
+      title: 'HLV & Phòng tập',
+      key: 'coachRoom',
+      render: (_, r) => (
+        <div>
+          <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+            <UserCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+            {r.coachName}
+          </p>
+          <p className="mt-0.5 text-xs text-slate-500">{r.roomName}</p>
+        </div>
       ),
-    },
-    {
-      title: 'Phòng tập',
-      dataIndex: 'roomName',
-      key: 'roomName',
     },
     {
       title: 'Lịch học',
       key: 'schedule',
+      width: 145,
       render: (_, r) => (
         <div>
-          <p className="font-medium text-slate-800">{r.dayOfWeek}</p>
+          <p className="text-sm font-medium text-slate-800">{r.dayOfWeek}</p>
           <p className="text-xs text-slate-500">
             {r.startTime} – {r.endTime}
           </p>
@@ -226,14 +260,14 @@ export default function ManagerClassesPage() {
     {
       title: 'Sĩ số',
       key: 'enrolled',
-      width: 150,
+      width: 120,
       render: (_, r) => {
         const pct = Math.round((r.enrolled / (r.capacity || 1)) * 100);
         return (
           <div>
             <div className="flex justify-between text-xs">
               <span>
-                {r.enrolled}/{r.capacity} HV
+                {r.enrolled}/{r.capacity}
               </span>
               <span className="font-semibold">{pct}%</span>
             </div>
@@ -251,6 +285,7 @@ export default function ManagerClassesPage() {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
+      width: 100,
       render: (s) => (
         <Tag color={s === 'Open' ? 'green' : s === 'Full' ? 'red' : 'default'}>
           {s === 'Open' ? 'Đang mở' : s === 'Full' ? 'Đã đầy' : 'Tạm đóng'}
@@ -261,17 +296,18 @@ export default function ManagerClassesPage() {
       title: 'Thao tác',
       key: 'actions',
       align: 'right',
+      width: 155,
       render: (_, r) => (
         <Space size="small">
           <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEditClass(r)}>
-            Sửa / Đổi HLV
+            Sửa / HLV
           </Button>
           <Popconfirm
             title="Xóa lớp học này?"
             description="Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy."
             onConfirm={() => {
               deleteClass(r.id, actorName);
-              message.success(`Đã xóa lớp "${r.name}"`);
+              notify.success(`Đã xóa lớp "${r.name}"`);
             }}
             okText="Xóa"
             cancelText="Hủy"
@@ -313,7 +349,7 @@ export default function ManagerClassesPage() {
             title="Xóa bộ môn này?"
             onConfirm={() => {
               deleteSport(r.id, actorName);
-              message.success(`Đã xóa bộ môn "${r.name}"`);
+              notify.success(`Đã xóa bộ môn "${r.name}"`);
             }}
           >
             <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
@@ -387,8 +423,93 @@ export default function ManagerClassesPage() {
             columns={classColumns}
             dataSource={filteredClasses}
             pagination={{ pageSize: 8 }}
-            scroll={{ x: 960 }}
+            scroll={{ x: 'max-content' }}
           />
+        </>
+      ),
+    },
+    {
+      key: 'timetable',
+      label: (
+        <span className="flex items-center gap-2">
+          <LayoutGrid className="h-4 w-4" /> Lịch hoạt động tuần
+        </span>
+      ),
+      children: (
+        <>
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              <Select
+                value={timetableRoom}
+                onChange={setTimetableRoom}
+                style={{ width: 220 }}
+                options={[
+                  { value: 'ALL', label: 'Tất cả phòng tập' },
+                  ...rooms.map((r) => ({ value: r.id, label: r.name })),
+                ]}
+              />
+              <Select
+                value={timetableCoach}
+                onChange={setTimetableCoach}
+                style={{ width: 220 }}
+                options={[
+                  { value: 'ALL', label: 'Tất cả huấn luyện viên' },
+                  ...coaches.map((c) => ({ value: c.id, label: c.fullName })),
+                ]}
+              />
+            </div>
+            <Button type="primary" icon={<Plus className="h-4 w-4" />} onClick={openCreateClass}>
+              Thêm lịch lớp mới
+            </Button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
+            {WEEK_DAYS.map((day) => {
+              const items = timetableByDay[day.value] || [];
+              return (
+                <div
+                  key={day.value}
+                  className="flex min-h-[240px] flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5"
+                >
+                  <div className="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
+                      {day.label}
+                    </span>
+                    <Tag className="m-0 text-[11px]" color={items.length > 0 ? 'green' : 'default'}>
+                      {items.length} lớp
+                    </Tag>
+                  </div>
+                  <div className="flex-1 space-y-2">
+                    {items.length === 0 ? (
+                      <p className="py-8 text-center text-xs text-slate-400">Trống lịch</p>
+                    ) : (
+                      items.map((cls) => {
+                        const sport = sports.find((s) => s.id === cls.sportId);
+                        return (
+                          <button
+                            key={`${day.value}-${cls.id}`}
+                            type="button"
+                            onClick={() => openEditClass(cls)}
+                            className="w-full rounded-xl border-l-4 bg-white p-2.5 text-left shadow-sm transition hover:shadow-md"
+                            style={{ borderLeftColor: sport?.color || '#10b981' }}
+                          >
+                            <p className="text-xs font-bold text-slate-900 leading-snug">{cls.name}</p>
+                            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
+                              <Clock className="h-3 w-3 shrink-0" /> {cls.startTime}–{cls.endTime}
+                            </p>
+                            <p className="mt-0.5 truncate text-[11px] text-slate-500">{cls.roomName}</p>
+                            <p className="mt-0.5 truncate text-[11px] font-medium text-indigo-600">
+                              HLV: {cls.coachName}
+                            </p>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </>
       ),
     },
@@ -434,7 +555,7 @@ export default function ManagerClassesPage() {
     <div>
       <PageHeader
         title="Quản lý Lớp học, Bộ môn, Phòng tập & Lịch"
-        subtitle="Thiết lập lớp học, phân công huấn luyện viên và tự động kiểm tra trùng lịch phòng / HLV"
+        subtitle="Thiết lập lớp học, xem lịch hoạt động toàn trung tâm, phân công HLV và tự động chống trùng lịch"
       />
 
       <Card className="rounded-2xl border-slate-200/80 shadow-sm">
