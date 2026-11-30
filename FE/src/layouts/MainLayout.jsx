@@ -27,9 +27,9 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { useData } from '@/contexts/DataContext';
 import { ROLES, ROLE_MENUS, ROLE_META } from '@/constants/roles';
 import { ENV } from '@/config/env';
-import { MOCK_NOTIFICATIONS } from '@/mocks/mockData';
 
 const ICON_MAP = {
   BarChart3,
@@ -54,13 +54,14 @@ const ICON_MAP = {
 
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
+  const { notifications, resetMockStore } = useData();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const menuItems = ROLE_MENUS[role] || [];
   const roleMeta = ROLE_META[role] || {};
-  const unreadCount = MOCK_NOTIFICATIONS.filter((n) => !n.read).length;
+  const unreadCount = notifications.filter((n) => !n.read).length;
 
   const handleRoleSwitch = (nextRole) => {
     switchDemoRole(nextRole);
@@ -96,8 +97,8 @@ export default function MainLayout() {
           Xem tất cả
         </Button>
       </div>
-      <div className="space-y-2">
-        {MOCK_NOTIFICATIONS.map((item) => (
+      <div className="space-y-2 max-h-72 overflow-y-auto">
+        {notifications.map((item) => (
           <div
             key={item.id}
             className={`rounded-xl p-2.5 text-xs ${item.read ? 'bg-slate-50' : 'bg-emerald-50/70'}`}
@@ -156,19 +157,19 @@ export default function MainLayout() {
                 navigate(item.key);
                 setMobileOpen(false);
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
+              className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
                 isActive
                   ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20'
                   : 'text-slate-300 hover:bg-slate-800 hover:text-white'
               }`}
             >
-              <span className="flex items-center gap-3">
+              <span className="flex min-w-0 items-center gap-2.5">
                 <IconComponent className="h-4 w-4 shrink-0" />
                 <span className="truncate">{item.label}</span>
               </span>
               {ENV.USE_MOCK && (
                 <span
-                  className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+                  className={`shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold ${
                     isActive
                       ? 'bg-white/20 text-white'
                       : item.owner === 'FE1'
@@ -185,13 +186,24 @@ export default function MainLayout() {
       </nav>
 
       {/* Footer info */}
-      <div className="border-t border-slate-800 p-4 text-xs text-slate-400">
+      <div className="border-t border-slate-800 p-4 text-xs text-slate-400 space-y-2">
         <div className="flex items-center justify-between">
           <span>Chế độ dữ liệu:</span>
           <Tag color={ENV.USE_MOCK ? 'gold' : 'green'} className="m-0 text-[11px]">
             {ENV.USE_MOCK ? 'Mock Dev' : 'API Thật'}
           </Tag>
         </div>
+        {ENV.USE_MOCK && (
+          <Button
+            size="small"
+            block
+            ghost
+            className="border-slate-700 text-slate-300 hover:border-emerald-400 hover:text-emerald-400"
+            onClick={resetMockStore}
+          >
+            Khôi phục dữ liệu mẫu
+          </Button>
+        )}
       </div>
     </div>
   );

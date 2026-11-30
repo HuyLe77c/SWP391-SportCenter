@@ -2,6 +2,7 @@ import { BrowserRouter } from 'react-router-dom';
 import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
 import { AuthProvider } from '@/contexts/AuthContext';
+import { DataProvider } from '@/contexts/DataContext';
 import AppRoutes from '@/routes/AppRoutes';
 
 const themeConfig = {
@@ -17,9 +18,11 @@ export default function App() {
   return (
     <ConfigProvider locale={viVN} theme={themeConfig}>
       <AuthProvider>
-        <BrowserRouter>
-          <AppRoutes />
-        </BrowserRouter>
+        <DataProvider>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </DataProvider>
       </AuthProvider>
     </ConfigProvider>
   );

@@ -1,0 +1,296 @@
+import { useMemo, useState } from 'react';
+import {
+  Alert,
+  Avatar,
+  Button,
+  Card,
+  Empty,
+  Input,
+  Modal,
+  Popconfirm,
+  Progress,
+  Select,
+  Tag,
+  message,
+} from 'antd';
+import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users } from 'lucide-react';
+import dayjs from 'dayjs';
+import PageHeader from '@/components/common/PageHeader';
+import { useData } from '@/contexts/DataContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { formatDate } from '@/utils/format';
+
+export default function MemberClassesPage() {
+  const { classes, sports, users, bookings, bookClass, cancelBooking } = useData();
+  const { user } = useAuth();
+
+  const [keyword, setKeyword] = useState('');
+  const [sportFilter, setSportFilter] = useState('ALL');
+  const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
+  const [coachModal, setCoachModal] = useState(null);
+
+  // Lấy thông tin mới nhất của member từ store
+  const currentMember = useMemo(
+    () => users.find((u) => u.id === user?.id) || user,
+    [users, user]
+  );
+
+  const isExpired =
+    currentMember?.membershipExpiry && dayjs(currentMember.membershipExpiry).isBefore(dayjs(), 'day');
+
+  const myBookedClassIds = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.memberId === currentMember?.id && b.status === 'Confirmed')
+        .map((b) => b.classId),
+    [bookings, currentMember]
+  );
+
+  const filteredClasses = useMemo(() => {
+    return classes.filter((c) => {
+      if (sportFilter !== 'ALL' && c.sportId !== sportFilter) return false;
+      if (availabilityFilter === 'AVAILABLE' && (c.enrolled >= c.capacity || c.status !== 'Open'))
+        return false;
+      if (availabilityFilter === 'BOOKED' && !myBookedClassIds.includes(c.id)) return false;
+      if (keyword.trim()) {
+        const q = keyword.trim().toLowerCase();
+        const hit =
+          c.name?.toLowerCase().includes(q) ||
+          c.coachName?.toLowerCase().includes(q) ||
+          c.sportName?.toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }, [classes, sportFilter, availabilityFilter, myBookedClassIds, keyword]);
+
+  const handleBook = (classId) => {
+    const res = bookClass(currentMember.id, classId);
+    if (res.ok) message.success(res.message);
+    else message.error(res.message);
+  };
+
+  const handleCancel = (classId) => {
+    const res = cancelBooking(currentMember.id, classId);
+    if (res.ok) message.info(res.message);
+  };
+
+  const openCoachInfo = (coachId) => {
+    const coach = users.find((u) => u.id === coachId);
+    if (coach) setCoachModal(coach);
+  };
+
+  return (
+    <div>
+      <PageHeader
+        title="Danh sách Lớp học & Đăng ký lớp"
+        subtitle="Tìm kiếm lớp tập phù hợp, xem số chỗ trống và đăng ký hoặc hủy lịch trực tuyến"
+      />
+
+      {/* Membership Banner */}
+      <Alert
+        type={isExpired ? 'error' : 'success'}
+        showIcon
+        className="mb-5 rounded-2xl"
+        message={
+          isExpired
+            ? 'Gói thành viên của bạn đã hết hạn!'
+            : `Gói hiện tại: ${currentMember?.membershipPackage || 'Gói Pro 3 Tháng'} — Còn hiệu lực đến ${formatDate(currentMember?.membershipExpiry)}`
+        }
+        description={
+          isExpired
+            ? 'Vui lòng gia hạn gói tập tại mục Gói thành viên hoặc quầy lễ tân để tiếp tục đặt lớp.'
+            : `Bạn đã đăng ký ${myBookedClassIds.length} lớp học trong tuần này. Hệ thống sẽ tự động kiểm tra trùng giờ khi bạn đăng ký lớp mới.`
+        }
+      />
+
+      {/* Filter Bar */}
+      <Card className="mb-6 rounded-2xl border-slate-200/80 shadow-sm">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <Input
+            allowClear
+            prefix={<Search className="h-4 w-4 text-slate-400" />}
+            placeholder="Tìm theo tên lớp, bộ môn hoặc huấn luyện viên..."
+            value={keyword}
+            onChange={(e) => setKeyword(e.target.value)}
+            className="flex-1"
+          />
+          <Select
+            value={sportFilter}
+            onChange={setSportFilter}
+            style={{ width: 200 }}
+            options={[
+              { value: 'ALL', label: 'Tất cả bộ môn' },
+              ...sports.map((s) => ({ value: s.id, label: s.name })),
+            ]}
+          />
+          <Select
+            value={availabilityFilter}
+            onChange={setAvailabilityFilter}
+            style={{ width: 190 }}
+            options={[
+              { value: 'ALL', label: 'Tất cả lớp học' },
+              { value: 'AVAILABLE', label: 'Chỉ lớp còn chỗ' },
+              { value: 'BOOKED', label: 'Lớp tôi đã đăng ký' },
+            ]}
+          />
+        </div>
+      </Card>
+
+      {/* Class Grid */}
+      {filteredClasses.length === 0 ? (
+        <Card className="rounded-2xl py-12">
+          <Empty description="Không tìm thấy lớp học nào phù hợp bộ lọc" />
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {filteredClasses.map((cls) => {
+            const isBooked = myBookedClassIds.includes(cls.id);
+            const isFull = cls.enrolled >= cls.capacity || cls.status === 'Full';
+            const pct = Math.round((cls.enrolled / (cls.capacity || 1)) * 100);
+            const sport = sports.find((s) => s.id === cls.sportId);
+
+            return (
+              <Card
+                key={cls.id}
+                className="flex flex-col justify-between rounded-2xl border-slate-200/90 shadow-sm transition hover:shadow-md"
+              >
+                <div>
+                  <div className="mb-3 flex items-center justify-between gap-2">
+                    <Tag
+                      className="m-0 rounded-full border-0 px-3 py-0.5 font-semibold text-white"
+                      style={{ backgroundColor: sport?.color || '#10b981' }}
+                    >
+                      {cls.sportName}
+                    </Tag>
+                    {isBooked ? (
+                      <Tag color="green" className="m-0 flex items-center gap-1 font-semibold">
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Đã đăng ký
+                      </Tag>
+                    ) : isFull ? (
+                      <Tag color="red" className="m-0 font-semibold">
+                        Hết chỗ
+                      </Tag>
+                    ) : (
+                      <Tag color="blue" className="m-0">
+                        Còn {cls.capacity - cls.enrolled} chỗ
+                      </Tag>
+                    )}
+                  </div>
+
+                  <h3 className="text-lg font-bold text-slate-900">{cls.name}</h3>
+
+                  <div className="mt-4 space-y-2 text-sm text-slate-600">
+                    <div className="flex items-center gap-2">
+                      <CalendarDays className="h-4 w-4 shrink-0 text-emerald-500" />
+                      <span className="font-medium text-slate-800">{cls.dayOfWeek}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 shrink-0 text-sky-500" />
+                      <span>
+                        {cls.startTime} – {cls.endTime}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <MapPin className="h-4 w-4 shrink-0 text-amber-500" />
+                      <span>{cls.roomName}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1">
+                      <span className="flex items-center gap-2">
+                        <UserCheck className="h-4 w-4 shrink-0 text-indigo-500" />
+                        <span>HLV: <strong>{cls.coachName}</strong></span>
+                      </span>
+                      <Button type="link" size="small" className="px-0" onClick={() => openCoachInfo(cls.coachId)}>
+                        Xem HLV
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 rounded-xl bg-slate-50 p-3">
+                    <div className="mb-1 flex items-center justify-between text-xs text-slate-600">
+                      <span className="flex items-center gap-1">
+                        <Users className="h-3.5 w-3.5" /> Sĩ số hiện tại
+                      </span>
+                      <span className="font-bold text-slate-800">
+                        {cls.enrolled} / {cls.capacity} học viên
+                      </span>
+                    </div>
+                    <Progress
+                      percent={pct}
+                      size="small"
+                      showInfo={false}
+                      strokeColor={isFull ? '#ef4444' : '#10b981'}
+                    />
+                  </div>
+                </div>
+
+                <div className="mt-5">
+                  {isBooked ? (
+                    <Popconfirm
+                      title="Hủy đăng ký lớp học này?"
+                      description="Chỗ của bạn sẽ được mở lại cho hội viên khác."
+                      onConfirm={() => handleCancel(cls.id)}
+                      okText="Xác nhận hủy"
+                      cancelText="Giữ lại"
+                    >
+                      <Button danger block size="large" className="font-semibold">
+                        Hủy đăng ký lớp
+                      </Button>
+                    </Popconfirm>
+                  ) : (
+                    <Button
+                      type="primary"
+                      block
+                      size="large"
+                      disabled={isFull || isExpired}
+                      onClick={() => handleBook(cls.id)}
+                      className="font-semibold"
+                    >
+                      {isFull ? 'Lớp đã đầy' : 'Đăng ký lớp ngay'}
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Modal Thông tin Huấn luyện viên */}
+      <Modal
+        open={Boolean(coachModal)}
+        onCancel={() => setCoachModal(null)}
+        footer={[
+          <Button key="close" type="primary" onClick={() => setCoachModal(null)}>
+            Đóng
+          </Button>,
+        ]}
+        title="Thông tin Huấn luyện viên"
+      >
+        {coachModal && (
+          <div className="space-y-4 pt-2">
+            <div className="flex items-center gap-4">
+              <Avatar size={60} style={{ backgroundColor: '#10b981' }}>
+                {coachModal.avatar}
+              </Avatar>
+              <div>
+                <h3 className="text-lg font-bold text-slate-900">{coachModal.fullName}</h3>
+                <Tag color="green" className="mt-1">
+                  {coachModal.specialty || 'Huấn luyện viên chuyên nghiệp'}
+                </Tag>
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-50 p-4 text-sm text-slate-700 space-y-1.5">
+              <p><strong>Email liên hệ:</strong> {coachModal.email}</p>
+              <p><strong>Số điện thoại:</strong> {coachModal.phone}</p>
+              <p>
+                <strong>Số lớp đang phụ trách:</strong>{' '}
+                {classes.filter((c) => c.coachId === coachModal.id).length} lớp tại trung tâm
+              </p>
+            </div>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
+}

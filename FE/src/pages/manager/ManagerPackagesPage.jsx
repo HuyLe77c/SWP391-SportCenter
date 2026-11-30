@@ -1,0 +1,280 @@
+import { useState } from 'react';
+import {
+  Button,
+  Card,
+  Form,
+  Input,
+  InputNumber,
+  Modal,
+  Segmented,
+  Select,
+  Space,
+  Switch,
+  Table,
+  Tag,
+  message,
+} from 'antd';
+import { Calendar, CheckCircle2, CreditCard, LayoutGrid, List, Pencil, Plus, Users } from 'lucide-react';
+import PageHeader from '@/components/common/PageHeader';
+import { useData } from '@/contexts/DataContext';
+import { useAuth } from '@/contexts/AuthContext';
+import { formatVND } from '@/utils/format';
+
+export default function ManagerPackagesPage() {
+  const { packages, savePackage, togglePackageStatus } = useData();
+  const { user } = useAuth();
+
+  const [viewMode, setViewMode] = useState('cards');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingPkg, setEditingPkg] = useState(null);
+  const [form] = Form.useForm();
+
+  const openCreate = () => {
+    setEditingPkg(null);
+    form.resetFields();
+    form.setFieldsValue({ durationDays: 30, maxClassesPerWeek: 5, status: 'Active' });
+    setModalOpen(true);
+  };
+
+  const openEdit = (pkg) => {
+    setEditingPkg(pkg);
+    form.setFieldsValue(pkg);
+    setModalOpen(true);
+  };
+
+  const handleSave = async () => {
+    try {
+      const values = await form.validateFields();
+      savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
+      message.success(editingPkg ? 'Đã cập nhật gói thành viên!' : 'Đã tạo gói thành viên mới!');
+      setModalOpen(false);
+    } catch {
+      // validation error
+    }
+  };
+
+  const handleToggle = (pkg) => {
+    togglePackageStatus(pkg.id, `${user?.fullName} (${user?.role})`);
+    message.success(
+      pkg.status === 'Active' ? `Đã tạm ngưng bán "${pkg.name}"` : `Đã mở bán lại "${pkg.name}"`
+    );
+  };
+
+  const columns = [
+    {
+      title: 'Tên gói tập',
+      dataIndex: 'name',
+      key: 'name',
+      render: (name, r) => (
+        <div>
+          <p className="font-semibold text-slate-900">{name}</p>
+          <p className="max-w-md truncate text-xs text-slate-500">{r.description}</p>
+        </div>
+      ),
+    },
+    {
+      title: 'Học phí',
+      dataIndex: 'price',
+      key: 'price',
+      render: (v) => <span className="font-bold text-emerald-600">{formatVND(v)}</span>,
+    },
+    {
+      title: 'Thời hạn',
+      dataIndex: 'durationDays',
+      key: 'durationDays',
+      render: (d) => <Tag color="blue">{d} ngày</Tag>,
+    },
+    {
+      title: 'Giới hạn lớp/tuần',
+      dataIndex: 'maxClassesPerWeek',
+      key: 'maxClassesPerWeek',
+      render: (n) => (n >= 99 ? 'Không giới hạn' : `${n} lớp / tuần`),
+    },
+    {
+      title: 'Hội viên đang dùng',
+      dataIndex: 'activeMembers',
+      key: 'activeMembers',
+      render: (n) => <span className="font-semibold">{n}</span>,
+    },
+    {
+      title: 'Mở bán',
+      dataIndex: 'status',
+      key: 'status',
+      render: (status, r) => (
+        <Switch checked={status === 'Active'} onChange={() => handleToggle(r)} />
+      ),
+    },
+    {
+      title: 'Thao tác',
+      key: 'actions',
+      align: 'right',
+      render: (_, r) => (
+        <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(r)}>
+          Chỉnh sửa
+        </Button>
+      ),
+    },
+  ];
+
+  return (
+    <div>
+      <PageHeader
+        title="Quản lý Gói thành viên & Học phí"
+        subtitle="Thiết lập các gói tập, mức học phí, thời hạn sử dụng và quyền lợi học viên"
+        extra={
+          <Space>
+            <Segmented
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'cards', icon: <LayoutGrid className="h-4 w-4" />, label: 'Thẻ' },
+                { value: 'table', icon: <List className="h-4 w-4" />, label: 'Bảng' },
+              ]}
+            />
+            <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={openCreate}>
+              Thêm gói mới
+            </Button>
+          </Space>
+        }
+      />
+
+      {viewMode === 'cards' ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {packages.map((pkg) => {
+            const isActive = pkg.status === 'Active';
+            return (
+              <Card
+                key={pkg.id}
+                className={`flex flex-col justify-between rounded-2xl border shadow-sm transition hover:shadow-md ${
+                  isActive ? 'border-slate-200/90 bg-white' : 'border-dashed border-slate-300 bg-slate-50/70 opacity-85'
+                }`}
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <CreditCard className="h-5 w-5" />
+                      </div>
+                      <div>
+                        <h3 className="text-base font-bold text-slate-900">{pkg.name}</h3>
+                        <Tag color={isActive ? 'green' : 'default'} className="mt-0.5 text-[11px]">
+                          {isActive ? 'Đang mở bán' : 'Tạm ngưng'}
+                        </Tag>
+                      </div>
+                    </div>
+                    <Switch checked={isActive} onChange={() => handleToggle(pkg)} />
+                  </div>
+
+                  <div className="my-5 rounded-xl bg-slate-50 p-4">
+                    <p className="text-3xl font-extrabold tracking-tight text-emerald-600">
+                      {formatVND(pkg.price)}
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
+                      <span className="flex items-center gap-1">
+                        <Calendar className="h-3.5 w-3.5 text-sky-500" />
+                        Thời hạn: <strong>{pkg.durationDays} ngày</strong>
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                        {pkg.maxClassesPerWeek >= 99
+                          ? 'Không giới hạn lớp'
+                          : `Tối đa ${pkg.maxClassesPerWeek} lớp/tuần`}
+                      </span>
+                    </div>
+                  </div>
+
+                  <p className="min-h-[44px] text-sm text-slate-600">{pkg.description}</p>
+                </div>
+
+                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                  <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                    <Users className="h-4 w-4 text-slate-400" />
+                    {pkg.activeMembers} hội viên đang sử dụng
+                  </span>
+                  <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(pkg)}>
+                    Sửa gói
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+          <Table rowKey="id" columns={columns} dataSource={packages} pagination={false} scroll={{ x: 820 }} />
+        </Card>
+      )}
+
+      <Modal
+        open={modalOpen}
+        title={editingPkg ? `Chỉnh sửa gói: ${editingPkg.name}` : 'Tạo gói thành viên mới'}
+        onCancel={() => setModalOpen(false)}
+        onOk={handleSave}
+        okText="Lưu gói tập"
+        cancelText="Hủy"
+      >
+        <Form form={form} layout="vertical" className="mt-4">
+          <Form.Item
+            name="name"
+            label="Tên gói thành viên"
+            rules={[{ required: true, message: 'Vui lòng nhập tên gói' }]}
+          >
+            <Input placeholder="VD: Gói Pro 6 Tháng" />
+          </Form.Item>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Form.Item
+              name="price"
+              label="Học phí (VNĐ)"
+              rules={[{ required: true, message: 'Vui lòng nhập học phí' }]}
+            >
+              <InputNumber
+                className="w-full"
+                min={0}
+                step={50000}
+                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
+                parser={(v) => v.replace(/,/g, '')}
+                placeholder="1,490,000"
+              />
+            </Form.Item>
+
+            <Form.Item
+              name="durationDays"
+              label="Thời hạn (ngày)"
+              rules={[{ required: true, message: 'Nhập số ngày sử dụng' }]}
+            >
+              <InputNumber className="w-full" min={1} max={1095} />
+            </Form.Item>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Form.Item
+              name="maxClassesPerWeek"
+              label="Số lớp tối đa / tuần (99 = không giới hạn)"
+              rules={[{ required: true }]}
+            >
+              <InputNumber className="w-full" min={1} max={99} />
+            </Form.Item>
+
+            <Form.Item name="status" label="Trạng thái mở bán">
+              <Select
+                options={[
+                  { value: 'Active', label: 'Đang mở bán' },
+                  { value: 'Inactive', label: 'Tạm ngưng' },
+                ]}
+              />
+            </Form.Item>
+          </div>
+
+          <Form.Item
+            name="description"
+            label="Mô tả quyền lợi"
+            rules={[{ required: true, message: 'Nhập mô tả gói tập' }]}
+          >
+            <Input.TextArea rows={3} placeholder="Mô tả các bộ môn, tiện ích đi kèm..." />
+          </Form.Item>
+        </Form>
+      </Modal>
+    </div>
+  );
+}

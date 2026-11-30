@@ -2,7 +2,7 @@ import { Button, Tag } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import { Activity, ArrowRight, CalendarDays, Dumbbell, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { MOCK_PACKAGES } from '@/mocks/mockData';
+import { useData } from '@/contexts/DataContext';
 
 const formatVND = (v) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
@@ -10,6 +10,7 @@ const formatVND = (v) =>
 export default function LandingPage() {
   const navigate = useNavigate();
   const { isAuthenticated, homePath } = useAuth();
+  const { packages } = useData();
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -103,7 +104,7 @@ export default function LandingPage() {
             </span>
           </div>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {MOCK_PACKAGES.filter((p) => p.status === 'Active').map((pkg) => (
+            {packages.filter((p) => p.status === 'Active').map((pkg) => (
               <div
                 key={pkg.id}
                 className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6"

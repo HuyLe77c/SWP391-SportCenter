@@ -7,7 +7,17 @@ import { ROLES } from '@/constants/roles';
 import LandingPage from '@/pages/public/LandingPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/public/ErrorPages';
 import LoginPage from '@/pages/auth/LoginPage';
+
+// Main Flow 1, 2, 3 (FE1 - Đã hoàn thiện)
 import ManagerDashboardPage from '@/pages/manager/ManagerDashboardPage';
+import ManagerUsersPage from '@/pages/manager/ManagerUsersPage';
+import ManagerPackagesPage from '@/pages/manager/ManagerPackagesPage';
+import ManagerClassesPage from '@/pages/manager/ManagerClassesPage';
+import ManagerRolesPage from '@/pages/manager/ManagerRolesPage';
+import ManagerAuditLogsPage from '@/pages/manager/ManagerAuditLogsPage';
+import MemberClassesPage from '@/pages/member/MemberClassesPage';
+import MemberSchedulePage from '@/pages/member/MemberSchedulePage';
+import PaymentTransactionsPage from '@/pages/payment/PaymentTransactionsPage';
 
 export default function AppRoutes() {
   return (
@@ -43,28 +53,17 @@ export default function AppRoutes() {
           }
         />
 
-        {/* Payment & Invoice (FE1 - dùng chung Manager, Receptionist, Member) */}
+        {/* Payment & Invoice (FE1 - Flow 3 Required) */}
         <Route
           path="/payment/transactions"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER, ROLES.RECEPTIONIST, ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Thanh toán & In hóa đơn"
-                subtitle="Ghi nhận thanh toán, lịch sử giao dịch và in/xuất hóa đơn PDF"
-                owner="FE1"
-                flow="Flow 3 (Required)"
-                deadline="Ngày 8–9"
-                tasks={[
-                  'Ghi nhận khoản thanh toán tại quầy (Tiền mặt / Chuyển khoản / Thẻ)',
-                  'Xem danh sách & lọc lịch sử giao dịch theo ngày/trạng thái',
-                  'Xem chi tiết hóa đơn & In / Xuất PDF hóa đơn chuẩn',
-                ]}
-              />
+              <PaymentTransactionsPage />
             </ProtectedRoute>
           }
         />
 
-        {/* ==================== CENTER MANAGER ROUTES (FE1) ==================== */}
+        {/* ==================== CENTER MANAGER ROUTES (FE1 - Flow 1, 2, 3 Required) ==================== */}
         <Route
           path="/manager/dashboard"
           element={
@@ -77,18 +76,7 @@ export default function AppRoutes() {
           path="/manager/users"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER]}>
-              <ModulePlaceholder
-                title="Quản lý Thành viên, HLV & Nhân viên"
-                subtitle="Danh sách, tìm kiếm, thêm mới, chỉnh sửa và khóa/mở tài khoản"
-                owner="FE1"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 3–4"
-                tasks={[
-                  'Quản lý danh sách Thành viên, Huấn luyện viên và Nhân viên lễ tân',
-                  'Tìm kiếm, lọc theo vai trò và trạng thái tài khoản',
-                  'Thêm mới, cập nhật thông tin, khóa/mở khóa tài khoản',
-                ]}
-              />
+              <ManagerUsersPage />
             </ProtectedRoute>
           }
         />
@@ -96,17 +84,7 @@ export default function AppRoutes() {
           path="/manager/packages"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER]}>
-              <ModulePlaceholder
-                title="Quản lý Gói thành viên & Học phí"
-                subtitle="Thiết lập gói tập, giá học phí, thời hạn sử dụng và quyền lợi"
-                owner="FE1"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 3–4"
-                tasks={[
-                  'CRUD gói thành viên (tên gói, học phí, số ngày sử dụng, giới hạn lớp)',
-                  'Bật/tắt trạng thái mở bán gói tập',
-                ]}
-              />
+              <ManagerPackagesPage />
             </ProtectedRoute>
           }
         />
@@ -114,18 +92,7 @@ export default function AppRoutes() {
           path="/manager/classes"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER]}>
-              <ModulePlaceholder
-                title="Quản lý Lớp học, Bộ môn, Phòng tập & Lịch"
-                subtitle="Thiết lập lớp học, phòng tập, lịch hoạt động và phân công HLV"
-                owner="FE1"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 5–7"
-                tasks={[
-                  'Quản lý danh mục Bộ môn và Phòng tập (sức chứa, trạng thái)',
-                  'Tạo/sửa Lớp học & Lịch hoạt động theo tuần',
-                  'Phân công Huấn luyện viên phụ trách từng lớp (cảnh báo trùng lịch)',
-                ]}
-              />
+              <ManagerClassesPage />
             </ProtectedRoute>
           }
         />
@@ -133,17 +100,7 @@ export default function AppRoutes() {
           path="/manager/roles"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER]}>
-              <ModulePlaceholder
-                title="Phân quyền truy cập hệ thống"
-                subtitle="Ma trận phân quyền cho Manager, Coach, Receptionist, Member"
-                owner="FE1"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 3–4"
-                tasks={[
-                  'Hiển thị ma trận quyền truy cập theo từng vai trò và module',
-                  'Cập nhật quyền truy cập và lưu xuống hệ thống',
-                ]}
-              />
+              <ManagerRolesPage />
             </ProtectedRoute>
           }
         />
@@ -151,22 +108,12 @@ export default function AppRoutes() {
           path="/manager/audit-logs"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MANAGER]}>
-              <ModulePlaceholder
-                title="Lịch sử thao tác hệ thống (Audit Logs)"
-                subtitle="Theo dõi các hành động quan trọng trên hệ thống"
-                owner="FE1"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 3–4"
-                tasks={[
-                  'Xem danh sách lịch sử thao tác theo thời gian, người thực hiện, module',
-                  'Tìm kiếm và lọc theo khoảng ngày',
-                ]}
-              />
+              <ManagerAuditLogsPage />
             </ProtectedRoute>
           }
         />
 
-        {/* ==================== COACH ROUTES (FE1) ==================== */}
+        {/* ==================== COACH ROUTES (FE1 - Optional Tuần 2-3) ==================== */}
         <Route
           path="/coach/schedule"
           element={
@@ -277,23 +224,12 @@ export default function AppRoutes() {
           }
         />
 
-        {/* ==================== MEMBER ROUTES (FE1 + FE2) ==================== */}
+        {/* ==================== MEMBER ROUTES (FE1 Main Flow 2 + FE2) ==================== */}
         <Route
           path="/member/schedule"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Lịch tập cá nhân & Thông tin HLV"
-                subtitle="Theo dõi các lớp đã đăng ký và chi tiết huấn luyện viên"
-                owner="FE1"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 5–7"
-                tasks={[
-                  'Xem lịch tập cá nhân dạng lịch tuần (Weekly Calendar)',
-                  'Xem hồ sơ huấn luyện viên phụ trách lớp',
-                  'Hủy đăng ký lớp khi có việc bận (đúng quy định thời gian)',
-                ]}
-              />
+              <MemberSchedulePage />
             </ProtectedRoute>
           }
         />
@@ -301,17 +237,7 @@ export default function AppRoutes() {
           path="/member/classes"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Danh sách lớp học & Đăng ký lớp"
-                subtitle="Tìm kiếm bộ môn, xem lịch mở lớp và đặt chỗ trực tuyến"
-                owner="FE1"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 5–7"
-                tasks={[
-                  'Lọc lớp học theo bộ môn, huấn luyện viên, khung giờ',
-                  'Xem số chỗ còn trống và đăng ký / hủy đăng ký lớp học',
-                ]}
-              />
+              <MemberClassesPage />
             </ProtectedRoute>
           }
         />
