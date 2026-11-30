@@ -305,14 +305,14 @@ export default function MainLayout() {
             {/* Understated Role Switcher */}
             {ENV.USE_MOCK && (
               <Tooltip title="Chuyển nhanh vai trò trong môi trường dữ liệu mẫu">
-                <div className="hidden items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 dark:border-[#242938] dark:bg-[#141822] md:flex">
-                  <span className="text-[11.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">Vai trò:</span>
+                <div className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 dark:border-[#242938] dark:bg-[#141822] md:flex">
+                  <span className="shrink-0 text-[11.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">Vai trò:</span>
                   <Select
                     size="small"
                     variant="borderless"
                     value={role}
                     onChange={handleRoleSwitch}
-                    style={{ width: 168 }}
+                    style={{ width: 162 }}
                     className="font-semibold"
                     options={Object.values(ROLES).map((r) => ({
                       value: r,
