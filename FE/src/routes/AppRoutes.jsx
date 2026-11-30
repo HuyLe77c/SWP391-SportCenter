@@ -17,6 +17,7 @@ import ManagerRolesPage from '@/pages/manager/ManagerRolesPage';
 import ManagerAuditLogsPage from '@/pages/manager/ManagerAuditLogsPage';
 import MemberClassesPage from '@/pages/member/MemberClassesPage';
 import MemberSchedulePage from '@/pages/member/MemberSchedulePage';
+import MemberAiAssistantPage from '@/pages/member/MemberAiAssistantPage';
 import PaymentTransactionsPage from '@/pages/payment/PaymentTransactionsPage';
 
 // Flow 4 & 5: Coach Portal (FE1 - Đã hoàn thiện đủ 8 chức năng)
@@ -247,18 +248,7 @@ export default function AppRoutes() {
           path="/member/ai-assistant"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Trợ lý AI SportHub"
-                subtitle="Đặt câu hỏi về lịch tập, bài tập và các dịch vụ của trung tâm"
-                owner="FE1"
-                flow="Flow 6 (Optional)"
-                deadline="Ngày 17–18"
-                tasks={[
-                  'Giao diện chat trực quan có câu hỏi gợi ý sẵn (Quick prompts)',
-                  'Gửi câu hỏi tới AI về lịch tập, bài tập hoặc dịch vụ trung tâm',
-                  'Hiển thị câu trả lời định dạng Markdown rõ ràng',
-                ]}
-              />
+              <MemberAiAssistantPage />
             </ProtectedRoute>
           }
         />

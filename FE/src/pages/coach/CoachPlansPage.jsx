@@ -264,7 +264,7 @@ export default function CoachPlansPage() {
       {/* Modal Tạo / Sửa kế hoạch */}
       <Modal
         open={modalOpen}
-        destroyOnClose
+        destroyOnHidden
         title={editingPlan ? `Chỉnh sửa kế hoạch: ${editingPlan.title}` : 'Tạo kế hoạch tập luyện mới'}
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}

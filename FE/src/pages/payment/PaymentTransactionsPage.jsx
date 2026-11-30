@@ -331,7 +331,7 @@ export default function PaymentTransactionsPage() {
             columns={columns}
             dataSource={visibleTransactions}
             pagination={{ pageSize: 8 }}
-            scroll={{ x: 880 }}
+            scroll={{ x: 'max-content' }}
           />
         </Card>
       </div>

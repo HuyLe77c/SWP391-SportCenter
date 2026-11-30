@@ -266,7 +266,7 @@ export default function MainLayout() {
                     size="small"
                     value={role}
                     onChange={handleRoleSwitch}
-                    style={{ width: 155 }}
+                    style={{ width: 185 }}
                     options={Object.values(ROLES).map((r) => ({
                       value: r,
                       label: ROLE_META[r].label,
