@@ -543,6 +543,20 @@ export function DataProvider({ children }) {
         users: nextUsers,
         transactions: [newTx, ...prev.transactions],
         revenueSeries: nextSeries,
+        notifications:
+          newTx.status === 'Paid'
+            ? [
+                {
+                  id: Date.now() + 1,
+                  title: `Thanh toán thành công (${invoiceId})`,
+                  content: `${newTx.itemName} — ${newTx.amount.toLocaleString('vi-VN')}đ qua ${newTx.method}.`,
+                  time: 'Vừa xong',
+                  read: false,
+                  type: 'membership',
+                },
+                ...prev.notifications,
+              ]
+            : prev.notifications,
         auditLogs: appendAudit(
           prev,
           actorName,

@@ -32,6 +32,9 @@ FE2 chỉ cần tạo & code trong các thư mục sau:
 
 Sau khi tạo xong trang nào, import trang đó vào `src/routes/AppRoutes.jsx` thay cho `<ModulePlaceholder />` tương ứng.
 
+> **Tái sử dụng Thanh toán Online cho trang `/member/packages`:**
+> FE1 đã code sẵn component `src/components/payment/OnlineCheckoutModal.jsx`. Ở trang chọn gói của Member, khi bấm nút "Đăng ký / Gia hạn", FE2 chỉ cần mở `<OnlineCheckoutModal open={open} preselectedPackageId={pkg.id} onClose={...} />` là chạy trọn luồng VietQR / VNPay / MoMo / Thẻ và tự cộng hạn gói + xuất hóa đơn!
+
 ---
 
 ## 4. Quy ước API gửi 2 bạn Backend (.NET + SQL Server)

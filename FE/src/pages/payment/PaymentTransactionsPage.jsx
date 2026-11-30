@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
+import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
@@ -44,6 +45,7 @@ export default function PaymentTransactionsPage() {
   const [methodFilter, setMethodFilter] = useState('ALL');
 
   const [createOpen, setCreateOpen] = useState(false);
+  const [onlineCheckoutOpen, setOnlineCheckoutOpen] = useState(false);
   const [invoiceTx, setInvoiceTx] = useState(null);
   const [payTx, setPayTx] = useState(null);
   const [payMethod, setPayMethod] = useState('Chuyển khoản QR');
@@ -236,7 +238,7 @@ export default function PaymentTransactionsPage() {
               <Button icon={<Download className="h-4 w-4" />} onClick={handleExportCsv}>
                 Xuất CSV
               </Button>
-              {isStaff && (
+              {isStaff ? (
                 <Button
                   type="primary"
                   size="large"
@@ -248,6 +250,15 @@ export default function PaymentTransactionsPage() {
                   }}
                 >
                   Ghi nhận thanh toán mới
+                </Button>
+              ) : (
+                <Button
+                  type="primary"
+                  size="large"
+                  icon={<CreditCard className="h-4 w-4" />}
+                  onClick={() => setOnlineCheckoutOpen(true)}
+                >
+                  Đăng ký / Gia hạn gói online
                 </Button>
               )}
             </Space>
@@ -308,6 +319,8 @@ export default function PaymentTransactionsPage() {
                 { value: 'Chuyển khoản', label: 'Chuyển khoản' },
                 { value: 'Thẻ tín dụng', label: 'Thẻ tín dụng' },
                 { value: 'Chuyển khoản QR', label: 'Chuyển khoản QR' },
+                { value: 'VNPay', label: 'VNPay' },
+                { value: 'Ví MoMo', label: 'Ví MoMo' },
               ]}
             />
           </div>
@@ -449,6 +462,13 @@ export default function PaymentTransactionsPage() {
           </div>
         )}
       </Modal>
+
+      {/* Modal Member đăng ký & thanh toán gói tập online */}
+      <OnlineCheckoutModal
+        open={onlineCheckoutOpen}
+        onClose={() => setOnlineCheckoutOpen(false)}
+        onSuccess={(createdTx) => setInvoiceTx(createdTx)}
+      />
 
       {/* Modal Xem & In Hóa Đơn */}
       <Modal
