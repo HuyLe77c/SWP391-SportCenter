@@ -27,7 +27,7 @@ import { exportToCsv, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 const { RangePicker } = DatePicker;
-const PIE_COLORS = ['#10b981', '#0ea5e9', '#6366f1', '#f59e0b'];
+const PIE_COLORS = ['#111827', '#0F766E', '#475569', '#B45309'];
 
 export default function ManagerDashboardPage() {
   const { users, packages, classes, transactions, revenueSeries } = useData();
@@ -185,15 +185,17 @@ export default function ManagerDashboardPage() {
                 <AreaChart data={chartSeries}>
                   <defs>
                     <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.32} />
-                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#0F766E" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#0F766E" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f3f5" vertical={false} />
+                  <XAxis dataKey="month" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis
-                    stroke="#64748b"
+                    stroke="#6b7280"
                     fontSize={12}
+                    tickLine={false}
+                    axisLine={false}
                     tickFormatter={(v) => `${(v / 1000000).toFixed(0)}tr`}
                   />
                   <Tooltip formatter={(val) => formatVND(val)} />
@@ -201,8 +203,8 @@ export default function ManagerDashboardPage() {
                     type="monotone"
                     dataKey="revenue"
                     name="Doanh thu"
-                    stroke="#059669"
-                    strokeWidth={2.5}
+                    stroke="#0F766E"
+                    strokeWidth={2.25}
                     fillOpacity={1}
                     fill="url(#revGrad)"
                   />
@@ -220,26 +222,26 @@ export default function ManagerDashboardPage() {
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartSeries}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis dataKey="month" stroke="#64748b" fontSize={12} />
-                  <YAxis stroke="#64748b" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f3f5" vertical={false} />
+                  <XAxis dataKey="month" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
                   <Tooltip />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line
                     type="monotone"
                     dataKey="members"
                     name="Số lượng thành viên"
-                    stroke="#6366f1"
-                    strokeWidth={2.5}
-                    dot={{ r: 4 }}
+                    stroke="#111827"
+                    strokeWidth={2.25}
+                    dot={{ r: 3.5, fill: '#111827' }}
                   />
                   <Line
                     type="monotone"
                     dataKey="bookings"
                     name="Lượt đăng ký lớp"
-                    stroke="#0ea5e9"
-                    strokeWidth={2.5}
-                    dot={{ r: 4 }}
+                    stroke="#0F766E"
+                    strokeWidth={2.25}
+                    dot={{ r: 3.5, fill: '#0F766E' }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -258,13 +260,13 @@ export default function ManagerDashboardPage() {
             <div className="h-72 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={classOccupancyData} layout="vertical" margin={{ left: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                  <XAxis type="number" stroke="#64748b" fontSize={12} />
-                  <YAxis type="category" dataKey="name" width={135} stroke="#475569" fontSize={11} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#f1f3f5" horizontal={false} />
+                  <XAxis type="number" stroke="#6b7280" fontSize={12} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="name" width={135} stroke="#374151" fontSize={11.5} tickLine={false} axisLine={false} />
                   <Tooltip />
                   <Legend />
-                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill="#10b981" />
-                  <Bar dataKey="remaining" name="Còn trống" stackId="a" fill="#cbd5e1" radius={[0, 6, 6, 0]} />
+                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill="#111827" barSize={18} />
+                  <Bar dataKey="remaining" name="Còn trống" stackId="a" fill="#E5E7EB" radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

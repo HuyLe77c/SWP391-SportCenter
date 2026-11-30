@@ -1,5 +1,5 @@
-import { Card, Tag, List } from 'antd';
-import { CheckCircle2, Wrench } from 'lucide-react';
+import { Card, List, Tag } from 'antd';
+import { CheckCircle2, Layers } from 'lucide-react';
 import PageHeader from './PageHeader';
 
 export default function ModulePlaceholder({
@@ -17,26 +17,25 @@ export default function ModulePlaceholder({
         subtitle={subtitle}
         extra={
           <div className="flex items-center gap-2">
-            <Tag color={owner === 'FE1' ? 'green' : 'orange'} className="m-0 px-3 py-0.5 text-xs font-semibold">
-              Phụ trách: {owner === 'FE1' ? 'FE1 (Bạn)' : 'FE2 (Đồng đội)'}
+            <Tag className="m-0 border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#374151]">
+              Phân công: {owner === 'FE1' ? 'FE1' : 'FE2'}
             </Tag>
-            <Tag color="blue" className="m-0 px-3 py-0.5 text-xs font-semibold">
-              {flow}
+            <Tag className="m-0 border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-0.5 text-xs font-medium text-[#374151]">
+              {flow} · {deadline}
             </Tag>
-            <Tag className="m-0 px-3 py-0.5 text-xs">Hạn: {deadline}</Tag>
           </div>
         }
       />
 
-      <Card className="rounded-2xl border-slate-200 shadow-sm">
-        <div className="mb-4 flex items-center gap-3 text-slate-700">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 text-slate-600">
-            <Wrench className="h-5 w-5" />
+      <Card>
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[#374151]">
+            <Layers className="h-4 w-4" />
           </div>
           <div>
-            <h3 className="text-base font-semibold text-slate-900">Màn hình đã được định tuyến sẵn</h3>
-            <p className="text-xs text-slate-500">
-              Các chức năng cần hoàn thiện cho màn hình này theo đúng yêu cầu đề bài:
+            <h3 className="text-sm font-semibold text-[#111827]">Phân hệ đang chờ triển khai giao diện</h3>
+            <p className="text-xs text-[#6B7280]">
+              Danh sách hạng mục chức năng cần hoàn thiện cho màn hình này:
             </p>
           </div>
         </div>
@@ -44,9 +43,9 @@ export default function ModulePlaceholder({
         <List
           dataSource={tasks}
           renderItem={(item) => (
-            <List.Item className="border-slate-100 px-0 py-2.5">
-              <div className="flex items-center gap-2.5 text-sm text-slate-700">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+            <List.Item className="border-[#F1F3F5] px-0 py-2.5">
+              <div className="flex items-center gap-2.5 text-[13.5px] text-[#374151]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#0F766E]" />
                 <span>{item}</span>
               </div>
             </List.Item>

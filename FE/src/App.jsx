@@ -8,16 +8,40 @@ import { NotifyBridge } from '@/utils/notify';
 
 const themeConfig = {
   token: {
-    colorPrimary: '#10b981',
-    colorInfo: '#0ea5e9',
-    borderRadius: 10,
-    fontFamily: '"Plus Jakarta Sans", Inter, system-ui, sans-serif',
+    colorPrimary: '#111827',
+    colorInfo: '#0F766E',
+    colorSuccess: '#0F766E',
+    colorWarning: '#B45309',
+    colorError: '#BE123C',
+    colorTextBase: '#111827',
+    colorBgLayout: '#F6F7F9',
+    colorBorder: '#E5E7EB',
+    colorBorderSecondary: '#F1F3F5',
+    borderRadius: 8,
+    borderRadiusLG: 12,
+    controlHeight: 36,
+    fontFamily: '"Be Vietnam Pro", system-ui, -apple-system, sans-serif',
   },
   components: {
     Modal: {
       contentBg: '#ffffff',
       headerBg: '#ffffff',
       footerBg: '#ffffff',
+    },
+    Input: {
+      activeBorderColor: '#111827',
+      hoverBorderColor: '#6B7280',
+    },
+    Select: {
+      activeBorderColor: '#111827',
+      hoverBorderColor: '#6B7280',
+    },
+    Switch: {
+      colorPrimary: '#0F766E',
+      colorPrimaryHover: '#115E59',
+    },
+    Progress: {
+      defaultColor: '#0F766E',
     },
   },
 };

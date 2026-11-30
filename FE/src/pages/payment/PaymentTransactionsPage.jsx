@@ -501,17 +501,17 @@ export default function PaymentTransactionsPage() {
           <div className="p-2 sm:p-4">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] text-white">
                   <Activity className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-extrabold text-slate-900">SPORTHUB CENTER</h2>
-                  <p className="text-xs text-slate-500">Hệ thống Trung tâm Thể thao Hiện đại</p>
+                  <h2 className="text-lg font-extrabold tracking-[0.06em] text-[#111827]">SPORTHUB</h2>
+                  <p className="text-xs text-[#6B7280]">Hệ thống Trung tâm Thể thao Enterprise</p>
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm font-bold uppercase text-emerald-600">Hóa đơn thanh toán</p>
-                <p className="font-mono text-xs text-slate-500">#{invoiceTx.id}</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E]">Hóa đơn thanh toán</p>
+                <p className="font-mono text-xs text-[#6B7280]">#{invoiceTx.id}</p>
               </div>
             </div>
 

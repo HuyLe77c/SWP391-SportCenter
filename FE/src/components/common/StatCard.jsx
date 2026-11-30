@@ -1,26 +1,27 @@
 export default function StatCard({ title, value, subtitle, icon: Icon, accent = 'emerald' }) {
-  const accentMap = {
-    emerald: 'bg-emerald-50 text-emerald-600',
-    blue: 'bg-sky-50 text-sky-600',
-    indigo: 'bg-indigo-50 text-indigo-600',
-    amber: 'bg-amber-50 text-amber-600',
-    rose: 'bg-rose-50 text-rose-600',
+  const dotMap = {
+    emerald: 'bg-[#0F766E]',
+    blue: 'bg-[#0369A1]',
+    indigo: 'bg-[#111827]',
+    amber: 'bg-[#B45309]',
+    rose: 'bg-[#BE123C]',
   };
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:shadow-md">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-slate-500">{title}</p>
-          <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900">{value}</p>
-          {subtitle && <p className="mt-1 text-xs text-slate-500">{subtitle}</p>}
-        </div>
-        {Icon && (
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${accentMap[accent] || accentMap.emerald}`}>
-            <Icon className="h-5 w-5" />
-          </div>
-        )}
+    <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#D1D5DB]">
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[12.5px] font-medium text-[#6B7280]">{title}</p>
+        {Icon && <Icon className="h-4 w-4 shrink-0 text-[#9CA3AF]" strokeWidth={1.75} />}
       </div>
+      <p className="tabular-nums mt-2.5 text-[26px] font-bold tracking-[-0.025em] text-[#111827] leading-none">
+        {value}
+      </p>
+      {subtitle && (
+        <div className="mt-2.5 flex items-center gap-1.5 text-[12px] text-[#6B7280]">
+          <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${dotMap[accent] || dotMap.emerald}`} />
+          <span className="truncate">{subtitle}</span>
+        </div>
+      )}
     </div>
   );
 }

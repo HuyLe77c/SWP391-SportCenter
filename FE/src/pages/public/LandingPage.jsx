@@ -1,134 +1,346 @@
-import { Button, Tag } from 'antd';
+import { Button } from 'antd';
 import { useNavigate } from 'react-router-dom';
-import { Activity, ArrowRight, CalendarDays, Dumbbell, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, Clock, MapPin, ShieldCheck, Users } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
-
-const formatVND = (v) =>
-  new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
+import { formatVND } from '@/utils/format';
 
 export default function LandingPage() {
   const navigate = useNavigate();
   const { isAuthenticated, homePath } = useAuth();
-  const { packages } = useData();
+  const { packages, classes } = useData();
+
+  const activePackages = packages.filter((p) => p.status === 'Active');
+  const openClasses = classes.slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white">
-      {/* Navbar */}
-      <header className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-white shadow-lg shadow-emerald-500/30">
-            <Activity className="h-5 w-5" />
+    <div className="min-h-screen bg-white text-[#111827]">
+      {/* Executive Navigation Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#E5E7EB] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <span className="text-[15px] font-bold tracking-[0.08em] text-[#111827]">SPORTHUB</span>
           </div>
-          <span className="text-xl font-extrabold tracking-tight">SportHub</span>
-        </div>
 
-        <div className="flex items-center gap-3">
-          {isAuthenticated ? (
-            <Button type="primary" size="large" onClick={() => navigate(homePath)}>
-              Vào bảng điều khiển
-            </Button>
-          ) : (
-            <Button type="primary" size="large" onClick={() => navigate('/login')}>
+          <nav className="hidden items-center gap-8 text-[13.5px] font-medium text-[#4B5563] md:flex">
+            <a href="#facilities" className="transition hover:text-[#111827]">
+              Không gian tập luyện
+            </a>
+            <a href="#schedule" className="transition hover:text-[#111827]">
+              Lịch lớp nổi bật
+            </a>
+            <a href="#membership" className="transition hover:text-[#111827]">
+              Gói thành viên
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <Button
+              type="text"
+              className="hidden text-[13.5px] font-medium text-[#374151] sm:inline-flex"
+              onClick={() => navigate('/login')}
+            >
               Đăng nhập
             </Button>
-          )}
+            <Button
+              type="primary"
+              className="h-9 rounded-lg px-4 text-[13px]"
+              onClick={() => navigate(isAuthenticated ? homePath : '/login')}
+            >
+              {isAuthenticated ? 'Vào hệ thống quản lý' : 'Trải nghiệm ngay'}
+            </Button>
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:py-24">
-        <div className="max-w-3xl">
-          <Tag color="green" className="mb-4 rounded-full border-0 bg-emerald-500/15 px-3 py-1 text-emerald-300">
-            Sports Center Management System — SWP391
-          </Tag>
-          <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-            Nâng tầm thể lực cùng{' '}
-            <span className="bg-gradient-to-r from-emerald-400 to-sky-400 bg-clip-text text-transparent">
-              SportHub Center
-            </span>
-          </h1>
-          <p className="mt-5 text-lg text-slate-300">
-            Đặt lớp học trực tuyến, theo dõi kế hoạch tập luyện cá nhân cùng huấn luyện viên và nhận gợi ý bài tập thông minh từ AI.
-          </p>
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button
-              type="primary"
-              size="large"
-              className="flex h-12 items-center gap-2 px-6 font-semibold"
-              onClick={() => navigate(isAuthenticated ? homePath : '/login')}
-            >
-              <span>Bắt đầu ngay</span>
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
-        </div>
-
-        {/* Highlights */}
-        <div className="mt-16 grid grid-cols-1 gap-4 md:grid-cols-3">
-          {[
-            {
-              icon: CalendarDays,
-              title: 'Đặt lịch linh hoạt',
-              desc: 'Xem lịch tập hàng tuần, đặt và hủy lớp chỉ với 1 chạm.',
-            },
-            {
-              icon: Dumbbell,
-              title: 'HLV đồng hành sát sao',
-              desc: 'Kế hoạch tập riêng theo mục tiêu, điểm danh và đánh giá tiến độ từng buổi.',
-            },
-            {
-              icon: Sparkles,
-              title: 'Trợ lý AI thông minh',
-              desc: 'Hỏi đáp dịch vụ 24/7 và gợi ý bài tập phù hợp với trình độ của bạn.',
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-slate-800 bg-slate-900/70 p-6 backdrop-blur"
-            >
-              <item.icon className="h-6 w-6 text-emerald-400" />
-              <h3 className="mt-4 text-lg font-bold">{item.title}</h3>
-              <p className="mt-2 text-sm text-slate-400">{item.desc}</p>
+      {/* Editorial Asymmetric Hero */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-24">
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-1 text-xs font-medium text-[#374151]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E]" />
+              Trung tâm Thể thao & Huấn luyện Tiêu chuẩn Quốc tế
             </div>
-          ))}
-        </div>
 
-        {/* Packages preview */}
-        <div className="mt-20">
-          <div className="mb-6 flex items-center justify-between">
-            <h2 className="text-2xl font-bold">Các gói thành viên phổ biến</h2>
-            <span className="flex items-center gap-1.5 text-xs text-slate-400">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" /> Minh bạch học phí, gia hạn dễ dàng
-            </span>
-          </div>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {packages.filter((p) => p.status === 'Active').map((pkg) => (
-              <div
-                key={pkg.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-800 bg-slate-900 p-6"
+            <h1 className="mt-5 text-4xl font-extrabold tracking-[-0.03em] text-[#111827] sm:text-5xl lg:text-[52px] lg:leading-[1.12]">
+              Không gian thể chất chuẩn mực cho hiệu suất đỉnh cao.
+            </h1>
+
+            <p className="mt-5 max-w-xl text-[15.5px] leading-relaxed text-[#4B5563]">
+              Quản lý lịch tập cá nhân, đặt lớp trực tuyến, đồng hành cùng đội ngũ huấn luyện viên chuyên nghiệp và cá nhân hóa lộ trình tập luyện trên một nền tảng duy nhất.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <Button
+                type="primary"
+                size="large"
+                className="flex h-12 items-center gap-2 rounded-lg px-6 text-[14px]"
+                onClick={() => navigate(isAuthenticated ? homePath : '/login')}
               >
-                <div>
-                  <h3 className="text-lg font-bold text-white">{pkg.name}</h3>
-                  <p className="mt-2 text-3xl font-extrabold text-emerald-400">{formatVND(pkg.price)}</p>
-                  <p className="mt-1 text-xs text-slate-400">Thời hạn: {pkg.durationDays} ngày</p>
-                  <p className="mt-4 text-sm text-slate-300">{pkg.description}</p>
-                </div>
-                <Button
-                  type="primary"
-                  ghost
-                  block
-                  className="mt-6"
-                  onClick={() => navigate(isAuthenticated ? homePath : '/login')}
-                >
-                  Đăng ký ngay
-                </Button>
+                <span>{isAuthenticated ? 'Mở bảng điều khiển' : 'Đăng nhập hệ thống'}</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <a
+                href="#membership"
+                className="inline-flex h-12 items-center gap-1.5 rounded-lg border border-[#D1D5DB] bg-white px-5 text-[14px] font-medium text-[#111827] transition hover:border-[#111827]"
+              >
+                Xem bảng giá hội viên
+                <ArrowUpRight className="h-4 w-4 text-[#6B7280]" />
+              </a>
+            </div>
+
+            {/* Key Corporate Metrics */}
+            <div className="mt-10 grid grid-cols-3 gap-6 border-t border-[#E5E7EB] pt-7">
+              <div>
+                <p className="tabular-nums text-2xl font-bold text-[#111827]">300+</p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">Hội viên thường xuyên</p>
               </div>
-            ))}
+              <div>
+                <p className="tabular-nums text-2xl font-bold text-[#111827]">15+</p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">Bộ môn & Studio chuẩn</p>
+              </div>
+              <div>
+                <p className="tabular-nums text-2xl font-bold text-[#111827]">98%</p>
+                <p className="mt-0.5 text-xs text-[#6B7280]">Mức độ hài lòng HLV</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Bespoke Editorial Photo */}
+          <div className="lg:col-span-6">
+            <div className="relative overflow-hidden rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] shadow-[0_24px_60px_rgba(17,24,39,0.12)]">
+              <img
+                src="/images/hero-center.jpg"
+                alt="Không gian tập luyện cao cấp SportHub Flagship"
+                className="aspect-[16/11] w-full object-cover"
+              />
+              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/25 bg-[#111827]/80 px-4 py-3 text-white backdrop-blur-md">
+                <div>
+                  <p className="text-xs font-semibold tracking-wide text-white">SportHub Flagship — Quận 1</p>
+                  <p className="text-[11px] text-gray-300">Mở cửa hằng ngày 05:30 – 22:00</p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium">
+                  <MapPin className="h-3 w-3" /> TP. Hồ Chí Minh
+                </span>
+              </div>
+            </div>
           </div>
         </div>
       </section>
+
+      {/* Facilities & Studio Section */}
+      <section id="facilities" className="border-y border-[#E5E7EB] bg-[#F6F7F9] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-sm">
+                <img
+                  src="/images/studio-wellness.jpg"
+                  alt="Studio Yoga và Pilates chuẩn quốc tế"
+                  className="aspect-[4/3] w-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-7">
+              <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F766E]">
+                Hệ sinh thái toàn diện
+              </p>
+              <h2 className="mt-2 text-3xl font-bold tracking-[-0.02em] text-[#111827]">
+                Thiết kế cho từng mục tiêu — từ sức mạnh đến phục hồi.
+              </h2>
+              <p className="mt-3 text-[14.5px] leading-relaxed text-[#4B5563]">
+                Mỗi khu vực chức năng tại SportHub được trang bị thiết bị đồng bộ, kiểm soát sĩ số lớp học chặt chẽ và tích hợp theo dõi tiến độ khoa học.
+              </p>
+
+              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                {[
+                  {
+                    icon: CalendarDays,
+                    title: 'Đặt lịch tức thì',
+                    desc: 'Kiểm tra chỗ trống theo thời gian thực, đặt và hủy lớp linh hoạt.',
+                  },
+                  {
+                    icon: Users,
+                    title: 'HLV đồng hành',
+                    desc: 'Giáo án riêng theo mục tiêu, điểm danh và đánh giá từng buổi tập.',
+                  },
+                  {
+                    icon: ShieldCheck,
+                    title: 'Quản trị minh bạch',
+                    desc: 'Hóa đơn điện tử rõ ràng, gia hạn trực tuyến qua VietQR & VNPay.',
+                  },
+                ].map((item) => (
+                  <div
+                    key={item.title}
+                    className="rounded-xl border border-[#E5E7EB] bg-white p-4"
+                  >
+                    <item.icon className="h-5 w-5 text-[#111827]" strokeWidth={1.75} />
+                    <h3 className="mt-3 text-sm font-bold text-[#111827]">{item.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[#6B7280]">{item.desc}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Classes Strip */}
+      <section id="schedule" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F766E]">
+              Lịch hoạt động hàng tuần
+            </p>
+            <h2 className="mt-1.5 text-3xl font-bold tracking-[-0.02em] text-[#111827]">
+              Các lớp học nổi bật đang mở đăng ký
+            </h2>
+          </div>
+          <Button onClick={() => navigate(isAuthenticated ? homePath : '/login')}>
+            Xem toàn bộ lịch lớp
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {openClasses.map((cls) => (
+            <div
+              key={cls.id}
+              className="flex flex-col justify-between rounded-xl border border-[#E5E7EB] bg-white p-5 transition hover:border-[#111827]"
+            >
+              <div>
+                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">
+                  {cls.sportName}
+                </span>
+                <h3 className="mt-1.5 text-[15px] font-bold text-[#111827]">{cls.name}</h3>
+                <div className="mt-3 space-y-1.5 text-xs text-[#4B5563]">
+                  <p className="flex items-center gap-1.5">
+                    <Clock className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                    {cls.dayOfWeek} · {cls.startTime}–{cls.endTime}
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[#9CA3AF]" />
+                    {cls.roomName}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-4 flex items-center justify-between border-t border-[#F1F3F5] pt-3 text-xs">
+                <span className="font-medium text-[#6B7280]">HLV {cls.coachName}</span>
+                <span className="tabular-nums font-semibold text-[#111827]">
+                  {cls.enrolled}/{cls.capacity}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Membership Pricing — Clean Architectural Tiers */}
+      <section id="membership" className="border-t border-[#E5E7EB] bg-[#F6F7F9] py-20">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mb-10 max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#0F766E]">
+              Quyền lợi hội viên
+            </p>
+            <h2 className="mt-1.5 text-3xl font-bold tracking-[-0.02em] text-[#111827]">
+              Minh bạch học phí, linh hoạt theo lộ trình của bạn.
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {activePackages.map((pkg, idx) => {
+              const isFeatured = idx === 1;
+              return (
+                <div
+                  key={pkg.id}
+                  className={`flex flex-col justify-between rounded-2xl border p-7 transition ${
+                    isFeatured
+                      ? 'border-[#111827] bg-[#111827] text-white shadow-[0_20px_50px_rgba(17,24,39,0.16)]'
+                      : 'border-[#E5E7EB] bg-white text-[#111827]'
+                  }`}
+                >
+                  <div>
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-base font-bold">{pkg.name}</h3>
+                      {isFeatured && (
+                        <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                          Phổ biến nhất
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-5 flex items-baseline gap-1.5">
+                      <span className="tabular-nums text-3xl font-extrabold tracking-tight">
+                        {formatVND(pkg.price)}
+                      </span>
+                      <span className={`text-xs ${isFeatured ? 'text-gray-400' : 'text-[#6B7280]'}`}>
+                        / {pkg.durationDays} ngày
+                      </span>
+                    </div>
+
+                    <p
+                      className={`mt-4 text-[13.5px] leading-relaxed ${
+                        isFeatured ? 'text-gray-300' : 'text-[#4B5563]'
+                      }`}
+                    >
+                      {pkg.description}
+                    </p>
+
+                    <ul className="mt-6 space-y-2.5 text-xs">
+                      {[
+                        `Thời hạn sử dụng liên tục ${pkg.durationDays} ngày`,
+                        pkg.maxClassesPerWeek >= 99
+                          ? 'Không giới hạn số lớp học nhóm mỗi tuần'
+                          : `Tham gia tối đa ${pkg.maxClassesPerWeek} lớp học nhóm / tuần`,
+                        'Đặt lịch & quản lý tiến độ trực tuyến 24/7',
+                      ].map((perk) => (
+                        <li key={perk} className="flex items-center gap-2">
+                          <Check
+                            className={`h-4 w-4 shrink-0 ${
+                              isFeatured ? 'text-[#5EEAD4]' : 'text-[#0F766E]'
+                            }`}
+                          />
+                          <span className={isFeatured ? 'text-gray-200' : 'text-[#374151]'}>
+                            {perk}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => navigate(isAuthenticated ? homePath : '/login')}
+                    className={`mt-8 w-full rounded-lg py-2.5 text-sm font-semibold transition ${
+                      isFeatured
+                        ? 'bg-white text-[#111827] hover:bg-gray-100'
+                        : 'bg-[#111827] text-white hover:bg-[#1F2937]'
+                    }`}
+                  >
+                    Đăng ký gói này
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Clean Corporate Footer */}
+      <footer className="border-t border-[#E5E7EB] bg-white py-10">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-[#6B7280] sm:flex-row sm:px-6 lg:px-8">
+          <div className="flex items-center gap-2 font-semibold text-[#111827]">
+            <span className="tracking-[0.08em]">SPORTHUB</span>
+            <span className="text-[#D1D5DB]">|</span>
+            <span className="font-normal text-[#6B7280]">Sports Center Management System</span>
+          </div>
+          <p className="m-0">© 2026 SportHub Center. SWP391 Enterprise Edition.</p>
+        </div>
+      </footer>
     </div>
   );
 }
