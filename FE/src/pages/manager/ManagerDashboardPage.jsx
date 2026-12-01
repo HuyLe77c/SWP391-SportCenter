@@ -160,22 +160,27 @@ export default function ManagerDashboardPage() {
         title="Tổng quan Trung tâm & Báo cáo Thống kê"
         subtitle="Báo cáo số lượng thành viên, tình trạng đăng ký lớp và doanh thu theo thời gian"
         extra={
-          <div className="flex flex-wrap items-center gap-2.5">
-            <DateRangeFilter value={dateRange} onChange={setDateRange} />
-            <Segmented
-              value={period}
-              onChange={setPeriod}
-              options={[
-                { value: '3M', label: '3 tháng' },
-                { value: '6M', label: '6 tháng' },
-              ]}
-            />
-            <Button type="primary" ghost icon={<Download className="h-4 w-4" />} onClick={handleExportReport}>
-              Xuất báo cáo CSV
-            </Button>
-          </div>
+          <Button type="primary" icon={<Download className="h-4 w-4" />} onClick={handleExportReport}>
+            Xuất báo cáo CSV
+          </Button>
         }
       />
+
+      {/* Thanh bộ lọc thời gian cân đối, không bị rớt dòng */}
+      <div className="mb-5 flex flex-col justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-white px-4 py-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-[#242938] dark:bg-[#11141B] md:flex-row md:items-center">
+        <DateRangeFilter value={dateRange} onChange={setDateRange} />
+        <div className="flex items-center gap-2">
+          <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">Kỳ biểu đồ:</span>
+          <Segmented
+            value={period}
+            onChange={setPeriod}
+            options={[
+              { value: '3M', label: '3 tháng' },
+              { value: '6M', label: '6 tháng' },
+            ]}
+          />
+        </div>
+      </div>
 
       {/* KPI Row */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
