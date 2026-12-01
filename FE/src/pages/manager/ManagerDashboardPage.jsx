@@ -41,7 +41,9 @@ export default function ManagerDashboardPage() {
         axis: '#9CA3AF',
         primary: '#F9FAFB',
         accent: '#2DD4BF',
-        mutedBar: '#3B4256',
+        enrolledBar: '#14B8A6',
+        mutedBar: '#64748B',
+        legendText: '#E5E7EB',
         pie: ['#2DD4BF', '#60A5FA', '#A78BFA', '#FBBF24'],
         tooltipStyle: {
           backgroundColor: '#171B24',
@@ -57,7 +59,9 @@ export default function ManagerDashboardPage() {
         axis: '#6B7280',
         primary: '#111827',
         accent: '#0F766E',
-        mutedBar: '#E5E7EB',
+        enrolledBar: '#0F766E',
+        mutedBar: '#CBD5E1',
+        legendText: '#374151',
         pie: ['#111827', '#0F766E', '#475569', '#B45309'],
         tooltipStyle: {
           backgroundColor: '#FFFFFF',
@@ -306,14 +310,19 @@ export default function ManagerDashboardPage() {
                 <BarChart data={classOccupancyData} layout="vertical" margin={{ left: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} horizontal={false} />
                   <XAxis type="number" stroke={chartPalette.axis} fontSize={12} tickLine={false} axisLine={false} />
-                  <YAxis type="category" dataKey="name" width={135} stroke={chartPalette.axis} fontSize={11.5} tickLine={false} axisLine={false} />
+                  <YAxis type="category" dataKey="name" width={145} stroke={chartPalette.axis} fontSize={11.5} tickLine={false} axisLine={false} />
                   <Tooltip
                     contentStyle={chartPalette.tooltipStyle}
                     itemStyle={chartPalette.tooltipItemStyle}
                     labelStyle={chartPalette.tooltipLabelStyle}
+                    cursor={{ fill: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(17,24,39,0.04)' }}
                   />
-                  <Legend />
-                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill={chartPalette.primary} barSize={18} />
+                  <Legend
+                    formatter={(value) => (
+                      <span style={{ color: chartPalette.legendText, fontSize: 12.5 }}>{value}</span>
+                    )}
+                  />
+                  <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill={chartPalette.enrolledBar} radius={[4, 0, 0, 4]} barSize={18} />
                   <Bar dataKey="remaining" name="Còn trống" stackId="a" fill={chartPalette.mutedBar} radius={[0, 4, 4, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
