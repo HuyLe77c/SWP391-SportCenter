@@ -135,6 +135,44 @@
   color: #4b5563 !important;
 }
 
+/* Checkbox sắc nét dễ nhìn ở cả Light Mode (ô to 18px, viền rõ, nền xanh Pine) */
+.ant-checkbox-inner {
+  width: 18px !important;
+  height: 18px !important;
+  border-width: 1.5px !important;
+  border-color: #94a3b8 !important;
+  background-color: #ffffff !important;
+  border-radius: 5px !important;
+}
+
+.ant-checkbox-wrapper:hover .ant-checkbox-inner,
+.ant-checkbox:hover .ant-checkbox-inner {
+  border-color: #0f766e !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
+.ant-checkbox-disabled .ant-checkbox-inner {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: rgba(15, 118, 110, 0.55) !important;
+  border-color: rgba(15, 118, 110, 0.55) !important;
+}
+
+.ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
 .ant-btn {
   font-weight: 500 !important;
   box-shadow: none !important;

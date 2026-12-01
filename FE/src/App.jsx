@@ -52,10 +52,10 @@ function ThemedApp() {
         colorPrimaryHover: isDark ? '#2DD4BF' : '#115E59',
       },
       Checkbox: {
-        colorPrimary: isDark ? '#0F766E' : '#111827',
-        colorPrimaryHover: isDark ? '#14B8A6' : '#1F2937',
+        colorPrimary: '#0F766E',
+        colorPrimaryHover: '#14B8A6',
         colorWhite: '#FFFFFF',
-        colorBorder: isDark ? '#4B5563' : '#D1D5DB',
+        colorBorder: isDark ? '#4B5563' : '#94A3B8',
       },
       Radio: {
         colorPrimary: isDark ? '#0F766E' : '#111827',
