@@ -192,8 +192,8 @@ export default function PaymentTransactionsPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
-      width: 185,
+      align: 'center',
+      width: 190,
       render: (_, record) => (
         <Space size="small">
           {record.status === 'Pending' && isStaff && (

@@ -14,6 +14,7 @@ import {
   Table,
   Tabs,
   Tag,
+  Tooltip,
 } from 'antd';
 import {
   Building2,
@@ -282,12 +283,13 @@ export default function ManagerClassesPage() {
       },
     },
     {
-      title: 'Trạng thái',
+      title: <span className="whitespace-nowrap">Trạng thái</span>,
       dataIndex: 'status',
       key: 'status',
-      width: 100,
+      align: 'center',
+      width: 118,
       render: (s) => (
-        <Tag color={s === 'Open' ? 'green' : s === 'Full' ? 'red' : 'default'}>
+        <Tag color={s === 'Open' ? 'green' : s === 'Full' ? 'red' : 'default'} className="m-0">
           {s === 'Open' ? 'Đang mở' : s === 'Full' ? 'Đã đầy' : 'Tạm đóng'}
         </Tag>
       ),
@@ -295,13 +297,15 @@ export default function ManagerClassesPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
-      width: 155,
+      align: 'center',
+      width: 165,
       render: (_, r) => (
         <Space size="small">
-          <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEditClass(r)}>
-            Sửa / HLV
-          </Button>
+          <Tooltip title="Chỉnh sửa thông tin lớp học & phân công HLV">
+            <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEditClass(r)}>
+              Chỉnh sửa
+            </Button>
+          </Tooltip>
           <Popconfirm
             title="Xóa lớp học này?"
             description="Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy."
@@ -312,7 +316,9 @@ export default function ManagerClassesPage() {
             okText="Xóa"
             cancelText="Hủy"
           >
-            <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+            <Tooltip title="Xóa lớp học">
+              <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+            </Tooltip>
           </Popconfirm>
         </Space>
       ),
@@ -339,7 +345,8 @@ export default function ManagerClassesPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
+      align: 'center',
+      width: 140,
       render: (_, r) => (
         <Space>
           <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openSportModal(r)}>
@@ -375,7 +382,8 @@ export default function ManagerClassesPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
+      align: 'center',
+      width: 140,
       render: (_, r) => (
         <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openRoomModal(r)}>
           Cập nhật

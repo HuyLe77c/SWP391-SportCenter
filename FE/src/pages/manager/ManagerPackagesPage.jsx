@@ -112,8 +112,8 @@ export default function ManagerPackagesPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
-      width: 105,
+      align: 'center',
+      width: 110,
       render: (_, r) => (
         <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(r)}>
           Sửa

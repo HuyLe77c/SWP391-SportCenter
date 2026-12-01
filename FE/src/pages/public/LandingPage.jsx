@@ -5,6 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { formatVND } from '@/utils/format';
+import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
 
 export default function LandingPage() {
   const navigate = useNavigate();
@@ -353,6 +354,8 @@ export default function LandingPage() {
           <p className="m-0">© 2026 SportHub Center. SWP391 Enterprise Edition.</p>
         </div>
       </footer>
+
+      <AiAssistantWidget />
     </div>
   );
 }

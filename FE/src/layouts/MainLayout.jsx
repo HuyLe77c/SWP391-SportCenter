@@ -36,6 +36,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { usePermission } from '@/hooks/usePermission';
 import { ROLES, ROLE_MENUS, ROLE_META } from '@/constants/roles';
 import { ENV } from '@/config/env';
+import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
 
 const ROUTE_PERMISSION_MAP = {
   '/payment/transactions': 'payments',
@@ -172,27 +173,32 @@ export default function MainLayout() {
 
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-white text-[#111827] dark:border-[#1E2330] dark:bg-[#0E1117] dark:text-[#F3F4F6]">
-      {/* Brand Lockup */}
+      {/* Brand Lockup — Bấm về Trang chủ (/) */}
       <div className="flex h-14 items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-[#1E2330]">
-        <button
-          type="button"
-          className="flex items-center gap-2.5 text-left"
-          onClick={() => navigate(roleMeta.homePath || '/')}
-        >
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white dark:bg-[#F9FAFB] dark:text-[#0A0C10]">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
-              <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </div>
-          <div>
-            <p className="text-[13.5px] font-bold tracking-[0.06em] text-[#111827] leading-none dark:text-white">
-              SPORTHUB
-            </p>
-            <p className="mt-0.5 text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
-              Enterprise Platform
-            </p>
-          </div>
-        </button>
+        <Tooltip title="Về trang chủ SportHub" placement="right">
+          <button
+            type="button"
+            className="flex items-center gap-2.5 text-left transition hover:opacity-80"
+            onClick={() => {
+              setMobileOpen(false);
+              navigate('/');
+            }}
+          >
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white dark:bg-[#F9FAFB] dark:text-[#0A0C10]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
+                <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            <div>
+              <p className="text-[13.5px] font-bold tracking-[0.06em] text-[#111827] leading-none dark:text-white">
+                SPORTHUB
+              </p>
+              <p className="mt-0.5 text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                Enterprise Platform
+              </p>
+            </div>
+          </button>
+        </Tooltip>
         <button
           type="button"
           className="rounded-md p-1 text-gray-400 hover:bg-gray-100 dark:hover:bg-[#1B202C] lg:hidden"
@@ -478,6 +484,9 @@ export default function MainLayout() {
           </div>
         )}
       </Drawer>
+
+      {/* Popup Chat AI nổi góc dưới bên phải */}
+      <AiAssistantWidget />
     </div>
   );
 }

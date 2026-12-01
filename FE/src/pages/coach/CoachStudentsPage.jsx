@@ -214,8 +214,8 @@ export default function CoachStudentsPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
-      width: 175,
+      align: 'center',
+      width: 185,
       render: (_, r) => (
         <Space size="small">
           <Button size="small" icon={<Eye className="h-3.5 w-3.5" />} onClick={() => setDetailStudent(r)}>

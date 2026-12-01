@@ -170,7 +170,8 @@ export default function ManagerUsersPage() {
     {
       title: 'Thao tác',
       key: 'actions',
-      align: 'right',
+      align: 'center',
+      width: 230,
       render: (_, record) => (
         <Space size="small">
           <Button
