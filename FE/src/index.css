@@ -362,6 +362,24 @@ html.dark .workspace-content .text-sky-600 {
   color: #7dd3fc !important;
 }
 
+/* Đảm bảo chữ Tooltip của Recharts luôn sáng rõ ở Dark Mode */
+html.dark .recharts-default-tooltip {
+  background-color: #171b24 !important;
+  border-color: #2b3142 !important;
+  color: #f3f4f6 !important;
+}
+
+html.dark .recharts-tooltip-label {
+  color: #9ca3af !important;
+}
+
+html.dark .recharts-tooltip-item,
+html.dark .recharts-tooltip-item-name,
+html.dark .recharts-tooltip-item-value,
+html.dark .recharts-tooltip-item-separator {
+  color: #f3f4f6 !important;
+}
+
 /* Scrollbar siêu mảnh */
 ::-webkit-scrollbar {
   width: 6px;

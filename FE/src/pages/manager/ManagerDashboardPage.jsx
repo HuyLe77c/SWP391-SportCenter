@@ -49,6 +49,8 @@ export default function ManagerDashboardPage() {
           color: '#F3F4F6',
           borderRadius: 8,
         },
+        tooltipItemStyle: { color: '#F3F4F6', fontWeight: 500 },
+        tooltipLabelStyle: { color: '#9CA3AF', marginBottom: 4 },
       }
     : {
         grid: '#F1F3F5',
@@ -63,6 +65,8 @@ export default function ManagerDashboardPage() {
           color: '#111827',
           borderRadius: 8,
         },
+        tooltipItemStyle: { color: '#111827', fontWeight: 500 },
+        tooltipLabelStyle: { color: '#4B5563', marginBottom: 4 },
       };
 
   const chartSeries = useMemo(() => {
@@ -229,7 +233,12 @@ export default function ManagerDashboardPage() {
                     axisLine={false}
                     tickFormatter={(v) => `${(v / 1000000).toFixed(0)}tr`}
                   />
-                  <Tooltip formatter={(val) => formatVND(val)} contentStyle={chartPalette.tooltipStyle} />
+                  <Tooltip
+                    formatter={(val) => formatVND(val)}
+                    contentStyle={chartPalette.tooltipStyle}
+                    itemStyle={chartPalette.tooltipItemStyle}
+                    labelStyle={chartPalette.tooltipLabelStyle}
+                  />
                   <Area
                     type="monotone"
                     dataKey="revenue"
@@ -256,7 +265,11 @@ export default function ManagerDashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} vertical={false} />
                   <XAxis dataKey="month" stroke={chartPalette.axis} fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis stroke={chartPalette.axis} fontSize={12} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={chartPalette.tooltipStyle} />
+                  <Tooltip
+                    contentStyle={chartPalette.tooltipStyle}
+                    itemStyle={chartPalette.tooltipItemStyle}
+                    labelStyle={chartPalette.tooltipLabelStyle}
+                  />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                   <Line
                     type="monotone"
@@ -294,7 +307,11 @@ export default function ManagerDashboardPage() {
                   <CartesianGrid strokeDasharray="3 3" stroke={chartPalette.grid} horizontal={false} />
                   <XAxis type="number" stroke={chartPalette.axis} fontSize={12} tickLine={false} axisLine={false} />
                   <YAxis type="category" dataKey="name" width={135} stroke={chartPalette.axis} fontSize={11.5} tickLine={false} axisLine={false} />
-                  <Tooltip contentStyle={chartPalette.tooltipStyle} />
+                  <Tooltip
+                    contentStyle={chartPalette.tooltipStyle}
+                    itemStyle={chartPalette.tooltipItemStyle}
+                    labelStyle={chartPalette.tooltipLabelStyle}
+                  />
                   <Legend />
                   <Bar dataKey="enrolled" name="Đã đăng ký" stackId="a" fill={chartPalette.primary} barSize={18} />
                   <Bar dataKey="remaining" name="Còn trống" stackId="a" fill={chartPalette.mutedBar} radius={[0, 4, 4, 0]} barSize={18} />
@@ -326,7 +343,12 @@ export default function ManagerDashboardPage() {
                       <Cell key={idx} fill={chartPalette.pie[idx % chartPalette.pie.length]} />
                     ))}
                   </Pie>
-                  <Tooltip formatter={(val) => `${val} hội viên`} contentStyle={chartPalette.tooltipStyle} />
+                  <Tooltip
+                    formatter={(val) => `${val} hội viên`}
+                    contentStyle={chartPalette.tooltipStyle}
+                    itemStyle={chartPalette.tooltipItemStyle}
+                    labelStyle={chartPalette.tooltipLabelStyle}
+                  />
                   <Legend wrapperStyle={{ fontSize: 12 }} />
                 </PieChart>
               </ResponsiveContainer>
