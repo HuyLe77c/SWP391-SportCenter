@@ -1,0 +1,12 @@
+namespace SportsCenterManagement.Application.Contracts.Auth;
+
+public static class AuthErrorCodes
+{
+    public const string InvalidCredentials = "AUTH_INVALID_CREDENTIALS";
+    public const string RefreshTokenInvalid = "AUTH_REFRESH_INVALID";
+    public const string ResetTokenInvalid = "AUTH_RESET_TOKEN_INVALID";
+    public const string AccountNotFound = "AUTH_ACCOUNT_NOT_FOUND";
+    public const string Forbidden = "AUTH_FORBIDDEN";
+    public const string SelfOperationForbidden = "AUTH_SELF_OPERATION_FORBIDDEN";
+    public const string ValidationError = "VALIDATION_ERROR";
+}
