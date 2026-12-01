@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Col, DatePicker, Row, Segmented, Table, Tag } from 'antd';
+import { Button, Card, Col, Row, Segmented, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import {
   Area,
@@ -21,13 +21,12 @@ import {
 import { CalendarDays, CreditCard, Download, TrendingUp, Users } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
 import { useData } from '@/contexts/DataContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { ROLES } from '@/constants/roles';
 import { exportToCsv, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
-
-const { RangePicker } = DatePicker;
 
 export default function ManagerDashboardPage() {
   const { users, packages, classes, transactions, revenueSeries } = useData();
@@ -79,11 +78,15 @@ export default function ManagerDashboardPage() {
   }, [revenueSeries, period]);
 
   const filteredTransactions = useMemo(() => {
-    if (!dateRange || !dateRange[0] || !dateRange[1]) return transactions;
-    const [start, end] = dateRange;
+    const start = dateRange?.[0];
+    const end = dateRange?.[1];
+    if (!start && !end) return transactions;
     return transactions.filter((t) => {
       const d = dayjs(t.createdAt);
-      return d.isValid() && !d.isBefore(start, 'day') && !d.isAfter(end, 'day');
+      if (!d.isValid()) return false;
+      if (start && d.isBefore(start, 'day')) return false;
+      if (end && d.isAfter(end, 'day')) return false;
+      return true;
     });
   }, [transactions, dateRange]);
 
@@ -157,14 +160,8 @@ export default function ManagerDashboardPage() {
         title="Tổng quan Trung tâm & Báo cáo Thống kê"
         subtitle="Báo cáo số lượng thành viên, tình trạng đăng ký lớp và doanh thu theo thời gian"
         extra={
-          <div className="flex flex-wrap items-center gap-2">
-            <RangePicker
-              format="DD/MM/YYYY"
-              placeholder={['Từ ngày', 'Đến ngày']}
-              value={dateRange}
-              onChange={setDateRange}
-              allowClear
-            />
+          <div className="flex flex-wrap items-center gap-2.5">
+            <DateRangeFilter value={dateRange} onChange={setDateRange} />
             <Segmented
               value={period}
               onChange={setPeriod}

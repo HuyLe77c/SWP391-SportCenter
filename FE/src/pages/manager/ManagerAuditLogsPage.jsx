@@ -1,13 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, DatePicker, Input, Select, Table, Tag } from 'antd';
+import { Button, Card, Input, Select, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { Download, Search } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
 import { useData } from '@/contexts/DataContext';
 import { exportToCsv } from '@/utils/format';
 import { notify } from '@/utils/notify';
-
-const { RangePicker } = DatePicker;
 
 const MODULE_COLORS = {
   Users: 'blue',
@@ -27,11 +26,13 @@ export default function ManagerAuditLogsPage() {
   const filtered = useMemo(() => {
     return auditLogs.filter((log) => {
       if (moduleFilter !== 'ALL' && log.module !== moduleFilter) return false;
-      if (dateRange && dateRange[0] && dateRange[1]) {
+      const start = dateRange?.[0];
+      const end = dateRange?.[1];
+      if (start || end) {
         const d = dayjs(log.timestamp);
-        if (!d.isValid() || d.isBefore(dateRange[0], 'day') || d.isAfter(dateRange[1], 'day')) {
-          return false;
-        }
+        if (!d.isValid()) return false;
+        if (start && d.isBefore(start, 'day')) return false;
+        if (end && d.isAfter(end, 'day')) return false;
       }
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
@@ -111,13 +112,7 @@ export default function ManagerAuditLogsPage() {
             onChange={(e) => setKeyword(e.target.value)}
             className="flex-1"
           />
-          <RangePicker
-            format="DD/MM/YYYY"
-            placeholder={['Từ ngày', 'Đến ngày']}
-            value={dateRange}
-            onChange={setDateRange}
-            allowClear
-          />
+          <DateRangeFilter value={dateRange} onChange={setDateRange} />
           <Select
             value={moduleFilter}
             onChange={setModuleFilter}
