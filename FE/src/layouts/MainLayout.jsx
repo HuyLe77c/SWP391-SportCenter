@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Avatar, Badge, Button, Dropdown, Popover, Select, Tooltip } from 'antd';
+import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Select, Tag, Tooltip } from 'antd';
 import {
   BarChart3,
   Bell,
@@ -78,12 +78,15 @@ const ICON_MAP = {
 
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
-  const { notifications, resetMockStore } = useData();
+  const { notifications, markNotificationRead, markAllNotificationsRead, resetMockStore } = useData();
   const { isDark, toggleTheme } = useTheme();
   const { can } = usePermission();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
+  const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
+  const [notifFilter, setNotifFilter] = useState('ALL');
 
   const menuItems = (ROLE_MENUS[role] || []).filter((item) => {
     const mod = ROUTE_PERMISSION_MAP[item.key];
@@ -126,6 +129,9 @@ export default function MainLayout() {
     },
   ];
 
+  const filteredDrawerNotifications =
+    notifFilter === 'UNREAD' ? notifications.filter((n) => !n.read) : notifications;
+
   const notificationContent = (
     <div className="w-80">
       <div className="mb-2.5 flex items-center justify-between border-b border-gray-100 pb-2.5 dark:border-[#242938]">
@@ -135,16 +141,21 @@ export default function MainLayout() {
         <button
           type="button"
           className="text-xs font-medium text-[#0F766E] hover:underline dark:text-[#2DD4BF]"
-          onClick={() => navigate('/member/notices')}
+          onClick={() => {
+            setNotifPopoverOpen(false);
+            setNotifDrawerOpen(true);
+          }}
         >
           Xem tất cả
         </button>
       </div>
       <div className="max-h-72 space-y-1.5 overflow-y-auto">
         {notifications.map((item) => (
-          <div
+          <button
+            type="button"
             key={item.id}
-            className={`rounded-lg border p-2.5 text-xs transition ${
+            onClick={() => markNotificationRead(item.id)}
+            className={`w-full rounded-lg border p-2.5 text-left text-xs transition ${
               item.read
                 ? 'border-transparent bg-gray-50/70 dark:bg-[#181C26]'
                 : 'border-[#CCFBF1] bg-[#F0FDF9] dark:border-[#134E4A] dark:bg-[#0F766E]/15'
@@ -153,7 +164,7 @@ export default function MainLayout() {
             <p className="font-semibold text-gray-900 dark:text-gray-100">{item.title}</p>
             <p className="mt-0.5 leading-relaxed text-gray-600 dark:text-gray-300">{item.content}</p>
             <p className="mt-1 text-[11px] text-gray-400">{item.time}</p>
-          </div>
+          </button>
         ))}
       </div>
     </div>
@@ -345,7 +356,13 @@ export default function MainLayout() {
               </button>
             </Tooltip>
 
-            <Popover content={notificationContent} trigger="click" placement="bottomRight">
+            <Popover
+              content={notificationContent}
+              trigger="click"
+              placement="bottomRight"
+              open={notifPopoverOpen}
+              onOpenChange={setNotifPopoverOpen}
+            >
               <button
                 type="button"
                 className="relative flex h-8 w-8 items-center justify-center rounded-lg text-[#4B5563] transition hover:bg-[#F3F4F6] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#1B202C] dark:hover:text-white"
@@ -391,6 +408,76 @@ export default function MainLayout() {
           <Outlet />
         </main>
       </div>
+
+      {/* Drawer Tất cả thông báo (dùng chung cho cả 4 vai trò — không bị 403) */}
+      <Drawer
+        open={notifDrawerOpen}
+        onClose={() => setNotifDrawerOpen(false)}
+        title={
+          <div className="flex items-center gap-2">
+            <span className="font-bold">Trung tâm thông báo</span>
+            {unreadCount > 0 && <Tag color="cyan" className="m-0">{unreadCount} chưa đọc</Tag>}
+          </div>
+        }
+        width={440}
+        extra={
+          unreadCount > 0 && (
+            <Button size="small" onClick={markAllNotificationsRead}>
+              Đọc tất cả
+            </Button>
+          )
+        }
+      >
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <Segmented
+            value={notifFilter}
+            onChange={setNotifFilter}
+            options={[
+              { value: 'ALL', label: `Tất cả (${notifications.length})` },
+              { value: 'UNREAD', label: `Chưa đọc (${unreadCount})` },
+            ]}
+          />
+          {role === ROLES.MEMBER && (
+            <Button
+              type="link"
+              size="small"
+              className="px-0"
+              onClick={() => {
+                setNotifDrawerOpen(false);
+                navigate('/member/notices');
+              }}
+            >
+              Mở trang riêng
+            </Button>
+          )}
+        </div>
+
+        {filteredDrawerNotifications.length === 0 ? (
+          <Empty description="Không có thông báo nào" className="py-12" />
+        ) : (
+          <div className="space-y-2.5">
+            {filteredDrawerNotifications.map((item) => (
+              <button
+                type="button"
+                key={item.id}
+                onClick={() => markNotificationRead(item.id)}
+                className={`w-full rounded-xl border p-3.5 text-left transition ${
+                  item.read
+                    ? 'border-[#E5E7EB] bg-[#F9FAFB] dark:border-[#242938] dark:bg-[#161A24]'
+                    : 'border-[#99F6E4] bg-[#F0FDF9] dark:border-[#134E4A] dark:bg-[#0F766E]/15'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-semibold text-[#111827] dark:text-[#F3F4F6]">{item.title}</p>
+                  {!item.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />}
+                </div>
+                <p className="mt-1 text-xs leading-relaxed text-[#4B5563] dark:text-[#9CA3AF]">{item.content}</p>
+                <p className="mt-2 text-[11px] text-[#9CA3AF]">{item.time}</p>
+              </button>
+            ))}
+          </div>
+        )}
+      </Drawer>
     </div>
   );
 }

@@ -865,6 +865,22 @@ export function DataProvider({ children }) {
     }));
   };
 
+  const markNotificationRead = (notificationId) => {
+    setState((prev) => ({
+      ...prev,
+      notifications: (prev.notifications || []).map((n) =>
+        n.id === notificationId ? { ...n, read: true } : n
+      ),
+    }));
+  };
+
+  const markAllNotificationsRead = () => {
+    setState((prev) => ({
+      ...prev,
+      notifications: (prev.notifications || []).map((n) => ({ ...n, read: true })),
+    }));
+  };
+
   const resetMockStore = () => {
     localStorage.removeItem(STORE_KEY);
     setState(getInitialState());
@@ -895,6 +911,8 @@ export function DataProvider({ children }) {
         saveAttendanceSession,
         saveTrainingResult,
         sendCoachMessage,
+        markNotificationRead,
+        markAllNotificationsRead,
         resetMockStore,
       }}
     >
