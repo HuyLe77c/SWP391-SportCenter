@@ -2,14 +2,20 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Memberships;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Plans;
+using SportsCenterManagement.Infrastructure.Scheduling;
 
 namespace SportsCenterManagement.Infrastructure.Memberships;
 
-public sealed class MembershipService(SportsCenterDbContext db, AuditWriter auditWriter) : IMembershipService
+public sealed class MembershipService(
+    SportsCenterDbContext db,
+    AuditWriter auditWriter,
+    NotificationPublisher notifications) : IMembershipService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -300,19 +306,28 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
             };
         }
 
-        if (!benefit.IsUnlimited && benefit.Value is 0)
+        if (!benefit.IsUnlimited)
         {
-            return new EntitlementResponse
+            var allowance = benefit.Value ?? 0;
+            var used = await MembershipUsage.CommittedAsync(
+                db,
+                membership.MembershipId,
+                benefit.Type,
+                cancellationToken);
+            if (allowance <= 0 || used >= allowance)
             {
-                Allowed = false,
-                MembershipId = membership.MembershipId,
-                MembershipStatus = membership.Status,
-                StartAt = membership.StartAt,
-                EndAt = membership.EndAt,
-                BenefitType = benefit.Type,
-                Benefit = benefit,
-                Reason = "The benefit has no remaining allowance.",
-            };
+                return new EntitlementResponse
+                {
+                    Allowed = false,
+                    MembershipId = membership.MembershipId,
+                    MembershipStatus = membership.Status,
+                    StartAt = membership.StartAt,
+                    EndAt = membership.EndAt,
+                    BenefitType = benefit.Type,
+                    Benefit = benefit,
+                    Reason = "The benefit has no remaining allowance.",
+                };
+            }
         }
 
         return new EntitlementResponse
@@ -606,6 +621,15 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 "Only a suspended membership can be resumed.");
         }
 
+        // A suspended term that has already ended must not become Active again; the state
+        // machine only allows a renewal or a new membership from there.
+        if (membership.EndAt <= DateTime.UtcNow)
+        {
+            return MembershipResult.Failure(
+                MembershipErrorCodes.ValidationError,
+                "The membership term already ended, so it cannot be resumed. Renew it instead.");
+        }
+
         var before = JsonSerializer.Serialize(ToResponse(membership), JsonOptions);
         membership.Status = "Active";
         membership.PauseStartAt = null;
@@ -716,6 +740,61 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 null,
                 null,
                 JsonSerializer.Serialize(due.Select(item => item.MembershipId), JsonOptions),
+                cancellationToken);
+        }
+
+        if (due.Count > 0)
+        {
+            var dueMemberIds = due.Select(item => item.MemberId).Distinct().ToList();
+            var dueOwners = await db.Members
+                .AsNoTracking()
+                .Where(item => dueMemberIds.Contains(item.MemberId))
+                .Select(item => new { item.MemberId, item.UserId })
+                .ToListAsync(cancellationToken);
+
+            foreach (var membership in due)
+            {
+                var ownerUserId = dueOwners
+                    .FirstOrDefault(item => item.MemberId == membership.MemberId)?.UserId;
+
+                await notifications.TryPublishAsync(
+                    ownerUserId,
+                    NotificationTypes.MembershipExpired,
+                    "Membership expired",
+                    $"Membership {membership.MembershipNumber} expired on {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                    "Membership",
+                    membership.MembershipId,
+                    cancellationToken);
+            }
+        }
+
+        // The same membership is only warned about once, because the notification writer
+        // skips a duplicate related object.
+        var warningLimit = now.AddDays(7);
+        var expiring = await (from membership in db.Memberships.AsNoTracking()
+                              join member in db.Members.AsNoTracking() on membership.MemberId equals member.MemberId
+                              where membership.Status == "Active"
+                                  && membership.EndAt > now
+                                  && membership.EndAt <= warningLimit
+                                  && member.UserId != null
+                              select new
+                              {
+                                  membership.MembershipId,
+                                  membership.MembershipNumber,
+                                  membership.EndAt,
+                                  member.UserId,
+                              })
+            .ToListAsync(cancellationToken);
+
+        foreach (var membership in expiring)
+        {
+            await notifications.TryPublishAsync(
+                membership.UserId,
+                NotificationTypes.MembershipExpiring,
+                "Membership expiring soon",
+                $"Membership {membership.MembershipNumber} expires on {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                "Membership",
+                membership.MembershipId,
                 cancellationToken);
         }
 

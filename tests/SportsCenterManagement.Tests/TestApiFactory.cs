@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Identity;
 using SportsCenterManagement.Infrastructure.Persistence;
 
@@ -66,6 +67,29 @@ public static class TestApiFactory
         Assert.True((await userManager.CreateAsync(user, Password)).Succeeded);
         Assert.True((await userManager.AddToRoleAsync(user, role)).Succeeded);
         return user;
+    }
+
+    public static async Task<Guid> CreateMemberAsync(
+        WebApplicationFactory<Program> factory,
+        string userId,
+        string fullName)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var member = new Member
+        {
+            MemberId = Guid.NewGuid(),
+            MemberNumber = $"MB-{Guid.NewGuid():N}"[..16].ToUpperInvariant(),
+            UserId = userId,
+            FullName = fullName,
+            PhoneNumber = "0901234567",
+            Email = $"{Guid.NewGuid():N}@example.test",
+            Status = "Active",
+            CreatedAt = DateTime.UtcNow,
+        };
+        db.Members.Add(member);
+        await db.SaveChangesAsync();
+        return member.MemberId;
     }
 
     public static async Task<HttpClient> ClientForAsync(

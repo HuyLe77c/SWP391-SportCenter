@@ -18,4 +18,14 @@ public sealed class PtSessionResponse
     public string? Notes { get; init; }
     public DateTime? CancelledAt { get; init; }
     public string? CancellationReason { get; init; }
+
+    /// <summary>Null until the session is completed and the attendance row exists.</summary>
+    public Guid? AttendanceId { get; init; }
+
+    public string? AttendanceStatus { get; init; }
+
+    /// <summary>Who recorded the attendance row (the confirmer of a no-show).</summary>
+    public string? AttendanceRecordedBy { get; init; }
+
+    public DateTime? AttendanceRecordedAt { get; init; }
 }

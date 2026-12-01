@@ -22,6 +22,7 @@ public sealed class SportsCenterDbContext(DbContextOptions<SportsCenterDbContext
     public DbSet<PTSession> PTSessions => Set<PTSession>();
     public DbSet<Attendance> Attendances => Set<Attendance>();
     public DbSet<WorkoutPlan> WorkoutPlans => Set<WorkoutPlan>();
+    public DbSet<WorkoutResult> WorkoutResults => Set<WorkoutResult>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Message> Messages => Set<Message>();

@@ -18,13 +18,8 @@ internal static class PolicySettings
         int fallback,
         CancellationToken cancellationToken)
     {
-        var json = await db.Settings
-            .AsNoTracking()
-            .Where(setting => setting.Name == BookingPolicyName)
-            .Select(setting => setting.ValueJson)
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (string.IsNullOrWhiteSpace(json))
+        var json = await ReadAsync(db, cancellationToken);
+        if (json is null)
         {
             return fallback;
         }
@@ -42,5 +37,57 @@ internal static class PolicySettings
         {
             return fallback;
         }
+    }
+
+    /// <summary>
+    /// Reads a flag from the same policy row. `true`/`false`, `1`/`0` and their string
+    /// spellings all work so an operator can edit the setting without a schema change.
+    /// </summary>
+    public static async Task<bool> BoolAsync(
+        SportsCenterDbContext db,
+        string propertyName,
+        bool fallback,
+        CancellationToken cancellationToken)
+    {
+        var json = await ReadAsync(db, cancellationToken);
+        if (json is null)
+        {
+            return fallback;
+        }
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
+            if (!document.RootElement.TryGetProperty(propertyName, out var value))
+            {
+                return fallback;
+            }
+
+            return value.ValueKind switch
+            {
+                JsonValueKind.True => true,
+                JsonValueKind.False => false,
+                JsonValueKind.Number when value.TryGetInt32(out var number) => number != 0,
+                JsonValueKind.String when bool.TryParse(value.GetString(), out var text) => text,
+                _ => fallback,
+            };
+        }
+        catch (JsonException)
+        {
+            return fallback;
+        }
+    }
+
+    private static async Task<string?> ReadAsync(
+        SportsCenterDbContext db,
+        CancellationToken cancellationToken)
+    {
+        var json = await db.Settings
+            .AsNoTracking()
+            .Where(setting => setting.Name == BookingPolicyName)
+            .Select(setting => setting.ValueJson)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return string.IsNullOrWhiteSpace(json) ? null : json;
     }
 }

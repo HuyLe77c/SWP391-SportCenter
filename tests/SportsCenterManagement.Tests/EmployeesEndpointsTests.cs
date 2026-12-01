@@ -1,7 +1,11 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using SportsCenterManagement.Application.Contracts.Employees;
+using SportsCenterManagement.Application.Contracts.Notifications;
+using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Tests;
 
@@ -38,6 +42,16 @@ public sealed class EmployeesEndpointsTests
         var fetched = await manager.GetFromJsonAsync<EmployeeResponse>(
             $"/api/v1/employees/{employee.EmployeeId}");
         Assert.Equal(employee.EmployeeId, fetched!.EmployeeId);
+
+        // NOTI-001: the new account is told about itself, with the employee as the linked object.
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var accountCreated = await db.Messages.AsNoTracking().SingleAsync(row =>
+            row.MessageType == "Notification" && row.Category == NotificationTypes.AccountCreated);
+        Assert.Equal(employee.UserId, accountCreated.RecipientUserId);
+        Assert.Equal("Employee", accountCreated.RelatedType);
+        Assert.Equal(employee.EmployeeId, accountCreated.RelatedId);
+        Assert.False(accountCreated.IsRead);
     }
 
     [Fact]

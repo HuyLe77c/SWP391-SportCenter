@@ -20,15 +20,22 @@ using SportsCenterManagement.Infrastructure.Members;
 using SportsCenterManagement.Infrastructure.Memberships;
 using SportsCenterManagement.Infrastructure.Plans;
 using SportsCenterManagement.Infrastructure.PT;
+using SportsCenterManagement.Infrastructure.Reports;
 using SportsCenterManagement.Infrastructure.Scheduling;
+using SportsCenterManagement.Infrastructure.Support;
+using SportsCenterManagement.Infrastructure.Workout;
+using SportsCenterManagement.Infrastructure.Exercises;
 using SportsCenterManagement.Infrastructure.Identity;
 using SportsCenterManagement.Infrastructure.Notifications;
+using SportsCenterManagement.Infrastructure.Payments;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Persistence.Seed;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+builder.Services
+    .AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new UtcDateTimeJsonConverter()));
 builder.Services.AddProblemDetails();
 builder.Services.AddApiRateLimiting(builder.Configuration);
 
@@ -110,6 +117,24 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy(
         AuthorizationPolicies.ScheduleAdministration,
         policy => policy.RequireRole(BusinessRoles.CenterManager));
+    options.AddPolicy(
+        AuthorizationPolicies.ExerciseAdministration,
+        policy => policy.RequireRole(BusinessRoles.CenterManager));
+    options.AddPolicy(
+        AuthorizationPolicies.WorkoutPlanAdministration,
+        policy => policy.RequireRole(BusinessRoles.Coach));
+    options.AddPolicy(
+        AuthorizationPolicies.PaymentOperations,
+        policy => policy.RequireRole(BusinessRoles.CenterManager, BusinessRoles.Receptionist));
+    options.AddPolicy(
+        AuthorizationPolicies.ReportAccess,
+        policy => policy.RequireRole(BusinessRoles.CenterManager));
+    options.AddPolicy(
+        AuthorizationPolicies.CoachReportAccess,
+        policy => policy.RequireRole(BusinessRoles.CenterManager, BusinessRoles.Coach));
+    options.AddPolicy(
+        AuthorizationPolicies.SupportRequestStaff,
+        policy => policy.RequireRole(BusinessRoles.CenterManager, BusinessRoles.Receptionist));
 });
 
 builder.Services.AddScoped<IAuthService, IdentityAuthService>();
@@ -127,6 +152,16 @@ builder.Services.AddScoped<IClassSessionService, ClassSessionService>();
 builder.Services.AddScoped<IBookingService, BookingService>();
 builder.Services.AddScoped<IPtSessionService, PtSessionService>();
 builder.Services.AddScoped<IAttendanceService, AttendanceService>();
+builder.Services.AddScoped<IExerciseService, ExerciseService>();
+builder.Services.AddScoped<IWorkoutPlanService, WorkoutPlanService>();
+builder.Services.AddScoped<IWorkoutResultService, WorkoutResultService>();
+builder.Services.AddScoped<IdempotencyStore>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddScoped<NotificationPublisher>();
+builder.Services.AddScoped<INotificationService, NotificationService>();
+builder.Services.AddScoped<ISupportRequestService, SupportRequestService>();
 builder.Services.AddHostedService<MembershipExpiryWorker>();
 
 builder.Services

@@ -69,6 +69,26 @@ public sealed class PtSessionsController(IPtSessionService ptSessionService) : A
         return result.Succeeded ? Ok(result.Session) : ToProblem(result.ErrorCode, result.Detail);
     }
 
+    [HttpPost("{id:guid}/complete")]
+    public async Task<ActionResult<PtSessionResponse>> Complete(
+        Guid id,
+        [FromBody] CompletePTSessionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await ptSessionService.CompleteAsync(id, request, Actor, RemoteIp, cancellationToken);
+        return result.Succeeded ? Ok(result.Session) : ToProblem(result.ErrorCode, result.Detail);
+    }
+
+    [HttpPost("{id:guid}/noshow")]
+    public async Task<ActionResult<PtSessionResponse>> NoShow(
+        Guid id,
+        [FromBody] NoShowPTSessionRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await ptSessionService.MarkNoShowAsync(id, request, Actor, RemoteIp, cancellationToken);
+        return result.Succeeded ? Ok(result.Session) : ToProblem(result.ErrorCode, result.Detail);
+    }
+
     private ObjectResult ToProblem(string? errorCode, string? detail)
         => Failure(
             StatusFor(errorCode),
@@ -92,6 +112,7 @@ public sealed class PtSessionsController(IPtSessionService ptSessionService) : A
         PtErrorCodes.AlreadyCancelled => StatusCodes.Status422UnprocessableEntity,
         PtErrorCodes.AlreadyCompleted => StatusCodes.Status422UnprocessableEntity,
         PtErrorCodes.Started => StatusCodes.Status422UnprocessableEntity,
+        PtErrorCodes.NotStarted => StatusCodes.Status422UnprocessableEntity,
         PtErrorCodes.CancellationExpired => StatusCodes.Status422UnprocessableEntity,
         PtErrorCodes.MembershipExpired => StatusCodes.Status422UnprocessableEntity,
         PtErrorCodes.MembershipSuspended => StatusCodes.Status422UnprocessableEntity,

@@ -32,4 +32,18 @@ public interface IPtSessionService
         PtSessionActor actor,
         string? ipAddress,
         CancellationToken cancellationToken = default);
+
+    Task<PtSessionResult> CompleteAsync(
+        Guid ptSessionId,
+        CompletePTSessionRequest request,
+        PtSessionActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    Task<PtSessionResult> MarkNoShowAsync(
+        Guid ptSessionId,
+        NoShowPTSessionRequest request,
+        PtSessionActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
 }

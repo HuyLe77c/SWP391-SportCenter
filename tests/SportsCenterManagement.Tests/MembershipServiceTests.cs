@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SportsCenterManagement.Application.Contracts.Memberships;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Memberships;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Plans;
 
@@ -193,6 +195,83 @@ public sealed class MembershipServiceTests
         Assert.True(included.Allowed);
         Assert.False(missing.Allowed);
         Assert.True(any.Allowed);
+    }
+
+    [Fact]
+    public async Task EntitlementCountsRemainingLimitedAllowance()
+    {
+        await using var provider = BuildProvider();
+        var member = await AddMemberAsync(provider, "0901234567", "member-user");
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        var now = DateTime.UtcNow;
+        var plan = new Plan
+        {
+            PlanId = Guid.NewGuid(),
+            Code = "PLAN-LIMITED",
+            Name = "Four classes",
+            Price = 100000m,
+            DurationValue = 1,
+            DurationUnit = "Month",
+            BenefitsJson = System.Text.Json.JsonSerializer.Serialize(
+                new[] { new BenefitDefinition { Type = "GroupClass", Value = 1, Unit = "Session" } },
+                JsonOptions),
+            IsActive = true,
+            CreatedAt = now,
+        };
+        var membership = new Membership
+        {
+            MembershipId = Guid.NewGuid(),
+            MembershipNumber = "MBR-LIMITED-1",
+            MemberId = member.MemberId,
+            PlanId = plan.PlanId,
+            PaymentId = Guid.NewGuid(),
+            PlanNameAtPurchase = plan.Name,
+            PriceAtPurchase = plan.Price,
+            BenefitsAtPurchaseJson = plan.BenefitsJson,
+            StartAt = now.AddDays(-1),
+            EndAt = now.AddDays(29),
+            Status = "Active",
+            CreatedAt = now.AddDays(-1),
+        };
+        var session = new ClassSession
+        {
+            SessionId = Guid.NewGuid(),
+            ClassId = Guid.NewGuid(),
+            StartAt = now.AddDays(2),
+            EndAt = now.AddDays(2).AddHours(1),
+            Capacity = 10,
+            Status = "Open",
+            CreatedAt = now,
+        };
+        var booking = new Booking
+        {
+            BookingId = Guid.NewGuid(),
+            BookingNumber = "BK-LIMITED-1",
+            SessionId = session.SessionId,
+            MemberId = member.MemberId,
+            MembershipId = membership.MembershipId,
+            Status = "Confirmed",
+            BookedAt = now,
+        };
+        db.Plans.Add(plan);
+        db.Memberships.Add(membership);
+        db.ClassSessions.Add(session);
+        db.Bookings.Add(booking);
+        await db.SaveChangesAsync();
+
+        var service = provider.GetRequiredService<IMembershipService>();
+        var exhausted = await service.CheckEntitlementAsync(member.MemberId, "GroupClass");
+
+        booking.Status = "Cancelled";
+        booking.CancelledAt = now;
+        booking.CancelledBy = "member-user";
+        booking.CancellationReason = "Plan changed";
+        await db.SaveChangesAsync();
+        var released = await service.CheckEntitlementAsync(member.MemberId, "GroupClass");
+
+        Assert.False(exhausted.Allowed);
+        Assert.Contains("allowance", exhausted.Reason, StringComparison.OrdinalIgnoreCase);
+        Assert.True(released.Allowed);
     }
 
     [Fact]
@@ -453,6 +532,103 @@ public sealed class MembershipServiceTests
     }
 
     [Fact]
+    public async Task ResumeRejectsAMembershipWhoseTermAlreadyEnded()
+    {
+        await using var provider = BuildProvider();
+        var member = await AddMemberAsync(provider, "0901234567", "member-user");
+        var plan = await AddPlanAsync(provider, 100000m, 1, "Month", "GymAccess");
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        var now = DateTime.UtcNow;
+        var membership = new Membership
+        {
+            MembershipId = Guid.NewGuid(),
+            MembershipNumber = "MBR-ENDED-PAUSE",
+            MemberId = member.MemberId,
+            PlanId = plan.PlanId,
+            PaymentId = Guid.NewGuid(),
+            PlanNameAtPurchase = plan.Name,
+            PriceAtPurchase = plan.Price,
+            BenefitsAtPurchaseJson = plan.BenefitsJson,
+            StartAt = now.AddMonths(-2),
+            EndAt = now.AddMinutes(-1),
+            Status = "Suspended",
+            PauseStartAt = now.AddDays(-10),
+            PauseEndAt = now.AddDays(-3),
+            PauseReason = "Injury",
+            PauseApprovedBy = "manager-user",
+            PauseApprovedAt = now.AddDays(-10),
+            CreatedAt = now.AddMonths(-2),
+        };
+        db.Memberships.Add(membership);
+        await db.SaveChangesAsync();
+
+        var result = await provider.GetRequiredService<IMembershipService>()
+            .ResumeAsync(membership.MembershipId, "manager-user", null);
+
+        Assert.False(result.Succeeded);
+        Assert.Equal(MembershipErrorCodes.ValidationError, result.ErrorCode);
+        Assert.Equal(
+            "Suspended",
+            (await db.Memberships.AsNoTracking().SingleAsync()).Status);
+    }
+
+    [Fact]
+    public async Task ExpiryRunPublishesExpiredAndExpiringWarningsOnce()
+    {
+        await using var provider = BuildProvider();
+        var dueMember = await AddMemberAsync(provider, "0901111111", "due-user");
+        var soonMember = await AddMemberAsync(provider, "0902222222", "soon-user");
+        var plan = await AddPlanAsync(provider, 100000m, 1, "Month", "GymAccess");
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        db.Memberships.AddRange(
+            new Membership
+            {
+                MembershipId = Guid.NewGuid(),
+                MembershipNumber = "MBR-DUE-NOTIFY",
+                MemberId = dueMember.MemberId,
+                PlanId = plan.PlanId,
+                PaymentId = Guid.NewGuid(),
+                PlanNameAtPurchase = plan.Name,
+                PriceAtPurchase = plan.Price,
+                BenefitsAtPurchaseJson = plan.BenefitsJson,
+                StartAt = DateTime.UtcNow.AddMonths(-1),
+                EndAt = DateTime.UtcNow.AddMinutes(-1),
+                Status = "Active",
+                CreatedAt = DateTime.UtcNow.AddMonths(-1),
+            },
+            new Membership
+            {
+                MembershipId = Guid.NewGuid(),
+                MembershipNumber = "MBR-SOON-NOTIFY",
+                MemberId = soonMember.MemberId,
+                PlanId = plan.PlanId,
+                PaymentId = Guid.NewGuid(),
+                PlanNameAtPurchase = plan.Name,
+                PriceAtPurchase = plan.Price,
+                BenefitsAtPurchaseJson = plan.BenefitsJson,
+                StartAt = DateTime.UtcNow.AddMonths(-1),
+                EndAt = DateTime.UtcNow.AddDays(3),
+                Status = "Active",
+                CreatedAt = DateTime.UtcNow.AddMonths(-1),
+            });
+        await db.SaveChangesAsync();
+        var service = provider.GetRequiredService<IMembershipService>();
+
+        await service.ExpireDueAsync(DateTime.UtcNow);
+        await service.ExpireDueAsync(DateTime.UtcNow);
+
+        var notifications = await db.Messages.AsNoTracking()
+            .Where(row => row.MessageType == "Notification")
+            .ToListAsync();
+
+        Assert.Equal(2, notifications.Count);
+        Assert.Single(notifications, row =>
+            row.Category == NotificationTypes.MembershipExpired && row.RecipientUserId == "due-user");
+        Assert.Single(notifications, row =>
+            row.Category == NotificationTypes.MembershipExpiring && row.RecipientUserId == "soon-user");
+    }
+
+    [Fact]
     public async Task RenewWhileActiveSchedulesTheNextTerm()
     {
         await using var provider = BuildProvider();
@@ -624,6 +800,7 @@ public sealed class MembershipServiceTests
         services.AddDbContext<SportsCenterDbContext>(options =>
             options.UseInMemoryDatabase(databaseName));
         services.AddScoped<AuditWriter>();
+        services.AddScoped<NotificationPublisher>();
         services.AddScoped<IPlanService, PlanService>();
         services.AddScoped<IMembershipService, MembershipService>();
 

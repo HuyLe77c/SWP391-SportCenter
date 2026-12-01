@@ -1,0 +1,27 @@
+using SportsCenterManagement.Application.Contracts.Coaches;
+
+namespace SportsCenterManagement.Application.Interfaces;
+
+public interface ICoachDirectoryService
+{
+    Task<CoachPageResponse> ListAsync(
+        string? search,
+        int page,
+        int pageSize,
+        bool isStaff,
+        CancellationToken cancellationToken = default);
+
+    Task<CoachAvailabilityResult> GetAvailabilityAsync(
+        Guid coachId,
+        DateTime? from,
+        DateTime? to,
+        CancellationToken cancellationToken = default);
+
+    Task<CoachScheduleResult> GetScheduleAsync(
+        Guid coachId,
+        DateTime? from,
+        DateTime? to,
+        string? actorUserId,
+        bool isStaff,
+        CancellationToken cancellationToken = default);
+}

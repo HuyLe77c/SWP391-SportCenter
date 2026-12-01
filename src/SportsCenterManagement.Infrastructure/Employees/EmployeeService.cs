@@ -7,10 +7,12 @@ using Microsoft.Extensions.Options;
 using SportsCenterManagement.Application.Contracts.Auth;
 using SportsCenterManagement.Application.Contracts.Common;
 using SportsCenterManagement.Application.Contracts.Employees;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Authorization;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Identity;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Infrastructure.Employees;
@@ -22,6 +24,7 @@ public sealed partial class EmployeeService(
     IEmailSender emailSender,
     IOptions<PasswordResetOptions> passwordResetOptions,
     AuditWriter auditWriter,
+    NotificationPublisher notifications,
     ILogger<EmployeeService> logger) : IEmployeeService
 {
     private static readonly string[] AllowedStatuses = ["Active", "Inactive", "Terminated"];
@@ -291,6 +294,14 @@ public sealed partial class EmployeeService(
         if (createdUser is not null)
         {
             await SendPasswordSetupEmailAsync(createdUser, email, cancellationToken);
+            await notifications.TryPublishAsync(
+                createdUser.Id,
+                NotificationTypes.AccountCreated,
+                "Account created",
+                "Your employee account is ready. Use the password setup email to sign in.",
+                "Employee",
+                employee.EmployeeId,
+                cancellationToken);
         }
 
         await auditWriter.TryWriteAsync(
@@ -749,6 +760,19 @@ public sealed partial class EmployeeService(
         return new System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(normalized)
             ? normalized
             : null;
+    }
+
+    public async Task<Guid?> GetEmployeeIdFromUserIdAsync(string userId, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(userId))
+        {
+            return null;
+        }
+
+        return await db.Employees
+            .Where(employee => employee.UserId == userId)
+            .Select(employee => employee.EmployeeId)
+            .FirstOrDefaultAsync(cancellationToken);
     }
 
     private static string? Trim(string? value)

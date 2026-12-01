@@ -15,4 +15,39 @@ public interface IAttendanceService
         AttendanceActor actor,
         string? ipAddress,
         CancellationToken cancellationToken = default);
+
+    Task<AttendanceResult> UpdateAsync(
+        Guid attendanceId,
+        UpdateAttendanceRequest request,
+        AttendanceActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    Task<AttendanceSessionResult> LockAsync(
+        Guid sessionId,
+        string? reason,
+        AttendanceActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    Task<AttendanceSessionResult> UnlockAsync(
+        Guid sessionId,
+        string? reason,
+        AttendanceActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    Task<AttendanceResult> LockPtAsync(
+        Guid ptSessionId,
+        string? reason,
+        AttendanceActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    Task<AttendanceResult> UnlockPtAsync(
+        Guid ptSessionId,
+        string? reason,
+        AttendanceActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
 }
