@@ -51,6 +51,17 @@ function ThemedApp() {
         colorPrimary: isDark ? '#14B8A6' : '#0F766E',
         colorPrimaryHover: isDark ? '#2DD4BF' : '#115E59',
       },
+      Checkbox: {
+        colorPrimary: isDark ? '#0F766E' : '#111827',
+        colorPrimaryHover: isDark ? '#14B8A6' : '#1F2937',
+        colorWhite: '#FFFFFF',
+        colorBorder: isDark ? '#4B5563' : '#D1D5DB',
+      },
+      Radio: {
+        colorPrimary: isDark ? '#0F766E' : '#111827',
+        buttonSolidCheckedBg: isDark ? '#F9FAFB' : '#111827',
+        buttonSolidCheckedColor: isDark ? '#0A0C10' : '#FFFFFF',
+      },
       Progress: {
         defaultColor: isDark ? '#14B8A6' : '#0F766E',
       },

@@ -287,6 +287,34 @@ html.dark .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabl
   color: #0a0c10 !important;
 }
 
+/* Checkbox & Radio sắc nét ở Dark Mode (tránh dấu tick trắng trùng nền trắng) */
+html.dark .ant-checkbox-inner {
+  background-color: #161a24 !important;
+  border-color: #4b5563 !important;
+}
+
+html.dark .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #0f766e !important;
+  border-color: #14b8a6 !important;
+}
+
+html.dark .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
+html.dark .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: rgba(15, 118, 110, 0.45) !important;
+  border-color: rgba(20, 184, 166, 0.5) !important;
+}
+
+html.dark .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #e5e7eb !important;
+}
+
+html.dark .ant-checkbox-wrapper:hover .ant-checkbox-inner {
+  border-color: #2dd4bf !important;
+}
+
 /* Tự động chuyển tông hài hòa cho toàn bộ các trang quản lý bên trong Workspace (trừ tờ hóa đơn in giấy trắng) */
 html.dark .workspace-content .bg-white:not(.keep-light),
 html.dark .ant-modal-body .bg-white:not(.keep-light),
