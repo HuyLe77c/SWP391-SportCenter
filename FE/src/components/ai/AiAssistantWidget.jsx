@@ -10,7 +10,6 @@ import { ROLES } from '@/constants/roles';
 import { ENV } from '@/config/env';
 import axiosClient from '@/api/axiosClient';
 import {
-  QUICK_PROMPTS_GENERAL,
   QUICK_PROMPTS_MEMBER,
   buildContextAwareReply,
 } from '@/utils/aiAssistantEngine';
@@ -62,17 +61,17 @@ export default function AiAssistantWidget() {
     [trainingResults, currentMember]
   );
 
-  const quickPrompts = role === ROLES.MEMBER ? QUICK_PROMPTS_MEMBER.slice(0, 4) : QUICK_PROMPTS_GENERAL;
+  const quickPrompts = QUICK_PROMPTS_MEMBER.slice(0, 4);
 
   const makeWelcome = () => ({
     id: 1,
     role: 'assistant',
     time: dayjs().format('HH:mm'),
-    content: `Xin chào${currentMember?.fullName ? ` **${currentMember.fullName}**` : ''}! Mình là **Trợ lý AI SportHub**. Bạn cần hỏi gì về lịch tập, bài tập hoặc gói thành viên?`,
+    content: `Xin chào **${currentMember?.fullName || 'bạn'}**! Mình là **Trợ lý AI SportHub**.\n\nBạn cần tra cứu **lịch tập tuần này**, **hạn gói thành viên**, **lớp còn chỗ**, hay **gợi ý bài tập**? Hãy chọn nhanh gợi ý bên trên hoặc nhắn trực tiếp cho mình nhé!`,
   });
 
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState([makeWelcome]);
+  const [messages, setMessages] = useState(() => [makeWelcome()]);
   const [inputVal, setInputVal] = useState('');
   const [thinking, setThinking] = useState(false);
   const bottomRef = useRef(null);
@@ -83,7 +82,8 @@ export default function AiAssistantWidget() {
     }
   }, [messages, thinking, open]);
 
-  if (isFullPage) return null;
+  // Chỉ hiển thị cho vai trò Member và ẩn khi đang ở trang toàn màn hình /member/ai-assistant
+  if (role !== ROLES.MEMBER || isFullPage) return null;
 
   const handleSend = async (textOverride) => {
     const text = (textOverride ?? inputVal).trim();
@@ -200,18 +200,23 @@ export default function AiAssistantWidget() {
             </div>
           </div>
 
-          {/* Gợi ý nhanh gọn */}
-          <div className="border-b border-[#F1F3F5] bg-[#F9FAFB] px-3 py-2 dark:border-[#1E2330] dark:bg-[#0E1117]">
-            <div className="flex gap-1.5 overflow-x-auto pb-0.5">
-              {quickPrompts.map((p) => (
+          {/* Gợi ý nhanh gọn không có thanh cuộn ngang */}
+          <div className="border-b border-[#F1F3F5] bg-[#F9FAFB] px-3 py-2.5 dark:border-[#1E2330] dark:bg-[#0E1117]">
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'Lịch tập tuần này', full: QUICK_PROMPTS_MEMBER[0] },
+                { label: 'Hạn gói tập', full: QUICK_PROMPTS_MEMBER[1] },
+                { label: 'Bảng giá gói', full: QUICK_PROMPTS_MEMBER[2] },
+                { label: 'Lớp còn chỗ', full: QUICK_PROMPTS_MEMBER[3] },
+              ].map((item) => (
                 <button
-                  key={p}
+                  key={item.label}
                   type="button"
                   disabled={thinking}
-                  onClick={() => handleSend(p)}
-                  className="shrink-0 rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#374151] transition hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#242938] dark:bg-[#161A24] dark:text-[#D1D5DB] dark:hover:border-[#2DD4BF] dark:hover:text-[#2DD4BF]"
+                  onClick={() => handleSend(item.full)}
+                  className="rounded-full border border-[#E5E7EB] bg-white px-2.5 py-1 text-[11px] font-medium text-[#374151] transition hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#242938] dark:bg-[#161A24] dark:text-[#D1D5DB] dark:hover:border-[#2DD4BF] dark:hover:text-[#2DD4BF]"
                 >
-                  {p.length > 32 ? `${p.slice(0, 32)}…` : p}
+                  {item.label}
                 </button>
               ))}
             </div>
