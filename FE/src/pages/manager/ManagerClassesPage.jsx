@@ -29,6 +29,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
+import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
@@ -110,25 +111,12 @@ export default function ManagerClassesPage() {
     });
   }, [classes, sportFilter, keyword]);
 
-  const timetableByDay = useMemo(() => {
-    const map = {};
-    WEEK_DAYS.forEach((d) => {
-      map[d.value] = [];
+  const filteredTimetableClasses = useMemo(() => {
+    return classes.filter((c) => {
+      if (timetableRoom !== 'ALL' && c.roomId !== timetableRoom) return false;
+      if (timetableCoach !== 'ALL' && c.coachId !== timetableCoach) return false;
+      return true;
     });
-    const list = classes
-      .filter((c) => {
-        if (timetableRoom !== 'ALL' && c.roomId !== timetableRoom) return false;
-        if (timetableCoach !== 'ALL' && c.coachId !== timetableCoach) return false;
-        return true;
-      })
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
-
-    list.forEach((cls) => {
-      parseDayArray(cls.dayOfWeek).forEach((dKey) => {
-        if (map[dKey]) map[dKey].push(cls);
-      });
-    });
-    return map;
   }, [classes, timetableRoom, timetableCoach]);
 
   // Class handlers
@@ -471,53 +459,11 @@ export default function ManagerClassesPage() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-            {WEEK_DAYS.map((day) => {
-              const items = timetableByDay[day.value] || [];
-              return (
-                <div
-                  key={day.value}
-                  className="flex min-h-[240px] flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5"
-                >
-                  <div className="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                      {day.label}
-                    </span>
-                    <Tag className="m-0 text-[11px]" color={items.length > 0 ? 'green' : 'default'}>
-                      {items.length} lớp
-                    </Tag>
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    {items.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-slate-400">Trống lịch</p>
-                    ) : (
-                      items.map((cls) => {
-                        const sport = sports.find((s) => s.id === cls.sportId);
-                        return (
-                          <button
-                            key={`${day.value}-${cls.id}`}
-                            type="button"
-                            onClick={() => openEditClass(cls)}
-                            className="w-full rounded-xl border-l-4 bg-white p-2.5 text-left shadow-sm transition hover:shadow-md"
-                            style={{ borderLeftColor: sport?.color || '#10b981' }}
-                          >
-                            <p className="text-xs font-bold text-slate-900 leading-snug">{cls.name}</p>
-                            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                              <Clock className="h-3 w-3 shrink-0" /> {cls.startTime}–{cls.endTime}
-                            </p>
-                            <p className="mt-0.5 truncate text-[11px] text-slate-500">{cls.roomName}</p>
-                            <p className="mt-0.5 truncate text-[11px] font-medium text-indigo-600">
-                              HLV: {cls.coachName}
-                            </p>
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <WeeklyTimetable
+            classes={filteredTimetableClasses}
+            sports={sports}
+            onClassClick={openEditClass}
+          />
         </>
       ),
     },

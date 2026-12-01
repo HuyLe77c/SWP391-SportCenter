@@ -2,27 +2,11 @@ import { useMemo, useState } from 'react';
 import { Avatar, Button, Card, Empty, Modal, Popconfirm, Tag } from 'antd';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, Clock, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
+import { CalendarDays, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
+import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
-
-const DAYS_COLUMNS = [
-  { key: '2', label: 'Thứ 2' },
-  { key: '3', label: 'Thứ 3' },
-  { key: '4', label: 'Thứ 4' },
-  { key: '5', label: 'Thứ 5' },
-  { key: '6', label: 'Thứ 6' },
-  { key: '7', label: 'Thứ 7' },
-  { key: 'CN', label: 'Chủ Nhật' },
-];
-
-const parseDays = (str) =>
-  String(str || '')
-    .replace(/Thứ\s*/gi, '')
-    .split(',')
-    .map((d) => d.trim())
-    .filter(Boolean);
 
 export default function MemberSchedulePage() {
   const { classes, sports, users, bookings, cancelBooking } = useData();
@@ -39,19 +23,6 @@ export default function MemberSchedulePage() {
       .filter((c) => bookedIds.includes(c.id))
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [classes, bookings, user]);
-
-  const scheduleByDay = useMemo(() => {
-    const map = {};
-    DAYS_COLUMNS.forEach((d) => {
-      map[d.key] = [];
-    });
-    myClasses.forEach((cls) => {
-      parseDays(cls.dayOfWeek).forEach((dayKey) => {
-        if (map[dayKey]) map[dayKey].push(cls);
-      });
-    });
-    return map;
-  }, [myClasses]);
 
   const handleCancel = (classId) => {
     const res = cancelBooking(user.id, classId);
@@ -85,65 +56,21 @@ export default function MemberSchedulePage() {
         </Card>
       ) : (
         <>
-          {/* Weekly Schedule Board */}
+          {/* Weekly Schedule Board — Chia Ca Sáng & Chiều/Tối */}
           <Card
             title={
               <span className="flex items-center gap-2 font-bold text-slate-900">
-                <CalendarDays className="h-5 w-5 text-emerald-500" />
+                <CalendarDays className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
                 Thời khóa biểu hàng tuần ({myClasses.length} lớp đã đăng ký)
               </span>
             }
             className="mb-6 rounded-2xl border-slate-200/80 shadow-sm"
           >
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-              {DAYS_COLUMNS.map((day) => {
-                const items = scheduleByDay[day.key] || [];
-                return (
-                  <div
-                    key={day.key}
-                    className="flex min-h-[210px] flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5"
-                  >
-                    <div className="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-1.5">
-                      <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                        {day.label}
-                      </span>
-                      <Tag className="m-0 text-[11px]" color={items.length > 0 ? 'green' : 'default'}>
-                        {items.length}
-                      </Tag>
-                    </div>
-
-                    <div className="flex-1 space-y-2">
-                      {items.length === 0 ? (
-                        <p className="py-8 text-center text-xs text-slate-400">Nghỉ ngơi</p>
-                      ) : (
-                        items.map((cls) => {
-                          const sport = sports.find((s) => s.id === cls.sportId);
-                          return (
-                            <div
-                              key={`${day.key}-${cls.id}`}
-                              className="rounded-xl border-l-4 bg-white p-2.5 shadow-sm"
-                              style={{ borderLeftColor: sport?.color || '#10b981' }}
-                            >
-                              <p className="text-xs font-bold text-slate-900 leading-snug">{cls.name}</p>
-                              <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                                <Clock className="h-3 w-3" /> {cls.startTime} – {cls.endTime}
-                              </p>
-                              <p className="mt-0.5 truncate text-[11px] text-slate-500">{cls.roomName}</p>
-                              <button
-                                className="mt-1 text-[11px] font-medium text-sky-600 hover:underline"
-                                onClick={() => openCoach(cls.coachId)}
-                              >
-                                HLV: {cls.coachName}
-                              </button>
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+            <WeeklyTimetable
+              classes={myClasses}
+              sports={sports}
+              onCoachClick={openCoach}
+            />
           </Card>
 
           {/* List of enrolled classes */}

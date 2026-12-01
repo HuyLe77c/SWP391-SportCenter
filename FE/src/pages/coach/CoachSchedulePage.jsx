@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
+import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -138,11 +139,11 @@ export default function CoachSchedulePage() {
         />
       </div>
 
-      {/* Lịch dạy dạng tuần */}
+      {/* Lịch dạy dạng tuần chia Ca Sáng & Chiều/Tối */}
       <Card
         title={
           <span className="flex items-center gap-2 font-bold text-slate-900">
-            <CalendarDays className="h-5 w-5 text-emerald-500" />
+            <CalendarDays className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
             Lịch giảng dạy hàng tuần
           </span>
         }
@@ -151,53 +152,12 @@ export default function CoachSchedulePage() {
         {myClasses.length === 0 ? (
           <Empty description="Bạn chưa được phân công lớp học nào." />
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-7">
-            {DAYS_COLUMNS.map((day) => {
-              const items = scheduleByDay[day.key] || [];
-              return (
-                <div
-                  key={day.key}
-                  className="flex min-h-[210px] flex-col rounded-xl border border-slate-200/80 bg-slate-50/70 p-2.5"
-                >
-                  <div className="mb-2.5 flex items-center justify-between border-b border-slate-200 pb-1.5">
-                    <span className="text-xs font-bold uppercase tracking-wide text-slate-700">
-                      {day.label}
-                    </span>
-                    <Tag className="m-0 text-[11px]" color={items.length > 0 ? 'green' : 'default'}>
-                      {items.length}
-                    </Tag>
-                  </div>
-                  <div className="flex-1 space-y-2">
-                    {items.length === 0 ? (
-                      <p className="py-8 text-center text-xs text-slate-400">Không có lịch</p>
-                    ) : (
-                      items.map((cls) => {
-                        const sport = sports.find((s) => s.id === cls.sportId);
-                        return (
-                          <button
-                            type="button"
-                            key={`${day.key}-${cls.id}`}
-                            onClick={() => setSelectedClass(cls)}
-                            className="w-full rounded-xl border-l-4 bg-white p-2.5 text-left shadow-sm transition hover:shadow-md"
-                            style={{ borderLeftColor: sport?.color || '#10b981' }}
-                          >
-                            <p className="text-xs font-bold text-slate-900 leading-snug">{cls.name}</p>
-                            <p className="mt-1 flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-                              <Clock className="h-3 w-3 shrink-0" /> {cls.startTime}–{cls.endTime}
-                            </p>
-                            <p className="mt-0.5 truncate text-[11px] text-slate-500">{cls.roomName}</p>
-                            <p className="mt-1 text-[11px] font-semibold text-sky-600">
-                              {cls.enrolled}/{cls.capacity} học viên →
-                            </p>
-                          </button>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <WeeklyTimetable
+            classes={myClasses}
+            sports={sports}
+            onClassClick={setSelectedClass}
+            showEnrolledCount
+          />
         )}
       </Card>
 
