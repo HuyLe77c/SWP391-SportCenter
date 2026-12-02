@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Divider, Form, Input, Tooltip } from 'antd';
 import { ArrowLeft, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -125,10 +125,29 @@ export default function LoginPage() {
               />
             </Form.Item>
 
+            <div className="mb-2 text-right">
+              <Link
+                to="/forgot-password"
+                className="text-sm font-semibold text-[#0F766E] hover:underline dark:text-[#5EEAD4]"
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+
             <Button type="primary" htmlType="submit" block loading={loading} className="mt-2 h-11 font-semibold">
               Đăng nhập
             </Button>
           </Form>
+
+          <p className="mt-5 text-center text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+            Chưa có tài khoản?{' '}
+            <Link
+              to="/register"
+              className="font-semibold text-[#0F766E] hover:underline dark:text-[#5EEAD4]"
+            >
+              Đăng ký
+            </Link>
+          </p>
 
           {ENV.USE_MOCK && (
             <>
