@@ -7,6 +7,8 @@ import { ROLES } from '@/constants/roles';
 import LandingPage from '@/pages/public/LandingPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/public/ErrorPages';
 import LoginPage from '@/pages/auth/LoginPage';
+import RegisterPage from '@/pages/auth/RegisterPage';
+import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
 
 // Main Flow 1, 2, 3 (FE1 - Đã hoàn thiện)
 import ManagerDashboardPage from '@/pages/manager/ManagerDashboardPage';
@@ -31,9 +33,11 @@ import CoachAiRecommendPage from '@/pages/coach/CoachAiRecommendPage';
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Public & Auth Routes (FE2 sẽ mở rộng thêm Register, ForgotPassword) */}
+      {/* Public & Auth Routes */}
       <Route path="/" element={<LandingPage />} />
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
 
       {/* Authenticated Area */}
