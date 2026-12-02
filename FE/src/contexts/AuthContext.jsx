@@ -9,14 +9,7 @@ const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
     const saved = storage.getUser();
-    if (saved) return saved;
-    // Khi đang bật chế độ Mock để dev nhanh, mặc định đăng nhập sẵn Manager
-    if (ENV.USE_MOCK) {
-      storage.setUser(DEMO_ACCOUNTS[ROLES.MANAGER]);
-      storage.setToken('mock-jwt-token');
-      return DEMO_ACCOUNTS[ROLES.MANAGER];
-    }
-    return null;
+    return saved || null;
   });
 
   const login = async ({ email, password }) => {
