@@ -16,6 +16,7 @@ public sealed class AuthController(IAuthService authService) : ApiControllerBase
     [EnableRateLimiting(RateLimitingExtensions.LoginPolicy)]
     [ProducesResponseType<LoginResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<LoginResponse>> Login(
         [FromBody] LoginRequest request,
@@ -24,14 +25,106 @@ public sealed class AuthController(IAuthService authService) : ApiControllerBase
         var result = await authService.LoginAsync(request, cancellationToken);
         if (!result.Succeeded)
         {
-            return Failure(
-                StatusCodes.Status401Unauthorized,
-                "Authentication failed",
-                "The login or password is invalid.",
-                result.ErrorCode);
+            var (statusCode, detail) = result.ErrorCode switch
+            {
+                AuthErrorCodes.AccountLocked => (
+                    StatusCodes.Status403Forbidden,
+                    "The account is locked. Try again later."),
+                AuthErrorCodes.AccountDisabled => (
+                    StatusCodes.Status403Forbidden,
+                    "The account is disabled."),
+                _ => (
+                    StatusCodes.Status401Unauthorized,
+                    "The login or password is invalid."),
+            };
+
+            return Failure(statusCode, "Authentication failed", detail, result.ErrorCode);
         }
 
         return Ok(result.Response);
+    }
+
+    [HttpPost("register")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.RecoveryPolicy)]
+    [ProducesResponseType<RegisterMemberResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<RegisterMemberResponse>> Register(
+        [FromBody] RegisterMemberRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await authService.RegisterMemberAsync(
+            request,
+            HttpContext.Connection.RemoteIpAddress?.ToString(),
+            cancellationToken);
+
+        if (!result.Succeeded)
+        {
+            var statusCode = result.ErrorCode == RegisterErrorCodes.ValidationError
+                ? StatusCodes.Status400BadRequest
+                : StatusCodes.Status409Conflict;
+
+            return Failure(
+                statusCode,
+                "Registration failed",
+                result.Detail ?? "The account could not be registered.",
+                result.ErrorCode);
+        }
+
+        return StatusCode(StatusCodes.Status201Created, result.Member);
+    }
+
+    [HttpPost("register/verify")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.RecoveryPolicy)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> VerifyRegistration(
+        [FromBody] VerifyRegistrationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await authService.VerifyRegistrationAsync(
+            request,
+            HttpContext.Connection.RemoteIpAddress?.ToString(),
+            cancellationToken);
+
+        if (result.Succeeded)
+        {
+            return NoContent();
+        }
+
+        return Failure(
+            StatusCodes.Status400BadRequest,
+            "Registration verification failed",
+            result.Detail ?? "The code could not be verified.",
+            result.ErrorCode);
+    }
+
+    [HttpPost("register/resend")]
+    [AllowAnonymous]
+    [EnableRateLimiting(RateLimitingExtensions.RecoveryPolicy)]
+    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> ResendRegistrationCode(
+        [FromBody] ResendRegistrationCodeRequest request,
+        CancellationToken cancellationToken)
+    {
+        var result = await authService.ResendRegistrationCodeAsync(
+            request.Email,
+            HttpContext.Connection.RemoteIpAddress?.ToString(),
+            cancellationToken);
+
+        if (result.Succeeded)
+        {
+            return Accepted();
+        }
+
+        return Failure(
+            StatusCodes.Status400BadRequest,
+            "Resending the code failed",
+            result.Detail ?? "The code could not be resent.",
+            result.ErrorCode);
     }
 
     [HttpPost("refresh")]

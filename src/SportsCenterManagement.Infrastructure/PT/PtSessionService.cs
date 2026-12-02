@@ -1,23 +1,30 @@
 using System.Data;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using SportsCenterManagement.Application.Contracts.Attendance;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Contracts.PT;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
+using SportsCenterManagement.Infrastructure.Credits;
 using SportsCenterManagement.Infrastructure.Memberships;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Scheduling;
 using SportsCenterManagement.Infrastructure.Settings;
 
 namespace SportsCenterManagement.Infrastructure.PT;
 
-public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter auditWriter) : IPtSessionService
+public sealed class PtSessionService(
+    SportsCenterDbContext db,
+    AuditWriter auditWriter,
+    NotificationPublisher notifications) : IPtSessionService
 {
-    private const string PersonalTrainingBenefit = "PersonalTraining";
     private const int DefaultDurationMinutes = 60;
     private const int MinDurationMinutes = 15;
     private const int MaxDurationMinutes = 240;
     private const int DefaultCancelBeforeHours = 24;
+    private const string NoShowConsumesCreditPolicy = "ptNoShowConsumesCredit";
 
     public async Task<PtSessionResult> CreateAsync(
         CreatePTSessionRequest request,
@@ -25,6 +32,7 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var now = DateTime.UtcNow;
         var member = await ResolveMemberAsync(actor, cancellationToken);
         if (member is null)
@@ -96,7 +104,7 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
 
         var benefit = MembershipAccess.FindBenefit(
             MembershipAccess.Benefits(membership),
-            PersonalTrainingBenefit);
+            MembershipUsage.PersonalTrainingBenefit);
 
         if (benefit is null)
         {
@@ -217,6 +225,25 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
             JsonSerializer.Serialize(response),
             cancellationToken);
 
+        var ptMessage = $"PT session {session.PTNumber} on {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} is confirmed.";
+        await notifications.TryPublishAsync(
+            member.UserId,
+            NotificationTypes.PtSessionConfirmed,
+            "PT session confirmed",
+            ptMessage,
+            "PTSession",
+            session.PTSessionId,
+            cancellationToken);
+
+        await notifications.TryPublishAsync(
+            coach.UserId,
+            NotificationTypes.PtSessionConfirmed,
+            "PT session confirmed",
+            ptMessage,
+            "PTSession",
+            session.PTSessionId,
+            cancellationToken);
+
         return PtSessionResult.Success(response!);
     }
 
@@ -314,6 +341,7 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var session = await db.PTSessions
             .FirstOrDefaultAsync(item => item.PTSessionId == ptSessionId, cancellationToken);
 
@@ -422,7 +450,367 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
             JsonSerializer.Serialize(response),
             cancellationToken);
 
+        var memberUserId = await db.Members
+            .AsNoTracking()
+            .Where(item => item.MemberId == session.MemberId)
+            .Select(item => item.UserId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var coachUserId = await db.Employees
+            .AsNoTracking()
+            .Where(item => item.EmployeeId == session.CoachId)
+            .Select(item => item.UserId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var cancelledMessage = $"PT session {session.PTNumber} on {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} was cancelled.";
+        await notifications.TryPublishAsync(
+            memberUserId,
+            NotificationTypes.PtSessionCancelled,
+            "PT session cancelled",
+            cancelledMessage,
+            "PTSession",
+            session.PTSessionId,
+            cancellationToken);
+
+        await notifications.TryPublishAsync(
+            coachUserId,
+            NotificationTypes.PtSessionCancelled,
+            "PT session cancelled",
+            cancelledMessage,
+            "PTSession",
+            session.PTSessionId,
+            cancellationToken);
+
         return PtSessionResult.Success(response!);
+    }
+
+    /// <summary>
+    /// PT-004. The attendance row and the credit ledger entry are written in the same save as
+    /// the status change, so a completed session cannot exist without its result, and a second
+    /// completion finds the session already `Completed` instead of consuming the credit again.
+    /// </summary>
+    public async Task<PtSessionResult> CompleteAsync(
+        Guid ptSessionId,
+        CompletePTSessionRequest request,
+        PtSessionActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default)
+    {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
+        var (loadedSession, failure) = await LoadMarkableSessionAsync(
+            ptSessionId,
+            actor,
+            "Only the assigned coach or staff can complete this PT session.",
+            cancellationToken);
+
+        if (failure is not null)
+        {
+            return failure;
+        }
+
+        var session = loadedSession!;
+        var now = DateTime.UtcNow;
+        if (!ScheduleRules.HasStarted(session.StartAt, now))
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.NotStarted,
+                "The PT session cannot be completed before it starts.");
+        }
+
+        var status = AttendanceStatus.Normalize(request.Status ?? AttendanceStatus.Present);
+        if (status is null
+            || status is AttendanceStatus.Absent or AttendanceStatus.Excused or AttendanceStatus.NoShow)
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.ValidationError,
+                "Completion records Present or Late; a missed session is recorded through the no-show flow.");
+        }
+
+        if (request.CheckOutAt is not null
+            && (request.CheckInAt is null || request.CheckOutAt < request.CheckInAt))
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.ValidationError,
+                "CheckOutAt requires CheckInAt and cannot be earlier.");
+        }
+
+        var notes = ScheduleRules.Trim(request.Notes);
+        if (notes is { Length: > 500 })
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.ValidationError,
+                "Notes cannot be longer than 500 characters.");
+        }
+
+        if (await TryConsumePtCreditAsync(
+                session,
+                now,
+                actor.UserId,
+                "PT session completed.",
+                cancellationToken) is { } creditFailure)
+        {
+            return creditFailure;
+        }
+
+        var before = await ToResponseAsync(ptSessionId, cancellationToken);
+
+        db.Attendances.Add(new Attendance
+        {
+            AttendanceId = Guid.NewGuid(),
+            MemberId = session.MemberId,
+            PTSessionId = session.PTSessionId,
+            Status = status,
+            CheckInAt = request.CheckInAt?.UtcDateTime,
+            CheckOutAt = request.CheckOutAt?.UtcDateTime,
+            RecordedBy = actor.UserId!,
+            RecordedAt = now,
+            Notes = notes,
+            IsLocked = false,
+        });
+
+        session.Status = ScheduleRules.Completed;
+
+        if (await TrySaveMarkAsync(cancellationToken) is { } saveFailure)
+        {
+            return saveFailure;
+        }
+
+        var response = await ToResponseAsync(ptSessionId, cancellationToken);
+        await auditWriter.TryWriteAsync(
+            actor.UserId,
+            "CompletePTSession",
+            "PTSession",
+            ptSessionId,
+            "PT session completed.",
+            ipAddress,
+            JsonSerializer.Serialize(before),
+            JsonSerializer.Serialize(response),
+            cancellationToken);
+
+        return PtSessionResult.Success(response!);
+    }
+
+    /// <summary>
+    /// PT-005. A member who does not turn up is marked `NoShow` by the assigned coach or staff;
+    /// the same attendance row and the same credit ledger used by PT-004 are reused, so a
+    /// session is never charged twice and the ledger stays the single source of truth.
+    /// </summary>
+    public async Task<PtSessionResult> MarkNoShowAsync(
+        Guid ptSessionId,
+        NoShowPTSessionRequest request,
+        PtSessionActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default)
+    {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
+        var (loadedSession, failure) = await LoadMarkableSessionAsync(
+            ptSessionId,
+            actor,
+            "Only the assigned coach or staff can mark this PT session as a no-show.",
+            cancellationToken);
+
+        if (failure is not null)
+        {
+            return failure;
+        }
+
+        var session = loadedSession!;
+        var now = DateTime.UtcNow;
+
+        if (!ScheduleRules.HasStarted(session.StartAt, now))
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.NotStarted,
+                "A no-show can only be recorded once the session has started.");
+        }
+
+        var reason = ScheduleRules.Trim(request.Reason);
+        if (reason is { Length: > 500 })
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.ValidationError,
+                "Reason cannot be longer than 500 characters.");
+        }
+
+        // The centre decides whether a missed session still costs a credit; the caller can
+        // never pass an amount, so a coach cannot adjust a balance by hand.
+        if (await PolicySettings.BoolAsync(db, NoShowConsumesCreditPolicy, true, cancellationToken)
+            && await TryConsumePtCreditAsync(
+                session,
+                now,
+                actor.UserId,
+                "PT session no-show.",
+                cancellationToken) is { } creditFailure)
+        {
+            return creditFailure;
+        }
+
+        var before = await ToResponseAsync(ptSessionId, cancellationToken);
+
+        db.Attendances.Add(new Attendance
+        {
+            AttendanceId = Guid.NewGuid(),
+            MemberId = session.MemberId,
+            PTSessionId = session.PTSessionId,
+            Status = AttendanceStatus.NoShow,
+            RecordedBy = actor.UserId!,
+            RecordedAt = now,
+            Notes = reason,
+            IsLocked = false,
+        });
+
+        session.Status = ScheduleRules.NoShow;
+
+        if (await TrySaveMarkAsync(cancellationToken) is { } saveFailure)
+        {
+            return saveFailure;
+        }
+
+        var response = await ToResponseAsync(ptSessionId, cancellationToken);
+        await auditWriter.TryWriteAsync(
+            actor.UserId,
+            "MarkPTSessionNoShow",
+            "PTSession",
+            ptSessionId,
+            reason ?? "PT session marked as a no-show.",
+            ipAddress,
+            JsonSerializer.Serialize(before),
+            JsonSerializer.Serialize(response),
+            cancellationToken);
+
+        return PtSessionResult.Success(response!);
+    }
+
+    /// <summary>
+    /// The save shared by PT-004 and PT-005. A losing race is reported as
+    /// `PT_SESSION_ALREADY_COMPLETED`, which is what the unique attendance and ledger indexes
+    /// enforce underneath.
+    /// </summary>
+    private async Task<PtSessionResult?> TrySaveMarkAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+            return null;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.ChangeTracker.Clear();
+
+            return PtSessionResult.Failure(
+                PtErrorCodes.ConcurrencyConflict,
+                "The PT session was changed by someone else. Reload it and try again.");
+        }
+        catch (DbUpdateException)
+        {
+            db.ChangeTracker.Clear();
+
+            return PtSessionResult.Failure(
+                PtErrorCodes.AlreadyCompleted,
+                "The PT session was already marked by another request.");
+        }
+    }
+
+    /// <summary>
+    /// The checks shared by PT-004 and PT-005: the session exists, the caller is the assigned
+    /// coach or staff, and the row is still open. Keeping them together means a new marking
+    /// flow cannot forget one of them.
+    /// </summary>
+    private async Task<(PTSession? Session, PtSessionResult? Failure)> LoadMarkableSessionAsync(
+        Guid ptSessionId,
+        PtSessionActor actor,
+        string forbiddenDetail,
+        CancellationToken cancellationToken)
+    {
+        var session = await db.PTSessions
+            .FirstOrDefaultAsync(item => item.PTSessionId == ptSessionId, cancellationToken);
+
+        if (session is null)
+        {
+            return (null, PtSessionResult.Failure(
+                PtErrorCodes.NotFound,
+                "The PT session was not found."));
+        }
+
+        if (!actor.IsStaff && !await IsOwnCoachAsync(session.CoachId, actor.UserId, cancellationToken))
+        {
+            return (null, PtSessionResult.Failure(PtErrorCodes.Forbidden, forbiddenDetail));
+        }
+
+        if (session.Status == ScheduleRules.Cancelled)
+        {
+            return (null, PtSessionResult.Failure(
+                PtErrorCodes.AlreadyCancelled,
+                "A cancelled PT session cannot be marked."));
+        }
+
+        if (session.Status is ScheduleRules.Completed or ScheduleRules.NoShow)
+        {
+            return (null, PtSessionResult.Failure(
+                PtErrorCodes.AlreadyCompleted,
+                "The PT session is already completed or marked as a no-show."));
+        }
+
+        if (await db.Attendances.AnyAsync(
+                item => item.PTSessionId == session.PTSessionId,
+                cancellationToken))
+        {
+            return (null, PtSessionResult.Failure(
+                PtErrorCodes.AlreadyCompleted,
+                "The PT session already has an attendance record."));
+        }
+
+        return (session, null);
+    }
+
+    /// <summary>
+    /// Writes the single `Consume` row of the 19.8 ledger for a limited PT benefit. An
+    /// unlimited benefit has nothing to draw down, so it writes no row at all.
+    /// </summary>
+    private async Task<PtSessionResult?> TryConsumePtCreditAsync(
+        PTSession session,
+        DateTime now,
+        string? actorUserId,
+        string reason,
+        CancellationToken cancellationToken)
+    {
+        var membership = await db.Memberships
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.MembershipId == session.MembershipId, cancellationToken);
+
+        if (membership is null)
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.MembershipNotFound,
+                "The membership for this PT session was not found.");
+        }
+
+        var benefit = MembershipAccess.FindBenefit(
+            MembershipAccess.Benefits(membership),
+            MembershipUsage.PersonalTrainingBenefit);
+
+        if (benefit is null)
+        {
+            return PtSessionResult.Failure(
+                PtErrorCodes.BenefitInvalid,
+                "The membership no longer includes personal training.");
+        }
+
+        // The schema's unique effect index keeps Consume single-shot per source row.
+        if (!benefit.IsUnlimited)
+        {
+            db.CreditHistory.Add(CreditLedger.Consumed(
+                session.MembershipId,
+                session.MemberId,
+                CreditLedger.PtCredit,
+                CreditLedger.PTSessionSource,
+                session.PTSessionId,
+                reason,
+                now,
+                actorUserId));
+        }
+
+        return null;
     }
 
     public async Task<PtSessionListResult> ListMineAsync(
@@ -476,19 +864,12 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
         Guid membershipId,
         int allowance,
         CancellationToken cancellationToken)
-    {
-        if (allowance <= 0)
-        {
-            return false;
-        }
-
-        var committed = await db.PTSessions.CountAsync(
-            session => session.MembershipId == membershipId
-                && session.Status != ScheduleRules.Cancelled,
-            cancellationToken);
-
-        return committed < allowance;
-    }
+        => allowance > 0
+            && await MembershipUsage.CommittedAsync(
+                db,
+                membershipId,
+                MembershipUsage.PersonalTrainingBenefit,
+                cancellationToken) < allowance;
 
     private async Task<bool> HasMemberConflictAsync(
         Guid memberId,
@@ -571,6 +952,8 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
         => from session in db.PTSessions.AsNoTracking()
            join member in db.Members on session.MemberId equals member.MemberId
            join coach in db.Employees on session.CoachId equals coach.EmployeeId
+           join attendance in db.Attendances on session.PTSessionId equals attendance.PTSessionId into marks
+           from mark in marks.DefaultIfEmpty()
            select new PtSessionResponse
            {
                PTSessionId = session.PTSessionId,
@@ -589,6 +972,10 @@ public sealed class PtSessionService(SportsCenterDbContext db, AuditWriter audit
                Notes = session.Notes,
                CancelledAt = session.CancelledAt,
                CancellationReason = session.CancellationReason,
+               AttendanceId = mark == null ? null : mark.AttendanceId,
+               AttendanceStatus = mark == null ? null : mark.Status,
+               AttendanceRecordedBy = mark == null ? null : mark.RecordedBy,
+               AttendanceRecordedAt = mark == null ? null : mark.RecordedAt,
            };
 
     private async Task<PtSessionResponse?> ToResponseAsync(

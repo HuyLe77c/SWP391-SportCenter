@@ -8,6 +8,7 @@ public static class RateLimitingExtensions
     public const string LoginPolicy = "auth-login";
     public const string RefreshPolicy = "auth-refresh";
     public const string RecoveryPolicy = "auth-recovery";
+    public const string BusinessWritePolicy = "business-write";
 
     public static IServiceCollection AddApiRateLimiting(
         this IServiceCollection services,
@@ -25,6 +26,8 @@ public static class RateLimitingExtensions
                 FixedWindow(context, options.RefreshPermitLimit, options.WindowSeconds));
             limiter.AddPolicy(RecoveryPolicy, context =>
                 FixedWindow(context, options.RecoveryPermitLimit, options.WindowSeconds));
+            limiter.AddPolicy(BusinessWritePolicy, context =>
+                FixedWindow(context, Math.Max(10, options.RecoveryPermitLimit), options.WindowSeconds));
         });
 
         return services;

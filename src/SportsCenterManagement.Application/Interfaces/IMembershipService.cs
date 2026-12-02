@@ -25,6 +25,17 @@ public interface IMembershipService
         bool isStaff,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Section 20.5.4: the staff-wide membership list, filtered and paged.</summary>
+    Task<MembershipListResponse> ListAsync(
+        MembershipQuery query,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>Section 20.5.4: the signed-in member's own memberships.</summary>
+    Task<MembershipListResult> ListMineAsync(
+        MembershipQuery query,
+        string? actorUserId,
+        CancellationToken cancellationToken = default);
+
     Task<MembershipResult> RenewAsync(
         Guid membershipId,
         RenewMembershipRequest request,

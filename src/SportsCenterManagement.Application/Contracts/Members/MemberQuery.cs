@@ -14,9 +14,16 @@ public sealed class MemberQuery : IValidatableObject
     public string? Status { get; init; }
     public string? SortBy { get; init; }
     public string? SortDirection { get; init; }
+    public DateTimeOffset? CreatedFrom { get; init; }
+    public DateTimeOffset? CreatedTo { get; init; }
+    public bool? HasCurrentMembership { get; init; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
+        if (CreatedFrom is { } from && CreatedTo is { } to && from >= to)
+        {
+            yield return new ValidationResult("CreatedTo must be later than CreatedFrom.", [nameof(CreatedTo)]);
+        }
         if (Page < 1)
         {
             yield return new ValidationResult("Page must be at least 1.", [nameof(Page)]);

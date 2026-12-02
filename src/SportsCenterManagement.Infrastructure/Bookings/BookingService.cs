@@ -3,18 +3,22 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Bookings;
 using SportsCenterManagement.Application.Contracts.Memberships;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Memberships;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Scheduling;
 using SportsCenterManagement.Infrastructure.Settings;
 
 namespace SportsCenterManagement.Infrastructure.Bookings;
 
-public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWriter) : IBookingService
+public sealed class BookingService(
+    SportsCenterDbContext db,
+    AuditWriter auditWriter,
+    NotificationPublisher notifications) : IBookingService
 {
-    private const string GroupClassBenefit = "GroupClass";
     private const string SportAccessBenefit = "SportAccess";
     private const int DefaultCancelBeforeHours = 12;
 
@@ -24,13 +28,32 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var now = DateTime.UtcNow;
-        var member = await ResolveMemberAsync(actor, cancellationToken);
-        if (member is null)
+
+        Member? member;
+        if (actor.IsStaff && request.MemberId is { } staffMemberId)
         {
-            return BookingResult.Failure(
-                BookingErrorCodes.Forbidden,
-                "The signed-in account is not linked to a member profile.");
+            // Section 3.5: reception may book on behalf of a member. The member identity for a
+            // member account is still taken from the token, never from the request body.
+            member = await db.Members
+                .FirstOrDefaultAsync(item => item.MemberId == staffMemberId, cancellationToken);
+            if (member is null)
+            {
+                return BookingResult.Failure(
+                    BookingErrorCodes.MemberNotFound,
+                    "The member was not found.");
+            }
+        }
+        else
+        {
+            member = await ResolveMemberAsync(actor, cancellationToken);
+            if (member is null)
+            {
+                return BookingResult.Failure(
+                    BookingErrorCodes.Forbidden,
+                    "The signed-in account is not linked to a member profile.");
+            }
         }
 
         if (member.Status != "Active")
@@ -71,6 +94,19 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
                 "The class is not published for booking.");
         }
 
+        // Checked before the membership allowance: retrying a booking the member already holds
+        // must say duplicate, not spend or report the last credit.
+        if (await db.Bookings.AnyAsync(
+                booking => booking.MemberId == member.MemberId
+                    && booking.SessionId == session.SessionId
+                    && booking.Status == ScheduleRules.Confirmed,
+                cancellationToken))
+        {
+            return BookingResult.Failure(
+                BookingErrorCodes.Duplicate,
+                "The member already has a confirmed booking for this session.");
+        }
+
         var membership = await ResolveMembershipAsync(
             member,
             request.MembershipId,
@@ -81,17 +117,6 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
         if (membership.Failure is not null)
         {
             return membership.Failure;
-        }
-
-        if (await db.Bookings.AnyAsync(
-                booking => booking.MemberId == member.MemberId
-                    && booking.SessionId == session.SessionId
-                    && booking.Status == ScheduleRules.Confirmed,
-                cancellationToken))
-        {
-            return BookingResult.Failure(
-                BookingErrorCodes.Duplicate,
-                "The member already has a confirmed booking for this session.");
         }
 
         if (await HasMemberConflictAsync(member.MemberId, session, cancellationToken))
@@ -184,6 +209,15 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
             JsonSerializer.Serialize(response),
             cancellationToken);
 
+        await notifications.TryPublishAsync(
+            member.UserId,
+            NotificationTypes.BookingConfirmed,
+            "Class booking confirmed",
+            $"Booking {booking.BookingNumber} for the class on {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} is confirmed.",
+            "Booking",
+            booking.BookingId,
+            cancellationToken);
+
         return BookingResult.Success(response!);
     }
 
@@ -234,6 +268,7 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var booking = await db.Bookings
             .FirstOrDefaultAsync(item => item.BookingId == bookingId, cancellationToken);
 
@@ -334,6 +369,21 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
             ipAddress,
             JsonSerializer.Serialize(before),
             JsonSerializer.Serialize(response),
+            cancellationToken);
+
+        var memberUserId = await db.Members
+            .AsNoTracking()
+            .Where(item => item.MemberId == booking.MemberId)
+            .Select(item => item.UserId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        await notifications.TryPublishAsync(
+            memberUserId,
+            NotificationTypes.BookingCancelled,
+            "Class booking cancelled",
+            $"Booking {booking.BookingNumber} was cancelled.",
+            "Booking",
+            booking.BookingId,
             cancellationToken);
 
         return BookingResult.Success(response!);
@@ -456,7 +506,7 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
         }
 
         var benefits = MembershipAccess.Benefits(membership);
-        var groupClass = MembershipAccess.FindBenefit(benefits, GroupClassBenefit);
+        var groupClass = MembershipAccess.FindBenefit(benefits, MembershipUsage.GroupClassBenefit);
 
         if (groupClass is null)
         {
@@ -465,11 +515,28 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
                 "The membership does not include group classes.");
         }
 
-        if (!groupClass.IsUnlimited && groupClass.Value is 0)
+        if (!groupClass.IsUnlimited)
         {
-            return MembershipChoice.Rejected(
-                BookingErrorCodes.InsufficientCredit,
-                "The membership has no remaining class allowance.");
+            var allowance = groupClass.Value ?? 0;
+            if (allowance <= 0)
+            {
+                return MembershipChoice.Rejected(
+                    BookingErrorCodes.InsufficientCredit,
+                    "The membership has no remaining class allowance.");
+            }
+
+            var committed = await MembershipUsage.CommittedAsync(
+                db,
+                membership.MembershipId,
+                groupClass.Type,
+                cancellationToken);
+
+            if (committed >= allowance)
+            {
+                return MembershipChoice.Rejected(
+                    BookingErrorCodes.InsufficientCredit,
+                    $"The membership has used all {allowance} class session(s).");
+            }
         }
 
         if (!await CoversSportAsync(benefits, sportId, cancellationToken))
@@ -527,7 +594,10 @@ public sealed class BookingService(SportsCenterDbContext db, AuditWriter auditWr
         Guid memberId,
         ClassSession target,
         CancellationToken cancellationToken)
-        => await db.Bookings
+        => await db.PTSessions.AnyAsync(session => session.MemberId == memberId
+                && (session.Status == ScheduleRules.Confirmed || session.Status == ScheduleRules.InProgress)
+                && session.StartAt < target.EndAt && session.EndAt > target.StartAt, cancellationToken)
+        || await db.Bookings
             .Where(booking => booking.MemberId == memberId && booking.Status == ScheduleRules.Confirmed)
             .Join(
                 db.ClassSessions,

@@ -2,20 +2,30 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+using SportsCenterManagement.Application.Contracts.Auth;
 using SportsCenterManagement.Application.Contracts.Common;
 using SportsCenterManagement.Application.Contracts.Members;
 using SportsCenterManagement.Application.Interfaces;
+using SportsCenterManagement.Domain.Authorization;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Identity;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Infrastructure.Members;
 
-public sealed class MemberService(
+public sealed partial class MemberService(
     SportsCenterDbContext db,
     UserManager<ApplicationUser> userManager,
-    AuditWriter auditWriter) : IMemberService
+    RoleManager<IdentityRole> roleManager,
+    IEmailSender emailSender,
+    IOptions<PasswordResetOptions> passwordResetOptions,
+    AuditWriter auditWriter,
+    ILogger<MemberService> logger) : IMemberService
 {
+    private readonly PasswordResetOptions _passwordReset = passwordResetOptions.Value;
+
     private static readonly string[] AllowedGenders = ["Male", "Female", "Other"];
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -24,6 +34,26 @@ public sealed class MemberService(
         CancellationToken cancellationToken = default)
     {
         var members = db.Members.AsNoTracking();
+
+        if (query.CreatedFrom is { } createdFrom)
+        {
+            var fromUtc = createdFrom.UtcDateTime;
+            members = members.Where(member => member.CreatedAt >= fromUtc);
+        }
+
+        if (query.CreatedTo is { } createdTo)
+        {
+            var toUtc = createdTo.UtcDateTime;
+            members = members.Where(member => member.CreatedAt < toUtc);
+        }
+
+        if (query.HasCurrentMembership is { } hasCurrentMembership)
+        {
+            var now = DateTime.UtcNow;
+            members = members.Where(member => db.Memberships.Any(membership =>
+                membership.MemberId == member.MemberId && membership.Status == "Active"
+                && membership.StartAt <= now && membership.EndAt > now) == hasCurrentMembership);
+        }
 
         if (!string.IsNullOrWhiteSpace(query.Search))
         {
@@ -81,6 +111,241 @@ public sealed class MemberService(
 
         return MemberResult.Success(ToResponse(member));
     }
+
+    public async Task<MemberHistoryResult> GetHistoryAsync(
+        Guid memberId,
+        MemberHistoryQuery query,
+        MemberActor actor,
+        CancellationToken cancellationToken = default)
+    {
+        var member = await db.Members
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.MemberId == memberId, cancellationToken);
+
+        if (member is null)
+        {
+            return MemberHistoryResult.Failure(MemberErrorCodes.NotFound, "The member was not found.");
+        }
+
+        if (!actor.IsStaff && (member.UserId is null || member.UserId != actor.UserId))
+        {
+            return MemberHistoryResult.Failure(
+                MemberErrorCodes.Forbidden,
+                "You can only read your own member history.");
+        }
+
+        var group = Trim(query.Group);
+        if (group is not null
+            && !MemberHistoryGroups.All.Contains(group, StringComparer.OrdinalIgnoreCase))
+        {
+            return MemberHistoryResult.Failure(
+                MemberErrorCodes.ValidationError,
+                $"Group must be one of {string.Join(", ", MemberHistoryGroups.All)}.");
+        }
+
+        var page = query.Page < 1 ? 1 : query.Page;
+        var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
+
+        var items = new List<MemberHistoryItem>();
+        if (Matches(group, MemberHistoryGroups.Memberships))
+        {
+            items.AddRange(await MembershipHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.Payments))
+        {
+            items.AddRange(await PaymentHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.Bookings))
+        {
+            items.AddRange(await BookingHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.PtSessions))
+        {
+            items.AddRange(await PtSessionHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.Attendances))
+        {
+            items.AddRange(await AttendanceHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.WorkoutPlans))
+        {
+            items.AddRange(await WorkoutPlanHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.WorkoutResults))
+        {
+            items.AddRange(await WorkoutResultHistoryAsync(memberId, cancellationToken));
+        }
+
+        if (Matches(group, MemberHistoryGroups.SupportRequests))
+        {
+            items.AddRange(await SupportRequestHistoryAsync(memberId, cancellationToken));
+        }
+
+        var ordered = items
+            .OrderByDescending(item => item.OccurredAt)
+            .ThenBy(item => item.Title, StringComparer.Ordinal)
+            .ToList();
+        var totalCount = ordered.Count;
+
+        return MemberHistoryResult.Success(new MemberHistoryResponse
+        {
+            Group = group?.ToLowerInvariant() ?? AllHistoryGroups,
+            Items = ordered.Skip((page - 1) * pageSize).Take(pageSize).ToList(),
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+        });
+    }
+
+    private const string AllHistoryGroups = "all";
+
+    private static bool Matches(string? group, string historyGroup)
+        => group is null || string.Equals(group, historyGroup, StringComparison.OrdinalIgnoreCase);
+
+    private async Task<List<MemberHistoryItem>> MembershipHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.Memberships
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "Membership",
+                Id = item.MembershipId,
+                OccurredAt = item.CreatedAt,
+                Title = item.MembershipNumber,
+                Status = item.Status,
+                Amount = item.PriceAtPurchase,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> PaymentHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.Payments
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "Payment",
+                Id = item.PaymentId,
+                OccurredAt = item.PaidAt ?? item.CreatedAt,
+                Title = item.PaymentNumber,
+                Status = item.Status,
+                Amount = item.Amount,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> BookingHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.Bookings
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "Booking",
+                Id = item.BookingId,
+                OccurredAt = item.BookedAt,
+                Title = item.BookingNumber,
+                Status = item.Status,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> PtSessionHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.PTSessions
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "PTSession",
+                Id = item.PTSessionId,
+                OccurredAt = item.StartAt,
+                Title = item.PTNumber,
+                Status = item.Status,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> AttendanceHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.Attendances
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "Attendance",
+                Id = item.AttendanceId,
+                OccurredAt = item.RecordedAt,
+                Title = "Attendance",
+                Status = item.Status,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> WorkoutPlanHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.WorkoutPlans
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "WorkoutPlan",
+                Id = item.WorkoutPlanId,
+                OccurredAt = item.CreatedAt,
+                Title = item.Name,
+                Status = item.Status,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> WorkoutResultHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.WorkoutResults
+                .AsNoTracking()
+                .Where(item => item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "WorkoutResult",
+                Id = item.WorkoutResultId,
+                OccurredAt = item.PerformedAt,
+                Title = "Workout result",
+                Status = item.Status,
+            })
+            .ToList();
+
+    private async Task<List<MemberHistoryItem>> SupportRequestHistoryAsync(
+        Guid memberId,
+        CancellationToken cancellationToken)
+        => (await db.Messages
+                .AsNoTracking()
+                .Where(item => item.MessageType == "SupportRequest" && item.MemberId == memberId)
+                .ToListAsync(cancellationToken))
+            .Select(item => new MemberHistoryItem
+            {
+                Type = "SupportRequest",
+                Id = item.MessageId,
+                OccurredAt = item.CreatedAt,
+                Title = item.Code ?? item.Subject ?? "Support request",
+                Status = item.Status,
+            })
+            .ToList();
 
     public async Task<MemberResult> CreateAsync(
         CreateMemberRequest request,
@@ -379,6 +644,7 @@ public sealed class MemberService(
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var member = await db.Members
             .FirstOrDefaultAsync(item => item.MemberId == memberId, cancellationToken);
 
@@ -428,6 +694,7 @@ public sealed class MemberService(
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var member = await db.Members
             .FirstOrDefaultAsync(item => item.MemberId == memberId, cancellationToken);
 
@@ -469,6 +736,167 @@ public sealed class MemberService(
             cancellationToken);
 
         return OperationResult.Success();
+    }
+
+    public async Task<MemberResult> ProvisionAccountAsync(
+        Guid memberId,
+        MemberActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default)
+    {
+        if (!actor.IsStaff)
+        {
+            return MemberResult.Failure(
+                MemberErrorCodes.Forbidden,
+                "Only staff can provision a member account.");
+        }
+
+        var member = await db.Members.FirstOrDefaultAsync(
+            item => item.MemberId == memberId,
+            cancellationToken);
+
+        if (member is null)
+        {
+            return MemberResult.Failure(MemberErrorCodes.NotFound, "The member was not found.");
+        }
+
+        if (!string.IsNullOrWhiteSpace(member.UserId))
+        {
+            return MemberResult.Failure(
+                MemberErrorCodes.AlreadyExists,
+                "This member already has a linked account.");
+        }
+
+        var email = NormalizeEmail(member.Email);
+        if (email is null)
+        {
+            return MemberResult.Failure(
+                MemberErrorCodes.ValidationError,
+                "The member needs a valid email before an account can be created.");
+        }
+
+        var user = await userManager.FindByEmailAsync(email);
+        ApplicationUser? createdUser = null;
+
+        if (user is not null && await db.Members.AnyAsync(
+                item => item.UserId == user.Id && item.MemberId != memberId,
+                cancellationToken))
+        {
+            return MemberResult.Failure(
+                MemberErrorCodes.AlreadyExists,
+                "This account is already linked to another member.");
+        }
+
+        if (user is null)
+        {
+            user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                AccountStatus = "Active",
+            };
+
+            var createResult = await userManager.CreateAsync(user, CreateRandomPassword());
+            if (!createResult.Succeeded)
+            {
+                return MemberResult.Failure(
+                    MemberErrorCodes.ValidationError,
+                    string.Join(" ", createResult.Errors.Select(error => error.Description)));
+            }
+
+            createdUser = user;
+        }
+
+        if (!await roleManager.RoleExistsAsync(BusinessRoles.Member))
+        {
+            await roleManager.CreateAsync(new IdentityRole(BusinessRoles.Member));
+        }
+
+        if (!await userManager.IsInRoleAsync(user, BusinessRoles.Member))
+        {
+            var roleResult = await userManager.AddToRoleAsync(user, BusinessRoles.Member);
+            if (!roleResult.Succeeded)
+            {
+                if (createdUser is not null)
+                {
+                    await userManager.DeleteAsync(createdUser);
+                }
+
+                return MemberResult.Failure(
+                    MemberErrorCodes.ValidationError,
+                    string.Join(" ", roleResult.Errors.Select(error => error.Description)));
+            }
+        }
+
+        member.UserId = user.Id;
+        member.UpdatedAt = DateTime.UtcNow;
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            return MemberResult.Failure(
+                MemberErrorCodes.ConcurrencyConflict,
+                "The member account could not be linked because the profile changed.");
+        }
+
+        await auditWriter.TryWriteAsync(
+            actor.UserId,
+            "ProvisionMemberAccount",
+            "Member",
+            member.MemberId,
+            "Linked a login account to the member profile.",
+            ipAddress,
+            null,
+            JsonSerializer.Serialize(ToResponse(member)),
+            cancellationToken);
+
+        await SendPasswordSetupEmailAsync(user, email, cancellationToken);
+
+        return MemberResult.Success(ToResponse(member));
+    }
+
+    private async Task SendPasswordSetupEmailAsync(
+        ApplicationUser user,
+        string recipient,
+        CancellationToken cancellationToken)
+    {
+        var token = await userManager.GeneratePasswordResetTokenAsync(user);
+        var link = $"{_passwordReset.ResetUrl}?email={Uri.EscapeDataString(recipient)}&token={Uri.EscapeDataString(token)}";
+        var body = "Your member account is ready. Open this link to choose your password."
+            + Environment.NewLine
+            + Environment.NewLine
+            + link;
+
+        try
+        {
+            await emailSender.SendAsync(recipient, "Set your Sports Center password", body, cancellationToken);
+        }
+        catch (Exception exception) when (exception is not OperationCanceledException)
+        {
+            LogPasswordEmailFailure(logger, exception, recipient);
+        }
+    }
+
+    [LoggerMessage(
+        EventId = 9101,
+        Level = LogLevel.Warning,
+        Message = "Could not send the member password setup email to {Recipient}.")]
+    private static partial void LogPasswordEmailFailure(ILogger logger, Exception exception, string recipient);
+
+    private static string CreateRandomPassword()
+    {
+        const string alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
+        Span<char> buffer = stackalloc char[20];
+        for (var index = 0; index < buffer.Length; index++)
+        {
+            buffer[index] = alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)];
+        }
+
+        return new string(buffer);
     }
 
     private static bool HasStaffOnlyChange(UpdateMemberRequest request)

@@ -197,6 +197,59 @@ public sealed class MembershipsEndpointsTests
         Assert.Equal(HttpStatusCode.Forbidden, coachCancel.StatusCode);
     }
 
+    [Fact]
+    public async Task StaffListMembershipsAndMembersReadTheirOwn()
+    {
+        using var factory = TestApiFactory.Create();
+        await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, "list-member@example.test", "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+        using var member = await TestApiFactory.ClientForAsync(
+            factory,
+            "list-member@example.test",
+            TestApiFactory.Password);
+
+        var plan = await CreatePlanAsync(manager);
+        var memberRecord = await CreateMemberAsync(manager, "0905555555", memberUser.Id);
+        var receiverId = await AddEmployeeAsync(factory, memberUser.Id);
+        var purchase = await manager.PostAsJsonAsync(
+            $"/api/v1/members/{memberRecord.MemberId}/memberships",
+            new { planId = plan.PlanId, receivedByEmployeeId = receiverId });
+        Assert.Equal(HttpStatusCode.Created, purchase.StatusCode);
+
+        var all = await manager.GetFromJsonAsync<MembershipListResponse>("/api/v1/memberships");
+        var filtered = await manager.GetFromJsonAsync<MembershipListResponse>(
+            $"/api/v1/memberships?memberId={memberRecord.MemberId}&planId={plan.PlanId}&status=Active");
+        var cancelled = await manager.GetFromJsonAsync<MembershipListResponse>(
+            "/api/v1/memberships?status=Cancelled");
+        var searched = await manager.GetFromJsonAsync<MembershipListResponse>(
+            "/api/v1/memberships?search=0905555555");
+        var secondPage = await manager.GetFromJsonAsync<MembershipListResponse>(
+            "/api/v1/memberships?page=2&pageSize=1");
+        var mine = await member.GetAsync("/api/v1/memberships/my");
+        var mineBody = await mine.Content.ReadFromJsonAsync<MembershipListResponse>();
+        var memberList = await member.GetAsync("/api/v1/memberships");
+        var managerMine = await manager.GetAsync("/api/v1/memberships/my");
+
+        Assert.NotNull(all);
+        Assert.Single(all.Items);
+        Assert.Equal(1, all.TotalCount);
+        Assert.NotNull(filtered);
+        Assert.Single(filtered.Items);
+        Assert.NotNull(cancelled);
+        Assert.Empty(cancelled.Items);
+        Assert.NotNull(searched);
+        Assert.Single(searched.Items);
+        Assert.NotNull(secondPage);
+        Assert.Empty(secondPage.Items);
+        Assert.Equal(HttpStatusCode.OK, mine.StatusCode);
+        Assert.NotNull(mineBody);
+        Assert.Single(mineBody.Items);
+        Assert.Equal(memberRecord.MemberId, mineBody.Items.Single().MemberId);
+        Assert.Equal(HttpStatusCode.Forbidden, memberList.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, managerMine.StatusCode);
+    }
+
     private static async Task<PlanResponse> CreatePlanAsync(HttpClient client)
     {
         var response = await client.PostAsJsonAsync("/api/v1/plans", new

@@ -1,0 +1,258 @@
+S02018 [§20; heading] CHƯƠNG 20. THIẾT KẾ API VÀ HỢP ĐỒNG FRONTEND/BACKEND
+S02019 [§20.1; heading] 20.1. Nguyên tắc API
+S02020 [§20.1; paragraph] Backend cung cấp RESTful API cho React Frontend.
+S02021 [§20.1; paragraph] Quy ước:
+S02022 [§20.1; table_row] Nội dung | Quy định
+S02023 [§20.1; table_row] Base URL | /api/v1
+S02024 [§20.1; table_row] Protocol | HTTPS
+S02025 [§20.1; table_row] Data format | JSON
+S02026 [§20.1; table_row] Encoding | UTF-8
+S02027 [§20.1; table_row] Property naming | camelCase
+S02028 [§20.1; table_row] HTTP method | GET, POST, PUT, PATCH, DELETE theo đúng ngữ nghĩa
+S02029 [§20.1; table_row] Authentication | Bearer Token
+S02030 [§20.1; table_row] Pagination | page, pageSize
+S02031 [§20.1; table_row] Time format | ISO 8601
+S02032 [§20.1; table_row] Currency | VND
+S02033 [§20.1; table_row] Error format | Problem Details hoặc envelope lỗi thống nhất
+S02034 [§20.1; table_row] API documentation | OpenAPI/Swagger
+S02035 [§20.1; paragraph] Không dùng HTTP GET để thay đổi dữ liệu. Không dùng DELETE để hủy một giao dịch tài chính đã phát sinh.
+S02036 [§20.2; heading] 20.2. Quy ước HTTP Status Code
+S02037 [§20.2; table_row] Status | Ý nghĩa | Trường hợp
+S02038 [§20.2; table_row] 200 OK | Thành công | GET, PATCH, thao tác thành công có response
+S02039 [§20.2; table_row] 201 Created | Tạo mới thành công | Tạo Member, Class, Booking
+S02040 [§20.2; table_row] 204 No Content | Thành công không có body | Xóa mềm/đánh dấu đã đọc nếu phù hợp
+S02041 [§20.2; table_row] 400 Bad Request | Request không hợp lệ | Thiếu dữ liệu, sai định dạng
+S02042 [§20.2; table_row] 401 Unauthorized | Chưa xác thực | Token thiếu/sai/hết hạn
+S02043 [§20.2; table_row] 403 Forbidden | Không đủ quyền | Không có role/permission
+S02044 [§20.2; table_row] 404 Not Found | Không tìm thấy | ID không tồn tại hoặc được ẩn theo chính sách
+S02045 [§20.2; table_row] 409 Conflict | Xung đột nghiệp vụ | Booking trùng, hết chỗ, concurrency conflict
+S02046 [§20.2; table_row] 422 Unprocessable Entity | Dữ liệu hợp lệ cú pháp nhưng sai nghiệp vụ | Membership không đủ quyền lợi
+S02047 [§20.2; table_row] 429 Too Many Requests | Quá nhiều request | Rate limit
+S02048 [§20.2; table_row] 500 Internal Server Error | Lỗi hệ thống | Lỗi không dự kiến
+S02049 [§20.2; table_row] 503 Service Unavailable | Dịch vụ tạm thời không khả dụng | Database hoặc dịch vụ phụ trợ không sẵn sàng
+S02050 [§20.3; heading] 20.3. Cấu trúc response thành công
+S02051 [§20.3; paragraph] Đối với endpoint trả dữ liệu:
+S02052 [§20.3; paragraph] {
+S02053 [§20.3; paragraph] "success": true,
+S02054 [§20.3; paragraph] "message": "Operation completed successfully",
+S02055 [§20.3; paragraph] "data": {
+S02056 [§20.3; paragraph] "id": "00000000-0000-0000-0000-000000000000"
+S02057 [§20.3; paragraph] },
+S02058 [§20.3; paragraph] "meta": null,
+S02059 [§20.3; paragraph] "errors": null
+S02060 [§20.3; paragraph] }
+S02061 [§20.3; paragraph] Đối với endpoint danh sách:
+S02062 [§20.3; paragraph] {
+S02063 [§20.3; paragraph] "success": true,
+S02064 [§20.3; paragraph] "message": "Data retrieved successfully",
+S02065 [§20.3; paragraph] "data": [],
+S02066 [§20.3; paragraph] "meta": {
+S02067 [§20.3; paragraph] "page": 1,
+S02068 [§20.3; paragraph] "pageSize": 20,
+S02069 [§20.3; paragraph] "totalCount": 120,
+S02070 [§20.3; paragraph] "totalPages": 6
+S02071 [§20.3; paragraph] },
+S02072 [§20.3; paragraph] "errors": null
+S02073 [§20.3; paragraph] }
+S02074 [§20.4; heading] 20.4. Cấu trúc lỗi
+S02075 [§20.4; paragraph] Khuyến nghị dùng ProblemDetails theo chuẩn ASP.NET Core hoặc chuẩn lỗi riêng thống nhất.
+S02076 [§20.4; paragraph] Ví dụ:
+S02077 [§20.4; paragraph] {
+S02078 [§20.4; paragraph] "type": "https://api.example.com/errors/class-session-full",
+S02079 [§20.4; paragraph] "title": "Class session is full",
+S02080 [§20.4; paragraph] "status": 409,
+S02081 [§20.4; paragraph] "detail": "The selected class session has reached its capacity.",
+S02082 [§20.4; paragraph] "instance": "/api/v1/bookings",
+S02083 [§20.4; paragraph] "code": "CLASS_SESSION_FULL",
+S02084 [§20.4; paragraph] "traceId": "trace-id"
+S02085 [§20.4; paragraph] }
+S02086 [§20.4; paragraph] FE cần xử lý theo code, không phụ thuộc vào nội dung tiếng Anh/tiếng Việt của detail.
+S02087 [§20.5; heading] 20.5. Danh sách API theo phân hệ
+S02088 [§20.5.1; heading] 20.5.1. Authentication
+S02089 [§20.5.1; table_row] Method | Endpoint | Chức năng | Quyền
+S02090 [§20.5.1; table_row] POST | /api/v1/auth/login | Đăng nhập | Public
+S02091 [§20.5.1; table_row] POST | /api/v1/auth/logout | Đăng xuất | Authenticated
+S02092 [§20.5.1; table_row] POST | /api/v1/auth/refresh | Refresh Token | Public với Refresh Token
+S02093 [§20.5.1; table_row] POST | /api/v1/auth/change-password | Đổi mật khẩu | Authenticated
+S02094 [§20.5.1; table_row] POST | /api/v1/auth/forgot-password | Yêu cầu reset | Public
+S02095 [§20.5.1; table_row] POST | /api/v1/auth/reset-password | Reset mật khẩu | Public với token
+S02096 [§20.5.1; table_row] GET | /api/v1/auth/me | Thông tin tài khoản hiện tại | Authenticated
+S02097 [§20.5.2; heading] 20.5.2. Member
+S02098 [§20.5.2; table_row] Method | Endpoint | Chức năng | Quyền
+S02099 [§20.5.2; table_row] GET | /api/v1/members | Danh sách Member | Manager, Receptionist
+S02100 [§20.5.2; table_row] POST | /api/v1/members | Tạo Member | Manager, Receptionist
+S02101 [§20.5.2; table_row] GET | /api/v1/members/{id} | Chi tiết Member | Manager, Receptionist, chủ hồ sơ
+S02102 [§20.5.2; table_row] PATCH | /api/v1/members/{id} | Cập nhật Member | Manager, Receptionist, chủ hồ sơ theo trường
+S02103 [§20.5.2; table_row] POST | /api/v1/members/{id}/block | Khóa Member | Manager
+S02104 [§20.5.2; table_row] POST | /api/v1/members/{id}/activate | Kích hoạt lại | Manager
+S02105 [§20.5.2; table_row] GET | /api/v1/members/{id}/history | Lịch sử Member | Manager, chủ hồ sơ
+S02106 [§20.5.3; heading] 20.5.3. Employee và Coach
+S02107 [§20.5.3; table_row] Method | Endpoint | Chức năng
+S02108 [§20.5.3; table_row] GET | /api/v1/employees | Danh sách nhân viên
+S02109 [§20.5.3; table_row] POST | /api/v1/employees | Tạo nhân viên
+S02110 [§20.5.3; table_row] GET | /api/v1/employees/{id} | Chi tiết nhân viên
+S02111 [§20.5.3; table_row] PATCH | /api/v1/employees/{id} | Cập nhật nhân viên
+S02112 [§20.5.3; table_row] POST | /api/v1/employees/{id}/deactivate | Ngừng hoạt động
+S02113 [§20.5.3; table_row] GET | /api/v1/coaches | Danh sách Coach
+S02114 [§20.5.3; table_row] GET | /api/v1/coaches/{id}/availability | Lịch khả dụng
+S02115 [§20.5.3; table_row] GET | /api/v1/coaches/{id}/schedule | Lịch được phân công
+S02116 [§20.5.4; heading] 20.5.4. Membership
+S02117 [§20.5.4; table_row] Method | Endpoint | Chức năng
+S02118 [§20.5.4; table_row] GET | /api/v1/membership-plans | Danh sách Plan
+S02119 [§20.5.4; table_row] POST | /api/v1/membership-plans | Tạo Plan
+S02120 [§20.5.4; table_row] GET | /api/v1/membership-plans/{id} | Chi tiết Plan
+S02121 [§20.5.4; table_row] PATCH | /api/v1/membership-plans/{id} | Cập nhật Plan
+S02122 [§20.5.4; table_row] POST | /api/v1/membership-plans/{id}/deactivate | Ngừng bán
+S02123 [§20.5.4; table_row] GET | /api/v1/memberships | Danh sách Membership
+S02124 [§20.5.4; table_row] GET | /api/v1/memberships/{id} | Chi tiết Membership
+S02125 [§20.5.4; table_row] POST | /api/v1/memberships/purchase | Mua Membership
+S02126 [§20.5.4; table_row] POST | /api/v1/memberships/{id}/renew | Gia hạn
+S02127 [§20.5.4; table_row] POST | /api/v1/memberships/{id}/pause | Yêu cầu tạm dừng
+S02128 [§20.5.4; table_row] POST | /api/v1/memberships/{id}/resume | Tiếp tục sử dụng
+S02129 [§20.5.4; table_row] POST | /api/v1/memberships/{id}/cancel | Yêu cầu hủy
+S02130 [§20.5.4; table_row] GET | /api/v1/memberships/my | Membership của Member hiện tại
+S02131 [§20.5.5; heading] 20.5.5. Class và Session
+S02132 [§20.5.5; table_row] Method | Endpoint | Chức năng
+S02133 [§20.5.5; table_row] GET | /api/v1/sports | Danh sách Sport
+S02134 [§20.5.5; table_row] POST | /api/v1/sports | Tạo Sport
+S02135 [§20.5.5; table_row] PATCH | /api/v1/sports/{id} | Cập nhật Sport
+S02136 [§20.5.5; table_row] GET | /api/v1/classes | Danh sách Class
+S02137 [§20.5.5; table_row] POST | /api/v1/classes | Tạo Class
+S02138 [§20.5.5; table_row] GET | /api/v1/classes/{id} | Chi tiết Class
+S02139 [§20.5.5; table_row] PATCH | /api/v1/classes/{id} | Cập nhật Class
+S02140 [§20.5.5; table_row] POST | /api/v1/classes/{id}/publish | Công bố Class
+S02141 [§20.5.5; table_row] GET | /api/v1/class-sessions | Danh sách Session
+S02142 [§20.5.5; table_row] POST | /api/v1/class-sessions | Tạo Session
+S02143 [§20.5.5; table_row] GET | /api/v1/class-sessions/{id} | Chi tiết Session
+S02144 [§20.5.5; table_row] PATCH | /api/v1/class-sessions/{id} | Cập nhật Session
+S02145 [§20.5.5; table_row] POST | /api/v1/class-sessions/{id}/reschedule | Đổi lịch
+S02146 [§20.5.5; table_row] POST | /api/v1/class-sessions/{id}/cancel | Hủy Session
+S02147 [§20.5.5; table_row] POST | /api/v1/class-sessions/{id}/assign-coach | Phân công Coach
+S02148 [§20.5.6; heading] 20.5.6. Booking
+S02149 [§20.5.6; table_row] Method | Endpoint | Chức năng
+S02150 [§20.5.6; table_row] POST | /api/v1/bookings | Đăng ký lớp
+S02151 [§20.5.6; table_row] GET | /api/v1/bookings/my | Booking của Member
+S02152 [§20.5.6; table_row] GET | /api/v1/bookings/{id} | Chi tiết Booking
+S02153 [§20.5.6; table_row] POST | /api/v1/bookings/{id}/cancel | Hủy Booking
+S02154 [§20.5.6; table_row] GET | /api/v1/class-sessions/{id}/bookings | Danh sách người đăng ký
+S02155 [§20.5.6; table_row] GET | /api/v1/class-sessions/{id}/availability | Kiểm tra chỗ trống
+S02156 [§20.5.7; heading] 20.5.7. PT
+S02157 [§20.5.7; table_row] Method | Endpoint | Chức năng
+S02158 [§20.5.7; table_row] GET | /api/v1/pt/availability | Lịch PT khả dụng
+S02159 [§20.5.7; table_row] POST | /api/v1/pt/sessions | Đặt lịch PT
+S02160 [§20.5.7; table_row] GET | /api/v1/pt/sessions/my | Lịch PT của Member
+S02161 [§20.5.7; table_row] GET | /api/v1/pt/sessions/{id} | Chi tiết PT
+S02162 [§20.5.7; table_row] POST | /api/v1/pt/sessions/{id}/confirm | Xác nhận PT
+S02163 [§20.5.7; table_row] POST | /api/v1/pt/sessions/{id}/cancel | Hủy PT
+S02164 [§20.5.7; table_row] POST | /api/v1/pt/sessions/{id}/complete | Hoàn tất PT
+S02165 [§20.5.8; heading] 20.5.8. Attendance
+S02166 [§20.5.8; table_row] Method | Endpoint | Chức năng
+S02167 [§20.5.8; table_row] GET | /api/v1/class-sessions/{id}/attendance | Danh sách điểm danh
+S02168 [§20.5.8; table_row] POST | /api/v1/class-sessions/{id}/attendance | Ghi nhận điểm danh
+S02169 [§20.5.8; table_row] PATCH | /api/v1/attendances/{id} | Sửa điểm danh
+S02170 [§20.5.8; table_row] POST | /api/v1/class-sessions/{id}/attendance/lock | Khóa điểm danh
+S02171 [§20.5.8; table_row] POST | /api/v1/class-sessions/{id}/attendance/unlock | Mở khóa điểm danh
+S02172 [§20.5.9; heading] 20.5.9. Workout
+S02173 [§20.5.9; table_row] Method | Endpoint | Chức năng
+S02174 [§20.5.9; table_row] GET | /api/v1/exercises | Danh sách bài tập
+S02175 [§20.5.9; table_row] POST | /api/v1/exercises | Tạo bài tập
+S02176 [§20.5.9; table_row] GET | /api/v1/workout-plans | Danh sách kế hoạch
+S02177 [§20.5.9; table_row] POST | /api/v1/workout-plans | Tạo kế hoạch
+S02178 [§20.5.9; table_row] GET | /api/v1/workout-plans/{id} | Chi tiết kế hoạch
+S02179 [§20.5.9; table_row] PATCH | /api/v1/workout-plans/{id} | Cập nhật kế hoạch
+S02180 [§20.5.9; table_row] POST | /api/v1/workout-plans/{id}/archive | Lưu trữ kế hoạch
+S02181 [§20.5.9; table_row] POST | /api/v1/workout-results | Ghi nhận kết quả
+S02182 [§20.5.10; heading] 20.5.10. Payment và Invoice
+S02183 [§20.5.10; table_row] Method | Endpoint | Chức năng
+S02184 [§20.5.10; table_row] POST | /api/v1/orders | Tạo Order
+S02185 [§20.5.10; table_row] GET | /api/v1/orders/{id} | Chi tiết Order
+S02186 [§20.5.10; table_row] POST | /api/v1/payments | Tạo Payment
+S02187 [§20.5.10; table_row] GET | /api/v1/payments | Danh sách Payment
+S02188 [§20.5.10; table_row] GET | /api/v1/payments/{id} | Chi tiết Payment
+S02189 [§20.5.10; table_row] POST | /api/v1/payments/{id}/cash-confirmation | Xác nhận tiền mặt
+S02190 [§20.5.10; table_row] POST | /api/v1/payments/webhook/{provider} | Webhook Provider
+S02191 [§20.5.10; table_row] GET | /api/v1/receipts/{id} | Chi tiết biên nhận
+S02192 [§20.5.11; heading] 20.5.11. Report và Notification
+S02193 [§20.5.11; table_row] Method | Endpoint | Chức năng
+S02194 [§20.5.11; table_row] GET | /api/v1/reports/dashboard | Dashboard
+S02195 [§20.5.11; table_row] GET | /api/v1/reports/revenue | Báo cáo doanh thu
+S02196 [§20.5.11; table_row] GET | /api/v1/reports/members | Báo cáo Member
+S02197 [§20.5.11; table_row] GET | /api/v1/reports/memberships | Báo cáo Membership
+S02198 [§20.5.11; table_row] GET | /api/v1/reports/classes | Báo cáo lớp
+S02199 [§20.5.11; table_row] GET | /api/v1/reports/coaches | Báo cáo Coach
+S02200 [§20.5.11; table_row] GET | /api/v1/notifications | Danh sách thông báo
+S02201 [§20.5.11; table_row] POST | /api/v1/notifications/{id}/read | Đánh dấu đã đọc
+S02202 [§20.5.11; table_row] POST | /api/v1/notifications/read-all | Đánh dấu tất cả đã đọc
+S02203 [§20.6; heading] 20.6. API Request mẫu – Booking
+S02204 [§20.6; paragraph] POST /api/v1/bookings
+S02205 [§20.6; paragraph] Authorization: Bearer <access-token>
+S02206 [§20.6; paragraph] Content-Type: application/json
+S02207 [§20.6; paragraph] 
+S02208 [§20.6; paragraph] {
+S02209 [§20.6; paragraph] "sessionId": "00000000-0000-0000-0000-000000000001",
+S02210 [§20.6; paragraph] "membershipId": "00000000-0000-0000-0000-000000000002"
+S02211 [§20.6; paragraph] }
+S02212 [§20.6; paragraph] Backend không nhận MemberId từ FE. MemberId được xác định qua tài khoản đăng nhập.
+S02213 [§20.6; paragraph] Response:
+S02214 [§20.6; paragraph] {
+S02215 [§20.6; paragraph] "success": true,
+S02216 [§20.6; paragraph] "message": "Booking created successfully",
+S02217 [§20.6; paragraph] "data": {
+S02218 [§20.6; paragraph] "bookingId": "00000000-0000-0000-0000-000000000003",
+S02219 [§20.6; paragraph] "bookingCode": "BK-2026-000001",
+S02220 [§20.6; paragraph] "sessionId": "00000000-0000-0000-0000-000000000001",
+S02221 [§20.6; paragraph] "status": "Confirmed",
+S02222 [§20.6; paragraph] "bookedAt": "2026-12-01T10:00:00Z"
+S02223 [§20.6; paragraph] },
+S02224 [§20.6; paragraph] "errors": null
+S02225 [§20.6; paragraph] }
+S02226 [§20.7; heading] 20.7. API Request mẫu – Mua Membership
+S02227 [§20.7; paragraph] POST /api/v1/memberships/purchase
+S02228 [§20.7; paragraph] Authorization: Bearer <access-token>
+S02229 [§20.7; paragraph] Content-Type: application/json
+S02230 [§20.7; paragraph] 
+S02231 [§20.7; paragraph] {
+S02232 [§20.7; paragraph] "planId": "00000000-0000-0000-0000-000000000010",
+S02233 [§20.7; paragraph] "paymentMethod": "Cash"
+S02234 [§20.7; paragraph] }
+S02235 [§20.7; paragraph] Backend phải tự lấy giá, thời hạn và quyền lợi từ Plan.
+S02236 [§20.7; paragraph] Không được cho FE gửi:
+S02237 [§20.7; paragraph] {
+S02238 [§20.7; paragraph] "price": 100000,
+S02239 [§20.7; paragraph] "status": "Active",
+S02240 [§20.7; paragraph] "endDate": "2027-12-01"
+S02241 [§20.7; paragraph] }
+S02242 [§20.7; paragraph] để quyết định giá và trạng thái Membership.
+S02243 [§20.8; heading] 20.8. Idempotency
+S02244 [§20.8; paragraph] Các endpoint có khả năng tạo giao dịch hoặc phát sinh tác động tài chính cần hỗ trợ Idempotency-Key.
+S02245 [§20.8; paragraph] Ví dụ:
+S02246 [§20.8; paragraph] Idempotency-Key: 7d65e4d7-9db7-4f3f-a2d0-000000000001
+S02247 [§20.8; paragraph] Backend lưu key, UserId, endpoint, kết quả và thời hạn.
+S02248 [§20.8; paragraph] Nếu cùng key được gửi lại:
+S02249 [§20.8; paragraph] Nếu request giống nhau và đã xử lý thành công, trả lại kết quả cũ.
+S02250 [§20.8; paragraph] Nếu request đang xử lý, trả trạng thái phù hợp.
+S02251 [§20.8; paragraph] Nếu cùng key nhưng payload khác, từ chối.
+S02252 [§20.8; paragraph] Không thực hiện lại side effect.
+S02253 [§20.8; paragraph] Áp dụng ưu tiên cho:
+S02254 [§20.8; paragraph] Mua Membership.
+S02255 [§20.8; paragraph] Tạo Payment.
+S02256 [§20.8; paragraph] Xác nhận Payment.
+S02257 [§20.8; paragraph] Tạo Booking.
+S02258 [§20.8; paragraph] Đặt PT.
+S02259 [§20.8; paragraph] Hoàn thành PT.
+S02260 [§20.9; heading] 20.9. Hợp đồng bàn giao cho Frontend
+S02261 [§20.9; paragraph] Backend phải bàn giao:
+S02262 [§20.9; paragraph] Swagger/OpenAPI.
+S02263 [§20.9; paragraph] Postman Collection.
+S02264 [§20.9; paragraph] Tài liệu Authentication.
+S02265 [§20.9; paragraph] Role/Permission Matrix.
+S02266 [§20.9; paragraph] Danh sách mã lỗi.
+S02267 [§20.9; paragraph] Request/Response mẫu.
+S02268 [§20.9; paragraph] Quy tắc phân trang.
+S02269 [§20.9; paragraph] Quy tắc timezone.
+S02270 [§20.9; paragraph] Quy tắc tiền tệ.
+S02271 [§20.9; paragraph] Dữ liệu seed cho môi trường test.
+S02272 [§20.9; paragraph] URL môi trường Development/Staging.
+S02273 [§20.9; paragraph] Hướng dẫn lấy và refresh token.
+S02274 [§20.9; paragraph] Hướng dẫn xử lý lỗi 401, 403, 409 và 422.
+S02275 [§20.9; paragraph] Hướng dẫn upload file nếu có endpoint upload.

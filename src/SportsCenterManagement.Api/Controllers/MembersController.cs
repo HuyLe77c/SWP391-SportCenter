@@ -34,6 +34,21 @@ public sealed class MembersController(IMemberService memberService) : ApiControl
         return result.Succeeded ? Ok(result.Member) : ToProblem(result);
     }
 
+    /// <summary>Section 6.7 / MEMBER-005: one paged group of the member history.</summary>
+    [HttpGet("{id:guid}/history")]
+    [ProducesResponseType<MemberHistoryResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<MemberHistoryResponse>> History(
+        Guid id,
+        [FromQuery] MemberHistoryQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await memberService.GetHistoryAsync(id, query, Actor, cancellationToken);
+        return result.Succeeded ? Ok(result.Response) : ToProblem(result);
+    }
+
     [HttpPost]
     [Authorize(Policy = AuthorizationPolicies.MemberAdministration)]
     public async Task<ActionResult<MemberResponse>> Create(
@@ -53,6 +68,17 @@ public sealed class MembersController(IMemberService memberService) : ApiControl
         CancellationToken cancellationToken)
     {
         var result = await memberService.UpdateAsync(id, request, Actor, RemoteIp, cancellationToken);
+        return result.Succeeded ? Ok(result.Member) : ToProblem(result);
+    }
+
+    /// <summary>Cấp tài khoản đăng nhập cho hội viên đã có hồ sơ (gửi email đặt mật khẩu).</summary>
+    [HttpPost("{id:guid}/account")]
+    [Authorize(Policy = AuthorizationPolicies.MemberAdministration)]
+    public async Task<ActionResult<MemberResponse>> ProvisionAccount(
+        Guid id,
+        CancellationToken cancellationToken)
+    {
+        var result = await memberService.ProvisionAccountAsync(id, Actor, RemoteIp, cancellationToken);
         return result.Succeeded ? Ok(result.Member) : ToProblem(result);
     }
 
@@ -76,6 +102,9 @@ public sealed class MembersController(IMemberService memberService) : ApiControl
     }
 
     private ObjectResult ToProblem(MemberResult result)
+        => Failure(StatusFor(result.ErrorCode), "Member operation failed", result.Detail ?? "The request failed.", result.ErrorCode);
+
+    private ObjectResult ToProblem(MemberHistoryResult result)
         => Failure(StatusFor(result.ErrorCode), "Member operation failed", result.Detail ?? "The request failed.", result.ErrorCode);
 
     private ObjectResult ToProblem(OperationResult result)

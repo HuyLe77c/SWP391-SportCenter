@@ -7,6 +7,21 @@ public interface IAuthService
 {
     Task<LoginResult> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default);
 
+    Task<RegisterMemberResult> RegisterMemberAsync(
+        RegisterMemberRequest request,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default);
+
+    Task<OperationResult> VerifyRegistrationAsync(
+        VerifyRegistrationRequest request,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default);
+
+    Task<OperationResult> ResendRegistrationCodeAsync(
+        string email,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default);
+
     Task<LoginResult> RefreshAsync(RefreshTokenRequest request, CancellationToken cancellationToken = default);
 
     Task LogoutAsync(string userId, RefreshTokenRequest request, CancellationToken cancellationToken = default);

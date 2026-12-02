@@ -82,6 +82,26 @@ public sealed class MembershipsController(IMembershipService membershipService) 
         return result.Succeeded ? Ok(result.Membership) : ToProblem(result.ErrorCode, result.Detail);
     }
 
+    /// <summary>Section 20.5.4: the staff-wide membership list, filtered and paged.</summary>
+    [HttpGet("memberships")]
+    [Authorize(Policy = AuthorizationPolicies.MembershipAdministration)]
+    public async Task<ActionResult<MembershipListResponse>> List(
+        [FromQuery] MembershipQuery query,
+        CancellationToken cancellationToken)
+        => Ok(await membershipService.ListAsync(query, cancellationToken));
+
+    /// <summary>Section 20.5.4: the signed-in member's own memberships.</summary>
+    [HttpGet("memberships/my")]
+    public async Task<ActionResult<MembershipListResponse>> ListMine(
+        [FromQuery] MembershipQuery query,
+        CancellationToken cancellationToken)
+    {
+        var result = await membershipService.ListMineAsync(query, CurrentUserId, cancellationToken);
+        return result.Succeeded
+            ? Ok(result.List)
+            : ToProblem(result.ErrorCode, result.Detail);
+    }
+
     [HttpGet("members/{memberId:guid}/memberships")]
     public async Task<ActionResult<MembershipListResponse>> List(
         Guid memberId,
@@ -127,6 +147,7 @@ public sealed class MembershipsController(IMembershipService membershipService) 
 
     private ObjectResult ToProblem(string? errorCode, string? detail)
         => Failure(StatusFor(errorCode), "Membership operation failed", detail ?? "The request failed.", errorCode);
+
 
     private static int StatusFor(string? errorCode) => errorCode switch
     {

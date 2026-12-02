@@ -12,6 +12,13 @@ public interface IMemberService
         MemberActor actor,
         CancellationToken cancellationToken = default);
 
+    /// <summary>Section 6.7 / MEMBER-005: one paged group of the member history.</summary>
+    Task<MemberHistoryResult> GetHistoryAsync(
+        Guid memberId,
+        MemberHistoryQuery query,
+        MemberActor actor,
+        CancellationToken cancellationToken = default);
+
     Task<MemberResult> CreateAsync(
         CreateMemberRequest request,
         MemberActor actor,
@@ -28,6 +35,16 @@ public interface IMemberService
     Task<OperationResult> BlockAsync(
         Guid memberId,
         string reason,
+        MemberActor actor,
+        string? ipAddress,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Creates (or links) the Identity account for an existing member and emails a
+    /// password-setup link, so a member registered at the desk can sign in.
+    /// </summary>
+    Task<MemberResult> ProvisionAccountAsync(
+        Guid memberId,
         MemberActor actor,
         string? ipAddress,
         CancellationToken cancellationToken = default);

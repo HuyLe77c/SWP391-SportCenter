@@ -1,0 +1,184 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="0909ae79-d8e7-4f34-a6c2-eefceb1395d2" name="cubin@HUY 2026-12-03 01:40:38" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T01:40:38.8967534+07:00" queuing="2026-12-03T01:40:38.8967538+07:00" start="2026-12-03T01:40:26.3583193+07:00" finish="2026-12-03T01:40:46.8532615+07:00" />
+  <TestSettings name="default" id="fdb7b194-249f-443c-a4ba-484d5282e51c">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_01_40_38" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="e0de6bb4-23d7-461c-8df2-e02392799cdb" testId="85456dc8-b714-564d-7461-ec3f4528eb81" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" computerName="HUY" duration="00:00:00.2461088" startTime="2026-12-03T01:40:38.8660532+07:00" endTime="2026-12-03T01:40:42.8026787+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="e0de6bb4-23d7-461c-8df2-e02392799cdb">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_e6e1622ade9e4422ae156ed5fa52e3f7</StdOut>
+        <ErrorInfo>
+          <Message>Assert.Single() Failure: The collection contained 2 matching items&#xD;
+Expected:      (predicate expression)&#xD;
+Collection:    [True, True]&#xD;
+Match indices: 0, 1</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 51&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="2e53f035-bf87-4769-bd95-ebf5504020aa" testId="d4e39918-e806-8686-3e02-52b7876c9793" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" computerName="HUY" duration="00:00:00.3951730" startTime="2026-12-03T01:40:42.8060027+07:00" endTime="2026-12-03T01:40:46.7493501+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2e53f035-bf87-4769-bd95-ebf5504020aa">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_80dbf32006fb4c45a5a11909505fad6a</StdOut>
+        <ErrorInfo>
+          <Message>System.InvalidOperationException : An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.&#xD;
+---- Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+-------- Microsoft.Data.SqlClient.SqlException : Transaction (Process ID 72) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.</Message>
+          <StackTrace>   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+   at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs:line 195&#xD;
+   at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs:line 246&#xD;
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.&lt;&gt;c__DisplayClass2_0.&lt;&lt;ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql&gt;g__Book|0&gt;d.MoveNext() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 66&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.&lt;&gt;c__DisplayClass2_0.&lt;&lt;ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql&gt;g__Book|0&gt;d.MoveNext() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 66&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 71&#xD;
+--- End of stack trace from previous location ---&#xD;
+----- Inner Stack Trace -----&#xD;
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+----- Inner Stack Trace -----&#xD;
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+   at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean&amp; moreRows)&#xD;
+   at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean&amp; more)&#xD;
+   at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)&#xD;
+   at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)&#xD;
+--- End of stack trace from previous location ---&#xD;
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="29af0b33-ea1d-4d1c-bf9b-db6c4c354793" testId="2f9f3f9a-6870-0370-9206-a8f1c2541397" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" computerName="HUY" duration="00:00:05.1895832" startTime="2026-12-03T01:40:28.8753074+07:00" endTime="2026-12-03T01:40:38.7885299+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="29af0b33-ea1d-4d1c-bf9b-db6c4c354793">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_ccdcc957128f43bf8036f1b1bf7073ac</StdOut>
+        <ErrorInfo>
+          <Message>Assert.False() Failure&#xD;
+Expected: False&#xD;
+Actual:   True</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 30&#xD;
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 33&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="2f9f3f9a-6870-0370-9206-a8f1c2541397">
+      <Execution id="29af0b33-ea1d-4d1c-bf9b-db6c4c354793" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="85456dc8-b714-564d-7461-ec3f4528eb81">
+      <Execution id="e0de6bb4-23d7-461c-8df2-e02392799cdb" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="d4e39918-e806-8686-3e02-52b7876c9793">
+      <Execution id="2e53f035-bf87-4769-bd95-ebf5504020aa" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="85456dc8-b714-564d-7461-ec3f4528eb81" executionId="e0de6bb4-23d7-461c-8df2-e02392799cdb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d4e39918-e806-8686-3e02-52b7876c9793" executionId="2e53f035-bf87-4769-bd95-ebf5504020aa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2f9f3f9a-6870-0370-9206-a8f1c2541397" executionId="29af0b33-ea1d-4d1c-bf9b-db6c4c354793" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="3" executed="3" passed="0" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.59]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.83]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.92]   Starting:    SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:10.90]       Assert.False() Failure&#xD;
+[xUnit.net 00:00:10.90]       Expected: False&#xD;
+[xUnit.net 00:00:10.90]       Actual:   True&#xD;
+[xUnit.net 00:00:10.90]       Stack Trace:&#xD;
+[xUnit.net 00:00:10.90]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(30,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql()&#xD;
+[xUnit.net 00:00:10.90]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(33,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql()&#xD;
+[xUnit.net 00:00:10.90]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:10.90]       Output:&#xD;
+[xUnit.net 00:00:10.90]         Isolated database: SportsCenterSpecAudit_ccdcc957128f43bf8036f1b1bf7073ac&#xD;
+[xUnit.net 00:00:14.90]       Assert.Single() Failure: The collection contained 2 matching items&#xD;
+[xUnit.net 00:00:14.90]       Expected:      (predicate expression)&#xD;
+[xUnit.net 00:00:14.90]       Collection:    [True, True]&#xD;
+[xUnit.net 00:00:14.90]       Match indices: 0, 1&#xD;
+[xUnit.net 00:00:14.90]       Stack Trace:&#xD;
+[xUnit.net 00:00:14.90]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(51,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql()&#xD;
+[xUnit.net 00:00:14.90]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:14.90]       Output:&#xD;
+[xUnit.net 00:00:14.90]         Isolated database: SportsCenterSpecAudit_e6e1622ade9e4422ae156ed5fa52e3f7&#xD;
+[xUnit.net 00:00:18.85]       System.InvalidOperationException : An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.&#xD;
+[xUnit.net 00:00:18.85]       ---- Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+[xUnit.net 00:00:18.85]       -------- Microsoft.Data.SqlClient.SqlException : Transaction (Process ID 72) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.&#xD;
+[xUnit.net 00:00:18.85]       Stack Trace:&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs(195,0): at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs(246,0): at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(66,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.&lt;&gt;c__DisplayClass2_0.&lt;&lt;ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql&gt;g__Book|0&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:18.85]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:18.85]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(66,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.&lt;&gt;c__DisplayClass2_0.&lt;&lt;ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql&gt;g__Book|0&gt;d.MoveNext()&#xD;
+[xUnit.net 00:00:18.85]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:18.85]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs(71,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql()&#xD;
+[xUnit.net 00:00:18.85]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:18.85]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]         ----- Inner Stack Trace -----&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean&amp; moreRows)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean&amp; more)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)&#xD;
+[xUnit.net 00:00:18.85]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:18.85]            at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+[xUnit.net 00:00:18.85]       Output:&#xD;
+[xUnit.net 00:00:18.85]         Isolated database: SportsCenterSpecAudit_80dbf32006fb4c45a5a11909505fad6a&#xD;
+[xUnit.net 00:00:18.86]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:40:38.7953477+07:00">
+        <Text>[xUnit.net 00:00:10.89]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:40:42.8036576+07:00">
+        <Text>[xUnit.net 00:00:14.90]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:40:46.7497893+07:00">
+        <Text>[xUnit.net 00:00:18.85]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

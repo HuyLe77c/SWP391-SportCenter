@@ -16,5 +16,9 @@ public sealed class LoginResult
 
     public static LoginResult InvalidCredentials() => new(null, AuthErrorCodes.InvalidCredentials);
 
+    public static LoginResult AccountLocked() => new(null, AuthErrorCodes.AccountLocked);
+
+    public static LoginResult AccountDisabled() => new(null, AuthErrorCodes.AccountDisabled);
+
     public static LoginResult InvalidRefreshToken() => new(null, AuthErrorCodes.RefreshTokenInvalid);
 }

@@ -1,14 +1,19 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Contracts.Sessions;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Authorization;
 using SportsCenterManagement.Domain.Entities;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Infrastructure.Scheduling;
 
-public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter auditWriter) : IClassSessionService
+public sealed class ClassSessionService(
+    SportsCenterDbContext db,
+    AuditWriter auditWriter,
+    NotificationPublisher notifications) : IClassSessionService
 {
     private const string SportType = ScheduleRules.SportActivityType;
 
@@ -211,6 +216,7 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sportClass = await db.Classes
             .FirstOrDefaultAsync(item => item.ClassId == request.ClassId, cancellationToken);
 
@@ -356,6 +362,7 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var session = await db.ClassSessions
             .FirstOrDefaultAsync(item => item.SessionId == sessionId, cancellationToken);
 
@@ -454,6 +461,7 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var session = await db.ClassSessions
             .FirstOrDefaultAsync(item => item.SessionId == sessionId, cancellationToken);
 
@@ -543,6 +551,19 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
             JsonSerializer.Serialize(response),
             cancellationToken);
 
+        var memberUserIds = await ConfirmedMemberUserIdsAsync(session.SessionId, cancellationToken);
+        foreach (var memberUserId in memberUserIds)
+        {
+            await notifications.TryPublishAsync(
+                memberUserId,
+                NotificationTypes.SessionRescheduled,
+                "Class session moved",
+                $"A class session you booked moved to {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} at {session.StartAt.Add(CentreTime.Offset):HH:mm}.",
+                "ClassSession",
+                session.SessionId,
+                cancellationToken);
+        }
+
         return SessionResult.Success(response);
     }
 
@@ -553,6 +574,7 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var session = await db.ClassSessions
             .FirstOrDefaultAsync(item => item.SessionId == sessionId, cancellationToken);
 
@@ -611,6 +633,33 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
             JsonSerializer.Serialize(response),
             cancellationToken);
 
+        var recipientUserIds = await ConfirmedMemberUserIdsAsync(session.SessionId, cancellationToken);
+        foreach (var coachId in assignments.Select(assignment => assignment.CoachId).Distinct())
+        {
+            var coachUserId = await db.Employees
+                .AsNoTracking()
+                .Where(employee => employee.EmployeeId == coachId)
+                .Select(employee => employee.UserId)
+                .FirstOrDefaultAsync(cancellationToken);
+
+            if (!string.IsNullOrWhiteSpace(coachUserId))
+            {
+                recipientUserIds.Add(coachUserId);
+            }
+        }
+
+        foreach (var recipientUserId in recipientUserIds.Distinct())
+        {
+            await notifications.TryPublishAsync(
+                recipientUserId,
+                NotificationTypes.SessionCancelled,
+                "Class session cancelled",
+                $"A class session booked for {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} was cancelled.",
+                "ClassSession",
+                session.SessionId,
+                cancellationToken);
+        }
+
         return SessionResult.Success(response);
     }
 
@@ -621,6 +670,7 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var session = await db.ClassSessions
             .FirstOrDefaultAsync(item => item.SessionId == sessionId, cancellationToken);
 
@@ -780,6 +830,18 @@ public sealed class ClassSessionService(SportsCenterDbContext db, AuditWriter au
         endAt = requestedEnd ?? startAt.Add(defaultDuration);
         return endAt > startAt;
     }
+
+    private async Task<List<string>> ConfirmedMemberUserIdsAsync(
+        Guid sessionId,
+        CancellationToken cancellationToken)
+        => await (from booking in db.Bookings.AsNoTracking()
+                  join member in db.Members.AsNoTracking() on booking.MemberId equals member.MemberId
+                  where booking.SessionId == sessionId
+                      && booking.Status == ScheduleRules.Confirmed
+                      && member.UserId != null
+                  select member.UserId!)
+            .Distinct()
+            .ToListAsync(cancellationToken);
 
     private async Task<Guid?> ResolveCoachIdAsync(string? actorUserId, CancellationToken cancellationToken)
     {

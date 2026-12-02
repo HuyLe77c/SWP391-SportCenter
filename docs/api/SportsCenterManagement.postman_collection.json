@@ -1,0 +1,4643 @@
+{
+  "info": {
+    "name": "Sports Center Management v1 — verified API handoff",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "GET /api/v1/attendances/my",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/attendances/my",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/class-sessions/{sessionId}/attendance",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/attendance",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{sessionId}/attendance",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/attendance",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"entries\": [\n    null\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/attendances/{attendanceId}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/attendances/{{attendanceId}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"synthetic\",\n  \"checkInAt\": \"2026-12-03T00:00:00Z\",\n  \"checkOutAt\": \"2026-12-03T00:00:00Z\",\n  \"notes\": \"synthetic\",\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{sessionId}/attendance/lock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/attendance/lock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{sessionId}/attendance/unlock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/attendance/unlock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions/{ptSessionId}/attendance/lock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{ptSessionId}}/attendance/lock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions/{ptSessionId}/attendance/unlock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{ptSessionId}}/attendance/unlock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/audit-logs",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/audit-logs",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/login",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"login\": \"{{login}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });",
+              "if (pm.response.code === 200) { const body = pm.response.json(); const data = body.data || body; pm.environment.set(\"accessToken\", data.accessToken); pm.environment.set(\"refreshToken\", data.refreshToken); }"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/register",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"email\": \"synthetic@example.test\",\n  \"phoneNumber\": \"synthetic\",\n  \"password\": \"synthetic\",\n  \"gender\": \"synthetic\",\n  \"dateOfBirth\": \"2026-12-03\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/register/verify",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/register/verify",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"synthetic@example.test\",\n  \"code\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/register/resend",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/register/resend",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"synthetic@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/refresh",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/refresh",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });",
+              "if (pm.response.code === 200) { const body = pm.response.json(); const data = body.data || body; pm.environment.set(\"accessToken\", data.accessToken); pm.environment.set(\"refreshToken\", data.refreshToken); }"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/logout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/logout",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"refreshToken\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/auth/me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/me",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/change-password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/change-password",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"currentPassword\": \"synthetic\",\n  \"newPassword\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/forgot-password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/forgot-password",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"synthetic@example.test\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/auth/reset-password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/auth/reset-password",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"synthetic@example.test\",\n  \"token\": \"synthetic\",\n  \"newPassword\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/bookings",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bookings",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sessionId\": \"00000000-0000-0000-0000-000000000001\",\n  \"membershipId\": \"00000000-0000-0000-0000-000000000001\",\n  \"memberId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/bookings/my",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bookings/my",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/bookings/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bookings/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/bookings/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/bookings/{{id}}/cancel",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/class-sessions/{sessionId}/bookings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/bookings",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/class-sessions/{sessionId}/availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{sessionId}}/availability",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/check-ins/today",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/check-ins/today",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/check-ins",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/check-ins",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"bookingId\": \"00000000-0000-0000-0000-000000000001\",\n  \"bookingNumber\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/classes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/classes",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sportId\": \"00000000-0000-0000-0000-000000000001\",\n  \"code\": \"synthetic\",\n  \"className\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"level\": \"synthetic\",\n  \"defaultCapacity\": 1,\n  \"defaultDurationMinutes\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/classes/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/classes/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"className\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"level\": \"synthetic\",\n  \"defaultCapacity\": 1,\n  \"defaultDurationMinutes\": 1,\n  \"sportId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/classes/{id}/publish",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes/{{id}}/publish",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/classes/{id}/pause",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes/{{id}}/pause",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/classes/{id}/archive",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/classes/{{id}}/archive",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/class-sessions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"classId\": \"00000000-0000-0000-0000-000000000001\",\n  \"startAt\": \"2026-12-03T00:00:00Z\",\n  \"endAt\": \"2026-12-03T00:00:00Z\",\n  \"capacity\": 1,\n  \"location\": \"synthetic\",\n  \"notes\": \"synthetic\",\n  \"coachId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/class-sessions/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/class-sessions/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"capacity\": 1,\n  \"location\": \"synthetic\",\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{id}/reschedule",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{id}}/reschedule",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"startAt\": \"2026-12-03T00:00:00Z\",\n  \"endAt\": \"2026-12-03T00:00:00Z\",\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{id}}/cancel",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/class-sessions/{id}/assign-coach",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/class-sessions/{{id}}/assign-coach",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"coachId\": \"00000000-0000-0000-0000-000000000001\",\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/coaches/me/students",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/coaches/me/students",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/coaches",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/coaches",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/coaches/{id}/availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/coaches/{{id}}/availability",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/coaches/{id}/schedule",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/coaches/{{id}}/schedule",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/diagnostics/me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/diagnostics/me",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/diagnostics/manager",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/diagnostics/manager",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/diagnostics/throw",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/diagnostics/throw",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/employees",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/employees",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"phoneNumber\": \"synthetic\",\n  \"email\": \"synthetic@example.test\",\n  \"position\": \"synthetic\",\n  \"hireDate\": \"2026-12-03\",\n  \"role\": \"synthetic\",\n  \"userId\": \"synthetic\",\n  \"coachProfile\": {\n    \"biography\": null,\n    \"specialization\": null,\n    \"yearsOfExperience\": null,\n    \"certification\": null,\n    \"isPublic\": null\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/employees/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/employees/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"phoneNumber\": \"synthetic\",\n  \"email\": \"synthetic@example.test\",\n  \"position\": \"synthetic\",\n  \"hireDate\": \"2026-12-03\",\n  \"coachProfile\": {\n    \"biography\": null,\n    \"specialization\": null,\n    \"yearsOfExperience\": null,\n    \"certification\": null,\n    \"isPublic\": null\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/employees/{id}/terminate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees/{{id}}/terminate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"synthetic\",\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/employees/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/employees/{{id}}/activate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/exercises",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/exercises",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"code\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/exercises/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/exercises/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/exercises/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises/{{id}}/activate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/exercises/{id}/deactivate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/exercises/{{id}}/deactivate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/me/profile-change/request",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/me/profile-change/request",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"dateOfBirth\": \"2026-12-03\",\n  \"email\": \"synthetic@example.test\",\n  \"phoneNumber\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/me/profile-change/confirm",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/me/profile-change/confirm",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/members",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"dateOfBirth\": \"2026-12-03\",\n  \"gender\": \"synthetic\",\n  \"email\": \"synthetic@example.test\",\n  \"phoneNumber\": \"synthetic\",\n  \"address\": \"synthetic\",\n  \"emergencyContactName\": \"synthetic\",\n  \"emergencyContactPhone\": \"synthetic\",\n  \"notes\": \"synthetic\",\n  \"userId\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/members/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/members/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"synthetic\",\n  \"dateOfBirth\": \"2026-12-03\",\n  \"gender\": \"synthetic\",\n  \"email\": \"synthetic@example.test\",\n  \"phoneNumber\": \"synthetic\",\n  \"address\": \"synthetic\",\n  \"emergencyContactName\": \"synthetic\",\n  \"emergencyContactPhone\": \"synthetic\",\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/members/{id}/history",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}/history",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/{id}/account",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}/account",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/{id}/block",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}/block",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{id}}/activate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/memberships/purchase",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/purchase",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planId\": \"00000000-0000-0000-0000-000000000001\",\n  \"paymentMethod\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/members/{memberId}/memberships",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{memberId}}/memberships",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planId\": \"00000000-0000-0000-0000-000000000001\",\n  \"receivedByEmployeeId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/members/{memberId}/memberships",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{memberId}}/memberships",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/memberships/{id}/renew",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/{{id}}/renew",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"planId\": \"00000000-0000-0000-0000-000000000001\",\n  \"receivedByEmployeeId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/memberships/{id}/pause",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/{{id}}/pause",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"pauseStartAt\": \"2026-12-03T00:00:00Z\",\n  \"pauseEndAt\": \"2026-12-03T00:00:00Z\",\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/memberships/{id}/resume",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/{{id}}/resume",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/memberships/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/{{id}}/cancel",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/memberships/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/memberships",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/memberships/my",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/memberships/my",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/members/{memberId}/entitlement",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/members/{{memberId}}/entitlement",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/notifications",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/notifications",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/notifications/unread-count",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/notifications/unread-count",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/notifications/{id}/read",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/notifications/{{id}}/read",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/notifications/read-all",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/notifications/read-all",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/orders",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/orders",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"memberId\": \"00000000-0000-0000-0000-000000000001\",\n  \"orderType\": \"synthetic\",\n  \"planId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/orders/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/orders/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/payments",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/payments",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"orderId\": \"00000000-0000-0000-0000-000000000001\",\n  \"method\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/payments",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/payments",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/payments/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/payments/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/payments/{id}/cash-confirmation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/payments/{{id}}/cash-confirmation",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"receivedByEmployeeId\": \"00000000-0000-0000-0000-000000000001\",\n  \"amount\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/plans",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/plans",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"synthetic\",\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"price\": 1,\n  \"durationValue\": 1,\n  \"durationUnit\": \"synthetic\",\n  \"benefits\": [\n    null\n  ],\n  \"effectiveFrom\": \"2026-12-03T00:00:00Z\",\n  \"effectiveTo\": \"2026-12-03T00:00:00Z\",\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/membership-plans",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/membership-plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/membership-plans",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/membership-plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"synthetic\",\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"price\": 1,\n  \"durationValue\": 1,\n  \"durationUnit\": \"synthetic\",\n  \"benefits\": [\n    null\n  ],\n  \"effectiveFrom\": \"2026-12-03T00:00:00Z\",\n  \"effectiveTo\": \"2026-12-03T00:00:00Z\",\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/plans/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/plans/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"price\": 1,\n  \"durationValue\": 1,\n  \"durationUnit\": \"synthetic\",\n  \"benefits\": [\n    null\n  ],\n  \"effectiveFrom\": \"2026-12-03T00:00:00Z\",\n  \"effectiveTo\": \"2026-12-03T00:00:00Z\",\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/membership-plans/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/membership-plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/membership-plans/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/membership-plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"price\": 1,\n  \"durationValue\": 1,\n  \"durationUnit\": \"synthetic\",\n  \"benefits\": [\n    null\n  ],\n  \"effectiveFrom\": \"2026-12-03T00:00:00Z\",\n  \"effectiveTo\": \"2026-12-03T00:00:00Z\",\n  \"isActive\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/plans/{id}/deactivate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/plans/{{id}}/deactivate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/membership-plans/{id}/deactivate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/membership-plans/{{id}}/deactivate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"coachId\": \"00000000-0000-0000-0000-000000000001\",\n  \"startAt\": \"2026-12-03T00:00:00Z\",\n  \"durationMinutes\": 15,\n  \"location\": \"synthetic\",\n  \"notes\": \"synthetic\",\n  \"membershipId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/pt/sessions/my",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/my",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/pt/sessions/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/pt/availability",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/availability",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions/{id}/cancel",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{id}}/cancel",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions/{id}/complete",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{id}}/complete",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"synthetic\",\n  \"checkInAt\": \"2026-12-03T00:00:00Z\",\n  \"checkOutAt\": \"2026-12-03T00:00:00Z\",\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/pt/sessions/{id}/noshow",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/pt/sessions/{{id}}/noshow",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/receipts/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/receipts/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/dashboard",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/revenue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/revenue",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/members",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/members",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/memberships",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/memberships",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/classes",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/classes",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/reports/coaches",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/reports/coaches",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/roles/permissions/me",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/roles/permissions/me",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/roles/permissions",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/roles/permissions",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PUT /api/v1/roles/permissions/{role}",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/roles/permissions/{{role}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"modules\": {}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/sports",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/sports",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"code\": \"synthetic\",\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/sports/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/sports/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"description\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/sports/{id}/activate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports/{{id}}/activate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/sports/{id}/deactivate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/sports/{{id}}/deactivate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/support-requests",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"synthetic\",\n  \"subject\": \"synthetic\",\n  \"description\": \"synthetic\",\n  \"relatedType\": \"synthetic\",\n  \"relatedId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/support-requests",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/support-requests/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/support-requests/{id}/assign",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests/{{id}}/assign",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employeeId\": \"00000000-0000-0000-0000-000000000001\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/support-requests/{id}/replies",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests/{{id}}/replies",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"body\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/support-requests/{id}/status",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/support-requests/{{id}}/status",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/users/{id}/lock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/users/{{id}}/lock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/users/{id}/unlock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/users/{{id}}/unlock",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PUT /api/v1/users/{id}/roles",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/users/{{id}}/roles",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roles\": [\n    \"synthetic\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/users/{id}/revoke-sessions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/users/{{id}}/revoke-sessions",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/workout-plans",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/workout-plans",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"goal\": \"synthetic\",\n  \"startDate\": \"2026-12-03\",\n  \"endDate\": \"2026-12-03\",\n  \"active\": true,\n  \"visibleToMember\": true,\n  \"notes\": \"synthetic\",\n  \"memberId\": \"00000000-0000-0000-0000-000000000001\",\n  \"itemsJson\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/workout-plans/{id}",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PATCH /api/v1/workout-plans/{id}",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"goal\": \"synthetic\",\n  \"startDate\": \"2026-12-03\",\n  \"endDate\": \"2026-12-03\",\n  \"status\": \"synthetic\",\n  \"active\": true,\n  \"visibleToMember\": true,\n  \"notes\": \"synthetic\",\n  \"itemsJson\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "PUT /api/v1/workout-plans/{id}",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"synthetic\",\n  \"goal\": \"synthetic\",\n  \"startDate\": \"2026-12-03\",\n  \"endDate\": \"2026-12-03\",\n  \"status\": \"synthetic\",\n  \"active\": true,\n  \"visibleToMember\": true,\n  \"notes\": \"synthetic\",\n  \"itemsJson\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/workout-plans/{id}/evaluate",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}/evaluate",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completionLevel\": \"synthetic\",\n  \"progress\": \"synthetic\",\n  \"improvementAreas\": \"synthetic\",\n  \"nextGoal\": \"synthetic\",\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/workout-plans/{id}/evaluation",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}/evaluation",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"completionLevel\": \"synthetic\",\n  \"progress\": \"synthetic\",\n  \"improvementAreas\": \"synthetic\",\n  \"nextGoal\": \"synthetic\",\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/workout-plans/{id}/archive",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-plans/{{id}}/archive",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "GET /api/v1/workout-results",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-results",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "POST /api/v1/workout-results",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/v1/workout-results",
+        "description": "Generated from docs/api/openapi.json. Replace synthetic IDs/data for the selected scenario; never use real member data.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"workoutPlanId\": \"00000000-0000-0000-0000-000000000001\",\n  \"workoutPlanItemId\": \"00000000-0000-0000-0000-000000000001\",\n  \"exerciseId\": \"synthetic\",\n  \"memberId\": \"00000000-0000-0000-0000-000000000001\",\n  \"ptSessionId\": \"00000000-0000-0000-0000-000000000001\",\n  \"performedAt\": \"2026-12-03T00:00:00Z\",\n  \"status\": \"synthetic\",\n  \"actualSets\": 1,\n  \"actualRepetitions\": 1,\n  \"actualWeight\": 1,\n  \"actualDurationSeconds\": 1,\n  \"rating\": 1,\n  \"notes\": \"synthetic\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Response does not fail unexpectedly\", function () { pm.expect(pm.response.code).to.be.below(500); });"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

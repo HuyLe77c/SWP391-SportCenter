@@ -3,6 +3,9 @@ namespace SportsCenterManagement.Application.Contracts.Auth;
 public static class AuthErrorCodes
 {
     public const string InvalidCredentials = "AUTH_INVALID_CREDENTIALS";
+    public const string AccountLocked = "AUTH_ACCOUNT_LOCKED";
+    public const string AccountDisabled = "AUTH_ACCOUNT_DISABLED";
+    public const string TokenExpired = "AUTH_TOKEN_EXPIRED";
     public const string RefreshTokenInvalid = "AUTH_REFRESH_INVALID";
     public const string ResetTokenInvalid = "AUTH_RESET_TOKEN_INVALID";
     public const string AccountNotFound = "AUTH_ACCOUNT_NOT_FOUND";

@@ -353,7 +353,7 @@ public sealed class PtSessionsEndpointsTests
         await CreateMembershipAsync(factory, manager, managerUser.Id, "0901234574", memberUser.Id);
 
         using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
-        var startAt = DateTimeOffset.UtcNow.AddHours(2);
+        var startAt = SlotInsideTheCancellationWindow();
         var booking = await (await BookAsync(memberClient, coach.EmployeeId, startAt))
             .Content.ReadFromJsonAsync<PtSessionResponse>();
 
@@ -449,6 +449,382 @@ public sealed class PtSessionsEndpointsTests
 
         Assert.Equal(1, matching!.TotalCount);
         Assert.Equal(0, other!.TotalCount);
+    }
+
+    [Fact]
+    public async Task CoachCompletesAPtSessionAndCreditIsConsumedOnce()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 31);
+        var membershipId = await CreateMembershipAsync(
+            factory,
+            manager,
+            managerUser.Id,
+            "0901234591",
+            memberUser.Id,
+            [new { type = "PersonalTraining", value = 2, unit = "Session", isUnlimited = false }]);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(3, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await MoveSessionToThePastAsync(factory, booking!.PTSessionId);
+
+        var completed = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Late", notes = "Arrived late but trained" });
+        var body = await completed.Content.ReadFromJsonAsync<PtSessionResponse>();
+        var second = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Present" });
+        var cancel = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/cancel",
+            new { reason = "Too late to change" });
+
+        Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
+        Assert.Equal("Completed", body!.Status);
+        Assert.Equal("Late", body.AttendanceStatus);
+        Assert.NotNull(body.AttendanceId);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCompleted, await CodeOfAsync(second));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, cancel.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCompleted, await CodeOfAsync(cancel));
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var credit = Assert.Single(db.CreditHistory.Where(item => item.SourceId == booking.PTSessionId));
+        Assert.Equal(1, db.CreditHistory.Count(item => item.SourceId == booking.PTSessionId));
+        Assert.Equal("Consume", credit.ChangeType);
+        Assert.Equal("PT", credit.CreditType);
+        Assert.Equal("PTSession", credit.SourceType);
+        Assert.Equal(1, credit.Credits);
+        Assert.Equal(membershipId, credit.MembershipId);
+        Assert.Equal(coachUser.Id, credit.CreatedBy);
+    }
+
+    [Fact]
+    public async Task CompletingAnUnlimitedBenefitWritesAttendanceWithoutACreditRow()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 32);
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901234592", memberUser.Id);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(3, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await MoveSessionToThePastAsync(factory, booking!.PTSessionId);
+
+        var checkInAt = DateTimeOffset.UtcNow.AddMinutes(-40);
+        var completed = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new
+            {
+                status = "Present",
+                checkInAt,
+                checkOutAt = DateTimeOffset.UtcNow,
+                notes = "Strong session",
+            });
+        var readBack = await memberClient.GetFromJsonAsync<PtSessionResponse>(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}");
+
+        Assert.Equal(HttpStatusCode.OK, completed.StatusCode);
+        Assert.Equal("Completed", readBack!.Status);
+        Assert.Equal("Present", readBack.AttendanceStatus);
+        Assert.NotNull(readBack.AttendanceId);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var attendance = Assert.Single(db.Attendances.Where(item => item.PTSessionId == booking.PTSessionId));
+        Assert.Equal("Present", attendance.Status);
+        Assert.Equal("Strong session", attendance.Notes);
+        Assert.Equal(coachUser.Id, attendance.RecordedBy);
+        Assert.Equal(checkInAt.UtcDateTime, attendance.CheckInAt);
+        Assert.False(db.CreditHistory.Any(item => item.SourceId == booking.PTSessionId));
+    }
+
+    [Fact]
+    public async Task OnlyTheAssignedCoachOrStaffCanCompleteAPtSession()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var secondCoachUser = await TestApiFactory.CreateUserAsync(factory, SecondCoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 33);
+        await CreateCoachEmployeeAsync(manager, SecondCoachEmail, secondCoachUser.Id, 34);
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901234593", memberUser.Id);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var secondCoachClient = await TestApiFactory.ClientForAsync(
+            factory,
+            SecondCoachEmail,
+            TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(3, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await MoveSessionToThePastAsync(factory, booking!.PTSessionId);
+
+        var byMember = await memberClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Present" });
+        var byOtherCoach = await secondCoachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Present" });
+        var byAssignedCoach = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Present" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, byMember.StatusCode);
+        Assert.Equal(PtErrorCodes.Forbidden, await CodeOfAsync(byMember));
+        Assert.Equal(HttpStatusCode.Forbidden, byOtherCoach.StatusCode);
+        Assert.Equal(PtErrorCodes.Forbidden, await CodeOfAsync(byOtherCoach));
+        Assert.Equal(HttpStatusCode.OK, byAssignedCoach.StatusCode);
+    }
+
+    [Fact]
+    public async Task CompletionChecksTheSessionStateAndTheStatus()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 35);
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901234594", memberUser.Id);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(4, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+
+        var early = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking!.PTSessionId}/complete",
+            new { status = "Present" });
+
+        await MoveSessionToThePastAsync(factory, booking.PTSessionId);
+        var absent = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Absent" });
+
+        var secondBooking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(5, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{secondBooking!.PTSessionId}/cancel",
+            new { reason = "Coach away" });
+        var cancelled = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{secondBooking.PTSessionId}/complete",
+            new { status = "Present" });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
+        Assert.Equal(PtErrorCodes.NotStarted, await CodeOfAsync(early));
+        Assert.Equal(HttpStatusCode.BadRequest, absent.StatusCode);
+        Assert.Equal(PtErrorCodes.ValidationError, await CodeOfAsync(absent));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, cancelled.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCancelled, await CodeOfAsync(cancelled));
+    }
+
+    [Fact]
+    public async Task CoachMarksAPtSessionNoShowAndCreditIsConsumedOnce()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 36);
+        var membershipId = await CreateMembershipAsync(
+            factory,
+            manager,
+            managerUser.Id,
+            "0901234595",
+            memberUser.Id,
+            [new { type = "PersonalTraining", value = 2, unit = "Session", isUnlimited = false }]);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(3, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await MoveSessionToThePastAsync(factory, booking!.PTSessionId);
+
+        var marked = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "Member did not turn up" });
+        var body = await marked.Content.ReadFromJsonAsync<PtSessionResponse>();
+        var second = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "Again" });
+        var complete = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/complete",
+            new { status = "Present" });
+        var cancel = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/cancel",
+            new { reason = "Too late" });
+
+        Assert.Equal(HttpStatusCode.OK, marked.StatusCode);
+        Assert.Equal("NoShow", body!.Status);
+        Assert.Equal("NoShow", body.AttendanceStatus);
+        Assert.NotNull(body.AttendanceId);
+        Assert.Equal(coachUser.Id, body.AttendanceRecordedBy);
+        Assert.NotNull(body.AttendanceRecordedAt);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, second.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCompleted, await CodeOfAsync(second));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, complete.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCompleted, await CodeOfAsync(complete));
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, cancel.StatusCode);
+        Assert.Equal(PtErrorCodes.AlreadyCompleted, await CodeOfAsync(cancel));
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var attendance = Assert.Single(db.Attendances.Where(item => item.PTSessionId == booking.PTSessionId));
+        Assert.Equal("NoShow", attendance.Status);
+        Assert.Equal("Member did not turn up", attendance.Notes);
+        Assert.Equal(coachUser.Id, attendance.RecordedBy);
+        Assert.False(attendance.IsLocked);
+
+        var credit = Assert.Single(db.CreditHistory.Where(item => item.SourceId == booking.PTSessionId));
+        Assert.Equal("Consume", credit.ChangeType);
+        Assert.Equal("PT", credit.CreditType);
+        Assert.Equal(1, credit.Credits);
+        Assert.Equal(membershipId, credit.MembershipId);
+        Assert.Equal("PT session no-show.", credit.Reason);
+        Assert.Equal(coachUser.Id, credit.CreatedBy);
+    }
+
+    [Fact]
+    public async Task NoShowLeavesTheCreditAloneWhenThePolicySaysSo()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 37);
+        await CreateMembershipAsync(
+            factory,
+            manager,
+            managerUser.Id,
+            "0901234596",
+            memberUser.Id,
+            [new { type = "PersonalTraining", value = 2, unit = "Session", isUnlimited = false }]);
+        await SetBookingPolicyAsync(factory, """{"ptNoShowConsumesCredit":false}""");
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(3, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+        await MoveSessionToThePastAsync(factory, booking!.PTSessionId);
+
+        var marked = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "No show, forgiven by policy" });
+
+        Assert.Equal(HttpStatusCode.OK, marked.StatusCode);
+
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        Assert.Single(db.Attendances.Where(item => item.PTSessionId == booking.PTSessionId));
+        Assert.False(db.CreditHistory.Any(item => item.SourceId == booking.PTSessionId));
+    }
+
+    [Fact]
+    public async Task OnlyTheAssignedCoachOrStaffCanMarkANoShowAndOnlyAfterTheStart()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var coachUser = await TestApiFactory.CreateUserAsync(factory, CoachEmail, "Coach");
+        var secondCoachUser = await TestApiFactory.CreateUserAsync(factory, SecondCoachEmail, "Coach");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var coach = await CreateCoachEmployeeAsync(manager, CoachEmail, coachUser.Id, 38);
+        await CreateCoachEmployeeAsync(manager, SecondCoachEmail, secondCoachUser.Id, 39);
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901234597", memberUser.Id);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        using var secondCoachClient = await TestApiFactory.ClientForAsync(
+            factory,
+            SecondCoachEmail,
+            TestApiFactory.Password);
+        using var coachClient = await TestApiFactory.ClientForAsync(factory, CoachEmail, TestApiFactory.Password);
+        var booking = await (await BookAsync(memberClient, coach.EmployeeId, LocalSlot(4, 18)))
+            .Content.ReadFromJsonAsync<PtSessionResponse>();
+
+        var early = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking!.PTSessionId}/noshow",
+            new { reason = "Not yet" });
+        var byMember = await memberClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "I was not there" });
+        var byOtherCoach = await secondCoachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "Not my session" });
+
+        await MoveSessionToThePastAsync(factory, booking.PTSessionId);
+
+        var byAssignedCoach = await coachClient.PostAsJsonAsync(
+            $"/api/v1/pt/sessions/{booking.PTSessionId}/noshow",
+            new { reason = "Member did not turn up" });
+
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, early.StatusCode);
+        Assert.Equal(PtErrorCodes.NotStarted, await CodeOfAsync(early));
+        Assert.Equal(HttpStatusCode.Forbidden, byMember.StatusCode);
+        Assert.Equal(PtErrorCodes.Forbidden, await CodeOfAsync(byMember));
+        Assert.Equal(HttpStatusCode.Forbidden, byOtherCoach.StatusCode);
+        Assert.Equal(PtErrorCodes.Forbidden, await CodeOfAsync(byOtherCoach));
+        Assert.Equal(HttpStatusCode.OK, byAssignedCoach.StatusCode);
+    }
+
+    private static async Task SetBookingPolicyAsync(
+        WebApplicationFactory<Program> factory,
+        string valueJson)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var setting = await db.Settings.FirstOrDefaultAsync(item => item.Name == "bookingPolicy");
+        if (setting is null)
+        {
+            db.Settings.Add(new Setting
+            {
+                Name = "bookingPolicy",
+                ValueJson = valueJson,
+                UpdatedAt = DateTime.UtcNow,
+            });
+        }
+        else
+        {
+            setting.ValueJson = valueJson;
+            setting.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task MoveSessionToThePastAsync(
+        WebApplicationFactory<Program> factory,
+        Guid ptSessionId)
+    {
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var session = await db.PTSessions.FirstAsync(item => item.PTSessionId == ptSessionId);
+        session.StartAt = DateTime.UtcNow.AddHours(-1);
+        session.EndAt = session.StartAt.AddHours(1);
+        await db.SaveChangesAsync();
     }
 
     private static async Task<HttpResponseMessage> BookAsync(
@@ -587,4 +963,26 @@ public sealed class PtSessionsEndpointsTests
         => new(
             DateTime.UtcNow.AddHours(7).Date.AddDays(daysFromNow).AddHours(localHour - 7),
             TimeSpan.Zero);
+
+    /// <summary>
+    /// A slot that is inside the 06:00-22:00 Asia/Ho_Chi_Minh window and less than the 24-hour
+    /// cancellation window away at any time of day, so the test does not depend on when it runs.
+    /// </summary>
+    private static DateTimeOffset SlotInsideTheCancellationWindow()
+    {
+        var localNow = DateTime.UtcNow.AddHours(7);
+        var localSlot = localNow.AddHours(2);
+
+        // A 60-minute session must also end before 22:00 local time.
+        if (localSlot.Hour is < 6 or > 20)
+        {
+            localSlot = localNow.Date.AddHours(7);
+            if (localSlot <= localNow)
+            {
+                localSlot = localSlot.AddDays(1);
+            }
+        }
+
+        return new DateTimeOffset(localSlot.AddHours(-7), TimeSpan.Zero);
+    }
 }

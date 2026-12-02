@@ -6,6 +6,7 @@ using SportsCenterManagement.Application.Contracts.Auth;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Identity;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Tests;
@@ -71,6 +72,64 @@ public sealed class IdentityAuthServiceTests
 
         Assert.False(result.Succeeded);
         Assert.Null(result.Response);
+        // Section 5.3 (AUTH-E04) and 25.1: a disabled account is refused with its own code.
+        Assert.Equal(AuthErrorCodes.AccountDisabled, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task LoginWithLockedAccountReturnsAccountLocked()
+    {
+        await using var provider = BuildProvider();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = new ApplicationUser
+        {
+            UserName = "locked-user",
+            Email = "locked@example.test",
+            EmailConfirmed = true,
+            AccountStatus = "Locked",
+        };
+        Assert.True((await userManager.CreateAsync(user, "LockedStatusPassword123!")).Succeeded);
+        var authService = provider.GetRequiredService<IAuthService>();
+
+        var result = await authService.LoginAsync(new LoginRequest
+        {
+            Login = "locked-user",
+            Password = "LockedStatusPassword123!",
+        });
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Response);
+        Assert.Equal(AuthErrorCodes.AccountLocked, result.ErrorCode);
+    }
+
+    [Fact]
+    public async Task LoginWhileLockedOutReturnsAccountLocked()
+    {
+        await using var provider = BuildProvider();
+        var userManager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = new ApplicationUser
+        {
+            UserName = "lockout-end-user",
+            Email = "lockout-end@example.test",
+            EmailConfirmed = true,
+            AccountStatus = "Active",
+            LockoutEnabled = true,
+        };
+        Assert.True((await userManager.CreateAsync(user, "LockoutEndPassword123!")).Succeeded);
+        Assert.True((await userManager.SetLockoutEndDateAsync(
+            user,
+            DateTimeOffset.UtcNow.AddMinutes(10))).Succeeded);
+        var authService = provider.GetRequiredService<IAuthService>();
+
+        var result = await authService.LoginAsync(new LoginRequest
+        {
+            Login = "lockout-end-user",
+            Password = "LockoutEndPassword123!",
+        });
+
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Response);
+        Assert.Equal(AuthErrorCodes.AccountLocked, result.ErrorCode);
     }
 
     [Fact]
@@ -645,6 +704,7 @@ public sealed class IdentityAuthServiceTests
         services.AddSingleton<JwtTokenIssuer>();
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<AuditWriter>();
+        services.AddScoped<NotificationPublisher>();
         services.AddSingleton(emailSender ?? new RecordingEmailSender());
         services.AddSingleton<IOptions<PasswordResetOptions>>(Options.Create(new PasswordResetOptions
         {

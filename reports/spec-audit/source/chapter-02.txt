@@ -1,0 +1,80 @@
+S00162 [§2; heading] CHƯƠNG 2. PHẠM VI VÀ YÊU CẦU HỆ THỐNG
+S00163 [§2.1; heading] 2.1. Phạm vi triển khai
+S00164 [§2.1; paragraph] Phiên bản hệ thống này được thiết kế cho một trung tâm thể thao, gồm các nhóm chức năng:
+S00165 [§2.1; table_row] Nhóm | Phạm vi
+S00166 [§2.1; table_row] Tài khoản | Đăng nhập, đăng xuất, đổi mật khẩu, phân quyền
+S00167 [§2.1; table_row] Thành viên | Hồ sơ, trạng thái, lịch sử
+S00168 [§2.1; table_row] Nhân sự | Hồ sơ nhân viên, Coach và phân công
+S00169 [§2.1; table_row] Membership | Gói tập, mua, kích hoạt, gia hạn, tạm dừng, hết hạn
+S00170 [§2.1; table_row] Lớp nhóm | Bộ môn, lớp, lịch buổi học
+S00171 [§2.1; table_row] Booking | Đăng ký, hủy, kiểm tra sức chứa
+S00172 [§2.1; table_row] PT | Đặt lịch Coach cá nhân
+S00173 [§2.1; table_row] Attendance | Điểm danh lớp và PT
+S00174 [§2.1; table_row] Workout | Kế hoạch và kết quả tập luyện
+S00175 [§2.1; table_row] Payment | Thanh toán, biên nhận
+S00176 [§2.1; table_row] Report | Báo cáo quản trị
+S00177 [§2.1; table_row] Notification | Thông báo nghiệp vụ
+S00178 [§2.1; table_row] Audit | Nhật ký thao tác quan trọng
+S00179 [§2.2; heading] 2.2. Phạm vi không triển khai trong phiên bản lõi
+S00180 [§2.2; paragraph] Các chức năng dưới đây không thuộc phạm vi bắt buộc của phiên bản lõi:
+S00181 [§2.2; paragraph] Quản lý nhiều chi nhánh.
+S00182 [§2.2; paragraph] Quản lý kho và bán lẻ hàng hóa.
+S00183 [§2.2; paragraph] Tính lương, chấm công nhân viên.
+S00184 [§2.2; paragraph] Ứng dụng mobile native.
+S00185 [§2.2; paragraph] Tích hợp thiết bị kiểm soát cửa hoặc máy quét sinh trắc học.
+S00186 [§2.2; paragraph] Thanh toán định kỳ tự động.
+S00187 [§2.2; paragraph] Tích hợp một cổng thanh toán cụ thể khi chưa có nhà cung cấp được chọn.
+S00188 [§2.2; paragraph] Phát hành hóa đơn điện tử qua nhà cung cấp chưa được xác định.
+S00189 [§2.2; paragraph] Chẩn đoán bệnh lý hoặc tư vấn điều trị bằng AI.
+S00190 [§2.2; paragraph] Những chức năng này không được tự ý thêm vào MVP làm ảnh hưởng tiến độ và độ ổn định của nghiệp vụ cốt lõi.
+S00191 [§2.3; heading] 2.3. Quy ước chốt nghiệp vụ mặc định
+S00192 [§2.3; paragraph] Để đặc tả có thể dùng làm căn cứ triển khai, áp dụng các quy ước mặc định sau:
+S00193 [§2.3; table_row] Nội dung | Quy tắc áp dụng
+S00194 [§2.3; table_row] Trung tâm | Một địa điểm
+S00195 [§2.3; table_row] PT | Một Member với một Coach trong một buổi PT
+S00196 [§2.3; table_row] Role | Một tài khoản có thể có một hoặc nhiều role; Backend kiểm tra quyền theo role được cấp
+S00197 [§2.3; table_row] Membership | Một Member có thể có nhiều Membership trong lịch sử; chỉ cho phép nhiều gói Active nếu quyền lợi không xung đột theo cấu hình
+S00198 [§2.3; table_row] Gia hạn | Gói mới nối tiếp sau ngày hết hạn gói hiện tại nếu gói đó còn hiệu lực
+S00199 [§2.3; table_row] Booking | Chỉ booking Confirmed mới chiếm chỗ
+S00200 [§2.3; table_row] Waitlist | Không nằm trong luồng lõi; nếu không triển khai thì khi đầy chỗ phải từ chối booking
+S00201 [§2.3; table_row] Hủy booking | Giữ lịch sử, chuyển trạng thái Cancelled
+S00202 [§2.3; table_row] Thanh toán MVP | Hỗ trợ ghi nhận thanh toán tại quầy; tích hợp online là adapter mở rộng
+S00203 [§2.3; table_row] Thời gian | Lưu thời điểm theo UTC; hiển thị theo Asia/Ho_Chi_Minh
+S00204 [§2.3; table_row] Tiền tệ | VND; dùng kiểu decimal
+S00205 [§2.3; table_row] Xóa dữ liệu | Không xóa cứng dữ liệu đã phát sinh nghiệp vụ quan trọng
+S00206 [§2.3; paragraph] Các quy tắc này là baseline triển khai của tài liệu. Nếu chủ dự án có chính sách khác, phải cập nhật đồng bộ nghiệp vụ, dữ liệu, API và test case trước khi code.
+S00207 [§2.4; heading] 2.4. Yêu cầu chức năng tổng quát
+S00208 [§2.4; table_row] Mã | Yêu cầu | Mức độ
+S00209 [§2.4; table_row] FR-001 | Người dùng có thể đăng nhập và đăng xuất | Bắt buộc
+S00210 [§2.4; table_row] FR-002 | Hệ thống xác thực và phân quyền theo vai trò | Bắt buộc
+S00211 [§2.4; table_row] FR-003 | Manager có thể quản lý thành viên | Bắt buộc
+S00212 [§2.4; table_row] FR-004 | Receptionist có thể hỗ trợ tạo và tra cứu hồ sơ | Bắt buộc
+S00213 [§2.4; table_row] FR-005 | Member có thể xem và cập nhật thông tin cá nhân được phép | Bắt buộc
+S00214 [§2.4; table_row] FR-006 | Manager có thể quản lý danh mục gói tập | Bắt buộc
+S00215 [§2.4; table_row] FR-007 | Member có thể mua gói và xem quyền lợi | Bắt buộc
+S00216 [§2.4; table_row] FR-008 | Hệ thống quản lý vòng đời Membership | Bắt buộc
+S00217 [§2.4; table_row] FR-009 | Manager có thể quản lý Coach và nhân sự | Bắt buộc
+S00218 [§2.4; table_row] FR-010 | Manager có thể tạo lớp và lịch học | Bắt buộc
+S00219 [§2.4; table_row] FR-011 | Hệ thống kiểm tra trùng lịch Coach | Bắt buộc
+S00220 [§2.4; table_row] FR-012 | Member có thể đăng ký/hủy lớp theo chính sách | Bắt buộc
+S00221 [§2.4; table_row] FR-013 | Hệ thống kiểm soát sức chứa và chống overbooking | Bắt buộc
+S00222 [§2.4; table_row] FR-014 | Member có thể đặt lịch PT | Bắt buộc
+S00223 [§2.4; table_row] FR-015 | Coach có thể xem lịch được phân công | Bắt buộc
+S00224 [§2.4; table_row] FR-016 | Coach/nhân viên có quyền có thể điểm danh | Bắt buộc
+S00225 [§2.4; table_row] FR-017 | Coach có thể lập kế hoạch và ghi nhận kết quả tập | Bắt buộc
+S00226 [§2.4; table_row] FR-018 | Hệ thống ghi nhận thanh toán | Bắt buộc
+S00227 [§2.4; table_row] FR-019 | Manager có thể xem báo cáo hoạt động và doanh thu | Bắt buộc
+S00228 [§2.4; table_row] FR-020 | Hệ thống ghi nhật ký các thao tác nhạy cảm | Bắt buộc
+S00229 [§2.4; table_row] FR-021 | Hệ thống cung cấp API cho React Frontend | Bắt buộc
+S00230 [§2.5; heading] 2.5. Yêu cầu phi chức năng
+S00231 [§2.5; table_row] Mã | Nhóm | Yêu cầu
+S00232 [§2.5; table_row] NFR-001 | Hiệu năng | API truy vấn thông thường phải phản hồi trong ngưỡng mục tiêu do nhóm triển khai xác định và đo kiểm; không được tải toàn bộ bảng dữ liệu khi không cần
+S00233 [§2.5; table_row] NFR-002 | Tính nhất quán | Các thao tác thanh toán, booking và cập nhật quyền lợi phải bảo đảm không tạo dữ liệu mâu thuẫn
+S00234 [§2.5; table_row] NFR-003 | Bảo mật | API phải xác thực và phân quyền ở Backend
+S00235 [§2.5; table_row] NFR-004 | Khả năng bảo trì | Phân lớp rõ ràng, tránh phụ thuộc chéo
+S00236 [§2.5; table_row] NFR-005 | Khả năng mở rộng | Có thể thêm chi nhánh, cổng thanh toán hoặc kênh thông báo về sau mà không viết lại toàn bộ Domain
+S00237 [§2.5; table_row] NFR-006 | Khả năng kiểm thử | Quy tắc nghiệp vụ có thể kiểm thử bằng Unit Test và Integration Test
+S00238 [§2.5; table_row] NFR-007 | Tính truy vết | Giao dịch và thao tác nhạy cảm có Audit Log
+S00239 [§2.5; table_row] NFR-008 | Tính sẵn sàng | Có phương án backup, restore và xử lý lỗi dịch vụ phụ trợ
+S00240 [§2.5; table_row] NFR-009 | Tương thích | API có phiên bản và hợp đồng rõ ràng để FE tích hợp
+S00241 [§2.5; table_row] NFR-010 | Dữ liệu | Dùng kiểu dữ liệu phù hợp, ràng buộc khóa ngoại, unique và check constraint

@@ -1,0 +1,13 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\final2\final-readiness-2.trx
+
+Passed!  - Failed:     0, Passed:   337, Skipped:     0, Total:   337, Duration: 1 m 13 s - SportsCenterManagement.Tests.dll (net10.0)
+
+Attachments:
+  C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\final2\eb14fe8c-e7a8-4598-b993-6bf13f6c8a06\coverage.cobertura.xml

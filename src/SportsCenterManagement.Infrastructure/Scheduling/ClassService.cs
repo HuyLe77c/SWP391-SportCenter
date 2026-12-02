@@ -93,6 +93,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sport = await db.Activities.FirstOrDefaultAsync(
             item => item.ActivityId == request.SportId && item.ActivityType == SportType,
             cancellationToken);
@@ -185,6 +186,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sportClass = await FindClassAsync(classId, cancellationToken);
         if (sportClass is null)
         {
@@ -321,6 +323,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sportClass = await FindClassAsync(classId, cancellationToken);
         if (sportClass is null)
         {
@@ -415,6 +418,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sportClass = await FindClassAsync(classId, cancellationToken);
         if (sportClass is null)
         {
@@ -487,6 +491,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var schedulingLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var sportClass = await FindClassAsync(classId, cancellationToken);
         if (sportClass is null)
         {

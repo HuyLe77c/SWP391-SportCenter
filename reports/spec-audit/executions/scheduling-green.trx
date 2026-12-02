@@ -1,0 +1,714 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="257060d8-2f8d-4020-ad62-eedcd954d837" name="cubin@HUY 2026-12-03 01:42:10" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T01:42:10.9171852+07:00" queuing="2026-12-03T01:42:10.9171856+07:00" start="2026-12-03T01:42:06.5261766+07:00" finish="2026-12-03T01:42:25.0096497+07:00" />
+  <TestSettings name="default" id="735e5975-09b7-4f1f-8967-2dbf8d9d6cd9">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_01_42_10" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="64bd981c-4232-465a-ad59-e1b973c81352" testId="04c38d6a-d52a-9953-90a8-47c36b214918" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;scalar&quot;)" computerName="HUY" duration="00:00:00.0998338" startTime="2026-12-03T01:42:10.8887022+07:00" endTime="2026-12-03T01:42:10.9462294+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="64bd981c-4232-465a-ad59-e1b973c81352" />
+    <UnitTestResult executionId="10bb0b16-c31c-4223-ba84-7303988852dd" testId="c4c21670-f2fc-ebed-d56b-696e80863b68" testName="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.NonCoachCannotRecordWorkoutResult" computerName="HUY" duration="00:00:00.5489934" startTime="2026-12-03T01:42:14.4815462+07:00" endTime="2026-12-03T01:42:15.0303573+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="10bb0b16-c31c-4223-ba84-7303988852dd" />
+    <UnitTestResult executionId="2895e3fe-da7d-4332-867e-3c78c1c92321" testId="296f0b4c-9a83-c1ad-f014-eb4c0c9088f0" testName="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.InvalidStatusIsRejected" computerName="HUY" duration="00:00:01.1187465" startTime="2026-12-03T01:42:12.6323539+07:00" endTime="2026-12-03T01:42:13.7510810+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2895e3fe-da7d-4332-867e-3c78c1c92321" />
+    <UnitTestResult executionId="fbb866f4-d155-4e3d-b6a9-abaaea51d8a1" testId="aa5393ad-be8d-f039-e71a-2a998bd51657" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.CoachCannotCreateWithoutAnEmployeeRecord" computerName="HUY" duration="00:00:00.6395577" startTime="2026-12-03T01:42:18.2907567+07:00" endTime="2026-12-03T01:42:18.9305773+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fbb866f4-d155-4e3d-b6a9-abaaea51d8a1" />
+    <UnitTestResult executionId="06074e23-b2fd-4d15-b4b8-58c30d767caf" testId="715e5f66-f37f-16e2-61f0-1fc8e43938d4" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.CoachCanCreateAWorkoutPlan" computerName="HUY" duration="00:00:01.1372931" startTime="2026-12-03T01:42:12.4715984+07:00" endTime="2026-12-03T01:42:13.6093190+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06074e23-b2fd-4d15-b4b8-58c30d767caf" />
+    <UnitTestResult executionId="47e1d395-27e2-4380-ad6e-827c59d263b9" testId="5c28a422-9298-5690-c181-f697ac48793a" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.MissingMemberReturnsNotFound" computerName="HUY" duration="00:00:00.5380044" startTime="2026-12-03T01:42:15.6817285+07:00" endTime="2026-12-03T01:42:16.2205767+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="47e1d395-27e2-4380-ad6e-827c59d263b9" />
+    <UnitTestResult executionId="78497457-7a56-4acf-b14b-a14da348f630" testId="204276b2-5b83-e9e5-141e-337ae2b93c2a" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember" computerName="HUY" duration="00:00:00.0988282" startTime="2026-12-03T01:42:11.5289423+07:00" endTime="2026-12-03T01:42:11.6272947+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78497457-7a56-4acf-b14b-a14da348f630" />
+    <UnitTestResult executionId="771c3c98-5e83-4b1e-9e4f-fb952dad5b35" testId="25fbb60d-df6a-5fd2-2686-c96fe2d8c78b" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.NotesOver2000CharactersIsRejected" computerName="HUY" duration="00:00:00.6280539" startTime="2026-12-03T01:42:16.2209034+07:00" endTime="2026-12-03T01:42:16.8490832+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="771c3c98-5e83-4b1e-9e4f-fb952dad5b35" />
+    <UnitTestResult executionId="330225f3-f164-4518-a5a5-41a03d897642" testId="4a762bb0-55a2-0ebb-a423-b2b6aeebb664" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.AssignedCoachCanCreatePlanWithActiveExercise" computerName="HUY" duration="00:00:00.2479314" startTime="2026-12-03T01:42:10.9912283+07:00" endTime="2026-12-03T01:42:11.2366885+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="330225f3-f164-4518-a5a5-41a03d897642" />
+    <UnitTestResult executionId="0983b0a6-ec6a-4041-91f3-f12fb4fd1fe1" testId="333c9200-9c42-b814-dc1b-88d578c5bb6b" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.EndDateBeforeStartDateIsRejected" computerName="HUY" duration="00:00:00.6119027" startTime="2026-12-03T01:42:15.0672125+07:00" endTime="2026-12-03T01:42:15.6801265+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0983b0a6-ec6a-4041-91f3-f12fb4fd1fe1" />
+    <UnitTestResult executionId="f1d8c64c-8c2f-4d60-9556-d69ca2df7969" testId="42858462-50fa-f893-5194-7e4e7b7aca47" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.TooLongNameIsRejected" computerName="HUY" duration="00:00:00.7925522" startTime="2026-12-03T01:42:16.8494671+07:00" endTime="2026-12-03T01:42:17.6423085+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f1d8c64c-8c2f-4d60-9556-d69ca2df7969" />
+    <UnitTestResult executionId="b2a3b5c2-43b6-4f33-beff-6a0a11ecedf7" testId="93d8ce65-d22a-d6ac-dd19-99c2240c79e3" testName="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.CoachCanRecordWorkoutResult" computerName="HUY" duration="00:00:04.5232423" startTime="2026-12-03T01:42:08.1004182+07:00" endTime="2026-12-03T01:42:12.6313263+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b2a3b5c2-43b6-4f33-beff-6a0a11ecedf7" />
+    <UnitTestResult executionId="b6809bf3-9e20-4233-be27-60bc16f8652e" testId="2f9f3f9a-6870-0370-9206-a8f1c2541397" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" computerName="HUY" duration="00:00:03.9280490" startTime="2026-12-03T01:42:08.1003859+07:00" endTime="2026-12-03T01:42:16.4719032+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b6809bf3-9e20-4233-be27-60bc16f8652e">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_ed1eaeafac1b4b738571df05e357a4b9</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7d1dd502-e519-4818-9ebc-59058c28fd23" testId="9554d20c-779d-cba7-3442-36db2fb505d9" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.NonCoachCannotCreateAWorkoutPlan" computerName="HUY" duration="00:00:00.5395001" startTime="2026-12-03T01:42:14.5276918+07:00" endTime="2026-12-03T01:42:15.0669002+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7d1dd502-e519-4818-9ebc-59058c28fd23" />
+    <UnitTestResult executionId="0c7cace4-9929-46cb-ae51-392325b9715f" testId="c06d8316-7144-395a-5908-f08121629fa1" testName="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.MissingPlanReturnsNotFound" computerName="HUY" duration="00:00:00.7291422" startTime="2026-12-03T01:42:13.7514995+07:00" endTime="2026-12-03T01:42:14.4810096+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0c7cace4-9929-46cb-ae51-392325b9715f" />
+    <UnitTestResult executionId="4fbc93d5-4e8b-4f6a-a118-b9faf43acd39" testId="062db068-ab9a-3a4b-0233-1ce0a9644c53" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.InvalidJsonIsRejected" computerName="HUY" duration="00:00:00.9171140" startTime="2026-12-03T01:42:13.6097698+07:00" endTime="2026-12-03T01:42:14.5271935+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4fbc93d5-4e8b-4f6a-a118-b9faf43acd39" />
+    <UnitTestResult executionId="0c1c7884-f95c-4d6b-8cd4-336afd2477fb" testId="894d729d-8300-4e5a-5682-6a15e60a8407" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;negativeSets&quot;)" computerName="HUY" duration="00:00:02.7326467" startTime="2026-12-03T01:42:08.1003183+07:00" endTime="2026-12-03T01:42:10.8459070+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0c1c7884-f95c-4d6b-8cd4-336afd2477fb" />
+    <UnitTestResult executionId="cb12f747-b3a7-4e2c-8bb3-ae71464cd5ff" testId="d4e39918-e806-8686-3e02-52b7876c9793" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" computerName="HUY" duration="00:00:00.3968602" startTime="2026-12-03T01:42:20.7276829+07:00" endTime="2026-12-03T01:42:24.7699149+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cb12f747-b3a7-4e2c-8bb3-ae71464cd5ff">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_c9876ce9682e48d686d30656d82508b2</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="a0b56075-6523-4343-b0ca-b7351c6026da" testId="c82d3135-f120-9501-b1a1-88fa736580eb" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession" computerName="HUY" duration="00:00:00.2911761" startTime="2026-12-03T01:42:11.2372837+07:00" endTime="2026-12-03T01:42:11.5282779+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="a0b56075-6523-4343-b0ca-b7351c6026da" />
+    <UnitTestResult executionId="93826930-0886-4e04-b09b-f6b34e1112f9" testId="e459f9f5-9367-f0a1-d8c6-7305f190a8f5" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;inactive&quot;)" computerName="HUY" duration="00:00:00.0195619" startTime="2026-12-03T01:42:10.9482497+07:00" endTime="2026-12-03T01:42:10.9656373+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="93826930-0886-4e04-b09b-f6b34e1112f9" />
+    <UnitTestResult executionId="cba7319b-b260-474b-bd85-62d8bae91faa" testId="73a48ce7-a9a1-267f-c39f-2860ee4febe6" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.ActivePlansStartAsActive" computerName="HUY" duration="00:00:00.6475474" startTime="2026-12-03T01:42:17.6434518+07:00" endTime="2026-12-03T01:42:18.2904610+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="cba7319b-b260-474b-bd85-62d8bae91faa" />
+    <UnitTestResult executionId="ed8a225a-1ddb-4d1c-b98a-76dd1b9a59ea" testId="85456dc8-b714-564d-7461-ec3f4528eb81" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" computerName="HUY" duration="00:00:00.5908060" startTime="2026-12-03T01:42:16.4759780+07:00" endTime="2026-12-03T01:42:20.7272478+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ed8a225a-1ddb-4d1c-b98a-76dd1b9a59ea">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_5f57cf0364ca4e8c9cea293e9668dd21</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="d54a4cf1-9cf7-45a1-9a59-1a080b9a9fc1" testId="58e51ef1-328f-e7db-2ac2-6e314e9a39de" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;missing&quot;)" computerName="HUY" duration="00:00:00.0216498" startTime="2026-12-03T01:42:10.9660176+07:00" endTime="2026-12-03T01:42:10.9874254+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d54a4cf1-9cf7-45a1-9a59-1a080b9a9fc1" />
+    <UnitTestResult executionId="5f5315bc-fb71-4d31-b9a2-42575e4e7c61" testId="32200192-5ebe-262a-cf0b-cc1f841f12b4" testName="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.ItemsJsonIsAcceptedWhenOmitted" computerName="HUY" duration="00:00:04.3531813" startTime="2026-12-03T01:42:08.0984758+07:00" endTime="2026-12-03T01:42:12.4689895+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="5f5315bc-fb71-4d31-b9a2-42575e4e7c61" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="2f9f3f9a-6870-0370-9206-a8f1c2541397">
+      <Execution id="b6809bf3-9e20-4233-be27-60bc16f8652e" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ClassBookingRejectsAnExistingOverlappingPtSessionOnSql" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.ActivePlansStartAsActive" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="73a48ce7-a9a1-267f-c39f-2860ee4febe6">
+      <Execution id="cba7319b-b260-474b-bd85-62d8bae91faa" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="ActivePlansStartAsActive" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.MissingPlanReturnsNotFound" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="c06d8316-7144-395a-5908-f08121629fa1">
+      <Execution id="0c7cace4-9929-46cb-ae51-392325b9715f" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutResultEndpointsTests" name="MissingPlanReturnsNotFound" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.NonCoachCannotRecordWorkoutResult" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="c4c21670-f2fc-ebed-d56b-696e80863b68">
+      <Execution id="10bb0b16-c31c-4223-ba84-7303988852dd" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutResultEndpointsTests" name="NonCoachCannotRecordWorkoutResult" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.TooLongNameIsRejected" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="42858462-50fa-f893-5194-7e4e7b7aca47">
+      <Execution id="f1d8c64c-8c2f-4d60-9556-d69ca2df7969" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="TooLongNameIsRejected" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.NotesOver2000CharactersIsRejected" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="25fbb60d-df6a-5fd2-2686-c96fe2d8c78b">
+      <Execution id="771c3c98-5e83-4b1e-9e4f-fb952dad5b35" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="NotesOver2000CharactersIsRejected" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.MissingMemberReturnsNotFound" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="5c28a422-9298-5690-c181-f697ac48793a">
+      <Execution id="47e1d395-27e2-4380-ad6e-827c59d263b9" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="MissingMemberReturnsNotFound" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;scalar&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="04c38d6a-d52a-9953-90a8-47c36b214918">
+      <Execution id="64bd981c-4232-465a-ad59-e1b973c81352" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="c82d3135-f120-9501-b1a1-88fa736580eb">
+      <Execution id="a0b56075-6523-4343-b0ca-b7351c6026da" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="ResultCannotReferenceAnotherCoachsPtSession" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;missing&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="58e51ef1-328f-e7db-2ac2-6e314e9a39de">
+      <Execution id="d54a4cf1-9cf7-45a1-9a59-1a080b9a9fc1" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.InvalidJsonIsRejected" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="062db068-ab9a-3a4b-0233-1ce0a9644c53">
+      <Execution id="4fbc93d5-4e8b-4f6a-a118-b9faf43acd39" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="InvalidJsonIsRejected" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="204276b2-5b83-e9e5-141e-337ae2b93c2a">
+      <Execution id="78497457-7a56-4acf-b14b-a14da348f630" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="CoachCannotCreatePlanForUnassignedMember" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.CoachCannotCreateWithoutAnEmployeeRecord" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="aa5393ad-be8d-f039-e71a-2a998bd51657">
+      <Execution id="fbb866f4-d155-4e3d-b6a9-abaaea51d8a1" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="CoachCannotCreateWithoutAnEmployeeRecord" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;inactive&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e459f9f5-9367-f0a1-d8c6-7305f190a8f5">
+      <Execution id="93826930-0886-4e04-b09b-f6b34e1112f9" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.CoachCanCreateAWorkoutPlan" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="715e5f66-f37f-16e2-61f0-1fc8e43938d4">
+      <Execution id="06074e23-b2fd-4d15-b4b8-58c30d767caf" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="CoachCanCreateAWorkoutPlan" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.NonCoachCannotCreateAWorkoutPlan" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="9554d20c-779d-cba7-3442-36db2fb505d9">
+      <Execution id="7d1dd502-e519-4818-9ebc-59058c28fd23" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="NonCoachCannotCreateAWorkoutPlan" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.InvalidStatusIsRejected" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="296f0b4c-9a83-c1ad-f014-eb4c0c9088f0">
+      <Execution id="2895e3fe-da7d-4332-867e-3c78c1c92321" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutResultEndpointsTests" name="InvalidStatusIsRejected" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutResultEndpointsTests.CoachCanRecordWorkoutResult" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="93d8ce65-d22a-d6ac-dd19-99c2240c79e3">
+      <Execution id="b2a3b5c2-43b6-4f33-beff-6a0a11ecedf7" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutResultEndpointsTests" name="CoachCanRecordWorkoutResult" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;negativeSets&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="894d729d-8300-4e5a-5682-6a15e60a8407">
+      <Execution id="0c1c7884-f95c-4d6b-8cd4-336afd2477fb" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.ItemsJsonIsAcceptedWhenOmitted" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="32200192-5ebe-262a-cf0b-cc1f841f12b4">
+      <Execution id="5f5315bc-fb71-4d31-b9a2-42575e4e7c61" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="ItemsJsonIsAcceptedWhenOmitted" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="85456dc8-b714-564d-7461-ec3f4528eb81">
+      <Execution id="ed8a225a-1ddb-4d1c-b98a-76dd1b9a59ea" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.AssignedCoachCanCreatePlanWithActiveExercise" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="4a762bb0-55a2-0ebb-a423-b2b6aeebb664">
+      <Execution id="330225f3-f164-4518-a5a5-41a03d897642" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="AssignedCoachCanCreatePlanWithActiveExercise" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="d4e39918-e806-8686-3e02-52b7876c9793">
+      <Execution id="cb12f747-b3a7-4e2c-8bb3-ae71464cd5ff" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests.EndDateBeforeStartDateIsRejected" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="333c9200-9c42-b814-dc1b-88d578c5bb6b">
+      <Execution id="0983b0a6-ec6a-4041-91f3-f12fb4fd1fe1" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.WorkoutPlanEndpointsTests" name="EndDateBeforeStartDateIsRejected" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="04c38d6a-d52a-9953-90a8-47c36b214918" executionId="64bd981c-4232-465a-ad59-e1b973c81352" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c4c21670-f2fc-ebed-d56b-696e80863b68" executionId="10bb0b16-c31c-4223-ba84-7303988852dd" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="296f0b4c-9a83-c1ad-f014-eb4c0c9088f0" executionId="2895e3fe-da7d-4332-867e-3c78c1c92321" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="aa5393ad-be8d-f039-e71a-2a998bd51657" executionId="fbb866f4-d155-4e3d-b6a9-abaaea51d8a1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="715e5f66-f37f-16e2-61f0-1fc8e43938d4" executionId="06074e23-b2fd-4d15-b4b8-58c30d767caf" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5c28a422-9298-5690-c181-f697ac48793a" executionId="47e1d395-27e2-4380-ad6e-827c59d263b9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="204276b2-5b83-e9e5-141e-337ae2b93c2a" executionId="78497457-7a56-4acf-b14b-a14da348f630" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="25fbb60d-df6a-5fd2-2686-c96fe2d8c78b" executionId="771c3c98-5e83-4b1e-9e4f-fb952dad5b35" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4a762bb0-55a2-0ebb-a423-b2b6aeebb664" executionId="330225f3-f164-4518-a5a5-41a03d897642" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="333c9200-9c42-b814-dc1b-88d578c5bb6b" executionId="0983b0a6-ec6a-4041-91f3-f12fb4fd1fe1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="42858462-50fa-f893-5194-7e4e7b7aca47" executionId="f1d8c64c-8c2f-4d60-9556-d69ca2df7969" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="93d8ce65-d22a-d6ac-dd19-99c2240c79e3" executionId="b2a3b5c2-43b6-4f33-beff-6a0a11ecedf7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2f9f3f9a-6870-0370-9206-a8f1c2541397" executionId="b6809bf3-9e20-4233-be27-60bc16f8652e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9554d20c-779d-cba7-3442-36db2fb505d9" executionId="7d1dd502-e519-4818-9ebc-59058c28fd23" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c06d8316-7144-395a-5908-f08121629fa1" executionId="0c7cace4-9929-46cb-ae51-392325b9715f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="062db068-ab9a-3a4b-0233-1ce0a9644c53" executionId="4fbc93d5-4e8b-4f6a-a118-b9faf43acd39" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="894d729d-8300-4e5a-5682-6a15e60a8407" executionId="0c1c7884-f95c-4d6b-8cd4-336afd2477fb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="d4e39918-e806-8686-3e02-52b7876c9793" executionId="cb12f747-b3a7-4e2c-8bb3-ae71464cd5ff" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c82d3135-f120-9501-b1a1-88fa736580eb" executionId="a0b56075-6523-4343-b0ca-b7351c6026da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e459f9f5-9367-f0a1-d8c6-7305f190a8f5" executionId="93826930-0886-4e04-b09b-f6b34e1112f9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="73a48ce7-a9a1-267f-c39f-2860ee4febe6" executionId="cba7319b-b260-474b-bd85-62d8bae91faa" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="85456dc8-b714-564d-7461-ec3f4528eb81" executionId="ed8a225a-1ddb-4d1c-b98a-76dd1b9a59ea" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="58e51ef1-328f-e7db-2ac2-6e314e9a39de" executionId="d54a4cf1-9cf7-45a1-9a59-1a080b9a9fc1" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="32200192-5ebe-262a-cf0b-cc1f841f12b4" executionId="5f5315bc-fb71-4d31-b9a2-42575e4e7c61" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="24" executed="24" passed="24" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.29]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.44]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.50]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:17.23]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

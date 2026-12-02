@@ -1,0 +1,3200 @@
+[
+  {
+    "sourceId": "S01062",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01063",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01064",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01065",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01066",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01067",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01068",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01069",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-SRC-S01069"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01070",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0005"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01071",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01072",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01073",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01074",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0006"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01075",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0007"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01076",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0008"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01077",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0009"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01078",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0010"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01079",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0011"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01080",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0012"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01081",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01082",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0013"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01083",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0014"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01084",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0015"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01085",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0016"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01086",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0017"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01087",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01088",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01089",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01090",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0018"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01091",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0019"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01092",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0020"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01093",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0021"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01094",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0022"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01095",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0023"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01096",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0024"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01097",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0025"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01098",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-SRC-S01098"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01099",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0027"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01100",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0028"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01101",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01102",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0029"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01103",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0030"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01104",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0031"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01105",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0032"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01106",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0033"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01107",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0034"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01108",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0035"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01109",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01110",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01111",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01112",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0036"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01113",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0037"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01114",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0038"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01115",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0039"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01116",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0040"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01117",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0041"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01118",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-SRC-S01118"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01119",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0043"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01120",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0044"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01121",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0045"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01122",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0046"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01123",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01124",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0047"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01125",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0048"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01126",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0049"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01127",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0050"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01128",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0051"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01129",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0052"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01130",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01131",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01132",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0053"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01133",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0054"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01134",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0017"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01135",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0056"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01136",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0057"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01137",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0058"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01138",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01139",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01140",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0060"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01141",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0017"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01142",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0062"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01143",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Nguồn bị cắt: Capacity B.Start không đủ điều kiện/biểu thức để khẳng định requirement. Source gap được giữ trong notes, dùng17/20/23 theo quyết định người dùng."
+  },
+  {
+    "sourceId": "S01144",
+    "classification": "example",
+    "requirementIds": [],
+    "reason": "Ví dụ minh họa, không biến giá trị mẫu thành ràng buộc bắt buộc."
+  },
+  {
+    "sourceId": "S01145",
+    "classification": "example",
+    "requirementIds": [],
+    "reason": "Ví dụ minh họa, không biến giá trị mẫu thành ràng buộc bắt buộc."
+  },
+  {
+    "sourceId": "S01146",
+    "classification": "example",
+    "requirementIds": [],
+    "reason": "Ví dụ minh họa, không biến giá trị mẫu thành ràng buộc bắt buộc."
+  },
+  {
+    "sourceId": "S01147",
+    "classification": "example",
+    "requirementIds": [],
+    "reason": "Ví dụ minh họa, không biến giá trị mẫu thành ràng buộc bắt buộc."
+  },
+  {
+    "sourceId": "S01148",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-09-0065"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01149",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01150",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01151",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0001"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01152",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0002"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01153",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0003"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01154",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0004"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01155",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0005"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01156",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01157",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01158",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0006"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01159",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0007"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01160",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0008"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01161",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0009"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01162",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0010"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01163",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0011"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01164",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01165",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01166",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01167",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0013"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01168",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0014"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01169",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0015"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01170",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01171",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0017"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01172",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0018"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01173",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01174",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0021"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01175",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01176",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0022"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01177",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0023"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01178",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0024"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01179",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0025"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01180",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0026"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01181",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0027"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01182",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0028"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01183",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0029"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01184",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01185",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0030"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01186",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0031"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01187",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0022"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01188",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0033"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01189",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0034"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01190",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0035"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01191",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0036"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01192",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0037"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01193",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-10-0027"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01194",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01195",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01196",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01197",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0003"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01198",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01199",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01200",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0004"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01201",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0005"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01202",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0006"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01203",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0007"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01204",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0008"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01205",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0009"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01206",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0010"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01207",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-SRC-S01207"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01208",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0012"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01209",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0013"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01210",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0014"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01211",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0015"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01212",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0016"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01213",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0017"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01214",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0018"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01215",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01216",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0019"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01217",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0020"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01218",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0021"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01219",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0022"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01220",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0023"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01221",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0024"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01222",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0025"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01223",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0026"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01224",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0021"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01225",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0028"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01226",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01227",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01228",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01229",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01230",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01231",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0032"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01232",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01233",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0034"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01234",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0035"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01235",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0036"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01236",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0037"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01237",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0038"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01238",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0039"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01239",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0040"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01240",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0041"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01241",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0042"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01242",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01243",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01244",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01245",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0044"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01246",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0020"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01247",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0046"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01248",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0047"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01249",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0024"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01250",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0049"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01251",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0050"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01252",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0051"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01253",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0026"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01254",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01255",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01256",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01257",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0055"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01258",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01259",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0057"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01260",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0058"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01261",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0059"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01262",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0060"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01263",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0061"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01264",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01265",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01266",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0062"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01267",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0063"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01268",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0064"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01269",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0065"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01270",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0066"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01271",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0067"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01272",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01273",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0068"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01274",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0069"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01275",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0070"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01276",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0071"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01277",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0072"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01278",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0073"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01279",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01280",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0074"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01281",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0075"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01282",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0076"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01283",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0077"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01284",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01285",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01286",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0079"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01287",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0080"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01288",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0081"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01289",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0082"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01290",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0083"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01291",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0084"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01292",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0085"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01293",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0086"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01294",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0087"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01295",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0089"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01296",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01297",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01298",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0090"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01299",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0091"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01300",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0092"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01301",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0093"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01302",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0094"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01303",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0095"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01304",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0096"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01305",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01306",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0028"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01307",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0022"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01308",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0099"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01309",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0100"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01310",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0101"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01311",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0089"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01312",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0103"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01313",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0104"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01314",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-11-0105"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01315",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01316",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01317",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01318",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01319",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01320",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01321",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0005"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01322",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01323",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01324",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0006"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01325",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0007"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01326",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0008"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01327",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0009"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01328",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0010"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01329",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01330",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01331",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0011"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01332",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0012"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01333",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0013"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01334",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0014"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01335",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-SRC-S01335"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01336",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0016"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01337",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0017"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01338",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0018"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01339",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0019"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01340",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0020"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01341",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0021"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01342",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0023"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01343",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01344",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01345",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01346",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0025"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01347",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0026"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01348",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01349",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01350",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0029"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01351",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0030"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01352",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0031"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01353",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0032"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01354",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01355",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01356",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0029"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01357",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0035"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01358",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0036"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01359",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0037"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01360",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0038"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01361",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0029"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01362",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01363",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01364",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0040"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01365",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0041"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01366",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0042"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01367",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0043"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01368",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01369",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0044"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01370",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0045"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01371",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0046"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01372",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0047"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01373",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0048"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01374",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0049"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01375",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01376",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0050"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01377",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01378",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0051"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01379",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0052"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01380",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0053"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01381",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0054"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01382",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01383",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01384",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0055"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01385",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0056"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01386",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0057"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01387",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0058"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01388",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0059"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01389",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0061"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01390",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01391",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0029"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01392",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0063"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01393",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0064"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01394",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0065"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01395",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0066"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01396",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0067"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01397",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-12-0068"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01398",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01399",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01400",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01401",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0003"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01402",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01403",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01404",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0004"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01405",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0005"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01406",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0006"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01407",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0007"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01408",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0008"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01409",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0009"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01410",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0010"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01411",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-SRC-S01411"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01412",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0012"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01413",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0013"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01414",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01415",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0014"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01416",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01417",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0015"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01418",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0016"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01419",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0017"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01420",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0018"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01421",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0019"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01422",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0020"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01423",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0021"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01424",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0022"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01425",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0023"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01426",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0024"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01427",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0026"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01428",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01429",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0027"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01430",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Header bảng; các dòng dữ liệu bên dưới giữ yêu cầu."
+  },
+  {
+    "sourceId": "S01431",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0028"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01432",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0029"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01433",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0030"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01434",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0031"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01435",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0032"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01436",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0033"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01437",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0034"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01438",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0035"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01439",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0036"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01440",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0037"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01441",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0038"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01442",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01443",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01444",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0039"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01445",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01446",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01447",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01448",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01449",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01450",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0045"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01451",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0046"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01452",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0047"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01453",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0048"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01454",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0049"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01455",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0050"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01456",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0051"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01457",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0052"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01458",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01459",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0053"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01460",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0054"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01461",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0055"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01462",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0056"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01463",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0057"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01464",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01465",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01466",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01467",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01468",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01469",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0061"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01470",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0062"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01471",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0063"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01472",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0064"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01473",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0065"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01474",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0066"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01475",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01476",
+    "classification": "supporting",
+    "requirementIds": [],
+    "reason": "Mô tả/nhãn mở đầu; các ràng buộc được giữ ở dòng nghiệp vụ con."
+  },
+  {
+    "sourceId": "S01477",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0067"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01478",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0068"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01479",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0069"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01480",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0070"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01481",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0071"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01482",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0073"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01483",
+    "classification": "heading",
+    "requirementIds": [],
+    "reason": "Tiêu đề xác định ngữ cảnh; không phải một assertion độc lập."
+  },
+  {
+    "sourceId": "S01484",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0039"
+    ],
+    "reason": "Yêu cầu được chuẩn hóa; gộp các locator chỉ khi cùng một invariant."
+  },
+  {
+    "sourceId": "S01485",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0075"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01486",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0076"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01487",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0077"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01488",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0078"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01489",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0079"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  },
+  {
+    "sourceId": "S01490",
+    "classification": "requirement",
+    "requirementIds": [
+      "SPEC-13-0080"
+    ],
+    "reason": "Quy tắc/trường/hợp đồng có thể đối chiếu độc lập; giữ nguyên locator nguồn."
+  }
+]

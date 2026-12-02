@@ -1,0 +1,83 @@
+S01315 [§12; heading] CHƯƠNG 12. ĐẶC TẢ ATTENDANCE MANAGEMENT
+S01316 [§12.1; heading] 12.1. Mục tiêu
+S01317 [§12.1; paragraph] Attendance Management ghi nhận tình trạng tham gia thực tế của Member trong một ClassSession hoặc PTSession.
+S01318 [§12.1; paragraph] Booking và Attendance phải là hai dữ liệu độc lập:
+S01319 [§12.1; paragraph] Booking biểu thị Member đã đăng ký.
+S01320 [§12.1; paragraph] Attendance biểu thị kết quả tham dự thực tế.
+S01321 [§12.1; paragraph] Không sử dụng trạng thái Booking để thay thế hoàn toàn Attendance.
+S01322 [§12.2; heading] 12.2. Attendance Status
+S01323 [§12.2; table_row] Trạng thái | Ý nghĩa
+S01324 [§12.2; table_row] Present | Có tham dự
+S01325 [§12.2; table_row] Absent | Vắng mặt
+S01326 [§12.2; table_row] Late | Đến muộn
+S01327 [§12.2; table_row] Excused | Vắng có lý do được chấp nhận
+S01328 [§12.2; table_row] NoShow | Không đến và không hủy theo quy định
+S01329 [§12.3; heading] 12.3. Dữ liệu Attendance
+S01330 [§12.3; table_row] Trường | Kiểu | Bắt buộc | Mô tả
+S01331 [§12.3; table_row] AttendanceId | uniqueidentifier | Có | Khóa chính
+S01332 [§12.3; table_row] MemberId | uniqueidentifier | Có | Member
+S01333 [§12.3; table_row] ClassSessionId | uniqueidentifier | Không | Buổi nhóm
+S01334 [§12.3; table_row] PTSessionId | uniqueidentifier | Không | Buổi PT
+S01335 [§12.3; table_row] Status | enum | Có | Trạng thái tham dự
+S01336 [§12.3; table_row] CheckInAt | datetime2 | Không | Thời điểm check-in
+S01337 [§12.3; table_row] CheckOutAt | datetime2 | Không | Thời điểm check-out
+S01338 [§12.3; table_row] RecordedBy | uniqueidentifier | Có | Người ghi nhận
+S01339 [§12.3; table_row] RecordedAt | datetime2 | Có | Thời điểm ghi nhận
+S01340 [§12.3; table_row] Notes | nvarchar(500) | Không | Ghi chú
+S01341 [§12.3; table_row] RowVersion | rowversion | Có | Kiểm soát đồng thời
+S01342 [§12.3; paragraph] Một Attendance phải thuộc đúng một loại buổi: ClassSession hoặc PTSession. Không cho phép cùng lúc cả hai trường đều null hoặc đều có giá trị.
+S01343 [§12.4; heading] 12.4. ATT-001 – Điểm danh lớp nhóm
+S01344 [§12.4; heading] Luồng chính
+S01345 [§12.4; paragraph] Coach/Receptionist mở ClassSession.
+S01346 [§12.4; paragraph] Backend kiểm tra quyền.
+S01347 [§12.4; paragraph] Trả danh sách Booking Confirmed.
+S01348 [§12.4; paragraph] Người điểm danh chọn trạng thái từng Member.
+S01349 [§12.4; paragraph] Frontend gửi dữ liệu Attendance.
+S01350 [§12.4; paragraph] Backend kiểm tra Member có Booking hợp lệ hay không.
+S01351 [§12.4; paragraph] Backend kiểm tra Session chưa bị khóa điểm danh.
+S01352 [§12.4; paragraph] Backend tạo hoặc cập nhật Attendance.
+S01353 [§12.4; paragraph] Lưu người ghi nhận và thời điểm.
+S01354 [§12.4; paragraph] Trả danh sách kết quả.
+S01355 [§12.4; heading] Ngoại lệ
+S01356 [§12.4; paragraph] Member không có Booking.
+S01357 [§12.4; paragraph] Session đã bị hủy.
+S01358 [§12.4; paragraph] Session chưa đến thời điểm điểm danh.
+S01359 [§12.4; paragraph] Người thao tác không có quyền.
+S01360 [§12.4; paragraph] Attendance đã được ghi nhận.
+S01361 [§12.4; paragraph] Dữ liệu MemberId không thuộc Session.
+S01362 [§12.5; heading] 12.5. ATT-002 – Sửa Attendance
+S01363 [§12.5; paragraph] Attendance chỉ được sửa khi:
+S01364 [§12.5; paragraph] Người thao tác có quyền.
+S01365 [§12.5; paragraph] Session chưa bị khóa kỳ điểm danh.
+S01366 [§12.5; paragraph] Có lý do sửa nếu đã được ghi nhận.
+S01367 [§12.5; paragraph] Không vi phạm chính sách trừ credit hoặc quyền lợi.
+S01368 [§12.5; paragraph] Khi sửa, cần lưu:
+S01369 [§12.5; paragraph] Giá trị trước.
+S01370 [§12.5; paragraph] Giá trị sau.
+S01371 [§12.5; paragraph] Người sửa.
+S01372 [§12.5; paragraph] Thời điểm sửa.
+S01373 [§12.5; paragraph] Lý do.
+S01374 [§12.5; paragraph] Không cho FE gửi trực tiếp RecordedBy để giả danh người ghi nhận.
+S01375 [§12.6; heading] 12.6. ATT-003 – Khóa điểm danh
+S01376 [§12.6; paragraph] Sau khi Session hoàn thành và thời gian cho phép chỉnh sửa kết thúc, Attendance có thể được khóa.
+S01377 [§12.6; paragraph] Khi khóa:
+S01378 [§12.6; paragraph] Không cho sửa thông thường.
+S01379 [§12.6; paragraph] Manager có quyền mở khóa theo quy trình.
+S01380 [§12.6; paragraph] Mở khóa phải có lý do.
+S01381 [§12.6; paragraph] Mọi thay đổi sau mở khóa phải được Audit Log.
+S01382 [§12.7; heading] 12.7. Quy tắc tính lượt
+S01383 [§12.7; paragraph] Nếu Membership sử dụng số lượt:
+S01384 [§12.7; paragraph] Present: tiêu thụ lượt.
+S01385 [§12.7; paragraph] Late: tiêu thụ lượt nếu Member thực sự tham gia.
+S01386 [§12.7; paragraph] Absent: xử lý theo chính sách.
+S01387 [§12.7; paragraph] Excused: hoàn lại hoặc không trừ lượt theo chính sách.
+S01388 [§12.7; paragraph] NoShow: có thể tiêu thụ lượt theo quy định đã công bố.
+S01389 [§12.7; paragraph] Không để Attendance tự động trừ credit nếu cùng một nghiệp vụ đã trừ ở Booking hoặc PT. Cần có một dịch vụ quản lý Credit Ledger duy nhất để tránh trừ trùng.
+S01390 [§12.8; heading] 12.8. Tiêu chí nghiệm thu
+S01391 [§12.8; paragraph] Không tạo Attendance cho Member không thuộc buổi.
+S01392 [§12.8; paragraph] Không tạo Attendance trùng.
+S01393 [§12.8; paragraph] Không cho Member tự điểm danh.
+S01394 [§12.8; paragraph] Coach chỉ điểm danh buổi được phân công.
+S01395 [§12.8; paragraph] Sửa Attendance có lịch sử.
+S01396 [§12.8; paragraph] Attendance không bị mất khi ClassSession hủy.
+S01397 [§12.8; paragraph] Không trừ credit hai lần.

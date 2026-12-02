@@ -1,0 +1,115 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:02.78]     SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "negativeSets") [FAIL]
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "negativeSets") [2 s]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 61
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 63
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:02.88]     SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "scalar") [FAIL]
+[xUnit.net 00:00:02.91]     SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "inactive") [FAIL]
+[xUnit.net 00:00:02.93]     SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "missing") [FAIL]
+[xUnit.net 00:00:03.10]     SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession [FAIL]
+[xUnit.net 00:00:03.10]     SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember [FAIL]
+[xUnit.net 00:00:03.38]     SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim [FAIL]
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "scalar") [104 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 61
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 63
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "inactive") [31 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 61
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 63
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: "missing") [19 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 61
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(String invalid) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 63
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession [134 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 78
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 80
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember [3 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 23
+   at SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SchedulingSpecificationTests.cs:line 26
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim [2 s]
+  Error Message:
+   §5.9 requires an iat claim on the issued access token.
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleSpecificationTests.cs:line 31
+   at SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleSpecificationTests.cs:line 34
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:04.65]     SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: null) [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: null) [796 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: BadRequest
+Actual:   Created
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(String relatedType) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSpecificationTests.cs:line 52
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:05.20]     SportsCenterManagement.Tests.FinanceSpecificationTests.UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus [FAIL]
+[xUnit.net 00:00:05.35]     SportsCenterManagement.Tests.FinanceSpecificationTests.ReportRejectsAnUnrepresentableExclusiveUpperDate [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceSpecificationTests.UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus [357 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Forbidden
+Actual:   OK
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceSpecificationTests.UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSpecificationTests.cs:line 86
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.FinanceSpecificationTests.ReportRejectsAnUnrepresentableExclusiveUpperDate [144 ms]
+  Error Message:
+   System.ArgumentOutOfRangeException : Value to add was out of range. (Parameter 'value')
+  Stack Trace:
+     at System.DateOnly.<AddDays>g__ThrowOutOfRange|25_0()
+   at System.DateOnly.AddDays(Int32 value)
+   at SportsCenterManagement.Infrastructure.Reports.ReportService.TryResolvePeriod(Nullable`1 from, Nullable`1 to, Period& period, String& detail) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\Reports\ReportService.cs:line 909
+   at SportsCenterManagement.Infrastructure.Reports.ReportService.GetRevenueAsync(RevenueReportQuery query, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\Reports\ReportService.cs:line 117
+   at SportsCenterManagement.Tests.FinanceSpecificationTests.ReportRejectsAnUnrepresentableExclusiveUpperDate() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSpecificationTests.cs:line 24
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:07.75]     SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles [FAIL]
+  Failed SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles [4 s]
+  Error Message:
+   An email lookup must not bind the same Identity account to a second Member.
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleSpecificationTests.cs:line 60
+   at SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleSpecificationTests.cs:line 69
+--- End of stack trace from previous location ---
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\spec-red.trx
+
+Failed!  - Failed:    11, Passed:     4, Skipped:     0, Total:    15, Duration: 7 s - SportsCenterManagement.Tests.dll (net10.0)

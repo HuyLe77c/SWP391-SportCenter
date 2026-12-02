@@ -1,3 +1,6 @@
+using System.Globalization;
+using System.Security.Cryptography;
+using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -5,6 +8,10 @@ using Microsoft.Extensions.Options;
 using SportsCenterManagement.Application.Contracts.Auth;
 using SportsCenterManagement.Application.Contracts.Common;
 using SportsCenterManagement.Application.Interfaces;
+using SportsCenterManagement.Domain.Authorization;
+using SportsCenterManagement.Domain.Entities;
+using SportsCenterManagement.Application.Contracts.Notifications;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Infrastructure.Identity;
@@ -18,10 +25,15 @@ public sealed partial class IdentityAuthService(
     IOptions<PasswordResetOptions> passwordResetOptions,
     AuditWriter auditWriter,
     SportsCenterDbContext db,
+    NotificationPublisher notifications,
     ILogger<IdentityAuthService> logger) : IAuthService
 {
     private const string PasswordMismatchError = "PasswordMismatch";
     private const string InvalidTokenError = "InvalidToken";
+    // Users.AccountStatus is varchar(10) in the deployed schema.
+    private const string RegistrationPendingStatus = "Pending";
+    private const int RegistrationCodeMinutes = 10;
+    private const int MaxRegistrationAttempts = 5;
 
     private readonly PasswordResetOptions _passwordReset = passwordResetOptions.Value;
 
@@ -31,15 +43,31 @@ public sealed partial class IdentityAuthService(
 
         var user = await userManager.FindByNameAsync(request.Login)
             ?? await userManager.FindByEmailAsync(request.Login);
-        if (user is null || user.AccountStatus != "Active" || !user.EmailConfirmed)
+        if (user is null || !user.EmailConfirmed)
         {
             return LoginResult.InvalidCredentials();
+        }
+
+        // Chapter 25.1: locked and disabled accounts are rejected with their own business code.
+        if (user.AccountStatus == "Locked")
+        {
+            return LoginResult.AccountLocked();
+        }
+
+        if (user.AccountStatus != "Active")
+        {
+            return LoginResult.AccountDisabled();
         }
 
         var signInResult = await signInManager.CheckPasswordSignInAsync(
             user,
             request.Password,
             lockoutOnFailure: true);
+        if (signInResult.IsLockedOut)
+        {
+            return LoginResult.AccountLocked();
+        }
+
         if (!signInResult.Succeeded)
         {
             return LoginResult.InvalidCredentials();
@@ -94,23 +122,25 @@ public sealed partial class IdentityAuthService(
         }
 
         var roles = await userManager.GetRolesAsync(user);
-        var fullName = await db.Members
-            .Where(member => member.UserId == userId)
-            .Select(member => member.FullName)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? await db.Employees
-                .Where(employee => employee.UserId == userId)
-                .Select(employee => employee.FullName)
-                .FirstOrDefaultAsync(cancellationToken);
+        var member = await db.Members
+            .Where(item => item.UserId == userId)
+            .Select(item => new { item.MemberId, item.FullName })
+            .FirstOrDefaultAsync(cancellationToken);
+        var employee = await db.Employees
+            .Where(item => item.UserId == userId)
+            .Select(item => new { item.EmployeeId, item.FullName })
+            .FirstOrDefaultAsync(cancellationToken);
 
         return new CurrentUserResponse
         {
             UserId = user.Id,
             UserName = user.UserName ?? user.Id,
             Email = user.Email ?? string.Empty,
-            FullName = fullName,
+            FullName = member?.FullName ?? employee?.FullName,
             Status = user.AccountStatus,
             Roles = roles.ToArray(),
+            MemberId = member?.MemberId,
+            EmployeeId = employee?.EmployeeId,
             CreatedAt = DateTime.SpecifyKind(user.CreatedAt, DateTimeKind.Utc),
         };
     }
@@ -232,6 +262,431 @@ public sealed partial class IdentityAuthService(
         return OperationResult.Success();
     }
 
+    /// <summary>
+    /// Public registration: one transaction creates the Identity account with the member's own
+    /// password, the Member profile linked to it, and the Member role. The profile starts
+    /// without a membership; a plan has to be bought at the desk or online afterwards.
+    /// </summary>
+    public async Task<RegisterMemberResult> RegisterMemberAsync(
+        RegisterMemberRequest request,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var fullName = request.FullName?.Trim() ?? string.Empty;
+        if (fullName.Length is < 2 or > 150)
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                "Full name must be between 2 and 150 characters.");
+        }
+
+        var email = request.Email?.Trim().ToLowerInvariant() ?? string.Empty;
+        if (email.Length == 0 || !email.Contains('@', StringComparison.Ordinal))
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                "A valid email address is required.");
+        }
+
+        var phone = NormalizePhone(request.PhoneNumber);
+        if (phone is null)
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                "Phone number must be 10 digits starting with 0.");
+        }
+
+        if (await db.Members.AnyAsync(member => member.Email == email, cancellationToken))
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.EmailTaken,
+                "This email is already registered.");
+        }
+
+        if (await db.Members.AnyAsync(member => member.PhoneNumber == phone, cancellationToken))
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.PhoneTaken,
+                "This phone number is already registered.");
+        }
+
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.EmailTaken,
+                "This email is already registered.");
+        }
+
+        var user = new ApplicationUser
+        {
+            UserName = email,
+            Email = email,
+            PhoneNumber = phone,
+            // The account only becomes usable after the emailed code is confirmed.
+            EmailConfirmed = false,
+            AccountStatus = RegistrationPendingStatus,
+            CreatedAt = DateTime.UtcNow,
+        };
+
+        var created = await userManager.CreateAsync(user, request.Password);
+        if (!created.Succeeded)
+        {
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                string.Join(" ", created.Errors.Select(error => error.Description)));
+        }
+
+        var roleAdded = await userManager.AddToRoleAsync(user, BusinessRoles.Member);
+        if (!roleAdded.Succeeded)
+        {
+            await userManager.DeleteAsync(user);
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                string.Join(" ", roleAdded.Errors.Select(error => error.Description)));
+        }
+
+        var member = new Member
+        {
+            MemberId = Guid.NewGuid(),
+            MemberNumber = $"MB-{DateTime.UtcNow:yyyyMMdd}-{RandomNumberGenerator.GetHexString(6)}".ToUpperInvariant(),
+            UserId = user.Id,
+            FullName = fullName,
+            Email = email,
+            PhoneNumber = phone,
+            Gender = string.IsNullOrWhiteSpace(request.Gender) ? null : request.Gender.Trim(),
+            DateOfBirth = request.DateOfBirth,
+            Status = "Active",
+            CreatedAt = DateTime.UtcNow,
+            CreatedBy = "self-registration",
+        };
+
+        db.Members.Add(member);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            await userManager.DeleteAsync(user);
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.ValidationError,
+                "The registration could not be saved. Please try again.");
+        }
+
+        var (code, expiresAt) = await IssueRegistrationCodeAsync(email, cancellationToken);
+
+        var response = new RegisterMemberResponse
+        {
+            MemberId = member.MemberId,
+            MemberNumber = member.MemberNumber,
+            UserId = user.Id,
+            Email = email,
+            FullName = fullName,
+            RequiresEmailVerification = true,
+            CodeExpiresAt = expiresAt,
+        };
+
+        await auditWriter.TryWriteAsync(
+            user.Id,
+            "RegisterMember",
+            "Member",
+            member.MemberId,
+            "Member self-registered a public account; waiting for the email code.",
+            ipAddress,
+            null,
+            System.Text.Json.JsonSerializer.Serialize(response),
+            cancellationToken);
+
+        try
+        {
+            await emailSender.SendAsync(
+                email,
+                "Mã xác nhận đăng ký SportHub",
+                BuildRegistrationEmail(fullName, code, expiresAt),
+                cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            // Without the code the account can never be activated, so undo the registration.
+            LogEmailFailure(logger, exception, email);
+            db.Members.Remove(member);
+            await db.SaveChangesAsync(cancellationToken);
+            await userManager.DeleteAsync(user);
+            await RemoveRegistrationCodeAsync(email, cancellationToken);
+            return RegisterMemberResult.Failure(
+                RegisterErrorCodes.EmailDeliveryFailed,
+                "The confirmation email could not be sent. Please try again.");
+        }
+
+        return RegisterMemberResult.Success(response);
+    }
+
+    public async Task<OperationResult> VerifyRegistrationAsync(
+        VerifyRegistrationRequest request,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var email = request.Email.Trim().ToLowerInvariant();
+        var code = request.Code.Trim();
+
+        var user = await userManager.FindByEmailAsync(email);
+        if (user is null)
+        {
+            return OperationResult.Failure(RegisterErrorCodes.NotFound, "This registration was not found.");
+        }
+
+        if (user.AccountStatus == "Active" && user.EmailConfirmed)
+        {
+            return OperationResult.Failure(RegisterErrorCodes.AlreadyVerified, "The account is already verified.");
+        }
+
+        var stored = await LoadRegistrationCodeAsync(email, cancellationToken);
+        if (stored is null)
+        {
+            return OperationResult.Failure(
+                RegisterErrorCodes.CodeInvalid,
+                "The confirmation code is invalid or was already used.");
+        }
+
+        if (stored.ExpiresAt <= DateTime.UtcNow)
+        {
+            return OperationResult.Failure(
+                RegisterErrorCodes.CodeExpired,
+                "The confirmation code has expired. Request a new one.");
+        }
+
+        if (stored.Attempts >= MaxRegistrationAttempts)
+        {
+            return OperationResult.Failure(
+                RegisterErrorCodes.TooManyAttempts,
+                "Too many incorrect attempts. Request a new code.");
+        }
+
+        if (!FixedTimeEquals(stored.CodeHash, HashRegistrationCode(email, code)))
+        {
+            stored.Attempts += 1;
+            await SaveRegistrationCodeAsync(email, stored, cancellationToken);
+            return OperationResult.Failure(RegisterErrorCodes.CodeInvalid, "The confirmation code is incorrect.");
+        }
+
+        user.AccountStatus = "Active";
+        user.EmailConfirmed = true;
+        var updated = await userManager.UpdateAsync(user);
+        if (!updated.Succeeded)
+        {
+            return OperationResult.Failure(
+                RegisterErrorCodes.CodeInvalid,
+                string.Join(" ", updated.Errors.Select(error => error.Description)));
+        }
+
+        await RemoveRegistrationCodeAsync(email, cancellationToken);
+
+        await auditWriter.TryWriteAsync(
+            user.Id,
+            "VerifyRegistration",
+            "User",
+            TargetId(user.Id),
+            "Member confirmed the registration email code.",
+            ipAddress,
+            cancellationToken: cancellationToken);
+
+        // NOTI-001 in Chapter 16.1: the first usable member account gets the welcome
+        // notification once. The member row is the related object, so a repeated verify
+        // cannot write a second message.
+        var profileId = await db.Members
+            .AsNoTracking()
+            .Where(member => member.UserId == user.Id)
+            .Select(member => (Guid?)member.MemberId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (profileId is { } memberId)
+        {
+            await notifications.TryPublishAsync(
+                user.Id,
+                NotificationTypes.AccountCreated,
+                "Account created",
+                "Your SportHub account is verified. Sign in to choose a membership plan and book a class.",
+                "Member",
+                memberId,
+                cancellationToken);
+        }
+
+        return OperationResult.Success();
+    }
+
+    public async Task<OperationResult> ResendRegistrationCodeAsync(
+        string email,
+        string? ipAddress = null,
+        CancellationToken cancellationToken = default)
+    {
+        var normalized = (email ?? string.Empty).Trim().ToLowerInvariant();
+        var user = await userManager.FindByEmailAsync(normalized);
+        if (user is null)
+        {
+            return OperationResult.Failure(RegisterErrorCodes.NotFound, "This registration was not found.");
+        }
+
+        if (user.AccountStatus == "Active" && user.EmailConfirmed)
+        {
+            return OperationResult.Failure(RegisterErrorCodes.AlreadyVerified, "The account is already verified.");
+        }
+
+        var (code, expiresAt) = await IssueRegistrationCodeAsync(normalized, cancellationToken);
+
+        try
+        {
+            await emailSender.SendAsync(
+                normalized,
+                "Mã xác nhận đăng ký SportHub",
+                BuildRegistrationEmail(normalized, code, expiresAt),
+                cancellationToken);
+        }
+        catch (Exception exception)
+        {
+            LogEmailFailure(logger, exception, normalized);
+            return OperationResult.Failure(
+                RegisterErrorCodes.EmailDeliveryFailed,
+                "The confirmation email could not be sent. Please try again.");
+        }
+
+        await auditWriter.TryWriteAsync(
+            user.Id,
+            "ResendRegistrationCode",
+            "User",
+            TargetId(user.Id),
+            "A new registration code was emailed.",
+            ipAddress,
+            cancellationToken: cancellationToken);
+
+        return OperationResult.Success();
+    }
+
+    private async Task<(string Code, DateTime ExpiresAt)> IssueRegistrationCodeAsync(
+        string email,
+        CancellationToken cancellationToken)
+    {
+        var code = RandomNumberGenerator.GetInt32(0, 1_000_000).ToString("D6", CultureInfo.InvariantCulture);
+        var record = new StoredRegistrationCode
+        {
+            CodeHash = HashRegistrationCode(email, code),
+            ExpiresAt = DateTime.UtcNow.AddMinutes(RegistrationCodeMinutes),
+            Attempts = 0,
+        };
+
+        await SaveRegistrationCodeAsync(email, record, cancellationToken);
+        return (code, record.ExpiresAt);
+    }
+
+    private static string HashRegistrationCode(string email, string code)
+        => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes($"{email}:{code}")));
+
+    private static bool FixedTimeEquals(string left, string right)
+        => CryptographicOperations.FixedTimeEquals(
+            Encoding.UTF8.GetBytes(left),
+            Encoding.UTF8.GetBytes(right));
+
+    private static string BuildRegistrationEmail(string name, string code, DateTime expiresAt)
+        => $"Xin chào {name},{Environment.NewLine}{Environment.NewLine}"
+            + $"Mã xác nhận tài khoản SportHub của bạn là: {code}{Environment.NewLine}"
+            + $"Mã có hiệu lực đến {expiresAt:HH:mm} UTC ({RegistrationCodeMinutes} phút).{Environment.NewLine}{Environment.NewLine}"
+            + "Nếu bạn không tạo tài khoản này, hãy bỏ qua email.";
+
+    private static string RegistrationSettingName(string email) => $"registration_otp:{email}";
+
+    private async Task<StoredRegistrationCode?> LoadRegistrationCodeAsync(
+        string email,
+        CancellationToken cancellationToken)
+    {
+        var name = RegistrationSettingName(email);
+        var json = await db.Settings
+            .AsNoTracking()
+            .Where(setting => setting.Name == name)
+            .Select(setting => setting.ValueJson)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (string.IsNullOrWhiteSpace(json))
+        {
+            return null;
+        }
+
+        try
+        {
+            return System.Text.Json.JsonSerializer.Deserialize<StoredRegistrationCode>(json);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;
+        }
+    }
+
+    private async Task SaveRegistrationCodeAsync(
+        string email,
+        StoredRegistrationCode record,
+        CancellationToken cancellationToken)
+    {
+        var name = RegistrationSettingName(email);
+        var json = System.Text.Json.JsonSerializer.Serialize(record);
+        var setting = await db.Settings.FirstOrDefaultAsync(item => item.Name == name, cancellationToken);
+        if (setting is null)
+        {
+            db.Settings.Add(new Setting
+            {
+                Name = name,
+                ValueJson = json,
+                UpdatedAt = DateTime.UtcNow,
+            });
+        }
+        else
+        {
+            setting.ValueJson = json;
+            setting.UpdatedAt = DateTime.UtcNow;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private async Task RemoveRegistrationCodeAsync(string email, CancellationToken cancellationToken)
+    {
+        var name = RegistrationSettingName(email);
+        var setting = await db.Settings.FirstOrDefaultAsync(item => item.Name == name, cancellationToken);
+        if (setting is null)
+        {
+            return;
+        }
+
+        db.Settings.Remove(setting);
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    private sealed class StoredRegistrationCode
+    {
+        public string CodeHash { get; set; } = string.Empty;
+
+        public DateTime ExpiresAt { get; set; }
+
+        public int Attempts { get; set; }
+    }
+
+    private static string? NormalizePhone(string? input)
+    {
+        if (string.IsNullOrWhiteSpace(input))
+        {
+            return null;
+        }
+
+        var digits = new string(input.Where(char.IsAsciiDigit).ToArray());
+        if (digits.Length == 11 && digits.StartsWith("84", StringComparison.Ordinal))
+        {
+            digits = string.Concat("0", digits.AsSpan(2));
+        }
+
+        return digits.Length == 10 && digits[0] == '0' ? digits : null;
+    }
+
     private static OperationResult InvalidResetToken()
         => OperationResult.Failure(AuthErrorCodes.ResetTokenInvalid, "The reset request is invalid or has expired.");
 
@@ -257,6 +712,6 @@ public sealed partial class IdentityAuthService(
 
     [LoggerMessage(
         Level = LogLevel.Error,
-        Message = "Could not deliver the password reset email for {Recipient}.")]
+        Message = "Could not deliver the email to {Recipient}.")]
     private static partial void LogEmailFailure(ILogger logger, Exception exception, string recipient);
 }

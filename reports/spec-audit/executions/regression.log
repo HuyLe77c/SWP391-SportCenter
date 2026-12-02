@@ -1,0 +1,37 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:06.64]     SportsCenterManagement.Tests.FinanceSpecificationTests.CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceSpecificationTests.CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition [5 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   Forbidden
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceSpecificationTests.CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSpecificationTests.cs:line 98
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:12.59]     SportsCenterManagement.Tests.FinanceSpecificationTests.CashConfirmationRechecksMemberStatusBeforeActivatingMembership [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceSpecificationTests.CashConfirmationRechecksMemberStatusBeforeActivatingMembership [965 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceSpecificationTests.CashConfirmationRechecksMemberStatusBeforeActivatingMembership() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSpecificationTests.cs:line 60
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:13.50]     SportsCenterManagement.Tests.MemberHistoryEndpointsTests.SupportRequestAppearsInItsOwnHistoryGroup [FAIL]
+  Failed SportsCenterManagement.Tests.MemberHistoryEndpointsTests.SupportRequestAppearsInItsOwnHistoryGroup [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: Created
+Actual:   BadRequest
+  Stack Trace:
+     at SportsCenterManagement.Tests.MemberHistoryEndpointsTests.SupportRequestAppearsInItsOwnHistoryGroup() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\MemberHistoryEndpointsTests.cs:line 115
+--- End of stack trace from previous location ---
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\regression.trx
+
+Failed!  - Failed:     3, Passed:   289, Skipped:     0, Total:   292, Duration: 48 s - SportsCenterManagement.Tests.dll (net10.0)

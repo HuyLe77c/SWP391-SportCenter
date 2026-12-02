@@ -1,3 +1,7 @@
+using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.DependencyInjection;
+using SportsCenterManagement.Infrastructure.Identity;
+using SportsCenterManagement.Infrastructure.Persistence;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Headers;
@@ -111,6 +115,7 @@ public sealed class ApiSecurityIntegrationTests
         using var factory = new WebApplicationFactory<Program>()
             .WithWebHostBuilder(builder => builder
                 .UseEnvironment("Development")
+                .UseSetting("Api:LegacyResponses", "true")
                 .UseSetting("Seed:Enabled", "false")
                 .UseSetting("ConnectionStrings:SportsCenterManagement", "Server=.;Database=SportsCenterManagement;Integrated Security=True;TrustServerCertificate=True")
                 .UseSetting("Jwt:Issuer", Issuer)
@@ -175,16 +180,22 @@ public sealed class ApiSecurityIntegrationTests
         Assert.Contains("security", document, StringComparison.OrdinalIgnoreCase);
     }
 
-    // Seeding is disabled so the suite never reads or writes the developer's local database.
-    private static WebApplicationFactory<Program> CreateFactory(string environmentName = "Development") => new WebApplicationFactory<Program>()
-        .WithWebHostBuilder(builder => builder
-            .UseEnvironment(environmentName)
-            .UseSetting("Seed:Enabled", "false")
-            .UseSetting("ConnectionStrings:SportsCenterManagement", "Server=.;Database=SportsCenterManagement;Integrated Security=True;TrustServerCertificate=True")
-            .UseSetting("Jwt:Issuer", Issuer)
-            .UseSetting("Jwt:Audience", Audience)
-            .UseSetting("Jwt:SigningKey", SigningKey)
-            .UseSetting("Jwt:AccessTokenMinutes", "60"));
+    // Use an isolated identity store; a signed token must also name a live account.
+    private static WebApplicationFactory<Program> CreateFactory(string environmentName = "Development")
+    {
+        var factory = TestApiFactory.Create().WithWebHostBuilder(builder => builder
+            .UseEnvironment(environmentName).UseSetting("Jwt:SigningKey",SigningKey));
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        db.Users.Add(new ApplicationUser { Id = "test-user", UserName = "diagnostics@example.test", Email = "diagnostics@example.test", EmailConfirmed = true, AccountStatus = "Active" });
+        foreach (var role in new[] { "Member", "CenterManager" })
+        {
+            db.Roles.Add(new IdentityRole { Id = role, Name = role, NormalizedName = role.ToUpperInvariant() });
+            db.UserRoles.Add(new IdentityUserRole<string> { UserId = "test-user", RoleId = role });
+        }
+        db.SaveChanges();
+        return factory;
+    }
 
     private static string CreateToken(
         string role,

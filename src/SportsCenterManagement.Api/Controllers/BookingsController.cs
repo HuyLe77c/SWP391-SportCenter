@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using SportsCenterManagement.Application.Contracts.Bookings;
 using SportsCenterManagement.Application.Interfaces;
+using SportsCenterManagement.Api.Configurations;
 
 namespace SportsCenterManagement.Api.Controllers;
 
@@ -15,6 +17,7 @@ public sealed class BookingsController(IBookingService bookingService) : ApiCont
     private string? RemoteIp => HttpContext.Connection.RemoteIpAddress?.ToString();
 
     [HttpPost]
+    [EnableRateLimiting(RateLimitingExtensions.BusinessWritePolicy)]
     public async Task<ActionResult<BookingResponse>> Create(
         [FromBody] CreateBookingRequest request,
         CancellationToken cancellationToken)

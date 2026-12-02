@@ -1,0 +1,45 @@
+S01149 [§10.7; heading] 10.7. BOOK-004 – Hết chỗ
+S01150 [§10.7; paragraph] Khi Session đã đủ sức chứa:
+S01151 [§10.7; paragraph] Không tạo Booking Confirmed.
+S01152 [§10.7; paragraph] Trả lỗi CLASS_SESSION_FULL.
+S01153 [§10.7; paragraph] Nếu không triển khai Waitlist, không tự động đưa Member vào danh sách chờ.
+S01154 [§10.7; paragraph] Nếu có Waitlist, phải tạo trạng thái Waitlisted riêng và không chiếm chỗ.
+S01155 [§10.7; paragraph] Khi có chỗ trống, người đầu tiên trong Waitlist được xử lý theo chính sách đã công bố.
+S01156 [§10.8; heading] 10.8. BOOK-005 – Hủy hoặc thay đổi Session
+S01157 [§10.8; paragraph] Khi Session bị hủy hoặc đổi lịch:
+S01158 [§10.8; paragraph] Booking không bị xóa.
+S01159 [§10.8; paragraph] Member phải được thông báo.
+S01160 [§10.8; paragraph] Hệ thống phải lưu Session trước và sau thay đổi.
+S01161 [§10.8; paragraph] Nếu Member không thể tham dự lịch mới, cho phép hủy theo chính sách.
+S01162 [§10.8; paragraph] Quyền lợi đã giữ/trừ phải được xử lý nhất quán.
+S01163 [§10.8; paragraph] Không tính buổi bị trung tâm hủy như một lần Member vắng mặt.
+S01164 [§10.9; heading] 10.9. BOOK-006 – Member NoShow
+S01165 [§10.9; paragraph] NoShow là trường hợp Member có Booking Confirmed nhưng không tham dự và không hủy theo thời hạn.
+S01166 [§10.9; paragraph] Quy trình:
+S01167 [§10.9; paragraph] Session đã kết thúc hoặc đã qua thời điểm quy định.
+S01168 [§10.9; paragraph] Coach/Receptionist kiểm tra danh sách.
+S01169 [§10.9; paragraph] Attendance được ghi nhận Absent/NoShow.
+S01170 [§10.9; paragraph] Backend cập nhật kết quả.
+S01171 [§10.9; paragraph] Quyền lợi bị trừ theo chính sách nếu có.
+S01172 [§10.9; paragraph] Ghi nhận người xác nhận.
+S01173 [§10.9; paragraph] Lưu lịch sử.
+S01174 [§10.9; paragraph] Không tự động đánh dấu NoShow ngay khi Session bắt đầu. Cần có khoảng thời gian cho phép điểm danh hoặc xác nhận.
+S01175 [§10.10; heading] 10.10. Quy tắc dữ liệu Booking
+S01176 [§10.10; paragraph] Một Member không có hai Booking Confirmed cho cùng Session.
+S01177 [§10.10; paragraph] Booking phải tham chiếu Membership hợp lệ.
+S01178 [§10.10; paragraph] Booking Cancelled không chiếm chỗ.
+S01179 [§10.10; paragraph] Booking Waitlisted không chiếm chỗ.
+S01180 [§10.10; paragraph] Không xóa Booking đã phát sinh.
+S01181 [§10.10; paragraph] Không tạo Booking cho Session Cancelled/Completed.
+S01182 [§10.10; paragraph] Không cho Member sửa trực tiếp Status.
+S01183 [§10.10; paragraph] Mọi thao tác hủy phải lưu người hủy, thời điểm và lý do.
+S01184 [§10.11; heading] 10.11. Tiêu chí nghiệm thu
+S01185 [§10.11; paragraph] Member không có Membership hợp lệ không thể đăng ký.
+S01186 [§10.11; paragraph] Member không có quyền lợi phù hợp không thể đăng ký.
+S01187 [§10.11; paragraph] Member không thể đăng ký hai lần cùng Session.
+S01188 [§10.11; paragraph] Không thể vượt sức chứa.
+S01189 [§10.11; paragraph] Hai request đồng thời không tạo overbooking.
+S01190 [§10.11; paragraph] Booking hủy giải phóng chỗ đúng một lần.
+S01191 [§10.11; paragraph] Booking đã hủy không thể tiếp tục hủy lần nữa.
+S01192 [§10.11; paragraph] Member không thể hủy Booking của người khác.
+S01193 [§10.11; paragraph] Session bị hủy không còn nhận Booking mới.

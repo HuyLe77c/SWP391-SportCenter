@@ -15,6 +15,7 @@ public static class BookingErrorCodes
     public const string ClassNotFound = "CLASS_NOT_FOUND";
 
     public const string MemberBlocked = "MEMBER_BLOCKED";
+    public const string MemberNotFound = "MEMBER_NOT_FOUND";
     public const string MembershipNotFound = "MEMBERSHIP_NOT_FOUND";
     public const string MembershipExpired = "MEMBERSHIP_EXPIRED";
     public const string MembershipSuspended = "MEMBERSHIP_SUSPENDED";

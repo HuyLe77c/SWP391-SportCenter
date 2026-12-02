@@ -8,6 +8,7 @@ namespace SportsCenterManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/plans")]
+[Route("api/v1/membership-plans")]
 [Authorize]
 public sealed class PlansController(IPlanService planService) : ApiControllerBase
 {
@@ -51,6 +52,14 @@ public sealed class PlansController(IPlanService planService) : ApiControllerBas
 
     private ObjectResult ToProblem(string? errorCode, string? detail)
         => Failure(StatusFor(errorCode), "Plan operation failed", detail ?? "The request failed.", errorCode);
+
+    [HttpPost("{id:guid}/deactivate")]
+    [Authorize(Policy = AuthorizationPolicies.PlanAdministration)]
+    public async Task<ActionResult<PlanResponse>> Deactivate(Guid id,CancellationToken cancellationToken)
+    {
+        var result=await planService.UpdateAsync(id,new UpdatePlanRequest{IsActive=false},CurrentUserId,RemoteIp,cancellationToken);
+        return result.Succeeded?Ok(result.Plan):ToProblem(result.ErrorCode,result.Detail);
+    }
 
     private static int StatusFor(string? errorCode) => errorCode switch
     {

@@ -27,4 +27,7 @@ public sealed class AttendanceRecordResponse
     public DateTime? CheckOutAt { get; init; }
     public DateTime? RecordedAt { get; init; }
     public string? Notes { get; init; }
+
+    /// <summary>True once the row itself is frozen, independently of the session flag.</summary>
+    public bool IsLocked { get; init; }
 }

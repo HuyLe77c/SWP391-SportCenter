@@ -1,0 +1,22 @@
+{
+  "readiness": "NOT READY / INCOMPLETE REQUIREMENT VERIFICATION",
+  "gate": "INCOMPLETE",
+  "reviewedInventoryRows": 2220,
+  "requirementExecutionStatuses": {
+    "NOT TESTED": 2095,
+    "PASS": 123,
+    "FAIL": 2
+  },
+  "scenarioExecutionStatuses": {
+    "PASS": 149,
+    "FAIL": 2,
+    "NOT TESTED": 314
+  },
+  "missingCases": 1781,
+  "codeTraceabilityRows": 421,
+  "extractionCoverage": null,
+  "testDesignCoverage": null,
+  "testExecutionCoverage": null,
+  "passedRequirementCoverage": null,
+  "reason": "Source accounting complete is not semantic extraction certification; unreviewed/partially designed obligations remain in denominator. Never infer global readiness from tests."
+}

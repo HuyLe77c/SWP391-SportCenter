@@ -1,0 +1,127 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="68162584-5541-41be-ab19-98abc18f06e6" name="cubin@HUY 2026-12-03 02:02:54" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T02:02:54.7996779+07:00" queuing="2026-12-03T02:02:54.7996783+07:00" start="2026-12-03T02:02:47.9073198+07:00" finish="2026-12-03T02:03:12.7363286+07:00" />
+  <TestSettings name="default" id="8d9f9106-26da-4a50-ae42-7bfbbfd353d4">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_02_02_54" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="b58ff93a-2b07-4b20-a403-8acd654899b6" testId="70d76f61-c8d8-f870-52c0-9ea6e6de2401" testName="SportsCenterManagement.Tests.ApiContractReadinessTests.CorsAllowsConfiguredOriginsOnly(origin: &quot;https://untrusted.example.test&quot;, allowed: False)" computerName="HUY" duration="00:00:00.1594921" startTime="2026-12-03T02:02:55.6247045+07:00" endTime="2026-12-03T02:02:55.7841834+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="b58ff93a-2b07-4b20-a403-8acd654899b6" />
+    <UnitTestResult executionId="75486c01-e411-4358-a25b-757a78fbe46b" testId="ef80221f-9079-4ff6-10e6-db2b89a09d57" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.SqlBackupCanRestoreIntoAnotherIsolatedDatabase" computerName="HUY" duration="00:00:04.4671148" startTime="2026-12-03T02:02:50.3487810+07:00" endTime="2026-12-03T02:02:59.2195951+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="75486c01-e411-4358-a25b-757a78fbe46b">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_bc2fb7a98af941939afafd8d137a0b00&#xD;
+BACKUP CHECKSUM, VERIFYONLY, RESTORE and persisted synthetic row validated.</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="1fb5d2a9-2530-4727-b4bd-a7bfffb54041" testId="bc8c8a99-17e6-5da5-98bf-7bde374a38fb" testName="SportsCenterManagement.Tests.ApiContractReadinessTests.SwaggerSnapshotIsExportedFromRunningApi" computerName="HUY" duration="00:00:00.7288782" startTime="2026-12-03T02:02:54.7775400+07:00" endTime="2026-12-03T02:02:55.4709727+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1fb5d2a9-2530-4727-b4bd-a7bfffb54041" />
+    <UnitTestResult executionId="11d5da64-04d8-4a47-bb72-8d79e39080a2" testId="e0c3f536-3cb3-c2b3-76e3-871f9899d8d3" testName="SportsCenterManagement.Tests.ApiContractReadinessTests.EveryProtectedApiActionRejectsAnonymousRequests" computerName="HUY" duration="00:00:00.2936478" startTime="2026-12-03T02:02:55.7849098+07:00" endTime="2026-12-03T02:02:56.0782589+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="11d5da64-04d8-4a47-bb72-8d79e39080a2" />
+    <UnitTestResult executionId="d86a1a44-e1f9-4fef-9e53-235243d939c8" testId="e26c2ac3-331e-a576-30db-e1396efee114" testName="SportsCenterManagement.Tests.ApiContractReadinessTests.CanonicalSuccessEnvelopeContainsDataAndPaginationMetadata" computerName="HUY" duration="00:00:04.3720594" startTime="2026-12-03T02:02:50.3524296+07:00" endTime="2026-12-03T02:02:54.7365915+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d86a1a44-e1f9-4fef-9e53-235243d939c8" />
+    <UnitTestResult executionId="692696d8-e47d-4d9e-90c3-631a8176a1f3" testId="2311c52f-4094-2d1b-409e-cf2b9d94ce50" testName="SportsCenterManagement.Tests.ApiContractReadinessTests.CorsAllowsConfiguredOriginsOnly(origin: &quot;http://localhost:5173&quot;, allowed: True)" computerName="HUY" duration="00:00:00.1522491" startTime="2026-12-03T02:02:55.4759597+07:00" endTime="2026-12-03T02:02:55.6241430+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="692696d8-e47d-4d9e-90c3-631a8176a1f3" />
+    <UnitTestResult executionId="d593e321-9c30-41df-aa77-8921509d7638" testId="7ee7da89-cae6-2888-374f-e95b4ebe5a3c" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.EfMigrationsCreateRollbackAndReapplyWithoutLosingExistingBusinessRows" computerName="HUY" duration="00:00:08.9190797" startTime="2026-12-03T02:02:59.2265619+07:00" endTime="2026-12-03T02:03:12.3343189+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="d593e321-9c30-41df-aa77-8921509d7638">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_b7ec3a02990b4a1789d82608c33a387d</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.EfMigrationsCreateRollbackAndReapplyWithoutLosingExistingBusinessRows" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="7ee7da89-cae6-2888-374f-e95b4ebe5a3c">
+      <Execution id="d593e321-9c30-41df-aa77-8921509d7638" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="EfMigrationsCreateRollbackAndReapplyWithoutLosingExistingBusinessRows" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.ApiContractReadinessTests.CorsAllowsConfiguredOriginsOnly(origin: &quot;https://untrusted.example.test&quot;, allowed: False)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="70d76f61-c8d8-f870-52c0-9ea6e6de2401">
+      <Execution id="b58ff93a-2b07-4b20-a403-8acd654899b6" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.ApiContractReadinessTests" name="CorsAllowsConfiguredOriginsOnly" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.ApiContractReadinessTests.EveryProtectedApiActionRejectsAnonymousRequests" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e0c3f536-3cb3-c2b3-76e3-871f9899d8d3">
+      <Execution id="11d5da64-04d8-4a47-bb72-8d79e39080a2" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.ApiContractReadinessTests" name="EveryProtectedApiActionRejectsAnonymousRequests" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.SqlBackupCanRestoreIntoAnotherIsolatedDatabase" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="ef80221f-9079-4ff6-10e6-db2b89a09d57">
+      <Execution id="75486c01-e411-4358-a25b-757a78fbe46b" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="SqlBackupCanRestoreIntoAnotherIsolatedDatabase" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.ApiContractReadinessTests.CorsAllowsConfiguredOriginsOnly(origin: &quot;http://localhost:5173&quot;, allowed: True)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="2311c52f-4094-2d1b-409e-cf2b9d94ce50">
+      <Execution id="692696d8-e47d-4d9e-90c3-631a8176a1f3" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.ApiContractReadinessTests" name="CorsAllowsConfiguredOriginsOnly" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.ApiContractReadinessTests.CanonicalSuccessEnvelopeContainsDataAndPaginationMetadata" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e26c2ac3-331e-a576-30db-e1396efee114">
+      <Execution id="d86a1a44-e1f9-4fef-9e53-235243d939c8" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.ApiContractReadinessTests" name="CanonicalSuccessEnvelopeContainsDataAndPaginationMetadata" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.ApiContractReadinessTests.SwaggerSnapshotIsExportedFromRunningApi" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="bc8c8a99-17e6-5da5-98bf-7bde374a38fb">
+      <Execution id="1fb5d2a9-2530-4727-b4bd-a7bfffb54041" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.ApiContractReadinessTests" name="SwaggerSnapshotIsExportedFromRunningApi" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="70d76f61-c8d8-f870-52c0-9ea6e6de2401" executionId="b58ff93a-2b07-4b20-a403-8acd654899b6" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ef80221f-9079-4ff6-10e6-db2b89a09d57" executionId="75486c01-e411-4358-a25b-757a78fbe46b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="bc8c8a99-17e6-5da5-98bf-7bde374a38fb" executionId="1fb5d2a9-2530-4727-b4bd-a7bfffb54041" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e0c3f536-3cb3-c2b3-76e3-871f9899d8d3" executionId="11d5da64-04d8-4a47-bb72-8d79e39080a2" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e26c2ac3-331e-a576-30db-e1396efee114" executionId="d86a1a44-e1f9-4fef-9e53-235243d939c8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2311c52f-4094-2d1b-409e-cf2b9d94ce50" executionId="692696d8-e47d-4d9e-90c3-631a8176a1f3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="7ee7da89-cae6-2888-374f-e95b4ebe5a3c" executionId="d593e321-9c30-41df-aa77-8921509d7638" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="7" executed="7" passed="7" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.50]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.74]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.80]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:22.87]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

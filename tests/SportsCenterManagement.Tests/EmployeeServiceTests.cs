@@ -8,6 +8,7 @@ using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Employees;
 using SportsCenterManagement.Infrastructure.Identity;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Tests;
@@ -449,6 +450,7 @@ public sealed class EmployeeServiceTests
         services.AddSingleton<IEmailSender>(sender);
         services.AddScoped<RefreshTokenService>();
         services.AddScoped<AuditWriter>();
+        services.AddScoped<NotificationPublisher>();
         services.AddScoped<IEmployeeService, EmployeeService>();
         return services.BuildServiceProvider();
     }

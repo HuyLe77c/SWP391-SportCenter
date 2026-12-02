@@ -38,6 +38,8 @@ public sealed class MessageConfiguration : IEntityTypeConfiguration<Message>
         builder.Property(x => x.ResolvedAt).HasColumnType("datetime2(3)");
         builder.Property(x => x.Version).IsRowVersion();
         builder.HasIndex(x => x.Code, "UX_Communication_Code").IsUnique().HasFilter("Code IS NOT NULL");
+        builder.HasIndex(x => new { x.RecipientUserId, x.Category, x.RelatedType, x.RelatedId }, "UX_Notification_Event")
+            .IsUnique().HasFilter("MessageType = 'Notification' AND RelatedId IS NOT NULL");
         builder.HasIndex(x => new { x.RecipientUserId, x.IsRead, x.CreatedAt }, "IX_Communication_Recipient").IsDescending(false, false, true);
         builder.HasIndex(x => new { x.ParentMessageId, x.CreatedAt }, "IX_Communication_Thread");
         builder.HasIndex(x => new { x.MessageType, x.Status, x.CreatedAt }, "IX_Communication_Support").IsDescending(false, false, true);

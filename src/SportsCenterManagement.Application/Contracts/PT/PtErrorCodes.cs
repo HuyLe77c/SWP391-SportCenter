@@ -9,6 +9,7 @@ public static class PtErrorCodes
     public const string AlreadyCancelled = "PT_SESSION_ALREADY_CANCELLED";
     public const string AlreadyCompleted = "PT_SESSION_ALREADY_COMPLETED";
     public const string Started = "PT_SESSION_STARTED";
+    public const string NotStarted = "PT_SESSION_NOT_STARTED";
     public const string CancellationExpired = "PT_CANCELLATION_EXPIRED";
 
     public const string CoachNotFound = "COACH_NOT_FOUND";

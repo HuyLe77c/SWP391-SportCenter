@@ -38,4 +38,6 @@ public interface IEmployeeService
         string? actorUserId,
         string? ipAddress,
         CancellationToken cancellationToken = default);
+
+    Task<Guid?> GetEmployeeIdFromUserIdAsync(string userId, CancellationToken cancellationToken = default);
 }

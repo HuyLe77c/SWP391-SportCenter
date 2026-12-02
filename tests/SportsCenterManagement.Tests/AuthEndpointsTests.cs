@@ -344,6 +344,7 @@ public sealed class AuthEndpointsTests
             {
                 builder
                     .UseEnvironment("Development")
+                .UseSetting("Api:LegacyResponses", "true")
                     .UseSetting("Seed:Enabled", "false")
                     .UseSetting("ConnectionStrings:SportsCenterManagement", "Server=.;Database=SportsCenterManagement;Integrated Security=True;TrustServerCertificate=True")
                     .UseSetting("Jwt:Issuer", Issuer)

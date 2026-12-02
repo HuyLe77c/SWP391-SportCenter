@@ -2,14 +2,20 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Memberships;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
+using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
 using SportsCenterManagement.Infrastructure.Plans;
+using SportsCenterManagement.Infrastructure.Scheduling;
 
 namespace SportsCenterManagement.Infrastructure.Memberships;
 
-public sealed class MembershipService(SportsCenterDbContext db, AuditWriter auditWriter) : IMembershipService
+public sealed class MembershipService(
+    SportsCenterDbContext db,
+    AuditWriter auditWriter,
+    NotificationPublisher notifications) : IMembershipService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -20,6 +26,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var member = await db.Members
             .FirstOrDefaultAsync(item => item.MemberId == memberId, cancellationToken);
         if (member is null)
@@ -190,6 +197,109 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         return MembershipResult.Success(ToResponse(membership));
     }
 
+    public async Task<MembershipListResponse> ListAsync(
+        MembershipQuery query,
+        CancellationToken cancellationToken = default)
+    {
+        var page = query.Page < 1 ? 1 : query.Page;
+        var pageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
+
+        var memberships = db.Memberships.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(query.Status))
+        {
+            var status = NormalizeMembershipStatus(query.Status);
+            memberships = memberships.Where(item => item.Status == status);
+        }
+
+        if (query.MemberId is { } memberId)
+        {
+            memberships = memberships.Where(item => item.MemberId == memberId);
+        }
+
+        if (query.PlanId is { } planId)
+        {
+            memberships = memberships.Where(item => item.PlanId == planId);
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            var matchingMemberIds = db.Members
+                .AsNoTracking()
+                .Where(member => member.FullName.Contains(term)
+                    || member.MemberNumber.Contains(term)
+                    || member.PhoneNumber.Contains(term))
+                .Select(member => member.MemberId);
+
+            memberships = memberships.Where(item =>
+                item.MembershipNumber.Contains(term)
+                || matchingMemberIds.Contains(item.MemberId));
+        }
+
+        var totalCount = await memberships.CountAsync(cancellationToken);
+        var items = await memberships
+            .OrderByDescending(item => item.CreatedAt)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        return new MembershipListResponse
+        {
+            Items = items.Select(ToResponse).ToList(),
+            Page = page,
+            PageSize = pageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)pageSize),
+        };
+    }
+
+    public async Task<MembershipListResult> ListMineAsync(
+        MembershipQuery query,
+        string? actorUserId,
+        CancellationToken cancellationToken = default)
+    {
+        if (actorUserId is null)
+        {
+            return MembershipListResult.Failure(
+                MembershipErrorCodes.Forbidden,
+                "The current account is not available.");
+        }
+
+        var memberId = await db.Members
+            .AsNoTracking()
+            .Where(item => item.UserId == actorUserId)
+            .Select(item => (Guid?)item.MemberId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (memberId is null)
+        {
+            return MembershipListResult.Failure(
+                MembershipErrorCodes.MemberNotFound,
+                "The member profile was not found.");
+        }
+
+        var list = await ListAsync(
+            new MembershipQuery
+            {
+                Page = query.Page,
+                PageSize = query.PageSize,
+                Status = query.Status,
+                MemberId = memberId,
+                PlanId = query.PlanId,
+                Search = query.Search,
+            },
+            cancellationToken);
+
+        return MembershipListResult.Success(list);
+    }
+
+    private static string NormalizeMembershipStatus(string status)
+    {
+        var trimmed = status.Trim();
+        return char.ToUpperInvariant(trimmed[0]) + trimmed[1..].ToLowerInvariant();
+    }
+
     public async Task<MembershipListResponse> ListForMemberAsync(
         Guid memberId,
         int page,
@@ -300,19 +410,28 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
             };
         }
 
-        if (!benefit.IsUnlimited && benefit.Value is 0)
+        if (!benefit.IsUnlimited)
         {
-            return new EntitlementResponse
+            var allowance = benefit.Value ?? 0;
+            var used = await MembershipUsage.CommittedAsync(
+                db,
+                membership.MembershipId,
+                benefit.Type,
+                cancellationToken);
+            if (allowance <= 0 || used >= allowance)
             {
-                Allowed = false,
-                MembershipId = membership.MembershipId,
-                MembershipStatus = membership.Status,
-                StartAt = membership.StartAt,
-                EndAt = membership.EndAt,
-                BenefitType = benefit.Type,
-                Benefit = benefit,
-                Reason = "The benefit has no remaining allowance.",
-            };
+                return new EntitlementResponse
+                {
+                    Allowed = false,
+                    MembershipId = membership.MembershipId,
+                    MembershipStatus = membership.Status,
+                    StartAt = membership.StartAt,
+                    EndAt = membership.EndAt,
+                    BenefitType = benefit.Type,
+                    Benefit = benefit,
+                    Reason = "The benefit has no remaining allowance.",
+                };
+            }
         }
 
         return new EntitlementResponse
@@ -361,6 +480,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var current = await db.Memberships
             .FirstOrDefaultAsync(item => item.MembershipId == membershipId, cancellationToken);
         if (current is null)
@@ -503,6 +623,42 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
             JsonSerializer.Serialize(response, JsonOptions),
             cancellationToken);
 
+        // A renewal records the cash payment immediately, so NOTI-011 and, when the term
+        // starts right away, NOTI-002 are due; the background worker sends NOTI-002 later
+        // for a renewal that only starts when the current term ends.
+        await notifications.TryPublishAsync(
+            member.UserId,
+            NotificationTypes.PaymentSucceeded,
+            "Payment received",
+            $"Payment {payment.PaymentNumber} of {payment.Amount:N0} VND was received.",
+            "Payment",
+            payment.PaymentId,
+            cancellationToken);
+
+        if (!string.IsNullOrWhiteSpace(receiver.UserId) && receiver.UserId != member.UserId)
+        {
+            await notifications.TryPublishAsync(
+                receiver.UserId,
+                NotificationTypes.PaymentSucceeded,
+                "Cash payment recorded",
+                $"You recorded payment {payment.PaymentNumber} of {payment.Amount:N0} VND for membership {membership.MembershipNumber}.",
+                "Payment",
+                payment.PaymentId,
+                cancellationToken);
+        }
+
+        if (membership.Status == "Active")
+        {
+            await notifications.TryPublishAsync(
+                member.UserId,
+                NotificationTypes.MembershipActivated,
+                "Membership activated",
+                $"Membership {membership.MembershipNumber} is active until {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                "Membership",
+                membership.MembershipId,
+                cancellationToken);
+        }
+
         return MembershipResult.Success(response);
     }
 
@@ -513,6 +669,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var membership = await db.Memberships
             .FirstOrDefaultAsync(item => item.MembershipId == membershipId, cancellationToken);
         if (membership is null)
@@ -536,11 +693,22 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 "PauseEndAt must be later than PauseStartAt.");
         }
 
-        if (request.PauseEndAt > request.PauseStartAt.AddDays(30))
+        var pausePolicy = await MembershipPausePolicy.ReadAsync(db, cancellationToken);
+        if (pausePolicy.MaxPauseDays == 0 || request.PauseEndAt - request.PauseStartAt > TimeSpan.FromDays(pausePolicy.MaxPauseDays))
         {
             return MembershipResult.Failure(
                 MembershipErrorCodes.ValidationError,
-                "A pause cannot be longer than 30 days.");
+                $"A pause cannot be longer than {pausePolicy.MaxPauseDays} days.");
+        }
+
+        var priorPauses = await db.ChangeHistory.CountAsync(
+            row => row.RecordType == "Membership" && row.RecordId == membershipId && row.Action == "PauseMembership",
+            cancellationToken);
+        if (priorPauses >= pausePolicy.MaxPausesPerMembership)
+        {
+            return MembershipResult.Failure(
+                MembershipErrorCodes.ValidationError,
+                "The membership has reached its configured pause limit.");
         }
 
         if (request.PauseStartAt < DateTime.UtcNow.AddDays(-1))
@@ -557,6 +725,13 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         membership.PauseReason = request.Reason.Trim();
         membership.PauseApprovedBy = actorUserId;
         membership.PauseApprovedAt = DateTime.UtcNow;
+        var response = ToResponse(membership);
+        db.ChangeHistory.Add(new ChangeRecord
+        {
+            UserId = actorUserId, Action = "PauseMembership", RecordType = "Membership", RecordId = membershipId,
+            Reason = request.Reason.Trim(), IpAddress = ipAddress, BeforeJson = before,
+            AfterJson = JsonSerializer.Serialize(response, JsonOptions), CreatedAt = DateTime.UtcNow,
+        });
 
         try
         {
@@ -569,18 +744,6 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 "The membership was changed by someone else. Reload it and try again.");
         }
 
-        var response = ToResponse(membership);
-        await auditWriter.TryWriteAsync(
-            actorUserId,
-            "PauseMembership",
-            "Membership",
-            membership.MembershipId,
-            request.Reason.Trim(),
-            ipAddress,
-            before,
-            JsonSerializer.Serialize(response, JsonOptions),
-            cancellationToken);
-
         return MembershipResult.Success(response);
     }
 
@@ -590,6 +753,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var membership = await db.Memberships
             .FirstOrDefaultAsync(item => item.MembershipId == membershipId, cancellationToken);
         if (membership is null)
@@ -606,6 +770,15 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 "Only a suspended membership can be resumed.");
         }
 
+        // A suspended term that has already ended must not become Active again; the state
+        // machine only allows a renewal or a new membership from there.
+        if (membership.EndAt <= DateTime.UtcNow)
+        {
+            return MembershipResult.Failure(
+                MembershipErrorCodes.ValidationError,
+                "The membership term already ended, so it cannot be resumed. Renew it instead.");
+        }
+
         var before = JsonSerializer.Serialize(ToResponse(membership), JsonOptions);
         membership.Status = "Active";
         membership.PauseStartAt = null;
@@ -613,6 +786,13 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         membership.PauseReason = null;
         membership.PauseApprovedBy = null;
         membership.PauseApprovedAt = null;
+        var response = ToResponse(membership);
+        db.ChangeHistory.Add(new ChangeRecord
+        {
+            UserId = actorUserId, Action = "ResumeMembership", RecordType = "Membership", RecordId = membershipId,
+            Reason = "Membership resumed.", IpAddress = ipAddress, BeforeJson = before,
+            AfterJson = JsonSerializer.Serialize(response, JsonOptions), CreatedAt = DateTime.UtcNow,
+        });
 
         try
         {
@@ -625,18 +805,6 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 "The membership was changed by someone else. Reload it and try again.");
         }
 
-        var response = ToResponse(membership);
-        await auditWriter.TryWriteAsync(
-            actorUserId,
-            "ResumeMembership",
-            "Membership",
-            membership.MembershipId,
-            "Membership resumed.",
-            ipAddress,
-            before,
-            JsonSerializer.Serialize(response, JsonOptions),
-            cancellationToken);
-
         return MembershipResult.Success(response);
     }
 
@@ -647,6 +815,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var membership = await db.Memberships
             .FirstOrDefaultAsync(item => item.MembershipId == membershipId, cancellationToken);
         if (membership is null)
@@ -696,6 +865,7 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
 
     public async Task<int> ExpireDueAsync(DateTime now, CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var due = await db.Memberships
             .Where(item => item.Status == "Active" && item.EndAt <= now)
             .ToListAsync(cancellationToken);
@@ -719,9 +889,74 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 cancellationToken);
         }
 
+        if (due.Count > 0)
+        {
+            var dueMemberIds = due.Select(item => item.MemberId).Distinct().ToList();
+            var dueOwners = await db.Members
+                .AsNoTracking()
+                .Where(item => dueMemberIds.Contains(item.MemberId))
+                .Select(item => new { item.MemberId, item.UserId })
+                .ToListAsync(cancellationToken);
+
+            foreach (var membership in due)
+            {
+                var ownerUserId = dueOwners
+                    .FirstOrDefault(item => item.MemberId == membership.MemberId)?.UserId;
+
+                await notifications.TryPublishAsync(
+                    ownerUserId,
+                    NotificationTypes.MembershipExpired,
+                    "Membership expired",
+                    $"Membership {membership.MembershipNumber} expired on {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                    "Membership",
+                    membership.MembershipId,
+                    cancellationToken);
+            }
+        }
+
+        // The same membership is only warned about once, because the notification writer
+        // skips a duplicate related object.
+        var warningLimit = now.AddDays(7);
+        var expiring = await (from membership in db.Memberships.AsNoTracking()
+                              join member in db.Members.AsNoTracking() on membership.MemberId equals member.MemberId
+                              where membership.Status == "Active"
+                                  && membership.EndAt > now
+                                  && membership.EndAt <= warningLimit
+                                  && member.UserId != null
+                              select new
+                              {
+                                  membership.MembershipId,
+                                  membership.MembershipNumber,
+                                  membership.EndAt,
+                                  member.UserId,
+                              })
+            .ToListAsync(cancellationToken);
+
+        foreach (var membership in expiring)
+        {
+            await notifications.TryPublishAsync(
+                membership.UserId,
+                NotificationTypes.MembershipExpiring,
+                "Membership expiring soon",
+                $"Membership {membership.MembershipNumber} expires on {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                "Membership",
+                membership.MembershipId,
+                cancellationToken);
+        }
+
         var scheduled = await db.Memberships
             .Where(item => item.Status == "Scheduled" && item.StartAt <= now)
             .ToListAsync(cancellationToken);
+        var scheduledMemberIds = scheduled.Select(item => item.MemberId).Distinct().ToList();
+        var scheduledOwnerById = scheduledMemberIds.Count == 0
+            ? new Dictionary<Guid, string?>()
+            : (await db.Members
+                    .AsNoTracking()
+                    .Where(item => scheduledMemberIds.Contains(item.MemberId))
+                    .Select(item => new { item.MemberId, item.UserId })
+                    .ToListAsync(cancellationToken))
+                .ToDictionary(item => item.MemberId, item => item.UserId);
+
         foreach (var membership in scheduled)
         {
             var hasCurrent = await db.Memberships.AnyAsync(
@@ -745,6 +980,18 @@ public sealed class MembershipService(SportsCenterDbContext db, AuditWriter audi
                 null,
                 null,
                 JsonSerializer.Serialize(ToResponse(membership), JsonOptions),
+                cancellationToken);
+
+            // NOTI-002 in Chapter 16.1: the member is told when a scheduled renewal
+            // actually starts; the membership row is the dedupe key, so a repeated run
+            // never sends it twice.
+            await notifications.TryPublishAsync(
+                scheduledOwnerById.GetValueOrDefault(membership.MemberId),
+                NotificationTypes.MembershipActivated,
+                "Membership activated",
+                $"Membership {membership.MembershipNumber} is active until {CentreTime.LocalDate(membership.EndAt):yyyy-MM-dd}.",
+                "Membership",
+                membership.MembershipId,
                 cancellationToken);
         }
 

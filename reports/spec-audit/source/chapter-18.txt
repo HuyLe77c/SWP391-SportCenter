@@ -1,0 +1,29 @@
+S01852 [§18; heading] CHƯƠNG 18. STATE MACHINE VÀ VÒNG ĐỜI DỮ LIỆU
+S01853 [§18.1; heading] 18.1. Membership State Machine
+S01854 [§18.1; paragraph]  [IMAGES: ['media/image1.png']]
+S01855 [§18.1; paragraph] Quy tắc:
+S01856 [§18.1; paragraph] Không chuyển Expired về Active trực tiếp.
+S01857 [§18.1; paragraph] Không chuyển Cancelled về Active trực tiếp.
+S01858 [§18.1; paragraph] Muốn sử dụng tiếp phải tạo Membership mới hoặc thực hiện nghiệp vụ gia hạn được định nghĩa riêng.
+S01859 [§18.1; paragraph] Mọi chuyển trạng thái phải qua Service kiểm tra điều kiện.
+S01860 [§18.2; heading] 18.2. Booking State Machine
+S01861 [§18.2; paragraph]  [IMAGES: ['media/image6.png']]
+S01862 [§18.2; paragraph] Nếu có Waitlist:
+S01863 [§18.2; paragraph] Waitlisted có thể chuyển Confirmed khi có chỗ.
+S01864 [§18.2; paragraph] Waitlisted có thể chuyển Cancelled khi Member rút khỏi danh sách.
+S01865 [§18.2; paragraph] Waitlisted không được xem là đã giữ chỗ.
+S01866 [§18.2; paragraph] Nên tách kết quả Attendance khỏi Booking Status trong thiết kế Database. State Machine trên thể hiện vòng đời nghiệp vụ ở mức khái quát; implementation cần giữ hai khái niệm độc lập.
+S01867 [§18.3; heading] 18.3. Payment State Machine
+S01868 [§18.3; paragraph]  [IMAGES: ['media/image5.png']]
+S01869 [§18.3; paragraph] Không được chuyển Failed thành Succeeded bằng thao tác sửa dữ liệu trực tiếp. Nếu có xác nhận muộn từ Provider, phải xử lý theo quy trình đối soát và idempotency.
+S01870 [§18.3; paragraph] 18.5. ClassSession State Machine
+S01871 [§18.3; paragraph]  [IMAGES: ['media/image3.png']]
+S01872 [§18.6; heading] 18.6. Nguyên tắc triển khai State Machine
+S01873 [§18.6; paragraph] Không cho phép FE gửi trạng thái tùy ý.
+S01874 [§18.6; paragraph] Không cập nhật Enum trực tiếp từ DTO.
+S01875 [§18.6; paragraph] Tất cả chuyển trạng thái đi qua method/service có kiểm tra.
+S01876 [§18.6; paragraph] Mỗi chuyển trạng thái phải có điều kiện đầu vào.
+S01877 [§18.6; paragraph] Một số chuyển trạng thái phải lưu lý do.
+S01878 [§18.6; paragraph] Những trạng thái kết thúc không được phục hồi tùy tiện.
+S01879 [§18.6; paragraph] Các tác vụ nền phải chạy idempotent.
+S01880 [§18.6; paragraph] Trạng thái trong Database phải tương thích với state machine đã duyệt.

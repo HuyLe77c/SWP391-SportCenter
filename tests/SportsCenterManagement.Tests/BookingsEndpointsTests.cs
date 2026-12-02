@@ -8,6 +8,7 @@ using SportsCenterManagement.Application.Contracts.Bookings;
 using SportsCenterManagement.Application.Contracts.Classes;
 using SportsCenterManagement.Application.Contracts.Members;
 using SportsCenterManagement.Application.Contracts.Memberships;
+using SportsCenterManagement.Application.Contracts.Notifications;
 using SportsCenterManagement.Application.Contracts.Sessions;
 using SportsCenterManagement.Application.Contracts.Sports;
 using SportsCenterManagement.Domain.Entities;
@@ -292,6 +293,99 @@ public sealed class BookingsEndpointsTests
         Assert.NotNull(afterPublish);
         Assert.Equal(1, afterPublish.TotalCount);
         Assert.Equal(session.SessionId, afterPublish.Items.Single().SessionId);
+    }
+
+    [Fact]
+    public async Task BookingAndCancellationPublishOneNotificationEach()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0911111111", memberUser.Id);
+        var session = await CreateBookableSessionAsync(manager, capacity: 10);
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var created = await BookAsync(memberClient, session.SessionId);
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var booking = await created.Content.ReadFromJsonAsync<BookingResponse>();
+
+        var afterBooking = await memberClient.GetFromJsonAsync<NotificationPageResponse>(
+            "/api/v1/notifications?type=NOTI-005");
+        Assert.Equal(1, afterBooking!.TotalCount);
+        Assert.Equal(booking!.BookingId, Assert.Single(afterBooking.Items).RelatedEntityId);
+
+        // A rejected duplicate booking is a retry of the same event and adds no notification.
+        var duplicate = await BookAsync(memberClient, session.SessionId);
+        Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
+        Assert.Equal(
+            1,
+            (await memberClient.GetFromJsonAsync<NotificationPageResponse>("/api/v1/notifications?type=NOTI-005"))!.TotalCount);
+
+        var cancelled = await memberClient.PostAsJsonAsync(
+            $"/api/v1/bookings/{booking.BookingId}/cancel",
+            new { reason = "Schedule changed" });
+        Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
+
+        var cancelNotifications = await memberClient.GetFromJsonAsync<NotificationPageResponse>(
+            "/api/v1/notifications?type=NOTI-006");
+        Assert.Equal(1, cancelNotifications!.TotalCount);
+        Assert.Equal(booking.BookingId, Assert.Single(cancelNotifications.Items).RelatedEntityId);
+
+        var secondCancel = await memberClient.PostAsJsonAsync(
+            $"/api/v1/bookings/{booking.BookingId}/cancel",
+            new { reason = "Again" });
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, secondCancel.StatusCode);
+        Assert.Equal(
+            1,
+            (await memberClient.GetFromJsonAsync<NotificationPageResponse>("/api/v1/notifications?type=NOTI-006"))!.TotalCount);
+    }
+
+    [Fact]
+    public async Task LimitedClassAllowanceCountsConfirmedBookingsAndReleasesACancellation()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        await CreateMembershipAsync(
+            factory,
+            manager,
+            managerUser.Id,
+            "0912222222",
+            memberUser.Id,
+            benefits: [new { type = "GroupClass", value = 2, unit = "Session", isUnlimited = false }]);
+
+        var firstSession = await CreateBookableSessionAsync(manager, capacity: 10, startAt: Slot(4, 18));
+        var secondSession = await CreateBookableSessionAsync(manager, capacity: 10, startAt: Slot(5, 18));
+        var thirdSession = await CreateBookableSessionAsync(manager, capacity: 10, startAt: Slot(6, 18));
+
+        using var memberClient = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var first = await BookAsync(memberClient, firstSession.SessionId);
+        var second = await BookAsync(memberClient, secondSession.SessionId);
+        var third = await BookAsync(memberClient, thirdSession.SessionId);
+
+        Assert.Equal(HttpStatusCode.Created, first.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, second.StatusCode);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, third.StatusCode);
+        Assert.Equal(BookingErrorCodes.InsufficientCredit, await CodeOfAsync(third));
+
+        // Cancelling one booking releases its allowance again.
+        var booking = await first.Content.ReadFromJsonAsync<BookingResponse>();
+        var cancelled = await memberClient.PostAsJsonAsync(
+            $"/api/v1/bookings/{booking!.BookingId}/cancel",
+            new { reason = "Plan changed" });
+        var afterCancel = await BookAsync(memberClient, thirdSession.SessionId);
+
+        Assert.Equal(HttpStatusCode.OK, cancelled.StatusCode);
+        Assert.Equal(HttpStatusCode.Created, afterCancel.StatusCode);
+
+        // A retry of a session the member already holds is a duplicate, not a spent credit.
+        var retry = await BookAsync(memberClient, thirdSession.SessionId);
+        Assert.Equal(HttpStatusCode.Conflict, retry.StatusCode);
+        Assert.Equal(BookingErrorCodes.Duplicate, await CodeOfAsync(retry));
     }
 
     private static async Task<Guid> CreateMembershipAsync(

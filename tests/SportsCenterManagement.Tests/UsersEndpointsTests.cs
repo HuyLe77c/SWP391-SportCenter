@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using SportsCenterManagement.Application.Contracts.Auth;
 
 namespace SportsCenterManagement.Tests;
 
@@ -31,7 +32,12 @@ public sealed class UsersEndpointsTests
             new { refreshToken });
 
         Assert.Equal(HttpStatusCode.NoContent, lockResponse.StatusCode);
-        Assert.Equal(HttpStatusCode.Unauthorized, blockedLogin.StatusCode);
+        // Section 5.3 (AUTH-E03) and 25.1: a locked account is refused with AUTH_ACCOUNT_LOCKED.
+        Assert.Equal(HttpStatusCode.Forbidden, blockedLogin.StatusCode);
+        Assert.Contains(
+            AuthErrorCodes.AccountLocked,
+            await blockedLogin.Content.ReadAsStringAsync(),
+            StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.Unauthorized, revokedRefresh.StatusCode);
     }
 

@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
+using SportsCenterManagement.Application.Contracts.Auth;
 using SportsCenterManagement.Application.Contracts.Members;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Infrastructure.Identity;
@@ -321,6 +322,12 @@ public sealed class MemberServiceTests
             AccessTokenMinutes = 60,
             RefreshTokenDays = 7,
         }));
+        services.AddSingleton<IOptions<PasswordResetOptions>>(Options.Create(new PasswordResetOptions
+        {
+            ResetUrl = "http://localhost:5173/reset-password",
+            TokenMinutes = 30,
+        }));
+        services.AddSingleton<IEmailSender>(new RecordingEmailSender());
         services.AddScoped<AuditWriter>();
         services.AddScoped<IMemberService, MemberService>();
         return services.BuildServiceProvider();
