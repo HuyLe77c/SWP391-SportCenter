@@ -66,7 +66,7 @@ export function buildContextAwareReply(question, ctx) {
   }
 
   if (q.includes('giờ mở cửa') || q.includes('dịch vụ') || q.includes('địa chỉ')) {
-    return `### Thông tin Trung tâm Thể thao SportHub\n- **Địa chỉ:** SportHub Flagship — Quận 1, TP. Hồ Chí Minh\n- **Giờ mở cửa:** **05:30 – 22:00** tất cả các ngày trong tuần\n- **Dịch vụ nổi bật:** Khu Gym & CrossFit chuẩn quốc tế, Studio Yoga & Pilates, Boxing Ring, Hồ bơi 4 mùa, đo chỉ số InBody định kỳ và huấn luyện viên cá nhân 1-1.`;
+    return `### Thông tin Trung tâm Thể thao SportHub\n- **Địa chỉ:** Đại học FPT University TP. Hồ Chí Minh\n- **Giờ mở cửa:** **05:30 – 22:00** tất cả các ngày trong tuần\n- **Dịch vụ nổi bật:** Khu Gym & CrossFit chuẩn quốc tế, Studio Yoga & Pilates, Boxing Ring, Hồ bơi 4 mùa, đo chỉ số InBody định kỳ và huấn luyện viên cá nhân 1-1.`;
   }
 
   if (q.includes('còn chỗ') || q.includes('đăng ký lớp') || q.includes('lớp nào')) {

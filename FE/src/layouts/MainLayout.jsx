@@ -261,7 +261,7 @@ export default function MainLayout() {
               {ENV.USE_MOCK ? 'Sandbox' : 'Live'}
             </span>
           </div>
-          <p className="mt-0.5 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">Chi nhánh Quận 1 · TP.HCM</p>
+          <p className="mt-0.5 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">Đại học FPT University TP. Hồ Chí Minh</p>
           {ENV.USE_MOCK && (
             <button
               type="button"
