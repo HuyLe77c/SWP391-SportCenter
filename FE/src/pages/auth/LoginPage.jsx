@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button, Divider, Form, Input, Tooltip } from 'antd';
 import { ArrowLeft, Lock, Mail, Moon, Sun } from 'lucide-react';
@@ -8,6 +8,210 @@ import { ROLES, ROLE_META } from '@/constants/roles';
 import { DEMO_ACCOUNTS } from '@/mocks/mockData';
 import { ENV } from '@/config/env';
 import { notify } from '@/utils/notify';
+
+const LOGIN_SLIDES = [
+  {
+    id: 'strength',
+    tag: '01 / STRENGTH & CROSSFIT',
+    title: 'Nền tảng vận hành thống nhất cho Quản lý, Huấn luyện viên, Lễ tân và Hội viên.',
+    desc: 'Đồng bộ lịch lớp, thanh toán hóa đơn điện tử, quản trị phân quyền và trợ lý tập luyện thông minh theo thời gian thực.',
+    image: '/images/hero-center.jpg',
+    alt: 'Khu Strength & Power Racks SportHub',
+  },
+  {
+    id: 'boxing',
+    tag: '02 / BOXING COMBAT ARENA',
+    title: 'Kiểm soát sĩ số lớp học và chống trùng lịch HLV, phòng tập tự động.',
+    desc: 'Đặt lớp trực tuyến 1 chạm, cập nhật số chỗ trống tức thì và điểm danh chuyên cần nhanh ngay trong buổi tập.',
+    image: '/images/boxing-arena.jpg',
+    alt: 'Khu Boxing Arena SportHub',
+  },
+  {
+    id: 'aqua',
+    tag: '03 / AQUA POOL 25M',
+    title: 'Trải nghiệm thanh toán VietQR, VNPay và xuất hóa đơn PDF chỉ trong vài giây.',
+    desc: 'Tự động gia hạn gói thành viên, cập nhật doanh thu Dashboard và lưu vết thao tác minh bạch trên toàn hệ thống.',
+    image: '/images/aqua-pool.jpg',
+    alt: 'Hồ bơi 4 mùa 25m SportHub',
+  },
+  {
+    id: 'yoga',
+    tag: '04 / ZEN YOGA & PILATES',
+    title: 'Cá nhân hóa lộ trình tập luyện với AI Gợi ý giáo án và Trợ lý SportHub.',
+    desc: 'HLV tạo giáo án 1-click theo thể trạng học viên; hội viên tra cứu lịch tập và nhận lời khuyên phục hồi 24/7.',
+    image: '/images/studio-wellness.jpg',
+    alt: 'Studio Yoga Zen SportHub',
+  },
+  {
+    id: 'cardio',
+    tag: '05 / CARDIO PANORAMA',
+    title: 'Theo dõi hiệu suất tập luyện và chỉ số tăng trưởng trung tâm theo thời gian thực.',
+    desc: 'Báo cáo KPI trực quan cho Quản lý, kết quả đánh giá từng buổi tập cho HLV và tiến độ rõ ràng cho Hội viên.',
+    image: '/images/cardio-lounge.jpg',
+    alt: 'Khu Cardio Panorama SportHub',
+  },
+];
+
+/**
+ * Isolated animated visual panel:
+ * Slide timer updates only this panel so the Login form never re-renders.
+ */
+function LoginVisualCarousel() {
+  const [mounted, setMounted] = useState(false);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [exitingSlide, setExitingSlide] = useState(null);
+  const [displayedSlide, setDisplayedSlide] = useState(0);
+  const [copySwapping, setCopySwapping] = useState(false);
+
+  const slideRef = useRef(0);
+  const intervalRef = useRef(null);
+  const exitTimerRef = useRef(null);
+  const copyTimerRef = useRef(null);
+
+  // Trigger Ken Burns zoom on the very first slide right after initial paint
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => setMounted(true));
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, []);
+
+  useEffect(() => {
+    LOGIN_SLIDES.forEach((s) => {
+      const img = new Image();
+      img.src = s.image;
+      if (typeof img.decode === 'function') {
+        img.decode().catch(() => {});
+      }
+    });
+  }, []);
+
+  const goToSlide = useCallback((nextIndex) => {
+    const prevIndex = slideRef.current;
+    if (prevIndex === nextIndex) return;
+
+    slideRef.current = nextIndex;
+    setExitingSlide(prevIndex);
+    setActiveSlide(nextIndex);
+
+    clearTimeout(exitTimerRef.current);
+    exitTimerRef.current = setTimeout(() => {
+      setExitingSlide(null);
+    }, 1150);
+
+    setCopySwapping(true);
+    clearTimeout(copyTimerRef.current);
+    copyTimerRef.current = setTimeout(() => {
+      setDisplayedSlide(nextIndex);
+      setCopySwapping(false);
+    }, 180);
+  }, []);
+
+  useEffect(() => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return undefined;
+
+    intervalRef.current = setInterval(() => {
+      const next = (slideRef.current + 1) % LOGIN_SLIDES.length;
+      goToSlide(next);
+    }, 5200);
+
+    return () => {
+      clearInterval(intervalRef.current);
+      clearTimeout(exitTimerRef.current);
+      clearTimeout(copyTimerRef.current);
+    };
+  }, [goToSlide]);
+
+  const current = LOGIN_SLIDES[displayedSlide];
+
+  return (
+    <div className="relative hidden overflow-hidden bg-[#080B12] lg:col-span-7 lg:block">
+      {/* Permanently Mounted Real Photos — Smooth GPU Opacity Crossfade + Ken Burns Zoom */}
+      {LOGIN_SLIDES.map((slide, idx) => {
+        const isCurrent = idx === activeSlide;
+        const isExiting = idx === exitingSlide;
+        return (
+          <div
+            key={slide.id}
+            style={{
+              opacity: isCurrent ? 1 : 0,
+              zIndex: isCurrent ? 1 : 0,
+              transition: 'opacity 1100ms cubic-bezier(0.4, 0, 0.2, 1)',
+              willChange: 'opacity',
+              transform: 'translateZ(0)',
+            }}
+            className="pointer-events-none absolute inset-0"
+          >
+            <img
+              src={slide.image}
+              alt={slide.alt}
+              decoding="async"
+              style={{
+                transform:
+                  mounted && (isCurrent || isExiting)
+                    ? 'scale(1.08) translate3d(-1.2%, -0.8%, 0)'
+                    : 'scale(1) translate3d(0, 0, 0)',
+                transition:
+                  mounted && (isCurrent || isExiting)
+                    ? 'transform 6000ms ease-out'
+                    : 'transform 0ms linear',
+                willChange: 'transform',
+                backfaceVisibility: 'hidden',
+              }}
+              className="h-full w-full object-cover"
+            />
+          </div>
+        );
+      })}
+
+      {/* Cinematic Scrim */}
+      <div
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{
+          background:
+            'linear-gradient(180deg, rgba(8,11,18,0.45) 0%, rgba(8,11,18,0.28) 40%, rgba(8,11,18,0.92) 100%)',
+        }}
+      />
+
+      <div className="relative z-10 flex h-full flex-col justify-between p-12 text-white">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#14B8A6] text-[#080B12]">
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.6">
+              <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <span className="text-base font-black tracking-[0.12em]">SPORTHUB</span>
+        </div>
+
+        <div className="max-w-xl">
+          <div
+            className={`min-h-[168px] transition-all duration-300 ${
+              copySwapping ? 'translate-y-1.5 opacity-0' : 'translate-y-0 opacity-100'
+            }`}
+          >
+            <p className="text-xs font-extrabold uppercase tracking-[0.14em] text-[#5EEAD4]">
+              {current.tag}
+            </p>
+            <h2 className="mt-3 text-3xl/[1.32] font-bold tracking-[0.01em] text-white">
+              {current.title}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-[#E5E7EB]">
+              {current.desc}
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const { login, switchDemoRole } = useAuth();
@@ -36,38 +240,8 @@ export default function LoginPage() {
 
   return (
     <div className="grid min-h-screen grid-cols-1 bg-white dark:bg-[#0A0C10] lg:grid-cols-12">
-      {/* Left Architectural Visual Panel */}
-      <div className="relative hidden overflow-hidden bg-[#111827] lg:col-span-7 lg:block">
-        <img
-          src="/images/hero-center.jpg"
-          alt="SportHub Flagship Center"
-          className="h-full w-full object-cover opacity-70"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090D16] via-[#090D16]/45 to-transparent" />
-
-        <div className="absolute inset-0 flex flex-col justify-between p-12 text-white">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-[#111827]">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.4">
-                <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </div>
-            <span className="text-base font-bold tracking-[0.08em]">SPORTHUB</span>
-          </div>
-
-          <div className="max-w-lg">
-            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#5EEAD4]">
-              Enterprise Sports Operations
-            </p>
-            <h2 className="mt-3 text-3xl font-bold leading-snug tracking-tight">
-              Nền tảng vận hành thống nhất cho Quản lý, Huấn luyện viên, Lễ tân và Hội viên.
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-gray-300">
-              Đồng bộ lịch lớp, thanh toán hóa đơn điện tử, quản trị phân quyền và trợ lý tập luyện thông minh theo thời gian thực.
-            </p>
-          </div>
-        </div>
-      </div>
+      {/* Left Animated Architectural Visual Panel */}
+      <LoginVisualCarousel />
 
       {/* Right Clean Sign-in Workspace */}
       <div className="flex flex-col justify-between px-6 py-8 dark:bg-[#0E1117] sm:px-12 lg:col-span-5 lg:px-14">
