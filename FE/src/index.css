@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   html,
   body {
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -550,6 +554,182 @@ html.dark ::-webkit-scrollbar-thumb {
 
 html.dark ::-webkit-scrollbar-thumb:hover {
   background: #4b5563;
+}
+
+/* ==================== LANDING PAGE KINETIC ANIMATIONS (GPU 60FPS) ==================== */
+
+@keyframes landingKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.8%, -1.2%, 0);
+  }
+}
+
+.landing-kb-active {
+  animation: landingKenBurns 6.4s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes landingFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes landingFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+.landing-float-a {
+  animation: landingFloatA 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.landing-float-b {
+  animation: landingFloatB 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes landingMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes landingMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-marquee-l {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeLeft 20s linear infinite;
+  will-change: transform;
+}
+
+.landing-marquee-r {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeRight 24s linear infinite;
+  will-change: transform;
+}
+
+.landing-marquee-l:hover,
+.landing-marquee-r:hover {
+  animation-play-state: paused;
+}
+
+@keyframes landingPulseStroke {
+  0% {
+    stroke-dashoffset: 480;
+    opacity: 0.45;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -480;
+    opacity: 0.45;
+  }
+}
+
+.landing-energy-wave {
+  stroke-dasharray: 480;
+  stroke-dashoffset: 480;
+  animation: landingPulseStroke 3.4s ease-in-out infinite;
+}
+
+@keyframes landingBarFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.landing-bar-running {
+  transform-origin: left center;
+  animation: landingBarFill 5.2s linear forwards;
+}
+
+.landing-reveal {
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  will-change: opacity, transform;
+}
+
+.landing-reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(0.98);
+}
+
+.landing-reveal.is-visible {
+  opacity: 1;
+}
+
+.landing-glow-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(45, 212, 191, 0.2),
+    transparent 62%
+  );
+  z-index: 2;
+}
+
+.landing-glow-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .landing-kb-active,
+  .landing-float-a,
+  .landing-float-b,
+  .landing-marquee-l,
+  .landing-marquee-r,
+  .landing-energy-wave,
+  .landing-bar-running {
+    animation: none !important;
+  }
+  .landing-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 /* In hóa đơn chuẩn PDF */
