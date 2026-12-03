@@ -377,23 +377,23 @@ export default function ManagerUsersPage() {
         open={Boolean(detailUser)}
         onClose={() => setDetailUser(null)}
         title="Chi tiết tài khoản"
-        width={440}
+        width={480}
       >
         {detailUser && (
           <div className="space-y-5">
-            <div className="flex items-center gap-4 rounded-2xl bg-slate-50 p-4">
+            <div className="flex items-center gap-4 rounded-2xl bg-slate-50 p-4 dark:bg-[#141822]">
               <Avatar size={56} style={{ backgroundColor: ROLE_META[detailUser.role]?.color || '#10b981' }}>
                 {detailUser.avatar}
               </Avatar>
               <div>
-                <h3 className="text-lg font-bold text-slate-900">{detailUser.fullName}</h3>
+                <h3 className="text-lg font-bold text-slate-900 dark:text-white">{detailUser.fullName}</h3>
                 <Tag color={ROLE_META[detailUser.role]?.tagColor} className="mt-1">
                   {ROLE_META[detailUser.role]?.label}
                 </Tag>
               </div>
             </div>
 
-            <Descriptions column={1} bordered size="small">
+            <Descriptions column={1} bordered size="small" labelStyle={{ width: 145, whiteSpace: 'nowrap' }}>
               <Descriptions.Item label="Email">{detailUser.email}</Descriptions.Item>
               <Descriptions.Item label="Số điện thoại">{detailUser.phone}</Descriptions.Item>
               <Descriptions.Item label="Trạng thái">

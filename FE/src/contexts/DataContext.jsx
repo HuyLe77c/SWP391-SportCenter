@@ -635,26 +635,28 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 1: ROLES & PERMISSIONS =====================
-  const syncRolePermissionsToApi = async (nextPermissions) => {
+  const syncRolePermissionsToApi = async (nextPermissions, targetRole = null) => {
     if (ENV.USE_MOCK) return { ok: true };
     try {
-      await Promise.all(
-        Object.entries(nextPermissions)
-          .filter(([feRole]) => feRole !== ROLES.MANAGER)
-          .map(([feRole, perms]) =>
-            reportsApi.updateRolePermissions(mapFeRoleToBackend(feRole), perms)
-          )
+      const entries = Object.entries(nextPermissions).filter(
+        ([feRole]) => feRole !== ROLES.MANAGER && (!targetRole || feRole === targetRole)
       );
+      // Gửi tuần tự từng vai trò để tránh DbUpdateConcurrencyException trên cùng dòng setting role_permissions
+      for (const [feRole, perms] of entries) {
+        await reportsApi.updateRolePermissions(mapFeRoleToBackend(feRole), perms);
+      }
       return { ok: true };
     } catch (err) {
-      notify.error(err.message || 'Không thể lưu phân quyền lên máy chủ.');
-      return { ok: false, message: err.message };
+      return { ok: false, message: err.message || 'Không thể lưu phân quyền lên máy chủ.' };
     }
   };
 
-  const saveRolePermissions = async (nextPermissions, actorName) => {
+  const saveRolePermissions = async (nextPermissions, actorName, targetRole = null) => {
     if (!ENV.USE_MOCK) {
-      await syncRolePermissionsToApi(nextPermissions);
+      const res = await syncRolePermissionsToApi(nextPermissions, targetRole);
+      if (!res.ok) return res;
+      await refreshFromApi();
+      return { ok: true };
     }
     setState((prev) => ({
       ...prev,
@@ -667,10 +669,11 @@ export function DataProvider({ children }) {
         'Đã lưu cấu hình quyền truy cập cho các vai trò'
       ),
     }));
+    return { ok: true };
   };
 
-  const resetRolePermissions = (actorName) => {
-    saveRolePermissions(DEFAULT_ROLE_PERMISSIONS, actorName);
+  const resetRolePermissions = async (actorName) => {
+    return saveRolePermissions(DEFAULT_ROLE_PERMISSIONS, actorName);
   };
 
   // ===================== FLOW 2: SPORTS, ROOMS, CLASSES =====================

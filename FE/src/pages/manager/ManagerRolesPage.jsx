@@ -47,14 +47,22 @@ export default function ManagerRolesPage() {
     setDirty(true);
   };
 
-  const handleSave = () => {
-    saveRolePermissions(draft, `${user?.fullName} (${user?.role})`);
+  const handleSave = async () => {
+    const res = await saveRolePermissions(draft, `${user?.fullName} (${user?.role})`, selectedRole);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Lưu phân quyền thất bại.');
+      return;
+    }
     setDirty(false);
     notify.success(`Đã lưu cấu hình phân quyền cho vai trò ${ROLE_META[selectedRole].label}!`);
   };
 
-  const handleReset = () => {
-    resetRolePermissions(`${user?.fullName} (${user?.role})`);
+  const handleReset = async () => {
+    const res = await resetRolePermissions(`${user?.fullName} (${user?.role})`);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Khôi phục phân quyền mặc định thất bại.');
+      return;
+    }
     setDirty(false);
     notify.info('Đã khôi phục cấu hình phân quyền mặc định.');
   };

@@ -237,7 +237,13 @@ export default function ManagerDashboardPage() {
                     fontSize={12}
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => `${(v / 1000000).toFixed(0)}tr`}
+                    tickFormatter={(v) =>
+                      v === 0
+                        ? '0đ'
+                        : v >= 1000000
+                          ? `${(v / 1000000).toFixed(1).replace(/\.0$/, '')}tr`
+                          : `${Math.round(v / 1000)}k`
+                    }
                   />
                   <Tooltip
                     formatter={(val) => formatVND(val)}
