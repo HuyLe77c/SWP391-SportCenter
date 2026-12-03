@@ -5,6 +5,33 @@ import { DEMO_ACCOUNTS } from '@/mocks/mockData';
 import { ROLES, ROLE_META } from '@/constants/roles';
 
 const AuthContext = createContext(null);
+const AVATAR_MAP_KEY = 'sporthub_user_avatars_v1';
+
+function getSavedAvatarUrl(email, userId) {
+  try {
+    const raw = localStorage.getItem(AVATAR_MAP_KEY);
+    if (!raw) return '';
+    const map = JSON.parse(raw);
+    const key = (email || userId || '').toString().toLowerCase();
+    return (key && map[key]) || '';
+  } catch {
+    return '';
+  }
+}
+
+function saveAvatarUrl(email, userId, avatarUrl) {
+  try {
+    const key = (email || userId || '').toString().toLowerCase();
+    if (!key) return;
+    const raw = localStorage.getItem(AVATAR_MAP_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    if (avatarUrl) map[key] = avatarUrl;
+    else delete map[key];
+    localStorage.setItem(AVATAR_MAP_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage quota errors
+  }
+}
 
 /**
  * Chuẩn hóa tên Role giữa Backend .NET (BusinessRoles.CenterManager) và Frontend (ROLES.MANAGER)
@@ -36,6 +63,7 @@ function normalizeBackendUser(meData, fallbackRoles = []) {
   const roles = meData?.roles || fallbackRoles || [];
   const primaryRole = mapBackendRoleToFe(roles[0]);
   const fullName = meData?.fullName || meData?.userName || meData?.email || 'Người dùng';
+  const email = meData?.email || '';
   return {
     id: meData?.memberId || meData?.employeeId || meData?.userId,
     userId: meData?.userId,
@@ -43,11 +71,13 @@ function normalizeBackendUser(meData, fallbackRoles = []) {
     employeeId: meData?.employeeId || null,
     userName: meData?.userName,
     fullName,
-    email: meData?.email || '',
+    email,
+    phone: meData?.phoneNumber || meData?.phone || '',
     status: meData?.status || 'Active',
     role: primaryRole,
     roles,
     avatar: buildAvatar(fullName),
+    avatarUrl: getSavedAvatarUrl(email, meData?.userId),
   };
 }
 
@@ -143,6 +173,31 @@ export function AuthProvider({ children }) {
     setUser(nextUser);
   };
 
+  const updateProfile = (patch) => {
+    if (!patch) return null;
+    const baseUser = user || storage.getUser();
+    if (!baseUser) return null;
+
+    const nextName = patch.fullName !== undefined ? patch.fullName : baseUser.fullName;
+    const updatedUser = {
+      ...baseUser,
+      ...patch,
+      avatar: patch.avatar || buildAvatar(nextName) || baseUser.avatar,
+    };
+
+    if (patch.avatarUrl !== undefined) {
+      saveAvatarUrl(updatedUser.email, updatedUser.userId || updatedUser.id, patch.avatarUrl);
+    }
+
+    try {
+      storage.setUser(updatedUser);
+    } catch {
+      // ignore storage quota errors
+    }
+    setUser(updatedUser);
+    return updatedUser;
+  };
+
   const logout = async () => {
     if (!ENV.USE_MOCK) {
       const refreshToken = storage.getRefreshToken();
@@ -167,6 +222,7 @@ export function AuthProvider({ children }) {
       login,
       logout,
       switchDemoRole,
+      updateProfile,
     }),
     [user]
   );

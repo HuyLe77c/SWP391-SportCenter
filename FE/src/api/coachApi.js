@@ -12,6 +12,11 @@ export const coachApi = {
   },
 
   // Attendance
+  getMyAttendanceHistory: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/attendances/my', { params });
+    return unwrapList(res);
+  },
+
   getSessionAttendance: async (sessionId) => {
     const res = await axiosClient.get(`/class-sessions/${sessionId}/attendance`);
     return unwrapData(res);

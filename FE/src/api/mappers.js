@@ -256,3 +256,148 @@ export function mapRolePermissionsMatrix(apiResponse, fallbackMatrix) {
   }
   return mapped;
 }
+
+const SUPPORT_CATEGORY_TO_BE = {
+  'Tài khoản': 'Account',
+  'Bảo lưu gói': 'Membership',
+  'Gói tập & Thanh toán': 'Membership',
+  'Lịch lớp học': 'Booking',
+  'Hóa đơn / Thanh toán': 'Payment',
+  'Huấn luyện & Giáo án': 'Training',
+  'Tủ đồ / Thiết bị': 'Technical',
+  'Tủ đồ & Tiện ích': 'Technical',
+  'Phản hồi dịch vụ': 'Other',
+};
+
+const SUPPORT_CATEGORY_TO_VI = {
+  Account: 'Tài khoản',
+  Membership: 'Bảo lưu / Gói tập',
+  Booking: 'Lịch lớp học',
+  Payment: 'Hóa đơn / Thanh toán',
+  Training: 'Huấn luyện & Giáo án',
+  Technical: 'Tủ đồ / Thiết bị',
+  Other: 'Phản hồi dịch vụ',
+};
+
+export function mapFeSupportCategoryToBe(cat) {
+  if (!cat) return 'Other';
+  if (SUPPORT_CATEGORY_TO_VI[cat]) return cat;
+  return SUPPORT_CATEGORY_TO_BE[cat] || 'Other';
+}
+
+export function mapBeSupportStatusToFe(status) {
+  if (status === 'Open') return 'New';
+  if (status === 'InProgress') return 'In Progress';
+  if (status === 'Resolved') return 'Resolved';
+  if (status === 'Closed') return 'Closed';
+  return status || 'New';
+}
+
+export function mapFeSupportStatusToBe(status) {
+  if (status === 'New' || status === 'Open') return 'Open';
+  if (status === 'In Progress' || status === 'InProgress') return 'InProgress';
+  if (status === 'Resolved') return 'Resolved';
+  if (status === 'Closed') return 'Closed';
+  return status || 'InProgress';
+}
+
+export function mapSupportRequestDto(sr) {
+  return {
+    id: sr.requestCode || sr.supportRequestId,
+    supportRequestId: sr.supportRequestId,
+    requestCode: sr.requestCode || sr.supportRequestId,
+    memberId: sr.memberId,
+    memberName: sr.memberName || 'Hội viên',
+    phone: sr.memberPhone || '',
+    category: SUPPORT_CATEGORY_TO_VI[sr.category] || sr.category || 'Khác',
+    rawCategory: sr.category || 'Other',
+    priority: sr.category === 'Payment' || sr.category === 'Account' ? 'Cao' : 'Trung bình',
+    title: sr.subject || '',
+    subject: sr.subject || '',
+    description: sr.description || '',
+    detail: sr.description || '',
+    status: mapBeSupportStatusToFe(sr.status),
+    rawStatus: sr.status,
+    handledBy: sr.assignedToName || 'Chưa phân công',
+    assignedToUserId: sr.assignedToUserId || null,
+    createdAt: sr.createdAt ? dayjs(sr.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    resolvedAt: sr.resolvedAt ? dayjs(sr.resolvedAt).format('YYYY-MM-DD HH:mm') : null,
+    replyCount: Number(sr.replyCount || 0),
+    replies: Array.isArray(sr.replies)
+      ? sr.replies.map((rp) => ({
+          id: rp.replyId,
+          senderUserId: rp.senderUserId,
+          senderName: rp.senderName || 'Người dùng',
+          senderKind: rp.senderKind || 'Staff',
+          body: rp.body || '',
+          createdAt: rp.createdAt ? dayjs(rp.createdAt).format('YYYY-MM-DD HH:mm') : '',
+        }))
+      : [],
+    raw: sr,
+  };
+}
+
+export function mapCheckInDayDto(dayRes) {
+  const sessions = Array.isArray(dayRes?.sessions) ? dayRes.sessions : [];
+  const todayCheckinBookings = [];
+  const checkins = [];
+
+  sessions.forEach((session) => {
+    const startFmt = session.startAt ? dayjs(session.startAt).format('HH:mm') : '';
+    const endFmt = session.endAt ? dayjs(session.endAt).format('HH:mm') : '';
+    const bookings = Array.isArray(session.bookings) ? session.bookings : [];
+
+    bookings.forEach((b) => {
+      const row = {
+        bookingId: b.bookingId,
+        bookingNumber: b.bookingNumber,
+        sessionId: session.sessionId,
+        className: session.className,
+        sportName: session.sportName,
+        timeWindow: startFmt && endFmt ? `${startFmt}–${endFmt}` : startFmt,
+        location: session.location || '',
+        memberId: b.memberId,
+        memberName: b.memberName,
+        phone: b.memberPhone || '—',
+        membershipStatus: b.membershipStatus || 'Active',
+        attendanceId: b.attendanceId || null,
+        attendanceStatus: b.attendanceStatus || null,
+        checkInAt: b.checkInAt ? dayjs(b.checkInAt).format('YYYY-MM-DD HH:mm') : null,
+        isLocked: Boolean(b.isLocked),
+        checkedIn: Boolean(b.checkInAt || b.attendanceId),
+      };
+      todayCheckinBookings.push(row);
+
+      if (row.checkedIn) {
+        checkins.push({
+          id: b.attendanceId || b.bookingId,
+          bookingId: b.bookingId,
+          bookingNumber: b.bookingNumber,
+          memberId: b.memberId,
+          memberName: b.memberName,
+          phone: b.memberPhone || '—',
+          membershipPackage: `${session.className}${row.timeWindow ? ` (${row.timeWindow})` : ''}`,
+          checkedInAt: row.checkInAt || dayjs().format('YYYY-MM-DD HH:mm'),
+          staffName: 'Lễ tân (API)',
+          status: b.attendanceStatus || 'Present',
+        });
+      }
+    });
+  });
+
+  return { todayCheckinBookings, checkins };
+}
+
+export function mapMemberAttendanceDto(a) {
+  return {
+    id: a.attendanceId,
+    date: a.startAt ? dayjs(a.startAt).format('YYYY-MM-DD') : a.recordedAt ? dayjs(a.recordedAt).format('YYYY-MM-DD') : '',
+    className: a.title || 'Buổi tập',
+    location: a.location || '',
+    bookingNumber: a.bookingNumber || '',
+    status: a.status || 'Present',
+    note: a.notes || '—',
+    checkInAt: a.checkInAt ? dayjs(a.checkInAt).format('HH:mm DD/MM/YYYY') : null,
+    raw: a,
+  };
+}

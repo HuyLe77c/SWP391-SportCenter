@@ -6,3 +6,4 @@ export { classesApi } from './classesApi';
 export { paymentsApi } from './paymentsApi';
 export { reportsApi } from './reportsApi';
 export { coachApi } from './coachApi';
+export { frontDeskApi } from './frontDeskApi';

@@ -17,6 +17,7 @@ import { useAuth, mapFeRoleToBackend } from '@/contexts/AuthContext';
 import {
   classesApi,
   coachApi,
+  frontDeskApi,
   paymentsApi,
   plansApi,
   reportsApi,
@@ -24,7 +25,11 @@ import {
 } from '@/api';
 import {
   mapAuditLogDto,
+  mapCheckInDayDto,
   mapEmployeeDto,
+  mapFeSupportCategoryToBe,
+  mapFeSupportStatusToBe,
+  mapMemberAttendanceDto,
   mapMemberDto,
   mapNotificationDto,
   mapPaymentDto,
@@ -33,6 +38,7 @@ import {
   mapRolePermissionsMatrix,
   mapSessionOrClassDto,
   mapSportDto,
+  mapSupportRequestDto,
   mapWorkoutPlanDto,
   mapWorkoutResultDto,
 } from '@/api/mappers';
@@ -118,6 +124,71 @@ const INITIAL_ATTENDANCE = [];
 const INITIAL_TRAINING_RESULTS = [];
 const INITIAL_COACH_MESSAGES = [];
 
+const INITIAL_CHECKINS = [
+  {
+    id: 1,
+    memberId: 3,
+    memberName: 'Lê Thị Thu Hà',
+    phone: '0987654321',
+    membershipPackage: 'Gói Pro 3 Tháng',
+    checkedInAt: `${dayjs().format('YYYY-MM-DD')} 07:15`,
+    staffName: 'Phạm Bảo Ngọc',
+    status: 'Verified',
+  },
+  {
+    id: 2,
+    memberId: 7,
+    memberName: 'Ngô Quang Huy',
+    phone: '0977112233',
+    membershipPackage: 'Gói VIP 12 Tháng',
+    checkedInAt: `${dayjs().format('YYYY-MM-DD')} 08:40`,
+    staffName: 'Phạm Bảo Ngọc',
+    status: 'Verified',
+  },
+];
+
+const INITIAL_SUPPORT_TICKETS = [
+  {
+    id: 'TK-101',
+    memberId: 3,
+    memberName: 'Lê Thị Thu Hà',
+    phone: '0987654321',
+    category: 'Tủ đồ & Tiện ích',
+    priority: 'Medium',
+    subject: 'Quên mã khóa tủ đồ số 24 khu nữ',
+    detail: 'Hội viên nhờ lễ tân hỗ trợ reset khóa tủ đồ cá nhân sau buổi tập CrossFit sáng.',
+    status: 'In Progress',
+    createdAt: `${dayjs().format('YYYY-MM-DD')} 07:35`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+  {
+    id: 'TK-102',
+    memberId: 8,
+    memberName: 'Bùi Thanh Tùng',
+    phone: '0966223344',
+    category: 'Gói tập & Thanh toán',
+    priority: 'High',
+    subject: 'Hỏi thủ tục gia hạn gói và mở khóa tài khoản',
+    detail: 'Gói Cơ Bản 1 Tháng đã hết hạn, hội viên muốn nâng cấp lên Gói Pro 3 Tháng.',
+    status: 'New',
+    createdAt: `${dayjs().format('YYYY-MM-DD')} 09:10`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+  {
+    id: 'TK-103',
+    memberId: 7,
+    memberName: 'Ngô Quang Huy',
+    phone: '0977112233',
+    category: 'Lịch lớp học',
+    priority: 'Low',
+    subject: 'Xin đổi khung giờ lớp Boxing tối Thứ 5 sang sáng Thứ 7',
+    detail: 'Đã kiểm tra chỗ trống lớp cuối tuần và hướng dẫn đặt lịch thành công.',
+    status: 'Resolved',
+    createdAt: `${dayjs().subtract(1, 'day').format('YYYY-MM-DD')} 17:20`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+];
+
 /**
  * State sạch hoàn toàn dùng cho chế độ API thật (VITE_USE_MOCK=false)
  * Không bao giờ nạp dữ liệu giả từ MOCK_* khi kết nối Backend thật.
@@ -138,6 +209,10 @@ const getEmptyLiveState = () => ({
   attendanceRecords: [],
   trainingResults: [],
   coachMessages: [],
+  checkins: [],
+  todayCheckinBookings: [],
+  supportTickets: [],
+  myAttendanceHistory: [],
 });
 
 const getDefaultSeed = () => ({
@@ -156,6 +231,10 @@ const getDefaultSeed = () => ({
   attendanceRecords: INITIAL_ATTENDANCE,
   trainingResults: INITIAL_TRAINING_RESULTS,
   coachMessages: INITIAL_COACH_MESSAGES,
+  checkins: INITIAL_CHECKINS,
+  todayCheckinBookings: [],
+  supportTickets: INITIAL_SUPPORT_TICKETS,
+  myAttendanceHistory: [],
 });
 
 const getInitialState = () => {
@@ -247,6 +326,9 @@ export function DataProvider({ children }) {
         coachStudentsRes,
         workoutPlansRes,
         workoutResultsRes,
+        checkInsDayRes,
+        supportRes,
+        myAttendanceRes,
       ] = await Promise.allSettled([
         plansApi.getPlans(),
         classesApi.getSports(),
@@ -265,6 +347,11 @@ export function DataProvider({ children }) {
         role === ROLES.COACH ? coachApi.getMyStudents() : Promise.resolve(null),
         role === ROLES.COACH || role === ROLES.MEMBER ? coachApi.getWorkoutPlans() : Promise.resolve(null),
         role === ROLES.COACH || role === ROLES.MEMBER ? coachApi.getWorkoutResults() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? frontDeskApi.getTodayCheckIns() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST || role === ROLES.MEMBER
+          ? frontDeskApi.getSupportRequests()
+          : Promise.resolve(null),
+        role === ROLES.MEMBER ? coachApi.getMyAttendanceHistory() : Promise.resolve(null),
       ]);
 
       setState((prev) => {
@@ -373,6 +460,17 @@ export function DataProvider({ children }) {
         if (workoutResultsRes.status === 'fulfilled' && Array.isArray(workoutResultsRes.value)) {
           next.trainingResults = workoutResultsRes.value.map(mapWorkoutResultDto);
         }
+        if (checkInsDayRes.status === 'fulfilled' && checkInsDayRes.value) {
+          const mappedDay = mapCheckInDayDto(checkInsDayRes.value);
+          next.todayCheckinBookings = mappedDay.todayCheckinBookings;
+          next.checkins = mappedDay.checkins;
+        }
+        if (supportRes.status === 'fulfilled' && Array.isArray(supportRes.value)) {
+          next.supportTickets = supportRes.value.map(mapSupportRequestDto);
+        }
+        if (myAttendanceRes.status === 'fulfilled' && Array.isArray(myAttendanceRes.value)) {
+          next.myAttendanceHistory = myAttendanceRes.value.map(mapMemberAttendanceDto);
+        }
 
         return next;
       });
@@ -409,16 +507,17 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         const isMember = payload.role === ROLES.MEMBER;
+        let createdDto = null;
         if (isMember) {
           if (payload.memberId) {
-            await usersApi.updateMember(payload.memberId, {
+            createdDto = await usersApi.updateMember(payload.memberId, {
               fullName: payload.fullName?.trim(),
               email: payload.email?.trim() || null,
               phoneNumber: payload.phone?.trim(),
               notes: payload.goal || null,
             });
           } else {
-            await usersApi.createMember({
+            createdDto = await usersApi.createMember({
               fullName: payload.fullName?.trim(),
               email: payload.email?.trim() || null,
               phoneNumber: payload.phone?.trim(),
@@ -426,7 +525,7 @@ export function DataProvider({ children }) {
             });
           }
         } else if (payload.employeeId) {
-          await usersApi.updateEmployee(payload.employeeId, {
+          createdDto = await usersApi.updateEmployee(payload.employeeId, {
             fullName: payload.fullName?.trim(),
             email: payload.email?.trim(),
             phoneNumber: payload.phone?.trim(),
@@ -434,7 +533,7 @@ export function DataProvider({ children }) {
           });
         } else {
           const beRole = mapFeRoleToBackend(payload.role);
-          await usersApi.createEmployee({
+          createdDto = await usersApi.createEmployee({
             fullName: payload.fullName?.trim(),
             email: payload.email?.trim(),
             phoneNumber: payload.phone?.trim(),
@@ -452,46 +551,57 @@ export function DataProvider({ children }) {
           });
         }
         await refreshFromApi();
-        return { ok: true };
+        return { ok: true, data: createdDto };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu tài khoản thất bại.' };
       }
     }
 
+    const exists = payload.id && state.users.some((u) => u.id === payload.id);
+    const assignedId = exists ? payload.id : Math.max(0, ...state.users.map((u) => u.id)) + 1;
+    const avatar = (payload.fullName || 'U')
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('');
+
+    const savedRecord = exists
+      ? { ...(state.users.find((u) => u.id === payload.id) || {}), ...payload, id: assignedId, avatar }
+      : {
+          ...payload,
+          id: assignedId,
+          status: payload.status || 'Active',
+          avatar,
+        };
+
     setState((prev) => {
-      const exists = payload.id && prev.users.some((u) => u.id === payload.id);
-      const avatar = (payload.fullName || 'U')
-        .trim()
-        .split(/\s+/)
-        .slice(-2)
-        .map((w) => w[0]?.toUpperCase() || '')
-        .join('');
+      const prevExists = prev.users.some((u) => u.id === assignedId);
+      const nextUsers = prevExists
+        ? prev.users.map((u) => (u.id === assignedId ? { ...u, ...savedRecord } : u))
+        : [savedRecord, ...prev.users];
 
-      const nextUsers = exists
-        ? prev.users.map((u) => (u.id === payload.id ? { ...u, ...payload, avatar } : u))
-        : [
-            {
-              ...payload,
-              id: Math.max(0, ...prev.users.map((u) => u.id)) + 1,
-              status: payload.status || 'Active',
-              avatar,
-            },
-            ...prev.users,
-          ];
-
-      return {
+      const nextState = {
         ...prev,
         users: nextUsers,
         auditLogs: appendAudit(
           prev,
           actorName,
-          exists ? `Cập nhật tài khoản ${payload.fullName}` : `Tạo tài khoản mới ${payload.fullName}`,
+          prevExists ? `Cập nhật tài khoản ${payload.fullName}` : `Tạo tài khoản mới ${payload.fullName}`,
           'Users',
           `Vai trò: ${payload.role} | Email: ${payload.email}`
         ),
       };
+
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(nextState));
+      } catch {
+        // ignore storage quota errors
+      }
+
+      return nextState;
     });
-    return { ok: true };
+    return { ok: true, data: savedRecord };
   };
 
   const toggleUserStatus = async (userId, actorName) => {
@@ -924,8 +1034,13 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       const targetClass = state.classes.find((c) => c.id === classId);
       const sessionId = targetClass?.sessionId || classId;
+      const member = state.users.find((u) => u.id === memberId);
+      const resolvedMemberId = member?.memberId || (role === ROLES.RECEPTIONIST ? memberId : undefined);
       try {
-        await classesApi.createBooking({ sessionId });
+        await classesApi.createBooking({
+          sessionId,
+          ...(resolvedMemberId ? { memberId: resolvedMemberId } : {}),
+        });
         await refreshFromApi();
         return { ok: true, message: `Đăng ký lớp "${targetClass?.name || ''}" thành công!` };
       } catch (err) {
@@ -1325,6 +1440,230 @@ export function DataProvider({ children }) {
     }));
   };
 
+  // ===================== RECEPTIONIST & MEMBER: CHECK-IN & SUPPORT TICKETS (100% BE API + MOCK) =====================
+  const recordCheckin = async (target, staffName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        let bookingId = null;
+        let bookingNumber = null;
+
+        if (target && typeof target === 'object') {
+          bookingId = target.bookingId || null;
+          bookingNumber = target.bookingNumber?.trim() || null;
+        } else {
+          const matched = (state.todayCheckinBookings || []).find(
+            (b) => (b.memberId === target || b.bookingId === target) && !b.checkedIn
+          );
+          if (!matched) {
+            return {
+              ok: false,
+              message:
+                'Hội viên chưa có lịch đặt lớp nào trong hôm nay (hoặc đã check-in rồi). Vui lòng đặt lớp hộ hoặc nhập mã Booking.',
+            };
+          }
+          bookingId = matched.bookingId;
+          bookingNumber = matched.bookingNumber;
+        }
+
+        const res = await frontDeskApi.checkIn({ bookingId, bookingNumber });
+        await refreshFromApi();
+        return {
+          ok: true,
+          data: res,
+          message: `Check-in thành công cho ${res?.memberName || 'hội viên'} (${res?.className || 'buổi học'})!`,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          message: err.message || 'Check-in thất bại.',
+        };
+      }
+    }
+
+    const memberId = typeof target === 'object' ? target?.memberId : target;
+    const member = state.users.find((u) => u.id === memberId);
+    if (!member) return { ok: false, message: 'Không tìm thấy hội viên trong hệ thống.' };
+    if (member.status === 'Locked') {
+      return { ok: false, message: `Tài khoản "${member.fullName}" hiện đang bị khóa.` };
+    }
+    const isExpired =
+      member.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs().startOf('day'), 'day');
+    if (isExpired) {
+      return {
+        ok: false,
+        expired: true,
+        message: `Gói "${member.membershipPackage || 'thành viên'}" của ${member.fullName} đã hết hạn! Cần gia hạn trước khi vào tập.`,
+      };
+    }
+
+    const newCheckin = {
+      id: Date.now(),
+      memberId: member.id,
+      memberName: member.fullName,
+      phone: member.phone || '—',
+      membershipPackage: member.membershipPackage || 'Gói thành viên',
+      checkedInAt: nowStr(),
+      staffName: staffName || 'Lễ tân',
+      status: 'Verified',
+    };
+
+    setState((prev) => ({
+      ...prev,
+      checkins: [newCheckin, ...(prev.checkins || [])],
+      auditLogs: appendAudit(
+        prev,
+        staffName,
+        `Xác nhận Check-in cho ${member.fullName}`,
+        'Check-in',
+        `Gói: ${member.membershipPackage || 'Thành viên'}`
+      ),
+    }));
+
+    return { ok: true, data: newCheckin, message: `Check-in thành công cho ${member.fullName}!` };
+  };
+
+  const createSupportTicket = async (payload, staffName) => {
+    const rawSubject = (payload.title || payload.subject || '').trim();
+    const rawDesc = (payload.description || payload.detail || '').trim();
+
+    if (!ENV.USE_MOCK) {
+      try {
+        const beCategory = mapFeSupportCategoryToBe(payload.category);
+        const created = await frontDeskApi.createSupportRequest({
+          category: beCategory,
+          subject: rawSubject.length >= 5 ? rawSubject : `${rawSubject} - Yêu cầu hỗ trợ`,
+          description: rawDesc.length >= 10 ? rawDesc : `${rawDesc || rawSubject} (Gửi từ cổng SportHub)`,
+          ...(payload.relatedType ? { relatedType: payload.relatedType } : {}),
+          ...(payload.relatedId ? { relatedId: payload.relatedId } : {}),
+        });
+        await refreshFromApi();
+        return { ok: true, data: mapSupportRequestDto(created) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Gửi yêu cầu hỗ trợ thất bại.' };
+      }
+    }
+
+    const nextNum = 100 + (state.supportTickets?.length || 0) + 1;
+    const newTicket = {
+      ...payload,
+      id: `TK-${nextNum}`,
+      title: rawSubject,
+      subject: rawSubject,
+      description: rawDesc,
+      detail: rawDesc,
+      status: 'New',
+      createdAt: nowStr(),
+      handledBy: staffName || 'Lễ tân',
+      replies: [],
+      replyCount: 0,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      supportTickets: [newTicket, ...(prev.supportTickets || [])],
+      auditLogs: appendAudit(
+        prev,
+        staffName,
+        `Tạo phiếu hỗ trợ ${newTicket.id}`,
+        'Support',
+        `${payload.memberName}: ${rawSubject}`
+      ),
+    }));
+
+    return { ok: true, data: newTicket };
+  };
+
+  const updateSupportTicketStatus = async (ticketId, nextStatus, staffName) => {
+    if (!ENV.USE_MOCK) {
+      const target = (state.supportTickets || []).find(
+        (t) => t.id === ticketId || t.supportRequestId === ticketId
+      );
+      const beId = target?.supportRequestId || ticketId;
+      try {
+        await frontDeskApi.changeSupportRequestStatus(beId, mapFeSupportStatusToBe(nextStatus));
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Cập nhật trạng thái phiếu hỗ trợ thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const target = (prev.supportTickets || []).find((t) => t.id === ticketId);
+      if (!target) return prev;
+      return {
+        ...prev,
+        supportTickets: (prev.supportTickets || []).map((t) =>
+          t.id === ticketId ? { ...t, status: nextStatus, handledBy: staffName || t.handledBy } : t
+        ),
+        auditLogs: appendAudit(
+          prev,
+          staffName,
+          `Cập nhật phiếu ${ticketId} -> ${nextStatus}`,
+          'Support',
+          target.title || target.subject
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  const replySupportTicket = async (ticketId, body, actorName) => {
+    const cleanBody = (body || '').trim();
+    if (!cleanBody) return { ok: false, message: 'Vui lòng nhập nội dung phản hồi.' };
+
+    if (!ENV.USE_MOCK) {
+      const target = (state.supportTickets || []).find(
+        (t) => t.id === ticketId || t.supportRequestId === ticketId
+      );
+      const beId = target?.supportRequestId || ticketId;
+      try {
+        const updated = await frontDeskApi.replySupportRequest(beId, cleanBody);
+        await refreshFromApi();
+        return { ok: true, data: mapSupportRequestDto(updated) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Gửi phản hồi thất bại.' };
+      }
+    }
+
+    const replyItem = {
+      id: Date.now(),
+      senderName: actorName || 'Lễ tân',
+      senderKind: role === ROLES.MEMBER ? 'Member' : 'Staff',
+      body: cleanBody,
+      createdAt: nowStr(),
+    };
+    setState((prev) => ({
+      ...prev,
+      supportTickets: (prev.supportTickets || []).map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              replies: [...(t.replies || []), replyItem],
+              replyCount: (t.replyCount || 0) + 1,
+            }
+          : t
+      ),
+    }));
+    return { ok: true, data: replyItem };
+  };
+
+  const getSupportTicketDetail = async (ticketId) => {
+    const target = (state.supportTickets || []).find(
+      (t) => t.id === ticketId || t.supportRequestId === ticketId
+    );
+    if (!ENV.USE_MOCK) {
+      try {
+        const beId = target?.supportRequestId || ticketId;
+        const dto = await frontDeskApi.getSupportRequestById(beId);
+        return { ok: true, data: mapSupportRequestDto(dto) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Không tải được chi tiết phiếu hỗ trợ.' };
+      }
+    }
+    return { ok: true, data: target || null };
+  };
+
   const resetMockStore = () => {
     localStorage.removeItem(STORE_KEY);
     setState(getInitialState());
@@ -1356,6 +1695,11 @@ export function DataProvider({ children }) {
         sendCoachMessage,
         markNotificationRead,
         markAllNotificationsRead,
+        recordCheckin,
+        createSupportTicket,
+        updateSupportTicketStatus,
+        replySupportTicket,
+        getSupportTicketDetail,
         apiLoading,
         refreshFromApi,
         syncRolePermissionsToApi,
