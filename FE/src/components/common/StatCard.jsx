@@ -8,10 +8,14 @@ export default function StatCard({ title, value, subtitle, icon: Icon, accent = 
   };
 
   return (
-    <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#D1D5DB] dark:border-[#242938] dark:bg-[#11141B] dark:hover:border-[#32394C]">
+    <div className="rounded-xl border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#99F6E4] hover:shadow-sm dark:border-[#242938] dark:bg-[#11141B] dark:hover:border-[#2DD4BF]/40">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[12.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">{title}</p>
-        {Icon && <Icon className="h-4 w-4 shrink-0 text-[#9CA3AF] dark:text-[#6B7280]" strokeWidth={1.75} />}
+        {Icon && (
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#F0FDF9] text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#2DD4BF]">
+            <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+          </div>
+        )}
       </div>
       <p className="tabular-nums mt-2.5 text-[26px] font-bold tracking-[-0.025em] text-[#111827] leading-none dark:text-[#F9FAFB]">
         {value}

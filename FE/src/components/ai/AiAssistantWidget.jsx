@@ -242,7 +242,7 @@ export default function AiAssistantWidget() {
                   <div
                     className={`max-w-[82%] rounded-2xl px-3 py-2 text-[12.5px] leading-relaxed ${
                       isUser
-                        ? 'bg-[#111827] text-white dark:bg-[#F9FAFB] dark:text-[#0A0C10]'
+                        ? 'bg-[#0F766E] text-white dark:bg-[#2DD4BF] dark:text-[#080B12]'
                         : 'border border-[#E5E7EB] bg-[#F9FAFB] text-[#1F2937] dark:border-[#242938] dark:bg-[#161A24] dark:text-[#E5E7EB]'
                     }`}
                   >
@@ -301,22 +301,22 @@ export default function AiAssistantWidget() {
         </div>
       )}
 
-      {/* Nút tròn/pill nổi góc dưới phải */}
+      {/* Nút tròn/pill nổi góc dưới phải — Đồng bộ Obsidian & Pine Teal */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-label="Mở Trợ lý AI SportHub"
-        className="group flex h-12 items-center gap-2.5 rounded-full border border-white/15 bg-[#111827] px-4 text-white shadow-[0_12px_30px_rgba(15,23,42,0.28)] transition hover:scale-[1.03] hover:bg-[#1F2937] dark:border-[#2DD4BF]/40 dark:bg-[#0F766E] dark:hover:bg-[#115E59]"
+        className="group flex h-12 items-center gap-2.5 rounded-full border border-[#2DD4BF]/40 bg-[#080B12] px-4 text-white shadow-[0_12px_30px_rgba(8,11,18,0.36)] transition hover:scale-[1.03] hover:border-[#2DD4BF] hover:bg-[#0F766E] dark:border-[#2DD4BF]/50 dark:bg-[#2DD4BF] dark:text-[#080B12] dark:hover:bg-[#5EEAD4]"
       >
         {open ? (
           <>
             <X className="h-4 w-4" />
-            <span className="text-[13px] font-semibold">Đóng AI</span>
+            <span className="text-[13px] font-bold">Đóng AI</span>
           </>
         ) : (
           <>
-            <MessageSquare className="h-4 w-4 text-[#2DD4BF] dark:text-white" />
-            <span className="text-[13px] font-semibold">Trợ lý AI</span>
+            <MessageSquare className="h-4 w-4 text-[#2DD4BF] group-hover:text-white dark:text-[#080B12] dark:group-hover:text-[#080B12]" />
+            <span className="text-[13px] font-bold">Trợ lý AI</span>
           </>
         )}
       </button>

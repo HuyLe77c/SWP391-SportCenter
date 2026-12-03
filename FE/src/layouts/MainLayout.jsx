@@ -79,7 +79,12 @@ const ICON_MAP = {
 
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
-  const { notifications, markNotificationRead, markAllNotificationsRead, resetMockStore } = useData();
+  const { users, notifications, markNotificationRead, markAllNotificationsRead, resetMockStore } = useData();
+  const liveUser =
+    users?.find((u) => (user?.id && u.id === user.id) || (user?.email && u.email === user.email)) || null;
+  const displayUser = liveUser
+    ? { ...user, ...liveUser, avatarUrl: user?.avatarUrl ?? liveUser?.avatarUrl ?? '' }
+    : user;
   const { isDark, toggleTheme } = useTheme();
   const { can } = usePermission();
   const navigate = useNavigate();
@@ -96,7 +101,9 @@ export default function MainLayout() {
   const roleMeta = ROLE_META[role] || {};
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  const activeItem = menuItems.find((item) => item.key === location.pathname);
+  const activeItem =
+    menuItems.find((item) => item.key === location.pathname) ||
+    (location.pathname === '/profile' ? { key: '/profile', label: 'Hồ sơ cá nhân' } : null);
 
   const handleRoleSwitch = (nextRole) => {
     switchDemoRole(nextRole);
@@ -172,28 +179,28 @@ export default function MainLayout() {
   );
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-white text-[#111827] dark:border-[#1E2330] dark:bg-[#0E1117] dark:text-[#F3F4F6]">
-      {/* Brand Lockup — Bấm về Trang chủ (/) */}
-      <div className="flex h-14 items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-[#1E2330]">
+    <div className="flex h-full flex-col border-r border-[#E5E7EB] bg-white text-[#111827] dark:border-white/10 dark:bg-[#080B12] dark:text-[#F3F4F6]">
+      {/* Brand Lockup — Đồng bộ với Landing Page & Login Page */}
+      <div className="flex h-14 items-center justify-between border-b border-[#E5E7EB] px-4 dark:border-white/10">
         <Tooltip title="Về trang chủ SportHub" placement="right">
           <button
             type="button"
-            className="flex items-center gap-2.5 text-left transition hover:opacity-80"
+            className="flex items-center gap-2.5 text-left transition hover:opacity-85"
             onClick={() => {
               setMobileOpen(false);
               navigate('/');
             }}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#111827] text-white dark:bg-[#F9FAFB] dark:text-[#0A0C10]">
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#14B8A6] text-[#080B12]">
+              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8">
                 <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
-              <p className="text-[13.5px] font-bold tracking-[0.06em] text-[#111827] leading-none dark:text-white">
+              <p className="text-[13.5px] font-black tracking-[0.12em] text-[#111827] leading-none dark:text-white">
                 SPORTHUB
               </p>
-              <p className="mt-0.5 text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+              <p className="mt-0.5 text-[10.5px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                 Enterprise Platform
               </p>
             </div>
@@ -211,7 +218,7 @@ export default function MainLayout() {
 
       {/* Navigation Group */}
       <div className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="mb-2 px-2.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-[#9CA3AF] dark:text-[#6B7280]">
+        <p className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF] dark:text-[#6B7280]">
           {ROLE_SECTION_TITLES[role] || 'Điều hướng'}
         </p>
 
@@ -229,18 +236,18 @@ export default function MainLayout() {
                 }}
                 className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition ${
                   isActive
-                    ? 'bg-[#F3F4F6] font-semibold text-[#111827] dark:bg-[#1B202C] dark:text-white'
-                    : 'font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-[#151923] dark:hover:text-[#F3F4F6]'
+                    ? 'bg-[#F0FDF9] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]'
+                    : 'font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-white/5 dark:hover:text-[#F3F4F6]'
                 }`}
               >
                 {isActive && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#111827] dark:bg-[#2DD4BF]" />
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
                 )}
                 <IconComponent
                   className={`h-[17px] w-[17px] shrink-0 transition ${
                     isActive
-                      ? 'text-[#111827] dark:text-white'
-                      : 'text-[#9CA3AF] group-hover:text-[#4B5563] dark:text-[#6B7280] dark:group-hover:text-[#D1D5DB]'
+                      ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                      : 'text-[#9CA3AF] group-hover:text-[#0F766E] dark:text-[#6B7280] dark:group-hover:text-[#2DD4BF]'
                   }`}
                   strokeWidth={isActive ? 2.1 : 1.75}
                 />
@@ -252,12 +259,12 @@ export default function MainLayout() {
       </div>
 
       {/* Sidebar Footer */}
-      <div className="border-t border-[#E5E7EB] p-3.5 dark:border-[#1E2330]">
-        <div className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 dark:border-[#242938] dark:bg-[#141822]">
+      <div className="border-t border-[#E5E7EB] p-3.5 dark:border-white/10">
+        <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 dark:border-white/10 dark:bg-[#11141B]">
           <div className="flex items-center justify-between text-[11.5px]">
             <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">SportHub Flagship</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-[#0F766E] dark:text-[#2DD4BF]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
+            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#14B8A6]" />
               {ENV.USE_MOCK ? 'Sandbox' : 'Live'}
             </span>
           </div>
@@ -266,7 +273,7 @@ export default function MainLayout() {
             <button
               type="button"
               onClick={resetMockStore}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white py-1 text-[11.5px] font-medium text-[#4B5563] transition hover:border-[#D1D5DB] hover:text-[#111827] dark:border-[#2B3142] dark:bg-[#1B202C] dark:text-[#D1D5DB] dark:hover:border-[#4B5563] dark:hover:text-white"
+              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white py-1 text-[11.5px] font-medium text-[#4B5563] transition hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#2B3142] dark:bg-[#1B202C] dark:text-[#D1D5DB] dark:hover:border-[#2DD4BF] dark:hover:text-[#2DD4BF]"
             >
               <RotateCcw className="h-3 w-3" />
               Khôi phục dữ liệu mẫu
@@ -278,7 +285,7 @@ export default function MainLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7F9] dark:bg-[#0A0C10]">
+    <div className="flex min-h-screen bg-[#F6F7F9] dark:bg-[#080A0F]">
       {/* Desktop Sidebar */}
       <aside className="no-print hidden shrink-0 lg:block" style={{ width: 256 }}>
         <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
@@ -295,7 +302,7 @@ export default function MainLayout() {
       {/* Workspace Container */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Utility Header */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm dark:border-[#1E2330] dark:bg-[#0E1117]/95 lg:px-7">
+        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm dark:border-white/10 dark:bg-[#080B12]/95 lg:px-7">
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -308,7 +315,7 @@ export default function MainLayout() {
 
             {/* Enterprise Breadcrumb */}
             <div className="hidden items-center gap-1.5 text-[13px] sm:flex">
-              <span className="font-medium text-[#6B7280] dark:text-[#9CA3AF]">{roleMeta.label}</span>
+              <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">{roleMeta.label}</span>
               {activeItem && (
                 <>
                   <ChevronRight className="h-3.5 w-3.5 text-[#D1D5DB] dark:text-[#4B5563]" />
@@ -389,18 +396,19 @@ export default function MainLayout() {
               >
                 <Avatar
                   size={30}
+                  src={displayUser?.avatarUrl || undefined}
                   style={{
-                    backgroundColor: isDark ? '#F9FAFB' : '#111827',
-                    color: isDark ? '#0A0C10' : '#FFFFFF',
+                    backgroundColor: displayUser?.avatarColor || (isDark ? '#14B8A6' : '#0F766E'),
+                    color: displayUser?.avatarColor ? '#FFFFFF' : isDark ? '#080B12' : '#FFFFFF',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 800,
                   }}
                 >
-                  {user?.avatar || user?.fullName?.charAt(0) || 'U'}
+                  {displayUser?.avatar || displayUser?.fullName?.charAt(0) || 'U'}
                 </Avatar>
                 <div className="hidden text-left sm:block">
                   <p className="text-[13px] font-semibold leading-tight text-[#111827] dark:text-[#F3F4F6]">
-                    {user?.fullName}
+                    {displayUser?.fullName}
                   </p>
                   <p className="text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{roleMeta.shortLabel}</p>
                 </div>

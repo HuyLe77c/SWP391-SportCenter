@@ -19,7 +19,7 @@
 
   html.dark,
   html.dark body {
-    background-color: #0a0c10;
+    background-color: #080a0f;
     color: #f3f4f6;
   }
 }
@@ -77,17 +77,17 @@
 }
 
 .ant-tabs .ant-tabs-ink-bar {
-  background: #111827 !important;
-  height: 2px !important;
+  background: #0f766e !important;
+  height: 2.5px !important;
 }
 
 .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
-  color: #111827 !important;
+  color: #0f766e !important;
   font-weight: 600;
 }
 
 .ant-tabs .ant-tabs-tab:hover {
-  color: #111827 !important;
+  color: #0f766e !important;
 }
 
 .ant-tag {
@@ -183,25 +183,26 @@
 }
 
 .ant-btn-primary {
-  background-color: #111827 !important;
-  border-color: #111827 !important;
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
   color: #ffffff !important;
+  font-weight: 600 !important;
 }
 
 .ant-btn-primary:hover:not(:disabled) {
-  background-color: #1f2937 !important;
-  border-color: #1f2937 !important;
+  background-color: #115e59 !important;
+  border-color: #115e59 !important;
 }
 
 .ant-btn-primary.ant-btn-background-ghost {
   background-color: transparent !important;
-  color: #111827 !important;
-  border-color: #d1d5db !important;
+  color: #0f766e !important;
+  border-color: #99f6e4 !important;
 }
 
 .ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
-  background-color: #f9fafb !important;
-  border-color: #111827 !important;
+  background-color: #f0fdf9 !important;
+  border-color: #0f766e !important;
 }
 
 .ant-btn-default {
@@ -244,7 +245,7 @@
 .ant-segmented-item-selected {
   background-color: #ffffff !important;
   box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08) !important;
-  color: #111827 !important;
+  color: #0f766e !important;
   font-weight: 600 !important;
 }
 
@@ -289,7 +290,7 @@ html.dark .ant-table-wrapper .ant-table-tbody > tr:hover > td {
 }
 
 html.dark .ant-tabs .ant-tabs-ink-bar {
-  background: #f9fafb !important;
+  background: #2dd4bf !important;
 }
 
 html.dark .ant-tabs .ant-tabs-tab {
@@ -298,29 +299,30 @@ html.dark .ant-tabs .ant-tabs-tab {
 
 html.dark .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn,
 html.dark .ant-tabs .ant-tabs-tab:hover {
-  color: #f9fafb !important;
+  color: #2dd4bf !important;
 }
 
 html.dark .ant-btn-primary {
-  background-color: #f9fafb !important;
-  border-color: #f9fafb !important;
-  color: #0a0c10 !important;
+  background-color: #2dd4bf !important;
+  border-color: #2dd4bf !important;
+  color: #080b12 !important;
+  font-weight: 700 !important;
 }
 
 html.dark .ant-btn-primary:hover:not(:disabled) {
-  background-color: #e5e7eb !important;
-  border-color: #e5e7eb !important;
+  background-color: #5eead4 !important;
+  border-color: #5eead4 !important;
 }
 
 html.dark .ant-btn-primary.ant-btn-background-ghost {
   background-color: transparent !important;
-  color: #f3f4f6 !important;
-  border-color: #32394c !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
 }
 
 html.dark .ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
-  background-color: #181d29 !important;
-  border-color: #f3f4f6 !important;
+  background-color: rgba(20, 184, 166, 0.14) !important;
+  border-color: #2dd4bf !important;
 }
 
 html.dark .ant-btn-default {
@@ -355,8 +357,8 @@ html.dark .ant-segmented-item {
 }
 
 html.dark .ant-segmented-item-selected {
-  background-color: #242938 !important;
-  color: #f9fafb !important;
+  background-color: rgba(15, 118, 110, 0.3) !important;
+  color: #5eead4 !important;
   box-shadow: none !important;
 }
 
@@ -367,9 +369,10 @@ html.dark .ant-radio-button-wrapper {
 }
 
 html.dark .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
-  background-color: #f9fafb !important;
-  border-color: #f9fafb !important;
-  color: #0a0c10 !important;
+  background-color: #2dd4bf !important;
+  border-color: #2dd4bf !important;
+  color: #080b12 !important;
+  font-weight: 600 !important;
 }
 
 /* Checkbox & Radio sắc nét ở Dark Mode (tránh dấu tick trắng trùng nền trắng) */

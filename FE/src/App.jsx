@@ -13,8 +13,10 @@ function ThemedApp() {
   const themeConfig = {
     algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
     token: {
-      colorPrimary: isDark ? '#F9FAFB' : '#111827',
+      colorPrimary: isDark ? '#2DD4BF' : '#0F766E',
       colorInfo: isDark ? '#2DD4BF' : '#0F766E',
+      colorLink: isDark ? '#2DD4BF' : '#0F766E',
+      colorLinkHover: isDark ? '#5EEAD4' : '#115E59',
       colorSuccess: isDark ? '#14B8A6' : '#0F766E',
       colorWarning: isDark ? '#F59E0B' : '#B45309',
       colorError: isDark ? '#FB7185' : '#BE123C',
@@ -22,7 +24,7 @@ function ThemedApp() {
       colorBgBase: isDark ? '#11141B' : '#FFFFFF',
       colorBgContainer: isDark ? '#11141B' : '#FFFFFF',
       colorBgElevated: isDark ? '#171B24' : '#FFFFFF',
-      colorBgLayout: isDark ? '#0A0C10' : '#F6F7F9',
+      colorBgLayout: isDark ? '#080A0F' : '#F6F7F9',
       colorBorder: isDark ? '#242938' : '#E5E7EB',
       colorBorderSecondary: isDark ? '#1D2230' : '#F1F3F5',
       borderRadius: 8,
@@ -40,12 +42,12 @@ function ThemedApp() {
         colorBgElevated: isDark ? '#11141B' : '#ffffff',
       },
       Input: {
-        activeBorderColor: isDark ? '#9CA3AF' : '#111827',
-        hoverBorderColor: isDark ? '#4B5563' : '#6B7280',
+        activeBorderColor: isDark ? '#2DD4BF' : '#0F766E',
+        hoverBorderColor: isDark ? '#14B8A6' : '#0F766E',
       },
       Select: {
-        activeBorderColor: isDark ? '#9CA3AF' : '#111827',
-        hoverBorderColor: isDark ? '#4B5563' : '#6B7280',
+        activeBorderColor: isDark ? '#2DD4BF' : '#0F766E',
+        hoverBorderColor: isDark ? '#14B8A6' : '#0F766E',
       },
       Switch: {
         colorPrimary: isDark ? '#14B8A6' : '#0F766E',
@@ -58,9 +60,9 @@ function ThemedApp() {
         colorBorder: isDark ? '#4B5563' : '#94A3B8',
       },
       Radio: {
-        colorPrimary: isDark ? '#0F766E' : '#111827',
-        buttonSolidCheckedBg: isDark ? '#F9FAFB' : '#111827',
-        buttonSolidCheckedColor: isDark ? '#0A0C10' : '#FFFFFF',
+        colorPrimary: isDark ? '#2DD4BF' : '#0F766E',
+        buttonSolidCheckedBg: isDark ? '#2DD4BF' : '#0F766E',
+        buttonSolidCheckedColor: isDark ? '#080B12' : '#FFFFFF',
       },
       Progress: {
         defaultColor: isDark ? '#14B8A6' : '#0F766E',

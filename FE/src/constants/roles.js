@@ -9,7 +9,7 @@ export const ROLE_META = {
   [ROLES.MANAGER]: {
     label: 'Quản lý Trung tâm',
     shortLabel: 'Manager',
-    color: '#111827',
+    color: '#080B12',
     tagColor: 'default',
     homePath: '/manager/dashboard',
   },
@@ -23,14 +23,14 @@ export const ROLE_META = {
   [ROLES.MEMBER]: {
     label: 'Học viên / Thành viên',
     shortLabel: 'Member',
-    color: '#334155',
-    tagColor: 'blue',
+    color: '#0D9488',
+    tagColor: 'geekblue',
     homePath: '/member/schedule',
   },
   [ROLES.RECEPTIONIST]: {
     label: 'Nhân viên Lễ tân',
     shortLabel: 'Receptionist',
-    color: '#B45309',
+    color: '#115E59',
     tagColor: 'gold',
     homePath: '/receptionist/members',
   },
