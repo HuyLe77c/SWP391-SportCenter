@@ -1,0 +1,29 @@
+{
+  "run": "verified-regression",
+  "passed": 297,
+  "failed": 0,
+  "total": 297,
+  "sqlServer": [
+    {
+      "test": "SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings",
+      "status": "Passed"
+    },
+    {
+      "test": "SportsCenterManagement.Tests.SqlServerSpecificationTests.RowVersionRejectsLostMemberUpdate",
+      "status": "Passed"
+    },
+    {
+      "test": "SportsCenterManagement.Tests.SqlServerSpecificationTests.SqlSchemaRejectsInvalidValuesAndDuplicateCodes",
+      "status": "Passed"
+    },
+    {
+      "test": "SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberPaginationOnTenThousandRowsReturnsBoundedPage",
+      "status": "Passed"
+    },
+    {
+      "test": "SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberApiPersistsToRealSqlAndRejectsUnauthorizedRole",
+      "status": "Passed"
+    }
+  ],
+  "requirementsFullyVerified": false
+}

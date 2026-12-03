@@ -1,0 +1,208 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="3eee8d56-29cc-403a-b5fa-e84d86f73d27" name="cubin@HUY 2026-12-03 02:18:12" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T02:18:12.2535612+07:00" queuing="2026-12-03T02:18:12.2535618+07:00" start="2026-12-03T02:18:02.3399719+07:00" finish="2026-12-03T02:18:14.7569230+07:00" />
+  <TestSettings name="default" id="f61d1596-390b-40b5-a810-0099891b8241">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_02_18_12" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="17dd53b8-62e0-4129-a2cb-26d7157370e3" testId="446a39bf-6f4b-a216-a25c-5ae6647b1296" testName="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Locked&quot;)" computerName="HUY" duration="00:00:00.9353668" startTime="2026-12-03T02:18:12.2142678+07:00" endTime="2026-12-03T02:18:13.0914007+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="17dd53b8-62e0-4129-a2cb-26d7157370e3">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Unauthorized&#xD;
+Actual:   OK</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs:line 29&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0783e35b-68dc-4a52-b470-fc6fba051a74" testId="dfc4b30e-4b71-4cdb-380d-beff0bcaa204" testName="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.RevokedManagerRoleCannotBeUsedThroughAnOldJwt" computerName="HUY" duration="00:00:00.8491079" startTime="2026-12-03T02:18:13.7130535+07:00" endTime="2026-12-03T02:18:14.5620768+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0783e35b-68dc-4a52-b470-fc6fba051a74">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Unauthorized&#xD;
+Actual:   OK</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.RevokedManagerRoleCannotBeUsedThroughAnOldJwt() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs:line 44&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="c80e00e7-8a0d-4ce6-85ca-89af2555cd41" testId="94611243-4973-1209-4cb5-e34b96044d52" testName="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Disabled&quot;)" computerName="HUY" duration="00:00:06.8293345" startTime="2026-12-03T02:18:05.3728122+07:00" endTime="2026-12-03T02:18:12.1539689+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c80e00e7-8a0d-4ce6-85ca-89af2555cd41">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Unauthorized&#xD;
+Actual:   OK</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs:line 29&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="11c56b53-0295-4dbe-a659-8ae61a474f3f" testId="0892c3a6-5afb-c190-4a7c-a467b9bb376b" testName="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Archived&quot;)" computerName="HUY" duration="00:00:00.6123281" startTime="2026-12-03T02:18:13.0953158+07:00" endTime="2026-12-03T02:18:13.7091054+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="11c56b53-0295-4dbe-a659-8ae61a474f3f">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: Unauthorized&#xD;
+Actual:   OK</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs:line 29&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Locked&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="446a39bf-6f4b-a216-a25c-5ae6647b1296">
+      <Execution id="17dd53b8-62e0-4129-a2cb-26d7157370e3" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.LiveAccountAuthorizationTests" name="ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Disabled&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="94611243-4973-1209-4cb5-e34b96044d52">
+      <Execution id="c80e00e7-8a0d-4ce6-85ca-89af2555cd41" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.LiveAccountAuthorizationTests" name="ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: &quot;Archived&quot;)" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="0892c3a6-5afb-c190-4a7c-a467b9bb376b">
+      <Execution id="11c56b53-0295-4dbe-a659-8ae61a474f3f" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.LiveAccountAuthorizationTests" name="ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.LiveAccountAuthorizationTests.RevokedManagerRoleCannotBeUsedThroughAnOldJwt" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="dfc4b30e-4b71-4cdb-380d-beff0bcaa204">
+      <Execution id="0783e35b-68dc-4a52-b470-fc6fba051a74" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.LiveAccountAuthorizationTests" name="RevokedManagerRoleCannotBeUsedThroughAnOldJwt" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="446a39bf-6f4b-a216-a25c-5ae6647b1296" executionId="17dd53b8-62e0-4129-a2cb-26d7157370e3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="dfc4b30e-4b71-4cdb-380d-beff0bcaa204" executionId="0783e35b-68dc-4a52-b470-fc6fba051a74" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="94611243-4973-1209-4cb5-e34b96044d52" executionId="c80e00e7-8a0d-4ce6-85ca-89af2555cd41" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="0892c3a6-5afb-c190-4a7c-a467b9bb376b" executionId="11c56b53-0295-4dbe-a659-8ae61a474f3f" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="4" executed="4" passed="0" failed="4" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.93]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:01.22]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:01.33]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:08.26]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:08.26]       Expected: Unauthorized&#xD;
+[xUnit.net 00:00:08.26]       Actual:   OK&#xD;
+[xUnit.net 00:00:08.26]       Stack Trace:&#xD;
+[xUnit.net 00:00:08.26]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs(29,0): at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status)&#xD;
+[xUnit.net 00:00:08.27]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:09.19]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:09.19]       Expected: Unauthorized&#xD;
+[xUnit.net 00:00:09.19]       Actual:   OK&#xD;
+[xUnit.net 00:00:09.19]       Stack Trace:&#xD;
+[xUnit.net 00:00:09.19]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs(29,0): at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status)&#xD;
+[xUnit.net 00:00:09.19]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:09.81]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:09.81]       Expected: Unauthorized&#xD;
+[xUnit.net 00:00:09.81]       Actual:   OK&#xD;
+[xUnit.net 00:00:09.81]       Stack Trace:&#xD;
+[xUnit.net 00:00:09.81]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs(29,0): at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(String status)&#xD;
+[xUnit.net 00:00:09.81]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:10.66]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:10.66]       Expected: Unauthorized&#xD;
+[xUnit.net 00:00:10.66]       Actual:   OK&#xD;
+[xUnit.net 00:00:10.66]       Stack Trace:&#xD;
+[xUnit.net 00:00:10.66]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\LiveAccountAuthorizationTests.cs(44,0): at SportsCenterManagement.Tests.LiveAccountAuthorizationTests.RevokedManagerRoleCannotBeUsedThroughAnOldJwt()&#xD;
+[xUnit.net 00:00:10.66]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:10.69]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T02:18:12.1609685+07:00">
+        <Text>[xUnit.net 00:00:08.26]     SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: "Disabled") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T02:18:13.0924186+07:00">
+        <Text>[xUnit.net 00:00:09.19]     SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: "Locked") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T02:18:13.7096181+07:00">
+        <Text>[xUnit.net 00:00:09.81]     SportsCenterManagement.Tests.LiveAccountAuthorizationTests.ExistingJwtCannotReadBusinessDataAfterAccountIsDisabled(status: "Archived") [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T02:18:14.5625301+07:00">
+        <Text>[xUnit.net 00:00:10.66]     SportsCenterManagement.Tests.LiveAccountAuthorizationTests.RevokedManagerRoleCannotBeUsedThroughAnOldJwt [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

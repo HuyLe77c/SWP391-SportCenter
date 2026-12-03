@@ -1,0 +1,84 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:10.89]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql [FAIL]
+  Failed SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql [5 s]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 30
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ClassBookingRejectsAnExistingOverlappingPtSessionOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 33
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ Isolated database: SportsCenterSpecAudit_ccdcc957128f43bf8036f1b1bf7073ac
+
+
+[xUnit.net 00:00:14.90]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql [FAIL]
+  Failed SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql [246 ms]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 matching items
+Expected:      (predicate expression)
+Collection:    [True, True]
+Match indices: 0, 1
+  Stack Trace:
+     at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentClassBookingsCannotSpendTheSameLastCreditOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 51
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ Isolated database: SportsCenterSpecAudit_e6e1622ade9e4422ae156ed5fa52e3f7
+
+
+[xUnit.net 00:00:18.85]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql [FAIL]
+  Failed SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql [395 ms]
+  Error Message:
+   System.InvalidOperationException : An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.
+---- Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.
+-------- Microsoft.Data.SqlClient.SqlException : Transaction (Process ID 72) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.
+  Stack Trace:
+     at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs:line 195
+   at SportsCenterManagement.Infrastructure.PT.PtSessionService.CreateAsync(CreatePTSessionRequest request, PtSessionActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\PT\PtSessionService.cs:line 246
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.<>c__DisplayClass2_0.<<ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql>g__Book|0>d.MoveNext() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 66
+--- End of stack trace from previous location ---
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.<>c__DisplayClass2_0.<<ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql>g__Book|0>d.MoveNext() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 66
+--- End of stack trace from previous location ---
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentPtBookingsCannotSpendTheSameLastCreditOnSql() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlSchedulingSpecificationTests.cs:line 71
+--- End of stack trace from previous location ---
+----- Inner Stack Trace -----
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)
+   at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)
+----- Inner Stack Trace -----
+   at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)
+   at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)
+   at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean& dataReady)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean& moreRows)
+   at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean& more)
+   at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)
+   at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)
+--- End of stack trace from previous location ---
+   at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)
+  Standard Output Messages:
+ Isolated database: SportsCenterSpecAudit_80dbf32006fb4c45a5a11909505fad6a
+
+
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\scheduling-sql-red.trx
+
+Failed!  - Failed:     3, Passed:     0, Skipped:     0, Total:     3, Duration: 17 s - SportsCenterManagement.Tests.dll (net10.0)

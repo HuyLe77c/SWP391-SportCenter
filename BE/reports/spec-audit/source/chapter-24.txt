@@ -1,0 +1,154 @@
+S02785 [§24; heading] CHƯƠNG 24. KẾ HOẠCH TRIỂN KHAI VÀ PHÂN CHIA CÔNG VIỆC
+S02786 [§24.1; heading] 24.1. Nguyên tắc triển khai
+S02787 [§24.1; paragraph] Hoàn thành nền tảng trước khi chia các phân hệ nghiệp vụ.
+S02788 [§24.1; paragraph] Chốt Entity và API contract trước khi FE tích hợp sâu.
+S02789 [§24.1; paragraph] Mỗi chức năng phải có người chịu trách nhiệm.
+S02790 [§24.1; paragraph] Không để hai thành viên cùng chỉnh sửa một Entity hoặc Service mà không thống nhất.
+S02791 [§24.1; paragraph] Mọi thay đổi Database phải đi kèm Migration.
+S02792 [§24.1; paragraph] Mỗi Pull Request phải có review.
+S02793 [§24.1; paragraph] Không merge code chưa build và chưa chạy test cơ bản.
+S02794 [§24.1; paragraph] Không phát triển các tính năng mở rộng trước khi luồng lõi ổn định.
+S02795 [§24.2; heading] 24.2. Giai đoạn 1 – Foundation
+S02796 [§24.2; paragraph] Công việc:
+S02797 [§24.2; paragraph] Tạo Solution.
+S02798 [§24.2; paragraph] Cấu hình các Project.
+S02799 [§24.2; paragraph] Cấu hình SQL Server.
+S02800 [§24.2; paragraph] Cấu hình EF Core.
+S02801 [§24.2; paragraph] Cấu hình Identity.
+S02802 [§24.2; paragraph] Cấu hình JWT.
+S02803 [§24.2; paragraph] Global Exception Middleware.
+S02804 [§24.2; paragraph] Logging.
+S02805 [§24.2; paragraph] Swagger.
+S02806 [§24.2; paragraph] CORS.
+S02807 [§24.2; paragraph] Validation.
+S02808 [§24.2; paragraph] Seed Role và tài khoản quản trị ban đầu.
+S02809 [§24.2; paragraph] Đầu ra:
+S02810 [§24.2; paragraph] Backend chạy được.
+S02811 [§24.2; paragraph] Kết nối SQL Server.
+S02812 [§24.2; paragraph] Đăng nhập hoạt động.
+S02813 [§24.2; paragraph] Swagger hoạt động.
+S02814 [§24.2; paragraph] Có cấu trúc project thống nhất.
+S02815 [§24.3; heading] 24.3. Giai đoạn 2 – Member và Membership
+S02816 [§24.3; paragraph] Công việc:
+S02817 [§24.3; paragraph] Member Entity.
+S02818 [§24.3; paragraph] Employee Entity.
+S02819 [§24.3; paragraph] MembershipPlan.
+S02820 [§24.3; paragraph] PlanBenefit.
+S02821 [§24.3; paragraph] Membership.
+S02822 [§24.3; paragraph] Membership History.
+S02823 [§24.3; paragraph] Purchase Flow.
+S02824 [§24.3; paragraph] Payment cơ bản.
+S02825 [§24.3; paragraph] Gia hạn.
+S02826 [§24.3; paragraph] Tạm dừng.
+S02827 [§24.3; paragraph] Hết hạn.
+S02828 [§24.3; paragraph] Đầu ra:
+S02829 [§24.3; paragraph] Quản lý Member.
+S02830 [§24.3; paragraph] Quản lý gói.
+S02831 [§24.3; paragraph] Mua và kích hoạt gói.
+S02832 [§24.3; paragraph] Theo dõi thời hạn và quyền lợi.
+S02833 [§24.4; heading] 24.4. Giai đoạn 3 – Class và Booking
+S02834 [§24.4; paragraph] Công việc:
+S02835 [§24.4; paragraph] Sport.
+S02836 [§24.4; paragraph] Class.
+S02837 [§24.4; paragraph] ClassSession.
+S02838 [§24.4; paragraph] CoachAssignment.
+S02839 [§24.4; paragraph] Booking.
+S02840 [§24.4; paragraph] Schedule.
+S02841 [§24.4; paragraph] Hủy Booking.
+S02842 [§24.4; paragraph] Kiểm tra trùng lịch.
+S02843 [§24.4; paragraph] Kiểm tra sức chứa.
+S02844 [§24.4; paragraph] Attendance.
+S02845 [§24.4; paragraph] Đầu ra:
+S02846 [§24.4; paragraph] Quản lý lịch lớp.
+S02847 [§24.4; paragraph] Member đặt/hủy lớp.
+S02848 [§24.4; paragraph] Coach xem lịch.
+S02849 [§24.4; paragraph] Điểm danh.
+S02850 [§24.4; paragraph] Không overbooking.
+S02851 [§24.5; heading] 24.5. Giai đoạn 4 – PT và Workout
+S02852 [§24.5; paragraph] Công việc:
+S02853 [§24.5; paragraph] PTSession.
+S02854 [§24.5; paragraph] Coach Availability.
+S02855 [§24.5; paragraph] PT Booking.
+S02856 [§24.5; paragraph] PT Cancellation.
+S02857 [§24.5; paragraph] PT Attendance.
+S02858 [§24.5; paragraph] Credit Ledger.
+S02859 [§24.5; paragraph] Workout Plan.
+S02860 [§24.5; paragraph] Workout Plan Item.
+S02861 [§24.5; paragraph] Workout Result.
+S02862 [§24.5; paragraph] Đầu ra:
+S02863 [§24.5; paragraph] Member đặt PT.
+S02864 [§24.5; paragraph] Coach quản lý lịch PT.
+S02865 [§24.5; paragraph] Theo dõi kết quả tập luyện.
+S02866 [§24.6; heading] 24.6. Giai đoạn 5 – Payment và Report
+S02867 [§24.6; paragraph] Công việc:
+S02868 [§24.6; paragraph] Order.
+S02869 [§24.6; paragraph] Payment.
+S02870 [§24.6; paragraph] Payment Transaction.
+S02871 [§24.6; paragraph] Cash Confirmation.
+S02872 [§24.6; paragraph] Receipt.
+S02873 [§24.6; paragraph] Revenue Report.
+S02874 [§24.6; paragraph] Member Report.
+S02875 [§24.6; paragraph] Booking Report.
+S02876 [§24.6; paragraph] Dashboard.
+S02877 [§24.6; paragraph] Đầu ra:
+S02878 [§24.6; paragraph] Quản lý thanh toán.
+S02879 [§24.6; paragraph] Đối soát.
+S02880 [§24.6; paragraph] Báo cáo doanh thu và vận hành.
+S02881 [§24.7; heading] 24.7. Giai đoạn 6 – Hoàn thiện và bàn giao
+S02882 [§24.7; paragraph] Hoàn thiện authorization.
+S02883 [§24.7; paragraph] Kiểm tra ownership.
+S02884 [§24.7; paragraph] Kiểm thử concurrency.
+S02885 [§24.7; paragraph] Kiểm thử bảo mật.
+S02886 [§24.7; paragraph] Kiểm thử hiệu năng.
+S02887 [§24.7; paragraph] Hoàn thiện Swagger.
+S02888 [§24.7; paragraph] Hoàn thiện Postman.
+S02889 [§24.7; paragraph] Hoàn thiện seed data.
+S02890 [§24.7; paragraph] Viết hướng dẫn chạy.
+S02891 [§24.7; paragraph] Viết hướng dẫn cấu hình.
+S02892 [§24.7; paragraph] Chạy nghiệm thu toàn bộ.
+S02893 [§24.8; heading] 24.8. Phân chia trách nhiệm nhóm
+S02894 [§24.8; table_row] Vai trò trong nhóm | Trách nhiệm
+S02895 [§24.8; table_row] Backend Lead | Kiến trúc, quy tắc chung, review code, tích hợp
+S02896 [§24.8; table_row] Backend Developer 1 | Identity, Member, Employee, Membership
+S02897 [§24.8; table_row] Backend Developer 2 | Sport, Class, Schedule, Booking, Attendance
+S02898 [§24.8; table_row] Backend Developer 3 | PT, Workout
+S02899 [§24.8; table_row] Backend Developer 4 | Payment, Report
+S02900 [§24.8; table_row] Frontend Developer | React UI, tích hợp API
+S02901 [§24.8; table_row] Tester | Test case, API test, regression và nghiệm thu
+S02902 [§24.8; table_row] Project Coordinator | Quản lý tiến độ, yêu cầu, quyết định nghiệp vụ
+S02903 [§24.8; paragraph] Nếu nhóm ít thành viên hơn, có thể gộp vai trò nhưng không được bỏ trách nhiệm kiểm thử, review và quản lý thay đổi.
+S02904 [§24.9; heading] 24.9. Quy trình làm việc Git
+S02905 [§24.9; heading] Nhánh
+S02906 [§24.9; paragraph] main
+S02907 [§24.9; paragraph] develop
+S02908 [§24.9; paragraph] feature/authentication
+S02909 [§24.9; paragraph] feature/member-management
+S02910 [§24.9; paragraph] feature/membership
+S02911 [§24.9; paragraph] feature/class-management
+S02912 [§24.9; paragraph] feature/booking
+S02913 [§24.9; paragraph] feature/pt-management
+S02914 [§24.9; paragraph] feature/payment
+S02915 [§24.9; paragraph] feature/report
+S02916 [§24.9; paragraph] bugfix/...
+S02917 [§24.9; heading] Quy tắc
+S02918 [§24.9; paragraph] Không commit trực tiếp vào main.
+S02919 [§24.9; paragraph] Mỗi feature có nhánh riêng.
+S02920 [§24.9; paragraph] Commit message rõ chức năng.
+S02921 [§24.9; paragraph] Pull Request phải có mô tả.
+S02922 [§24.9; paragraph] Phải build thành công.
+S02923 [§24.9; paragraph] Phải chạy test liên quan.
+S02924 [§24.9; paragraph] Migration cần review.
+S02925 [§24.9; paragraph] Không commit appsettings chứa password/secret thật.
+S02926 [§24.10; heading] 24.10. Definition of Done
+S02927 [§24.10; paragraph] Một chức năng chỉ được xem là hoàn thành khi:
+S02928 [§24.10; paragraph] Nghiệp vụ được triển khai đúng.
+S02929 [§24.10; paragraph] Có DTO và Validation.
+S02930 [§24.10; paragraph] Có Authorization.
+S02931 [§24.10; paragraph] Có xử lý ngoại lệ.
+S02932 [§24.10; paragraph] Có transaction nếu cần.
+S02933 [§24.10; paragraph] Có log/Audit nếu cần.
+S02934 [§24.10; paragraph] Có Unit Test hoặc Integration Test phù hợp.
+S02935 [§24.10; paragraph] API được cập nhật Swagger.
+S02936 [§24.10; paragraph] FE có thể tích hợp.
+S02937 [§24.10; paragraph] Code được review.
+S02938 [§24.10; paragraph] Không làm hỏng chức năng liên quan.

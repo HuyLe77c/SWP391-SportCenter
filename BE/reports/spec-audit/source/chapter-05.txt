@@ -1,0 +1,156 @@
+S00474 [§5; heading] CHƯƠNG 5. ĐẶC TẢ AUTHENTICATION VÀ ACCOUNT
+S00475 [§5.1; heading] 5.1. Mục tiêu phân hệ
+S00476 [§5.1; paragraph] Phân hệ Authentication & Account chịu trách nhiệm xác định danh tính người dùng, quản lý trạng thái tài khoản và cung cấp thông tin xác thực cho các phân hệ khác.
+S00477 [§5.1; paragraph] Phân hệ này phải bảo đảm:
+S00478 [§5.1; paragraph] Chỉ người có thông tin đăng nhập hợp lệ mới truy cập được tài nguyên được bảo vệ.
+S00479 [§5.1; paragraph] Người dùng chỉ thực hiện thao tác phù hợp với role và permission.
+S00480 [§5.1; paragraph] Tài khoản bị khóa hoặc vô hiệu hóa không thể tiếp tục sử dụng API được bảo vệ.
+S00481 [§5.1; paragraph] Token hết hạn hoặc bị thu hồi không được chấp nhận.
+S00482 [§5.1; paragraph] Mật khẩu không được lưu dưới dạng rõ.
+S00483 [§5.1; paragraph] Các thao tác đăng nhập, đổi mật khẩu, reset mật khẩu và thay đổi role phải được bảo vệ.
+S00484 [§5.2; heading] 5.2. Các chức năng
+S00485 [§5.2; table_row] Mã | Chức năng | Actor
+S00486 [§5.2; table_row] AUTH-001 | Đăng nhập | Tất cả
+S00487 [§5.2; table_row] AUTH-002 | Đăng xuất | Tất cả
+S00488 [§5.2; table_row] AUTH-003 | Làm mới Access Token | Tất cả tài khoản đã đăng nhập
+S00489 [§5.2; table_row] AUTH-004 | Đổi mật khẩu | Tất cả
+S00490 [§5.2; table_row] AUTH-005 | Yêu cầu đặt lại mật khẩu | Tất cả
+S00491 [§5.2; table_row] AUTH-006 | Xác nhận đặt lại mật khẩu | Tất cả
+S00492 [§5.2; table_row] AUTH-007 | Xem thông tin tài khoản hiện tại | Tất cả
+S00493 [§5.2; table_row] AUTH-008 | Khóa/mở khóa tài khoản | Manager có quyền
+S00494 [§5.2; table_row] AUTH-009 | Gán role/thu hồi role | Manager có quyền
+S00495 [§5.2; table_row] AUTH-010 | Thu hồi phiên đăng nhập | Manager hoặc chủ tài khoản theo quy trình
+S00496 [§5.3; heading] 5.3. AUTH-001 – Đăng nhập
+S00497 [§5.3; paragraph] Actor: Member, Coach, Receptionist, Manager.
+S00498 [§5.3; paragraph] Mục tiêu: Xác thực thông tin đăng nhập và cấp thông tin truy cập API.
+S00499 [§5.3; heading] Điều kiện trước
+S00500 [§5.3; paragraph] Tài khoản đã được tạo.
+S00501 [§5.3; paragraph] Tài khoản không bị khóa.
+S00502 [§5.3; paragraph] Người dùng có thông tin đăng nhập hợp lệ.
+S00503 [§5.3; heading] Luồng chính
+S00504 [§5.3; paragraph] Người dùng nhập email/username và password.
+S00505 [§5.3; paragraph] Frontend gửi POST /api/v1/auth/login.
+S00506 [§5.3; paragraph] Backend kiểm tra dữ liệu đầu vào.
+S00507 [§5.3; paragraph] Backend tìm tài khoản theo định danh đăng nhập.
+S00508 [§5.3; paragraph] Backend kiểm tra tài khoản tồn tại và trạng thái hoạt động.
+S00509 [§5.3; paragraph] Backend xác minh password bằng cơ chế Identity.
+S00510 [§5.3; paragraph] Backend kiểm tra lockout nếu đăng nhập sai nhiều lần.
+S00511 [§5.3; paragraph] Backend lấy danh sách role và permission.
+S00512 [§5.3; paragraph] Backend phát hành Access Token.
+S00513 [§5.3; paragraph] Backend phát hành Refresh Token nếu hệ thống dùng cơ chế refresh.
+S00514 [§5.3; paragraph] Backend lưu thông tin Refresh Token an toàn nếu cần quản lý phiên.
+S00515 [§5.3; paragraph] Backend trả thông tin đăng nhập thành công.
+S00516 [§5.3; heading] Luồng ngoại lệ
+S00517 [§5.3; table_row] Mã | Điều kiện | Xử lý
+S00518 [§5.3; table_row] AUTH-E01 | Email không tồn tại | Trả lỗi đăng nhập không hợp lệ; không tiết lộ tài khoản có tồn tại
+S00519 [§5.3; table_row] AUTH-E02 | Password sai | Tăng số lần đăng nhập thất bại; trả lỗi xác thực
+S00520 [§5.3; table_row] AUTH-E03 | Tài khoản bị khóa | Từ chối đăng nhập
+S00521 [§5.3; table_row] AUTH-E04 | Tài khoản ngừng hoạt động | Từ chối đăng nhập
+S00522 [§5.3; table_row] AUTH-E05 | Tài khoản bị lockout | Từ chối trong thời gian khóa
+S00523 [§5.3; table_row] AUTH-E06 | Thiếu email/password | Trả 400 với lỗi validation
+S00524 [§5.3; table_row] AUTH-E07 | Database không khả dụng | Trả lỗi server phù hợp; không tiết lộ thông tin nội bộ
+S00525 [§5.3; heading] Request mẫu
+S00526 [§5.3; paragraph] {
+S00527 [§5.3; paragraph] "email": "member@example.com",
+S00528 [§5.3; paragraph] "password": "UserPassword123!"
+S00529 [§5.3; paragraph] }
+S00530 [§5.3; heading] Response mẫu
+S00531 [§5.3; paragraph] {
+S00532 [§5.3; paragraph] "success": true,
+S00533 [§5.3; paragraph] "message": "Login successful",
+S00534 [§5.3; paragraph] "data": {
+S00535 [§5.3; paragraph] "accessToken": "<access-token>",
+S00536 [§5.3; paragraph] "refreshToken": "<refresh-token>",
+S00537 [§5.3; paragraph] "expiresIn": 900,
+S00538 [§5.3; paragraph] "user": {
+S00539 [§5.3; paragraph] "id": "user-guid",
+S00540 [§5.3; paragraph] "email": "member@example.com",
+S00541 [§5.3; paragraph] "fullName": "Nguyen Van A",
+S00542 [§5.3; paragraph] "roles": ["Member"]
+S00543 [§5.3; paragraph] }
+S00544 [§5.3; paragraph] },
+S00545 [§5.3; paragraph] "errors": null
+S00546 [§5.3; paragraph] }
+S00547 [§5.3; paragraph] Token mẫu chỉ mang tính minh họa. Không ghi token thật vào log.
+S00548 [§5.4; heading] 5.4. AUTH-002 – Đăng xuất
+S00549 [§5.4; heading] Luồng xử lý
+S00550 [§5.4; paragraph] Người dùng gửi request logout.
+S00551 [§5.4; paragraph] Backend xác định tài khoản hiện tại từ token.
+S00552 [§5.4; paragraph] Backend thu hồi Refresh Token/session tương ứng.
+S00553 [§5.4; paragraph] Backend ghi nhận thời điểm đăng xuất nếu cần.
+S00554 [§5.4; paragraph] Backend trả kết quả thành công.
+S00555 [§5.4; paragraph] Access Token dạng JWT có thể vẫn còn hiệu lực đến thời điểm hết hạn nếu không dùng cơ chế denylist. Vì vậy, thời hạn Access Token cần ngắn và Refresh Token phải có cơ chế thu hồi.
+S00556 [§5.5; heading] 5.5. AUTH-003 – Refresh Token
+S00557 [§5.5; heading] Luồng xử lý
+S00558 [§5.5; paragraph] Frontend gửi Refresh Token.
+S00559 [§5.5; paragraph] Backend tìm token tương ứng.
+S00560 [§5.5; paragraph] Kiểm tra token tồn tại, chưa hết hạn, chưa bị thu hồi.
+S00561 [§5.5; paragraph] Kiểm tra token thuộc tài khoản đang hoạt động.
+S00562 [§5.5; paragraph] Thu hồi token cũ nếu sử dụng rotation.
+S00563 [§5.5; paragraph] Phát hành Access Token và Refresh Token mới.
+S00564 [§5.5; paragraph] Lưu token mới.
+S00565 [§5.5; paragraph] Trả kết quả.
+S00566 [§5.5; heading] Trường hợp lỗi
+S00567 [§5.5; paragraph] Refresh Token không tồn tại.
+S00568 [§5.5; paragraph] Token hết hạn.
+S00569 [§5.5; paragraph] Token đã bị thu hồi.
+S00570 [§5.5; paragraph] Token bị sử dụng lại sau khi đã rotation.
+S00571 [§5.5; paragraph] Tài khoản bị khóa.
+S00572 [§5.5; paragraph] Không thể truy cập cơ sở dữ liệu.
+S00573 [§5.5; paragraph] Nếu phát hiện refresh token bị tái sử dụng bất thường, Backend nên thu hồi chuỗi phiên liên quan và yêu cầu đăng nhập lại.
+S00574 [§5.6; heading] 5.6. AUTH-004 – Đổi mật khẩu
+S00575 [§5.6; paragraph] Điều kiện:
+S00576 [§5.6; paragraph] Người dùng đã đăng nhập.
+S00577 [§5.6; paragraph] Password hiện tại chính xác.
+S00578 [§5.6; paragraph] Password mới đáp ứng chính sách mật khẩu.
+S00579 [§5.6; paragraph] Password mới khác password cũ theo quy tắc cấu hình.
+S00580 [§5.6; paragraph] Luồng:
+S00581 [§5.6; paragraph] Nhận password hiện tại và password mới.
+S00582 [§5.6; paragraph] Xác định tài khoản từ token.
+S00583 [§5.6; paragraph] Kiểm tra password hiện tại.
+S00584 [§5.6; paragraph] Validate password mới.
+S00585 [§5.6; paragraph] Cập nhật password qua Identity.
+S00586 [§5.6; paragraph] Thu hồi các Refresh Token khác nếu chính sách bảo mật yêu cầu.
+S00587 [§5.6; paragraph] Ghi Audit Log.
+S00588 [§5.6; paragraph] Trả kết quả.
+S00589 [§5.7; heading] 5.7. AUTH-005 và AUTH-006 – Quên mật khẩu và đặt lại mật khẩu
+S00590 [§5.7; heading] Yêu cầu
+S00591 [§5.7; paragraph] Người dùng nhập email.
+S00592 [§5.7; paragraph] Backend không tiết lộ email có tồn tại hay không.
+S00593 [§5.7; paragraph] Nếu tài khoản tồn tại, tạo token reset có thời hạn.
+S00594 [§5.7; paragraph] Token chỉ sử dụng một lần.
+S00595 [§5.7; paragraph] Không gửi mật khẩu mới qua email.
+S00596 [§5.7; paragraph] Token reset phải được bảo vệ, không ghi vào log.
+S00597 [§5.7; paragraph] Sau khi reset thành công, thu hồi phiên đăng nhập cũ theo chính sách.
+S00598 [§5.7; heading] Thời hạn mặc định
+S00599 [§5.7; paragraph] Token reset có thể đặt thời hạn 15–30 phút. Giá trị chính thức phải được cấu hình qua Options, không hardcode trong Controller.
+S00600 [§5.8; heading] 5.8. Trạng thái tài khoản
+S00601 [§5.8; table_row] Trạng thái | Ý nghĩa | Có thể đăng nhập
+S00602 [§5.8; table_row] PendingVerification | Chưa hoàn thành xác minh nếu có yêu cầu | Không hoặc giới hạn
+S00603 [§5.8; table_row] Active | Tài khoản hoạt động | Có
+S00604 [§5.8; table_row] Locked | Bị khóa do bảo mật hoặc quản trị | Không
+S00605 [§5.8; table_row] Disabled | Bị vô hiệu hóa | Không
+S00606 [§5.8; table_row] Deleted/Archived | Đã ngừng sử dụng, giữ dữ liệu lịch sử | Không
+S00607 [§5.8; paragraph] Không sử dụng Deleted để xóa dữ liệu giao dịch hoặc dữ liệu lịch sử nghiệp vụ.
+S00608 [§5.9; heading] 5.9. Yêu cầu kỹ thuật
+S00609 [§5.9; paragraph] Sử dụng ASP.NET Core Identity.
+S00610 [§5.9; paragraph] Không tự xây dựng thuật toán hash mật khẩu.
+S00611 [§5.9; paragraph] Không lưu password plaintext.
+S00612 [§5.9; paragraph] JWT Signing Key phải được lưu trong cấu hình bảo mật hoặc Secret Manager.
+S00613 [§5.9; paragraph] Không commit secret vào Git.
+S00614 [§5.9; paragraph] Token phải có sub, jti, exp, iat và Claims cần thiết.
+S00615 [§5.9; paragraph] Không đưa thông tin nhạy cảm không cần thiết vào JWT.
+S00616 [§5.9; paragraph] Có Rate Limiting cho Login và Forgot Password.
+S00617 [§5.9; paragraph] Có cơ chế lockout phù hợp.
+S00618 [§5.9; paragraph] Không trả stack trace cho FE.
+S00619 [§5.9; paragraph] Các endpoint quản trị tài khoản phải có Policy riêng.
+S00620 [§5.10; heading] 5.10. Tiêu chí nghiệm thu
+S00621 [§5.10; paragraph] Đăng nhập đúng thông tin phải thành công.
+S00622 [§5.10; paragraph] Đăng nhập sai phải thất bại.
+S00623 [§5.10; paragraph] Tài khoản Locked/Disabled không thể đăng nhập.
+S00624 [§5.10; paragraph] Access Token hết hạn phải bị từ chối.
+S00625 [§5.10; paragraph] Refresh Token hết hạn hoặc bị thu hồi phải bị từ chối.
+S00626 [§5.10; paragraph] Member không thể thay đổi role của chính mình.
+S00627 [§5.10; paragraph] Người dùng không thể đọc thông tin tài khoản khác nếu không có quyền.
+S00628 [§5.10; paragraph] Password không xuất hiện trong database dạng rõ hoặc log.
+S00629 [§5.10; paragraph] Reset Password Token không thể sử dụng nhiều lần.

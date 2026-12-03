@@ -1,0 +1,38 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:04.53]     SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero [FAIL]
+[xUnit.net 00:00:04.79]     SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero [891 ms]
+  Error Message:
+   The plan price must be greater than zero.
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs:line 28
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult [272 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: New
+Actual:   Conflict
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs:line 73
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:07.45]     SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors [FAIL]
+  Failed SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors [2 s]
+  Error Message:
+   Assert.Single() Failure: The collection contained 2 matching items
+Expected:      (predicate expression)
+Collection:    [True, True]
+Match indices: 0, 1
+  Stack Trace:
+     at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 59
+   at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 71
+   at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 71
+--- End of stack trace from previous location ---
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\finance-readiness-red.trx
+
+Failed!  - Failed:     3, Passed:     1, Skipped:     0, Total:     4, Duration: 7 s - SportsCenterManagement.Tests.dll (net10.0)

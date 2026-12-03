@@ -1,0 +1,142 @@
+S00630 [§6; heading] CHƯƠNG 6. ĐẶC TẢ MEMBER MANAGEMENT
+S00631 [§6.1; heading] 6.1. Mục tiêu
+S00632 [§6.1; paragraph] Member Management quản lý hồ sơ nghiệp vụ của người sử dụng dịch vụ trung tâm. Phân hệ này là dữ liệu nền cho Membership, Booking, PT, Attendance, Payment, Workout và Report.
+S00633 [§6.1; paragraph] Một Member Profile phải có định danh riêng, không phụ thuộc vào email hoặc số điện thoại. Email và số điện thoại có thể thay đổi theo quy trình, nhưng mã thành viên không được thay đổi sau khi phát hành.
+S00634 [§6.2; heading] 6.2. Thông tin hồ sơ Member
+S00635 [§6.2; table_row] Trường | Kiểu dữ liệu đề xuất | Bắt buộc | Quy tắc
+S00636 [§6.2; table_row] MemberId | uniqueidentifier | Có | Khóa chính
+S00637 [§6.2; table_row] MemberCode | nvarchar(30) | Có | Duy nhất, sinh tự động
+S00638 [§6.2; table_row] UserId | uniqueidentifier | Không | Liên kết tài khoản; có thể null nếu tạo hồ sơ tại quầy chưa có tài khoản
+S00639 [§6.2; table_row] FullName | nvarchar(150) | Có | Không được để trống
+S00640 [§6.2; table_row] DateOfBirth | date | Không | Không được là ngày tương lai
+S00641 [§6.2; table_row] Gender | nvarchar(20) | Không | Dùng danh mục giá trị được định nghĩa
+S00642 [§6.2; table_row] Email | nvarchar(256) | Không | Nếu có thì chuẩn hóa và kiểm tra trùng theo chính sách
+S00643 [§6.2; table_row] PhoneNumber | nvarchar(20) | Có | Chuẩn hóa định dạng; kiểm tra trùng theo chính sách
+S00644 [§6.2; table_row] Address | nvarchar(500) | Không | Địa chỉ liên hệ
+S00645 [§6.2; table_row] EmergencyContactName | nvarchar(150) | Không | Người liên hệ khẩn cấp
+S00646 [§6.2; table_row] EmergencyContactPhone | nvarchar(20) | Không | Số điện thoại liên hệ khẩn cấp
+S00647 [§6.2; table_row] Status | int/enum | Có | Active, Inactive, Blocked
+S00648 [§6.2; table_row] Notes | nvarchar(1000) | Không | Ghi chú hành chính, không dùng thay hồ sơ y tế
+S00649 [§6.2; table_row] CreatedAt | datetime2 | Có | Thời điểm tạo
+S00650 [§6.2; table_row] CreatedBy | uniqueidentifier | Có | Người tạo
+S00651 [§6.2; table_row] UpdatedAt | datetime2 | Không | Thời điểm cập nhật gần nhất
+S00652 [§6.2; table_row] UpdatedBy | uniqueidentifier | Không | Người cập nhật
+S00653 [§6.2; paragraph] Nguyên tắc dữ liệu: Các trường sức khỏe hoặc thông tin đặc biệt không được tự ý thêm vào hồ sơ Member. Nếu cần lưu phục vụ tập luyện, phải có mục đích sử dụng, phân quyền truy cập và chính sách lưu trữ riêng.
+S00654 [§6.3; heading] 6.3. MEMBER-001 – Tạo hồ sơ thành viên
+S00655 [§6.3; paragraph] Actor: Manager, Receptionist hoặc quy trình đăng ký tài khoản Member.
+S00656 [§6.3; heading] Điều kiện trước
+S00657 [§6.3; paragraph] Người thao tác đã đăng nhập.
+S00658 [§6.3; paragraph] Có quyền tạo Member.
+S00659 [§6.3; paragraph] Dữ liệu đầu vào hợp lệ.
+S00660 [§6.3; heading] Luồng chính
+S00661 [§6.3; paragraph] Người thao tác mở chức năng tạo Member.
+S00662 [§6.3; paragraph] Nhập họ tên, số điện thoại và thông tin liên hệ cần thiết.
+S00663 [§6.3; paragraph] Backend validate dữ liệu.
+S00664 [§6.3; paragraph] Backend chuẩn hóa số điện thoại và email.
+S00665 [§6.3; paragraph] Backend kiểm tra trùng dữ liệu theo chính sách.
+S00666 [§6.3; paragraph] Backend sinh MemberCode.
+S00667 [§6.3; paragraph] Backend tạo Member Profile.
+S00668 [§6.3; paragraph] Nếu có tài khoản liên kết, Backend kiểm tra tài khoản hợp lệ và chưa liên kết hồ sơ khác.
+S00669 [§6.3; paragraph] Lưu thông tin người tạo và thời điểm tạo.
+S00670 [§6.3; paragraph] Trả về Member Profile mới.
+S00671 [§6.3; heading] Ngoại lệ
+S00672 [§6.3; table_row] Mã | Tình huống | Xử lý
+S00673 [§6.3; table_row] MEM-E01 | Thiếu FullName | Từ chối, trả lỗi validation
+S00674 [§6.3; table_row] MEM-E02 | PhoneNumber sai định dạng | Từ chối
+S00675 [§6.3; table_row] MEM-E03 | Email sai định dạng | Từ chối
+S00676 [§6.3; table_row] MEM-E04 | PhoneNumber đã được dùng | Từ chối hoặc yêu cầu kiểm tra hồ sơ trùng
+S00677 [§6.3; table_row] MEM-E05 | UserId không tồn tại | Từ chối
+S00678 [§6.3; table_row] MEM-E06 | UserId đã liên kết Member khác | Từ chối
+S00679 [§6.3; table_row] MEM-E07 | Người thao tác không có quyền | Trả 403
+S00680 [§6.3; table_row] MEM-E08 | Database lỗi | Rollback transaction
+S00681 [§6.3; heading] Request mẫu
+S00682 [§6.3; paragraph] {
+S00683 [§6.3; paragraph] "fullName": "Nguyen Van A",
+S00684 [§6.3; paragraph] "dateOfBirth": "2000-05-15",
+S00685 [§6.3; paragraph] "phoneNumber": "0900000000",
+S00686 [§6.3; paragraph] "email": "member@example.com",
+S00687 [§6.3; paragraph] "address": "Ho Chi Minh City",
+S00688 [§6.3; paragraph] "gender": "Male"
+S00689 [§6.3; paragraph] }
+S00690 [§6.3; heading] Quy tắc quan trọng
+S00691 [§6.3; paragraph] MemberCode phải do Backend sinh.
+S00692 [§6.3; paragraph] Không cho FE tự quyết định trạng thái Member.
+S00693 [§6.3; paragraph] Không tự tạo User Account với mật khẩu mặc định dễ đoán.
+S00694 [§6.3; paragraph] Nếu hồ sơ chưa có UserId, Member vẫn có thể được quản lý tại quầy.
+S00695 [§6.3; paragraph] Việc liên kết tài khoản phải qua quy trình xác thực quyền sở hữu.
+S00696 [§6.4; heading] 6.4. MEMBER-002 – Tra cứu và tìm kiếm Member
+S00697 [§6.4; paragraph] Manager và Receptionist có thể tìm kiếm Member theo:
+S00698 [§6.4; paragraph] MemberCode.
+S00699 [§6.4; paragraph] Họ tên.
+S00700 [§6.4; paragraph] Email.
+S00701 [§6.4; paragraph] Số điện thoại.
+S00702 [§6.4; paragraph] Trạng thái.
+S00703 [§6.4; paragraph] Ngày tạo hồ sơ.
+S00704 [§6.4; paragraph] Membership hiện tại.
+S00705 [§6.4; heading] Quy tắc
+S00706 [§6.4; paragraph] Tìm kiếm phải phân trang.
+S00707 [§6.4; paragraph] Không trả toàn bộ dữ liệu nếu không có bộ lọc.
+S00708 [§6.4; paragraph] Kết quả mặc định giới hạn 20 bản ghi/trang.
+S00709 [§6.4; paragraph] pageSize tối đa đề xuất 100.
+S00710 [§6.4; paragraph] Sắp xếp chỉ được phép trên danh sách cột đã whitelist.
+S00711 [§6.4; paragraph] Member chỉ được truy vấn hồ sơ của chính mình.
+S00712 [§6.4; paragraph] Coach chỉ được tìm trong tập Member thuộc phạm vi phân công nếu chức năng này được cấp.
+S00713 [§6.5; heading] 6.5. MEMBER-003 – Cập nhật hồ sơ
+S00714 [§6.5; heading] Luồng xử lý
+S00715 [§6.5; paragraph] Người dùng gửi MemberId cần cập nhật.
+S00716 [§6.5; paragraph] Backend lấy hồ sơ từ database.
+S00717 [§6.5; paragraph] Kiểm tra quyền sở hữu hoặc quyền quản trị.
+S00718 [§6.5; paragraph] Kiểm tra các trường được phép cập nhật theo role.
+S00719 [§6.5; paragraph] Validate dữ liệu mới.
+S00720 [§6.5; paragraph] Kiểm tra trùng email/số điện thoại nếu có thay đổi.
+S00721 [§6.5; paragraph] Cập nhật dữ liệu.
+S00722 [§6.5; paragraph] Ghi UpdatedAt và UpdatedBy.
+S00723 [§6.5; paragraph] Ghi Audit Log với các trường quan trọng.
+S00724 [§6.5; paragraph] Trả hồ sơ sau cập nhật.
+S00725 [§6.5; heading] Quyền cập nhật
+S00726 [§6.5; table_row] Trường | Member | Receptionist | Manager
+S00727 [§6.5; table_row] FullName | Theo quy trình xác minh | Có | Có
+S00728 [§6.5; table_row] DateOfBirth | Theo quy trình xác minh | Có | Có
+S00729 [§6.5; table_row] Email | Có, cần xác minh khi thay đổi | Theo quyền | Có
+S00730 [§6.5; table_row] PhoneNumber | Có, cần xác minh khi thay đổi | Theo quyền | Có
+S00731 [§6.5; table_row] Address | Có | Có | Có
+S00732 [§6.5; table_row] Status | Không | Không | Có
+S00733 [§6.5; table_row] MemberCode | Không | Không | Không sửa trực tiếp
+S00734 [§6.5; table_row] UserId | Không | Không | Qua quy trình liên kết
+S00735 [§6.6; heading] 6.6. MEMBER-004 – Khóa hoặc ngừng hoạt động Member
+S00736 [§6.6; paragraph] Manager có thể thay đổi trạng thái Member khi có lý do hợp lệ.
+S00737 [§6.6; heading] Phân biệt trạng thái
+S00738 [§6.6; paragraph] Active: Member đang hoạt động.
+S00739 [§6.6; paragraph] Inactive: Member không còn sử dụng dịch vụ hoặc hồ sơ tạm ngừng.
+S00740 [§6.6; paragraph] Blocked: Member bị chặn do quyết định quản trị hoặc vi phạm chính sách.
+S00741 [§6.6; heading] Quy tắc xử lý
+S00742 [§6.6; paragraph] Khi chuyển Member sang Blocked:
+S00743 [§6.6; paragraph] Chặn đăng nhập nếu tài khoản liên kết cần bị khóa.
+S00744 [§6.6; paragraph] Không cho tạo Booking mới.
+S00745 [§6.6; paragraph] Không cho đặt PT mới.
+S00746 [§6.6; paragraph] Không xóa Membership.
+S00747 [§6.6; paragraph] Không xóa Payment.
+S00748 [§6.6; paragraph] Không xóa Attendance.
+S00749 [§6.6; paragraph] Các Booking/PTSession tương lai phải được rà soát và xử lý theo chính sách.
+S00750 [§6.6; paragraph] Ghi lý do, người thực hiện và thời điểm.
+S00751 [§6.6; paragraph] Không tự động xóa hoặc hủy mọi dữ liệu tương lai nếu chưa xác định hậu quả tài chính/quyền lợi.
+S00752 [§6.7; heading] 6.7. MEMBER-005 – Xem lịch sử Member
+S00753 [§6.7; paragraph] Trang lịch sử Member cần tổng hợp các nhóm dữ liệu:
+S00754 [§6.7; paragraph] Membership đã mua.
+S00755 [§6.7; paragraph] Payment
+S00756 [§6.7; paragraph] Booking.
+S00757 [§6.7; paragraph] PTSession.
+S00758 [§6.7; paragraph] Attendance.
+S00759 [§6.7; paragraph] Workout Plan.
+S00760 [§6.7; paragraph] Workout Result.
+S00761 [§6.7; paragraph] Support Request.
+S00762 [§6.7; paragraph] Dữ liệu phải được truy vấn theo MemberId và phân trang riêng theo từng nhóm. Không nên thực hiện một truy vấn JOIN khổng lồ khiến dữ liệu bị nhân bản hoặc hiệu năng kém.
+S00763 [§6.8; heading] 6.8. Tiêu chí nghiệm thu Member Management
+S00764 [§6.8; paragraph] Không tạo được Member thiếu dữ liệu bắt buộc.
+S00765 [§6.8; paragraph] Không tạo Member trùng theo quy tắc định danh đã thiết lập.
+S00766 [§6.8; paragraph] Member không xem được hồ sơ người khác.
+S00767 [§6.8; paragraph] Coach không xem được Member ngoài phạm vi phân công.
+S00768 [§6.8; paragraph] MemberCode không bị sửa tùy tiện.
+S00769 [§6.8; paragraph] Khóa Member không làm mất lịch sử.
+S00770 [§6.8; paragraph] Mọi cập nhật quan trọng có CreatedAt/UpdatedAt và người thao tác.
+S00771 [§6.8; paragraph] Tìm kiếm có phân trang và giới hạn số lượng kết quả.

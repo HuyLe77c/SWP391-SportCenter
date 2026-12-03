@@ -1,0 +1,126 @@
+S01491 [§14; heading] CHƯƠNG 14. ĐẶC TẢ PAYMENT VÀ INVOICE
+S01492 [§14.1; heading] 14.1. Mục tiêu
+S01493 [§14.1; paragraph] Payment Management chịu trách nhiệm ghi nhận dòng tiền, trạng thái giao dịch, đối soát và chứng từ liên quan.
+S01494 [§14.1; paragraph] Đây là phân hệ có yêu cầu cao về toàn vẹn dữ liệu. Không được dùng Payment như một bảng đơn giản chỉ chứa MemberId và Amount.
+S01495 [§14.1; paragraph] Cần phân biệt:
+S01496 [§14.1; paragraph] Order: yêu cầu mua sản phẩm/dịch vụ.
+S01497 [§14.1; paragraph] Payment: một lần thanh toán cho Order.
+S01498 [§14.1; paragraph] PaymentTransaction: giao dịch trao đổi với nhà cung cấp hoặc giao dịch tiền mặt.
+S01499 [§14.1; paragraph] Invoice/Receipt: chứng từ ghi nhận giao dịch.
+S01500 [§14.2; heading] 14.2. Order
+S01501 [§14.2; table_row] Trường | Kiểu | Mô tả
+S01502 [§14.2; table_row] OrderId | uniqueidentifier | Khóa chính
+S01503 [§14.2; table_row] OrderCode | nvarchar(30) | Mã đơn
+S01504 [§14.2; table_row] MemberId | uniqueidentifier | Người mua
+S01505 [§14.2; table_row] Subtotal | decimal(18,2) | Tiền trước giảm
+S01506 [§14.2; table_row] DiscountAmount | decimal(18,2) | Giảm giá
+S01507 [§14.2; table_row] TaxAmount | decimal(18,2) | Thuế nếu có
+S01508 [§14.2; table_row] TotalAmount | decimal(18,2) | Tổng tiền
+S01509 [§14.2; table_row] Status | enum | Draft, PendingPayment, Paid, Cancelled
+S01510 [§14.2; table_row] CreatedAt | datetime2 | Thời điểm tạo
+S01511 [§14.2; table_row] CreatedBy | uniqueidentifier | Người tạo
+S01512 [§14.2; paragraph] Tổng tiền phải do Backend tính. Không nhận TotalAmount do FE gửi làm giá trị quyết định.
+S01513 [§14.3; heading] 14.3. Payment
+S01514 [§14.3; table_row] Trường | Kiểu | Mô tả
+S01515 [§14.3; table_row] PaymentId | uniqueidentifier | Khóa chính
+S01516 [§14.3; table_row] PaymentCode | nvarchar(30) | Mã thanh toán
+S01517 [§14.3; table_row] OrderId | uniqueidentifier | Đơn hàng
+S01518 [§14.3; table_row] MemberId | uniqueidentifier | Người thanh toán
+S01519 [§14.3; table_row] Amount | decimal(18,2) | Số tiền
+S01520 [§14.3; table_row] Currency | char(3) | VND
+S01521 [§14.3; table_row] Method | enum | Cash, BankTransfer, Gateway
+S01522 [§14.3; table_row] Status | enum | Pending, Succeeded, Failed, Expired, Cancelled
+S01523 [§14.3; table_row] ProviderReference | nvarchar(150) | Mã tham chiếu
+S01524 [§14.3; table_row] PaidAt | datetime2 | Thời điểm thanh toán
+S01525 [§14.3; table_row] ReceivedBy | uniqueidentifier | Nhân viên thu tiền nếu có
+S01526 [§14.3; table_row] CreatedAt | datetime2 | Thời điểm tạo
+S01527 [§14.4; heading] 14.4. PAY-001 – Tạo yêu cầu thanh toán
+S01528 [§14.4; heading] Luồng
+S01529 [§14.4; paragraph] Member chọn dịch vụ hoặc gói.
+S01530 [§14.4; paragraph] Backend kiểm tra giá và quyền mua.
+S01531 [§14.4; paragraph] Backend tính subtotal.
+S01532 [§14.4; paragraph] Backend áp dụng giảm giá hợp lệ nếu có.
+S01533 [§14.4; paragraph] Backend tính tổng tiền.
+S01534 [§14.4; paragraph] Tạo Order.
+S01535 [§14.4; paragraph] Tạo Payment Pending.
+S01536 [§14.4; paragraph] Trả PaymentCode và thông tin thanh toán.
+S01537 [§14.4; paragraph] Chờ kết quả xác nhận.
+S01538 [§14.4; heading] Quy tắc
+S01539 [§14.4; paragraph] Không tin Amount do FE gửi.
+S01540 [§14.4; paragraph] Không cho phép âm tiền.
+S01541 [§14.4; paragraph] Không tạo Payment cho Order đã Paid.
+S01542 [§14.4; paragraph] Không tạo giao dịch trùng khi FE retry.
+S01543 [§14.4; paragraph] Mỗi Payment phải có mã tham chiếu duy nhất.
+S01544 [§14.5; heading] 14.5. PAY-002 – Ghi nhận tiền mặt
+S01545 [§14.5; heading] Actor
+S01546 [§14.5; paragraph] Receptionist hoặc Manager có quyền thu tiền.
+S01547 [§14.5; heading] Luồng
+S01548 [§14.5; paragraph] Nhân viên mở Order Pending.
+S01549 [§14.5; paragraph] Kiểm tra Member và số tiền.
+S01550 [§14.5; paragraph] Chọn phương thức Cash.
+S01551 [§14.5; paragraph] Xác nhận số tiền thực nhận.
+S01552 [§14.5; paragraph] Backend kiểm tra quyền.
+S01553 [§14.5; paragraph] Backend kiểm tra Order chưa Paid.
+S01554 [§14.5; paragraph] Ghi Payment Succeeded.
+S01555 [§14.5; paragraph] Ghi người thu.
+S01556 [§14.5; paragraph] Ghi thời điểm.
+S01557 [§14.5; paragraph] Kích hoạt nghiệp vụ liên quan.
+S01558 [§14.5; paragraph] Tạo biên nhận nội bộ.
+S01559 [§14.5; paragraph] Ghi Audit Log.
+S01560 [§14.5; paragraph] Không cho phép nhân viên sửa một Payment đã thành công thành Failed. Nếu ghi nhận nhầm, phải ghi nhận sự cố và xử lý qua quy trình đối soát có Audit Log; không sửa trực tiếp dữ liệu giao dịch.
+S01561 [§14.6; heading] 14.6. PAY-003 – Xác nhận thanh toán từ cổng thanh toán
+S01562 [§14.6; paragraph] Nếu tích hợp Gateway:
+S01563 [§14.6; paragraph] Backend tạo Payment Pending.
+S01564 [§14.6; paragraph] Backend tạo yêu cầu thanh toán với Provider.
+S01565 [§14.6; paragraph] Provider trả thông tin giao dịch.
+S01566 [§14.6; paragraph] Member thực hiện thanh toán.
+S01567 [§14.6; paragraph] Provider gửi Callback/Webhook.
+S01568 [§14.6; paragraph] Backend xác minh chữ ký.
+S01569 [§14.6; paragraph] Backend kiểm tra ProviderReference.
+S01570 [§14.6; paragraph] Kiểm tra số tiền và Order.
+S01571 [§14.6; paragraph] Kiểm tra trạng thái Payment.
+S01572 [§14.6; paragraph] Nếu hợp lệ, chuyển Succeeded.
+S01573 [§14.6; paragraph] Kích hoạt dịch vụ liên quan.
+S01574 [§14.6; paragraph] Ghi PaymentTransaction.
+S01575 [§14.6; paragraph] Trả xác nhận phù hợp.
+S01576 [§14.6; paragraph] Callback phải idempotent. Nếu Provider gửi cùng một callback nhiều lần, chỉ được ghi nhận một kết quả thanh toán.
+S01577 [§14.7; heading] 14.7. PAY-004 – Thanh toán thất bại
+S01578 [§14.7; paragraph] Ghi nhận trạng thái Failed.
+S01579 [§14.7; paragraph] Lưu mã lỗi an toàn.
+S01580 [§14.7; paragraph] Không kích hoạt Membership.
+S01581 [§14.7; paragraph] Không cộng doanh thu.
+S01582 [§14.7; paragraph] Cho phép thử lại theo chính sách.
+S01583 [§14.7; paragraph] Không ghi đè lịch sử lần thanh toán trước.
+S01584 [§14.7; paragraph] Nếu Order đã hết hạn, không cho tiếp tục sử dụng thông tin thanh toán cũ.
+S01585 [§14.8; heading] 14.8. PAY-005 – Invoice và Receipt
+S01586 [§14.8; paragraph] Cần phân biệt:
+S01587 [§14.8; paragraph] Receipt: biên nhận nội bộ xác nhận trung tâm đã nhận tiền.
+S01588 [§14.8; paragraph] Invoice: hóa đơn theo quy trình chứng từ phù hợp với nhà cung cấp và quy định áp dụng.
+S01589 [§14.8; paragraph] Nếu chưa tích hợp nhà cung cấp hóa đơn điện tử, hệ thống chỉ được phát hành biên nhận nội bộ, không được gọi đó là hóa đơn điện tử hợp pháp.
+S01590 [§14.8; paragraph] Dữ liệu chứng từ phải liên kết với Order và Payment, lưu mã chứng từ, thời điểm phát hành và trạng thái.
+S01591 [§14.9; heading] 14.9. PAY-006 – Đối soát
+S01592 [§14.9; paragraph] Manager có thể lọc Payment theo:
+S01593 [§14.9; paragraph] Ngày tạo.
+S01594 [§14.9; paragraph] Ngày thanh toán.
+S01595 [§14.9; paragraph] Phương thức.
+S01596 [§14.9; paragraph] Trạng thái.
+S01597 [§14.9; paragraph] Nhân viên thu tiền.
+S01598 [§14.9; paragraph] Mã giao dịch.
+S01599 [§14.9; paragraph] Member.
+S01600 [§14.9; paragraph] Order.
+S01601 [§14.9; paragraph] Đối soát phải phân biệt:
+S01602 [§14.9; paragraph] Tổng giao dịch thành công.
+S01603 [§14.9; paragraph] Tổng giao dịch thất bại.
+S01604 [§14.9; paragraph] Tổng giao dịch đang chờ.
+S01605 [§14.9; paragraph] Tổng tiền đã thu.
+S01606 [§14.9; paragraph] Chênh lệch cần xử lý.
+S01607 [§14.9; paragraph] Không cộng Pending hoặc Failed vào doanh thu đã thu.
+S01608 [§14.10; heading] 14.10. Tiêu chí nghiệm thu Payment
+S01609 [§14.10; paragraph] Không tạo Payment âm tiền.
+S01610 [§14.10; paragraph] Không xác nhận thành công bằng request từ FE không đáng tin cậy.
+S01611 [§14.10; paragraph] Callback lặp không tạo giao dịch trùng.
+S01612 [§14.10; paragraph] Số tiền callback sai phải bị từ chối.
+S01613 [§14.10; paragraph] Payment Failed không kích hoạt Membership.
+S01614 [§14.10; paragraph] Payment thành công không bị xóa cứng.
+S01615 [§14.10; paragraph] Biên nhận liên kết chính xác giao dịch.
+S01616 [§14.10; paragraph] Báo cáo không tính giao dịch Pending/Failed là doanh thu.

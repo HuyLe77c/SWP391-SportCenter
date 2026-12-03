@@ -1,0 +1,162 @@
+S02939 [§25; heading] CHƯƠNG 25. PHỤ LỤC VÀ QUY ƯỚC BÀN GIAO
+S02940 [§25.1; heading] 25.1. Danh sách mã lỗi nghiệp vụ chuẩn
+S02941 [§25.1; table_row] Error Code | HTTP | Ý nghĩa
+S02942 [§25.1; table_row] AUTH_INVALID_CREDENTIALS | 401 | Thông tin đăng nhập không hợp lệ
+S02943 [§25.1; table_row] AUTH_ACCOUNT_LOCKED | 403 | Tài khoản bị khóa
+S02944 [§25.1; table_row] AUTH_ACCOUNT_DISABLED | 403 | Tài khoản vô hiệu hóa
+S02945 [§25.1; table_row] AUTH_TOKEN_EXPIRED | 401 | Token hết hạn
+S02946 [§25.1; table_row] AUTH_REFRESH_INVALID | 401 | Refresh Token không hợp lệ
+S02947 [§25.1; table_row] AUTH_FORBIDDEN | 403 | Không đủ quyền
+S02948 [§25.1; table_row] MEMBER_NOT_FOUND | 404 | Không tìm thấy Member
+S02949 [§25.1; table_row] MEMBER_ALREADY_EXISTS | 409 | Member đã tồn tại
+S02950 [§25.1; table_row] MEMBER_BLOCKED | 403 | Member bị khóa
+S02951 [§25.1; table_row] EMPLOYEE_NOT_FOUND | 404 | Không tìm thấy nhân viên
+S02952 [§25.1; table_row] COACH_NOT_AVAILABLE | 409 | Coach không khả dụng
+S02953 [§25.1; table_row] COACH_TIME_CONFLICT | 409 | Coach trùng lịch
+S02954 [§25.1; table_row] MEMBERSHIP_NOT_FOUND | 404 | Không tìm thấy Membership
+S02955 [§25.1; table_row] MEMBERSHIP_EXPIRED | 422 | Membership hết hạn
+S02956 [§25.1; table_row] MEMBERSHIP_SUSPENDED | 422 | Membership đang tạm dừng
+S02957 [§25.1; table_row] MEMBERSHIP_CANCELLED | 422 | Membership đã hủy
+S02958 [§25.1; table_row] MEMBERSHIP_BENEFIT_INVALID | 422 | Không có quyền lợi phù hợp
+S02959 [§25.1; table_row] MEMBERSHIP_INSUFFICIENT_CREDIT | 422 | Không đủ credit
+S02960 [§25.1; table_row] CLASS_NOT_FOUND | 404 | Không tìm thấy Class
+S02961 [§25.1; table_row] CLASS_SESSION_NOT_FOUND | 404 | Không tìm thấy Session
+S02962 [§25.1; table_row] CLASS_SESSION_FULL | 409 | Buổi học đã đầy
+S02963 [§25.1; table_row] CLASS_SESSION_CANCELLED | 422 | Buổi học đã hủy
+S02964 [§25.1; table_row] CLASS_SESSION_CLOSED | 422 | Không còn nhận đăng ký
+S02965 [§25.1; table_row] BOOKING_DUPLICATE | 409 | Đã đăng ký buổi này
+S02966 [§25.1; table_row] BOOKING_NOT_FOUND | 404 | Không tìm thấy Booking
+S02967 [§25.1; table_row] BOOKING_CANCELLED | 422 | Booking đã hủy
+S02968 [§25.1; table_row] BOOKING_CANCELLATION_EXPIRED | 422 | Đã quá hạn hủy
+S02969 [§25.1; table_row] BOOKING_TIME_CONFLICT | 409 | Trùng lịch
+S02970 [§25.1; table_row] PT_SESSION_NOT_FOUND | 404 | Không tìm thấy PT
+S02971 [§25.1; table_row] PT_SLOT_UNAVAILABLE | 409 | Khung giờ PT không khả dụng
+S02972 [§25.1; table_row] PT_SESSION_ALREADY_COMPLETED | 422 | PT đã hoàn tất
+S02973 [§25.1; table_row] ATTENDANCE_DUPLICATE | 409 | Điểm danh đã tồn tại
+S02974 [§25.1; table_row] ATTENDANCE_LOCKED | 422 | Điểm danh đã khóa
+S02975 [§25.1; table_row] PAYMENT_NOT_FOUND | 404 | Không tìm thấy Payment
+S02976 [§25.1; table_row] PAYMENT_ALREADY_SUCCEEDED | 409 | Payment đã thành công
+S02977 [§25.1; table_row] PAYMENT_AMOUNT_MISMATCH | 409 | Số tiền không khớp
+S02978 [§25.1; table_row] PAYMENT_PROVIDER_INVALID_SIGNATURE | 401 | Chữ ký Provider không hợp lệ
+S02979 [§25.1; table_row] PAYMENT_TRANSACTION_DUPLICATE | 409 | Giao dịch bị trùng
+S02980 [§25.1; table_row] PAYMENT_FAILED | 422 | Thanh toán thất bại
+S02981 [§25.1; table_row] VALIDATION_ERROR | 400 | Dữ liệu không hợp lệ
+S02982 [§25.1; table_row] CONCURRENCY_CONFLICT | 409 | Dữ liệu đã được cập nhật bởi request khác
+S02983 [§25.1; table_row] INTERNAL_ERROR | 500 | Lỗi hệ thống
+S02984 [§25.2; heading] 25.2. Thuật ngữ
+S02985 [§25.2; table_row] Thuật ngữ | Định nghĩa
+S02986 [§25.2; table_row] Member | Người sử dụng dịch vụ
+S02987 [§25.2; table_row] Employee | Nhân viên trung tâm
+S02988 [§25.2; table_row] Coach | Huấn luyện viên
+S02989 [§25.2; table_row] MembershipPlan | Mẫu gói tập
+S02990 [§25.2; table_row] Membership | Gói thực tế Member đã mua
+S02991 [§25.2; table_row] PlanBenefit | Quyền lợi của mẫu gói
+S02992 [§25.2; table_row] Class | Lớp học nhóm
+S02993 [§25.2; table_row] ClassSession | Một buổi học cụ thể
+S02994 [§25.2; table_row] Booking | Đăng ký tham gia một buổi
+S02995 [§25.2; table_row] PT | Personal Training – huấn luyện cá nhân
+S02996 [§25.2; table_row] PTSession | Một buổi huấn luyện cá nhân
+S02997 [§25.2; table_row] Attendance | Ghi nhận tham dự
+S02998 [§25.2; table_row] WorkoutPlan | Kế hoạch tập luyện
+S02999 [§25.2; table_row] WorkoutResult | Kết quả tập luyện
+S03000 [§25.2; table_row] Order | Đơn hàng
+S03001 [§25.2; table_row] Payment | Thanh toán
+S03002 [§25.2; table_row] Receipt | Biên nhận
+S03003 [§25.2; table_row] Invoice | Hóa đơn
+S03004 [§25.2; table_row] Audit Log | Nhật ký thao tác
+S03005 [§25.2; table_row] Credit | Quyền lợi lượt/buổi
+S03006 [§25.2; table_row] Idempotency | Cơ chế bảo đảm request lặp không gây tác động lặp
+S03007 [§25.2; table_row] Concurrency | Xử lý nhiều request cùng thao tác dữ liệu
+S03008 [§25.2; table_row] Snapshot | Dữ liệu được chụp và giữ cố định tại thời điểm giao dịch
+S03009 [§25.3; heading] 25.3. Checklist Database trước khi code
+S03010 [§25.3; paragraph] ☐ Đã thống nhất Entity.
+S03011 [§25.3; paragraph] ☐ Đã thống nhất Primary Key.
+S03012 [§25.3; paragraph] ☐ Đã thống nhất Foreign Key.
+S03013 [§25.3; paragraph] ☐ Đã thống nhất Cardinality.
+S03014 [§25.3; paragraph] ☐ Đã xác định Nullable.
+S03015 [§25.3; paragraph] ☐ Đã xác định Unique Index.
+S03016 [§25.3; paragraph] ☐ Đã xác định Check Constraint.
+S03017 [§25.3; paragraph] ☐ Đã xác định Delete Behavior.
+S03018 [§25.3; paragraph] ☐ Đã xác định Soft Delete.
+S03019 [§25.3; paragraph] ☐ Đã xác định Audit Field.
+S03020 [§25.3; paragraph] ☐ Đã xác định RowVersion.
+S03021 [§25.3; paragraph] ☐ Đã xác định Snapshot cho Membership.
+S03022 [§25.3; paragraph] ☐ Đã xác định Credit Ledger.
+S03023 [§25.3; paragraph] ☐ Đã xác định quan hệ Order/Payment.
+S03024 [§25.3; paragraph] ☐ Đã xác định cách lưu trạng thái.
+S03025 [§25.3; paragraph] ☐ Đã thống nhất quy tắc UTC/timezone.
+S03026 [§25.4; heading] 25.4. Checklist Backend trước khi bàn giao
+S03027 [§25.4; paragraph] ☐ Solution build thành công.
+S03028 [§25.4; paragraph] ☐ Database Migration chạy được.
+S03029 [§25.4; paragraph] ☐ Seed Role và dữ liệu ban đầu.
+S03030 [§25.4; paragraph] ☐ Authentication hoạt động.
+S03031 [§25.4; paragraph] ☐ Authorization hoạt động.
+S03032 [§25.4; paragraph] ☐ API trả đúng HTTP Status.
+S03033 [§25.4; paragraph] ☐ DTO và Validation đầy đủ.
+S03034 [§25.4; paragraph] ☐ Global Exception Middleware.
+S03035 [§25.4; paragraph] ☐ Logging.
+S03036 [§25.4; paragraph] ☐ Audit Log.
+S03037 [§25.4; paragraph] ☐ Transaction.
+S03038 [§25.4; paragraph] ☐ Concurrency.
+S03039 [§25.4; paragraph] ☐ Idempotency.
+S03040 [§25.4; paragraph] ☐ Swagger.
+S03041 [§25.4; paragraph] ☐ Postman Collection.
+S03042 [§25.4; paragraph] ☐ Unit Test.
+S03043 [§25.4; paragraph] ☐ Integration Test.
+S03044 [§25.4; paragraph] ☐ Không có secret trong Git.
+S03045 [§25.4; paragraph] ☐ Hướng dẫn chạy local.
+S03046 [§25.4; paragraph] ☐ Hướng dẫn cấu hình môi trường.
+S03047 [§25.4; paragraph] ☐ Dữ liệu mẫu phục vụ Frontend và Tester.
+S03048 [§25.5; heading] 25.5. Quy trình quản lý thay đổi yêu cầu
+S03049 [§25.5; paragraph] Mọi thay đổi nghiệp vụ sau khi đặc tả được chốt phải tuân theo quy trình:
+S03050 [§25.5; paragraph] Ghi nhận yêu cầu thay đổi.
+S03051 [§25.5; paragraph] Xác định lý do và người yêu cầu.
+S03052 [§25.5; paragraph] Xác định chức năng bị ảnh hưởng.
+S03053 [§25.5; paragraph] Đánh giá ảnh hưởng tới Database.
+S03054 [§25.5; paragraph] Đánh giá ảnh hưởng tới API.
+S03055 [§25.5; paragraph] Đánh giá ảnh hưởng tới quyền truy cập.
+S03056 [§25.5; paragraph] Đánh giá ảnh hưởng tới Frontend.
+S03057 [§25.5; paragraph] Đánh giá ảnh hưởng tới Test Case.
+S03058 [§25.5; paragraph] Phê duyệt thay đổi.
+S03059 [§25.5; paragraph] Cập nhật tài liệu.
+S03060 [§25.5; paragraph] Cập nhật code và migration.
+S03061 [§25.5; paragraph] Chạy Regression Test.
+S03062 [§25.5; paragraph] Cập nhật phiên bản tài liệu.
+S03063 [§25.5; paragraph] Không chấp nhận thay đổi trực tiếp trong code mà không cập nhật đặc tả đối với các quy tắc nghiệp vụ quan trọng.
+S03064 [§25.6; heading] 25.6. Tiêu chí bàn giao cuối cùng
+S03065 [§25.6; paragraph] Một bản bàn giao hoàn chỉnh phải bao gồm:
+S03066 [§25.6; table_row] Hạng mục | Sản phẩm bàn giao
+S03067 [§25.6; table_row] Source code | Solution Backend đầy đủ
+S03068 [§25.6; table_row] Database | SQL Server schema và migrations
+S03069 [§25.6; table_row] Seed data | Tài khoản, role và dữ liệu mẫu
+S03070 [§25.6; table_row] API | Swagger/OpenAPI
+S03071 [§25.6; table_row] API Test | Postman Collection
+S03072 [§25.6; table_row] Business Rules | Tài liệu đặc tả nghiệp vụ
+S03073 [§25.6; table_row] Test | Unit Test và Integration Test
+S03074 [§25.6; table_row] Security | Tài liệu Authentication/Authorization
+S03075 [§25.6; table_row] Deployment | Hướng dẫn cấu hình và chạy
+S03076 [§25.6; table_row] FE Integration | API contract, mã lỗi, request/response mẫu
+S03077 [§25.6; heading] KẾT LUẬN VÀ NGUYÊN TẮC THỰC THI
+S03078 [§25.6; paragraph] Sports Center Management System phải được xây dựng như một hệ thống nghiệp vụ thống nhất, không phải tập hợp các trang CRUD độc lập.
+S03079 [§25.6; paragraph] Các phân hệ có quan hệ chặt chẽ với nhau:
+S03080 [§25.6; paragraph] Member là dữ liệu nền cho Membership, Booking, PT và Payment.
+S03081 [§25.6; paragraph] Membership quyết định quyền sử dụng dịch vụ.
+S03082 [§25.6; paragraph] ClassSession quyết định lịch và sức chứa.
+S03083 [§25.6; paragraph] Booking quyết định việc giữ chỗ.
+S03084 [§25.6; paragraph] Attendance ghi nhận kết quả tham gia thực tế.
+S03085 [§25.6; paragraph] Credit Ledger theo dõi quyền lợi đã cấp, giữ, sử dụng hoặc hoàn lại.
+S03086 [§25.6; paragraph] Payment xác nhận dòng tiền.
+S03087 [§25.6; paragraph] Report tổng hợp từ các dữ liệu nghiệp vụ gốc.
+S03088 [§25.6; paragraph] Audit Log bảo đảm khả năng truy vết.
+S03089 [§25.6; paragraph] Thứ tự triển khai bắt buộc nên là:
+S03090 [§25.6; paragraph] Foundation, Identity và phân quyền.
+S03091 [§25.6; paragraph] Member và Employee.
+S03092 [§25.6; paragraph] Membership và quyền lợi.
+S03093 [§25.6; paragraph] Payment cơ bản.
+S03094 [§25.6; paragraph] Sport, Class và ClassSession.
+S03095 [§25.6; paragraph] Booking và Attendance.
+S03096 [§25.6; paragraph] PT và Credit Ledger.
+S03097 [§25.6; paragraph] Workout Plan và Result.
+S03098 [§25.6; paragraph] Report.
+S03099 [§25.6; paragraph] Notification, Audit và hoàn thiện hệ thống.
+S03100 [§25.6; paragraph] Không được bỏ qua các quy tắc transaction, concurrency, idempotency và authorization chỉ để hoàn thành giao diện nhanh hơn.

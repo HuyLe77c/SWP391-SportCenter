@@ -1,0 +1,688 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="7f8d688f-5b71-4159-a46a-114caa9b93c5" name="cubin@HUY 2026-12-03 01:17:27" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T01:17:27.1717859+07:00" queuing="2026-12-03T01:17:27.1717863+07:00" start="2026-12-03T01:17:13.6167380+07:00" finish="2026-12-03T01:17:45.2831428+07:00" />
+  <TestSettings name="default" id="74b05784-324b-4c4d-8d42-e0ebc211bc46">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_01_17_27" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="be748e6c-11dd-4014-8949-dc37e7611fc4" testId="e984ea88-59b4-b470-1bb0-321d159714b0" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.SqlSchemaRejectsInvalidValuesAndDuplicateCodes" computerName="HUY" duration="00:00:00.0920244" startTime="2026-12-03T01:17:31.8868219+07:00" endTime="2026-12-03T01:17:35.5733173+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="be748e6c-11dd-4014-8949-dc37e7611fc4">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_9bf4a14aeef14975ab7cdd84fbacada4</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="73bac4c6-1dba-48e8-b297-5e0ce843a855" testId="1f7a77b0-3311-c4ea-9b58-c841b4e04d8a" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings" computerName="HUY" duration="00:00:08.1436478" startTime="2026-12-03T01:17:14.7348362+07:00" endTime="2026-12-03T01:17:27.0896081+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="73bac4c6-1dba-48e8-b297-5e0ce843a855">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_89638b9527cf4f6f989928ace844114d&#xD;
+Booking InternalServerError: {"title":"An unexpected error occurred.","status":500,"detail":"The request could not be completed.","instance":"/api/v1/bookings","traceId":"0HNQGK20BS89A","code":"INTERNAL_ERROR"}&#xD;
+Booking Created: {"bookingId":"69b0608d-b948-4154-86fa-82ce45b546fe","bookingNumber":"BK-20261202-E09545","sessionId":"0ce8164c-372b-44e1-b8aa-6ea3f16cbe8c","classId":"c0e6e475-57bc-4db5-868a-75540f5cc8f8","classNumber":"SQLCL","className":"SQL Class","sportName":"SQL Sport","memberId":"305df9c5-bffb-4a85-88f0-9d6b48ffd78e","memberName":"SQL Book 1","membershipId":"57076391-58de-4c07-837e-ab3059bf5cd9","startAt":"2026-12-04T18:17:18.903Z","endAt":"2026-12-04T19:17:18.903Z","location":null,"status":"Confirmed","bookedAt":"2026-12-02T18:17:20.061Z","cancelledAt":null,"cancelledBy":null,"cancellationReason":null}</StdOut>
+        <ErrorInfo>
+          <Message>Assert.Single() Failure: The collection did not contain any matching items&#xD;
+Expected:   (predicate expression)&#xD;
+Collection: [StatusCode: 500, ReasonPhrase: 'Internal Server Error', Version: 1.1, Content: System.Net.Http.StreamContent, Headers:&#xD;
+{&#xD;
+  Content-Type: application/problem+json&#xD;
+}, StatusCode: 201, ReasonPhrase: 'Created', Version: 1.1, Content: System.Net.Http.StreamContent, Headers:&#xD;
+{&#xD;
+  Location: http://localhost/api/v1/bookings/69b0608d-b948-4154-86fa-82ce45b546fe&#xD;
+  Content-Type: application/json; charset=utf-8&#xD;
+}]</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlServerSpecificationTests.cs:line 168&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="fc5ae0e1-39dd-418b-824c-1a2026a0f615" testId="ff826a33-4e5e-e7b0-a425-980a333b65ca" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.RowVersionRejectsLostMemberUpdate" computerName="HUY" duration="00:00:00.0475336" startTime="2026-12-03T01:17:41.2643194+07:00" endTime="2026-12-03T01:17:45.1510002+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fc5ae0e1-39dd-418b-824c-1a2026a0f615">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_b2140ccc23ca45b193585116b8facdb7</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="7bba9af1-9407-4a5d-8985-3345b26d2606" testId="95d07a6f-ab02-863a-328d-373e1ba3ceec" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberPaginationOnTenThousandRowsReturnsBoundedPage" computerName="HUY" duration="00:00:01.6759880" startTime="2026-12-03T01:17:35.5747983+07:00" endTime="2026-12-03T01:17:41.2631929+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7bba9af1-9407-4a5d-8985-3345b26d2606">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_4e12ad0353554ffcb68f1b37be677ba1&#xD;
+SQL pagination 10000 rows: 88ms; observational measurement, no specified SLA.</StdOut>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="bdf3613e-615d-448c-8e10-1137d38a109b" testId="1e4561a6-8f4e-9920-3d7f-37b45a2e9d8d" testName="SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberApiPersistsToRealSqlAndRejectsUnauthorizedRole" computerName="HUY" duration="00:00:01.0261499" startTime="2026-12-03T01:17:27.1424169+07:00" endTime="2026-12-03T01:17:31.8714986+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="bdf3613e-615d-448c-8e10-1137d38a109b">
+      <Output>
+        <StdOut>Isolated database: SportsCenterSpecAudit_22013ba1f3f94690a311c0de01a300db</StdOut>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberApiPersistsToRealSqlAndRejectsUnauthorizedRole" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="1e4561a6-8f4e-9920-3d7f-37b45a2e9d8d">
+      <Execution id="bdf3613e-615d-448c-8e10-1137d38a109b" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="MemberApiPersistsToRealSqlAndRejectsUnauthorizedRole" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.SqlSchemaRejectsInvalidValuesAndDuplicateCodes" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e984ea88-59b4-b470-1bb0-321d159714b0">
+      <Execution id="be748e6c-11dd-4014-8949-dc37e7611fc4" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="SqlSchemaRejectsInvalidValuesAndDuplicateCodes" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.RowVersionRejectsLostMemberUpdate" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="ff826a33-4e5e-e7b0-a425-980a333b65ca">
+      <Execution id="fc5ae0e1-39dd-418b-824c-1a2026a0f615" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="RowVersionRejectsLostMemberUpdate" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="1f7a77b0-3311-c4ea-9b58-c841b4e04d8a">
+      <Execution id="73bac4c6-1dba-48e8-b297-5e0ce843a855" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="ConcurrentLastSeatNeverCreatesTwoConfirmedBookings" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SqlServerSpecificationTests.MemberPaginationOnTenThousandRowsReturnsBoundedPage" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="95d07a6f-ab02-863a-328d-373e1ba3ceec">
+      <Execution id="7bba9af1-9407-4a5d-8985-3345b26d2606" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SqlServerSpecificationTests" name="MemberPaginationOnTenThousandRowsReturnsBoundedPage" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="e984ea88-59b4-b470-1bb0-321d159714b0" executionId="be748e6c-11dd-4014-8949-dc37e7611fc4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1f7a77b0-3311-c4ea-9b58-c841b4e04d8a" executionId="73bac4c6-1dba-48e8-b297-5e0ce843a855" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="ff826a33-4e5e-e7b0-a425-980a333b65ca" executionId="fc5ae0e1-39dd-418b-824c-1a2026a0f615" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="95d07a6f-ab02-863a-328d-373e1ba3ceec" executionId="7bba9af1-9407-4a5d-8985-3345b26d2606" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e4561a6-8f4e-9920-3d7f-37b45a2e9d8d" executionId="bdf3613e-615d-448c-8e10-1137d38a109b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="5" executed="5" passed="4" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.17]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.31]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.35]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (28ms) [Parameters=[@normalizedName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (DbType = Int32), @p2='?' (Size = 12) (DbType = AnsiString), @p3='?' (Size = 4000), @p4='?' (Size = 256), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (Scale = 7) (DbType = DateTimeOffset), @p8='?' (Size = 256), @p9='?' (Size = 256), @p10='?' (Size = 4000), @p11='?' (Size = 4000), @p12='?' (DbType = Boolean), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Users] ([Id], [AccessFailedCount], [AccountStatus], [ConcurrencyStamp], [Email], [EmailConfirmed], [LockoutEnabled], [LockoutEnd], [NormalizedEmail], [NormalizedUserName], [PasswordHash], [PhoneNumber], [PhoneNumberConfirmed], [SecurityStamp], [TwoFactorEnabled], [UserName])&#xD;
+      OUTPUT INSERTED.[CreatedAt], INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p='?' (Size = 450), @p1='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[UserId], [u].[RoleId]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      WHERE [u].[UserId] = @p AND [u].[RoleId] = @p1&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (21ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p18='?' (Size = 450), @p2='?' (DbType = Int32), @p3='?' (Size = 12) (DbType = AnsiString), @p4='?' (Size = 4000), @p19='?' (Size = 4000), @p5='?' (Scale = 3) (DbType = DateTime2), @p6='?' (Size = 256), @p7='?' (DbType = Boolean), @p8='?' (DbType = Boolean), @p9='?' (Scale = 7) (DbType = DateTimeOffset), @p10='?' (Size = 256), @p11='?' (Size = 256), @p12='?' (Size = 4000), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 4000), @p16='?' (DbType = Boolean), @p17='?' (Size = 256), @p20='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserRoles] ([RoleId], [UserId])&#xD;
+      VALUES (@p0, @p1);&#xD;
+      UPDATE [dbo].[Users] SET [AccessFailedCount] = @p2, [AccountStatus] = @p3, [ConcurrencyStamp] = @p4, [CreatedAt] = @p5, [Email] = @p6, [EmailConfirmed] = @p7, [LockoutEnabled] = @p8, [LockoutEnd] = @p9, [NormalizedEmail] = @p10, [NormalizedUserName] = @p11, [PasswordHash] = @p12, [PhoneNumber] = @p13, [PhoneNumberConfirmed] = @p14, [SecurityStamp] = @p15, [TwoFactorEnabled] = @p16, [UserName] = @p17&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [Id] = @p18 AND [ConcurrencyStamp] = @p19 AND [Version] = @p20;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (8ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Size = 500), @p2='?' (Scale = 3) (DbType = DateTime2), @p3='?' (Size = 450), @p4='?' (DbType = Date), @p5='?' (Size = 256), @p6='?' (Size = 150), @p7='?' (Size = 20), @p8='?' (Size = 150), @p9='?' (Size = 20), @p10='?' (Size = 30), @p11='?' (Size = 1000), @p12='?' (Size = 20), @p13='?' (Size = 10) (DbType = AnsiString), @p14='?' (Scale = 3) (DbType = DateTime2), @p15='?' (Size = 450), @p16='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Members] ([MemberId], [Address], [CreatedAt], [CreatedBy], [DateOfBirth], [Email], [EmergencyContactName], [EmergencyContactPhone], [FullName], [Gender], [MemberNumber], [Notes], [PhoneNumber], [Status], [UpdatedAt], [UpdatedBy], [UserId])&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (DbType = Int32), @p2='?' (Size = 12) (DbType = AnsiString), @p3='?' (Size = 4000), @p4='?' (Size = 256), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (Scale = 7) (DbType = DateTimeOffset), @p8='?' (Size = 256), @p9='?' (Size = 256), @p10='?' (Size = 4000), @p11='?' (Size = 4000), @p12='?' (DbType = Boolean), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Users] ([Id], [AccessFailedCount], [AccountStatus], [ConcurrencyStamp], [Email], [EmailConfirmed], [LockoutEnabled], [LockoutEnd], [NormalizedEmail], [NormalizedUserName], [PasswordHash], [PhoneNumber], [PhoneNumberConfirmed], [SecurityStamp], [TwoFactorEnabled], [UserName])&#xD;
+      OUTPUT INSERTED.[CreatedAt], INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@p='?' (Size = 450), @p1='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[UserId], [u].[RoleId]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      WHERE [u].[UserId] = @p AND [u].[RoleId] = @p1&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p18='?' (Size = 450), @p2='?' (DbType = Int32), @p3='?' (Size = 12) (DbType = AnsiString), @p4='?' (Size = 4000), @p19='?' (Size = 4000), @p5='?' (Scale = 3) (DbType = DateTime2), @p6='?' (Size = 256), @p7='?' (DbType = Boolean), @p8='?' (DbType = Boolean), @p9='?' (Scale = 7) (DbType = DateTimeOffset), @p10='?' (Size = 256), @p11='?' (Size = 256), @p12='?' (Size = 4000), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 4000), @p16='?' (DbType = Boolean), @p17='?' (Size = 256), @p20='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserRoles] ([RoleId], [UserId])&#xD;
+      VALUES (@p0, @p1);&#xD;
+      UPDATE [dbo].[Users] SET [AccessFailedCount] = @p2, [AccountStatus] = @p3, [ConcurrencyStamp] = @p4, [CreatedAt] = @p5, [Email] = @p6, [EmailConfirmed] = @p7, [LockoutEnabled] = @p8, [LockoutEnd] = @p9, [NormalizedEmail] = @p10, [NormalizedUserName] = @p11, [PasswordHash] = @p12, [PhoneNumber] = @p13, [PhoneNumberConfirmed] = @p14, [SecurityStamp] = @p15, [TwoFactorEnabled] = @p16, [UserName] = @p17&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [Id] = @p18 AND [ConcurrencyStamp] = @p19 AND [Version] = @p20;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Size = 500), @p2='?' (Scale = 3) (DbType = DateTime2), @p3='?' (Size = 450), @p4='?' (DbType = Date), @p5='?' (Size = 256), @p6='?' (Size = 150), @p7='?' (Size = 20), @p8='?' (Size = 150), @p9='?' (Size = 20), @p10='?' (Size = 30), @p11='?' (Size = 1000), @p12='?' (Size = 20), @p13='?' (Size = 10) (DbType = AnsiString), @p14='?' (Scale = 3) (DbType = DateTime2), @p15='?' (Size = 450), @p16='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Members] ([MemberId], [Address], [CreatedAt], [CreatedBy], [DateOfBirth], [Email], [EmergencyContactName], [EmergencyContactPhone], [FullName], [Gender], [MemberNumber], [Notes], [PhoneNumber], [Status], [UpdatedAt], [UpdatedBy], [UserId])&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (5ms) [Parameters=[@userId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT [r].[Name]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      INNER JOIN [dbo].[Roles] AS [r] ON [u].[RoleId] = [r].[Id]&#xD;
+      WHERE [u].[UserId] = @userId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p2='?' (Size = 450), @p3='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserTokens] ([LoginProvider], [Name], [UserId], [Value])&#xD;
+      VALUES (@p0, @p1, @p2, @p3);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@userId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT [r].[Name]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      INNER JOIN [dbo].[Roles] AS [r] ON [u].[RoleId] = [r].[Id]&#xD;
+      WHERE [u].[UserId] = @userId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p2='?' (Size = 450), @p3='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserTokens] ([LoginProvider], [Name], [UserId], [Value])&#xD;
+      VALUES (@p0, @p1, @p2, @p3);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [s].[ValueJson]&#xD;
+      FROM [dbo].[Settings] AS [s]&#xD;
+      WHERE [s].[Name] = N'role_permissions'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [s].[ValueJson]&#xD;
+      FROM [dbo].[Settings] AS [s]&#xD;
+      WHERE [s].[Name] = N'role_permissions'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[@actor_UserId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [m].[MemberId], [m].[Address], [m].[CreatedAt], [m].[CreatedBy], [m].[DateOfBirth], [m].[Email], [m].[EmergencyContactName], [m].[EmergencyContactPhone], [m].[FullName], [m].[Gender], [m].[MemberNumber], [m].[Notes], [m].[PhoneNumber], [m].[Status], [m].[UpdatedAt], [m].[UpdatedBy], [m].[UserId], [m].[Version]&#xD;
+      FROM [dbo].[Members] AS [m]&#xD;
+      WHERE [m].[UserId] = @actor_UserId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[@actor_UserId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [m].[MemberId], [m].[Address], [m].[CreatedAt], [m].[CreatedBy], [m].[DateOfBirth], [m].[Email], [m].[EmergencyContactName], [m].[EmergencyContactPhone], [m].[FullName], [m].[Gender], [m].[MemberNumber], [m].[Notes], [m].[PhoneNumber], [m].[Status], [m].[UpdatedAt], [m].[UpdatedBy], [m].[UserId], [m].[Version]&#xD;
+      FROM [dbo].[Members] AS [m]&#xD;
+      WHERE [m].[UserId] = @actor_UserId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@request_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [c].[SessionId], [c].[AttendanceLockedAt], [c].[Capacity], [c].[ClassId], [c].[CreatedAt], [c].[CreatedBy], [c].[EndAt], [c].[Location], [c].[Notes], [c].[StartAt], [c].[Status], [c].[Version]&#xD;
+      FROM [dbo].[ClassSessions] AS [c]&#xD;
+      WHERE [c].[SessionId] = @request_SessionId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[@request_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [c].[SessionId], [c].[AttendanceLockedAt], [c].[Capacity], [c].[ClassId], [c].[CreatedAt], [c].[CreatedBy], [c].[EndAt], [c].[Location], [c].[Notes], [c].[StartAt], [c].[Status], [c].[Version]&#xD;
+      FROM [dbo].[ClassSessions] AS [c]&#xD;
+      WHERE [c].[SessionId] = @request_SessionId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@session_ClassId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [c].[ClassId], [c].[ClassName], [c].[ClassNumber], [c].[CreatedAt], [c].[CreatedBy], [c].[Description], [c].[DurationMinutes], [c].[Level], [c].[MaxMembers], [c].[SportId], [c].[Status], [c].[Version]&#xD;
+      FROM [dbo].[Classes] AS [c]&#xD;
+      WHERE [c].[ClassId] = @session_ClassId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3ms) [Parameters=[@session_ClassId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [c].[ClassId], [c].[ClassName], [c].[ClassNumber], [c].[CreatedAt], [c].[CreatedBy], [c].[Description], [c].[DurationMinutes], [c].[Level], [c].[MaxMembers], [c].[SportId], [c].[Status], [c].[Version]&#xD;
+      FROM [dbo].[Classes] AS [c]&#xD;
+      WHERE [c].[ClassId] = @session_ClassId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[@member_MemberId='?' (DbType = Guid), @session_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Bookings] AS [b]&#xD;
+              WHERE [b].[MemberId] = @member_MemberId AND [b].[SessionId] = @session_SessionId AND [b].[Status] = 'Confirmed') THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[@member_MemberId='?' (DbType = Guid), @session_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Bookings] AS [b]&#xD;
+              WHERE [b].[MemberId] = @member_MemberId AND [b].[SessionId] = @session_SessionId AND [b].[Status] = 'Confirmed') THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[@memberId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [m].[MembershipId], [m].[BenefitsAtPurchaseJson], [m].[CancellationReason], [m].[CancelledAt], [m].[CreatedAt], [m].[CreatedBy], [m].[EndAt], [m].[MemberId], [m].[MembershipNumber], [m].[PauseApprovedAt], [m].[PauseApprovedBy], [m].[PauseEndAt], [m].[PauseReason], [m].[PauseStartAt], [m].[PaymentId], [m].[PlanId], [m].[PlanNameAtPurchase], [m].[PriceAtPurchase], [m].[RenewedFromId], [m].[StartAt], [m].[Status], [m].[Version]&#xD;
+      FROM [dbo].[Memberships] AS [m]&#xD;
+      WHERE [m].[MemberId] = @memberId AND [m].[Status] IN ('Active', 'Suspended')&#xD;
+      ORDER BY [m].[EndAt] DESC&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (9ms) [Parameters=[@memberId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [m].[MembershipId], [m].[BenefitsAtPurchaseJson], [m].[CancellationReason], [m].[CancelledAt], [m].[CreatedAt], [m].[CreatedBy], [m].[EndAt], [m].[MemberId], [m].[MembershipNumber], [m].[PauseApprovedAt], [m].[PauseApprovedBy], [m].[PauseEndAt], [m].[PauseReason], [m].[PauseStartAt], [m].[PaymentId], [m].[PlanId], [m].[PlanNameAtPurchase], [m].[PriceAtPurchase], [m].[RenewedFromId], [m].[StartAt], [m].[Status], [m].[Version]&#xD;
+      FROM [dbo].[Memberships] AS [m]&#xD;
+      WHERE [m].[MemberId] = @memberId AND [m].[Status] IN ('Active', 'Suspended')&#xD;
+      ORDER BY [m].[EndAt] DESC&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[@memberId='?' (DbType = Guid), @target_SessionId='?' (DbType = Guid), @target_EndAt='?' (Scale = 3) (DbType = DateTime2), @target_StartAt='?' (Scale = 3) (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Bookings] AS [b]&#xD;
+              INNER JOIN [dbo].[ClassSessions] AS [c] ON [b].[SessionId] = [c].[SessionId]&#xD;
+              WHERE [b].[MemberId] = @memberId AND [b].[Status] = 'Confirmed' AND [c].[SessionId] &lt;&gt; @target_SessionId AND [c].[Status] &lt;&gt; 'Cancelled' AND [c].[StartAt] &lt; @target_EndAt AND [c].[EndAt] &gt; @target_StartAt) THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (11ms) [Parameters=[@memberId='?' (DbType = Guid), @target_SessionId='?' (DbType = Guid), @target_EndAt='?' (Scale = 3) (DbType = DateTime2), @target_StartAt='?' (Scale = 3) (DbType = DateTime2)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Bookings] AS [b]&#xD;
+              INNER JOIN [dbo].[ClassSessions] AS [c] ON [b].[SessionId] = [c].[SessionId]&#xD;
+              WHERE [b].[MemberId] = @memberId AND [b].[Status] = 'Confirmed' AND [c].[SessionId] &lt;&gt; @target_SessionId AND [c].[Status] &lt;&gt; 'Cancelled' AND [c].[StartAt] &lt; @target_EndAt AND [c].[EndAt] &gt; @target_StartAt) THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@session_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT COUNT(*)&#xD;
+      FROM [dbo].[Bookings] AS [b]&#xD;
+      WHERE [b].[SessionId] = @session_SessionId AND [b].[Status] = 'Confirmed'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@session_SessionId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT COUNT(*)&#xD;
+      FROM [dbo].[Bookings] AS [b]&#xD;
+      WHERE [b].[SessionId] = @session_SessionId AND [b].[Status] = 'Confirmed'&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3,032ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Scale = 3) (DbType = DateTime2), @p2='?' (Size = 30), @p3='?' (Size = 500), @p4='?' (Scale = 3) (DbType = DateTime2), @p5='?' (Size = 450), @p6='?' (DbType = Guid), @p7='?' (DbType = Guid), @p8='?' (DbType = Guid), @p9='?' (Size = 10) (DbType = AnsiString), @p11='?' (DbType = Guid), @p10='?' (Size = 12) (DbType = AnsiString), @p12='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Bookings] ([BookingId], [BookedAt], [BookingNumber], [CancellationReason], [CancelledAt], [CancelledBy], [MemberId], [MembershipId], [SessionId], [Status])&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);&#xD;
+      UPDATE [dbo].[ClassSessions] SET [Status] = @p10&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [SessionId] = @p11 AND [Version] = @p12;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (3,035ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Scale = 3) (DbType = DateTime2), @p2='?' (Size = 30), @p3='?' (Size = 500), @p4='?' (Scale = 3) (DbType = DateTime2), @p5='?' (Size = 450), @p6='?' (DbType = Guid), @p7='?' (DbType = Guid), @p8='?' (DbType = Guid), @p9='?' (Size = 10) (DbType = AnsiString), @p11='?' (DbType = Guid), @p10='?' (Size = 12) (DbType = AnsiString), @p12='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Bookings] ([BookingId], [BookedAt], [BookingNumber], [CancellationReason], [CancelledAt], [CancelledBy], [MemberId], [MembershipId], [SessionId], [Status])&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9);&#xD;
+      UPDATE [dbo].[ClassSessions] SET [Status] = @p10&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [SessionId] = @p11 AND [Version] = @p12;&#xD;
+fail: Microsoft.EntityFrameworkCore.Database.Transaction[20205]&#xD;
+      An error occurred using a transaction.&#xD;
+fail: Microsoft.EntityFrameworkCore.Update[10000]&#xD;
+      An exception occurred in the database while saving changes for context type 'SportsCenterManagement.Infrastructure.Persistence.SportsCenterDbContext'.&#xD;
+      System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.&#xD;
+       ---&gt; Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 74) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.&#xD;
+         at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean&amp; moreRows)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean&amp; more)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)&#xD;
+      --- End of stack trace from previous location ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+      ClientConnectionId:c201df7e-ded4-46c2-a51a-b9f53ab40d56&#xD;
+      Error Number:1205,State:48,Class:13&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+      System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.&#xD;
+       ---&gt; Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 74) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.&#xD;
+         at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean&amp; moreRows)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean&amp; more)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)&#xD;
+      --- End of stack trace from previous location ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+      ClientConnectionId:c201df7e-ded4-46c2-a51a-b9f53ab40d56&#xD;
+      Error Number:1205,State:48,Class:13&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+fail: SportsCenterManagement.Api.Middleware.ExceptionHandlingMiddleware[233252029]&#xD;
+      Unhandled exception for /api/v1/bookings&#xD;
+      System.InvalidOperationException: An exception has been raised that is likely due to a transient failure. Consider enabling transient error resiliency by adding 'EnableRetryOnFailure' to the 'UseSqlServer' call.&#xD;
+       ---&gt; Microsoft.EntityFrameworkCore.DbUpdateException: An error occurred while saving the entity changes. See the inner exception for details.&#xD;
+       ---&gt; Microsoft.Data.SqlClient.SqlException (0x80131904): Transaction (Process ID 74) was deadlocked on lock resources with another process and has been chosen as the deadlock victim. Rerun the transaction.&#xD;
+         at Microsoft.Data.SqlClient.SqlConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.SqlInternalConnection.OnError(SqlException exception, Boolean breakConnection, Action`1 wrapCloseInAction)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.ThrowExceptionAndWarning(TdsParserStateObject stateObj, SqlCommand command, Boolean callerHasConnectionLock, Boolean asyncClose)&#xD;
+         at Microsoft.Data.SqlClient.TdsParser.TryRun(RunBehavior runBehavior, SqlCommand cmdHandler, SqlDataReader dataStream, BulkCopySimpleResultSet bulkCopyHandler, TdsParserStateObject stateObj, Boolean&amp; dataReady)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryHasMoreRows(Boolean&amp; moreRows)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.TryReadInternal(Boolean setTimeout, Boolean&amp; more)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.ReadAsyncExecute(Task task, Object state)&#xD;
+         at Microsoft.Data.SqlClient.SqlDataReader.InvokeAsyncCall[T](SqlDataReaderBaseAsyncCallContext`1 context)&#xD;
+      --- End of stack trace from previous location ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+      ClientConnectionId:c201df7e-ded4-46c2-a51a-b9f53ab40d56&#xD;
+      Error Number:1205,State:48,Class:13&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeResultSetAsync(Int32 startCommandIndex, RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.AffectedCountModificationCommandBatch.ConsumeAsync(RelationalDataReader reader, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.ReaderModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Update.Internal.SqlServerModificationCommandBatch.ExecuteAsync(IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Update.Internal.BatchExecutor.ExecuteAsync(IEnumerable`1 commandBatches, IRelationalConnection connection, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.Storage.RelationalDatabase.SaveChangesAsync(IList`1 entries, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(IList`1 entriesToSave, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.ChangeTracking.Internal.StateManager.SaveChangesAsync(StateManager stateManager, Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         --- End of inner exception stack trace ---&#xD;
+         at Microsoft.EntityFrameworkCore.SqlServer.Storage.Internal.SqlServerExecutionStrategy.ExecuteAsync[TState,TResult](TState state, Func`4 operation, Func`4 verifySucceeded, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at Microsoft.EntityFrameworkCore.DbContext.SaveChangesAsync(Boolean acceptAllChangesOnSuccess, CancellationToken cancellationToken)&#xD;
+         at SportsCenterManagement.Infrastructure.Bookings.BookingService.CreateAsync(CreateBookingRequest request, BookingActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\Bookings\BookingService.cs:line 169&#xD;
+         at SportsCenterManagement.Infrastructure.Bookings.BookingService.CreateAsync(CreateBookingRequest request, BookingActor actor, String ipAddress, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\Bookings\BookingService.cs:line 220&#xD;
+         at SportsCenterManagement.Api.Controllers.BookingsController.Create(CreateBookingRequest request, CancellationToken cancellationToken) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\Controllers\BookingsController.cs:line 22&#xD;
+         at lambda_method1599(Closure, Object)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ActionMethodExecutor.AwaitableObjectResultExecutor.Execute(ActionContext actionContext, IActionResultTypeMapper mapper, ObjectMethodExecutor executor, Object controller, Object[] arguments)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeActionMethodAsync&gt;g__Awaited|12_0(ControllerActionInvoker invoker, ValueTask`1 actionResultValueTask)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeNextActionFilterAsync&gt;g__Awaited|10_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Rethrow(ActionExecutedContextSealed context)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.Next(State&amp; next, Scope&amp; scope, Object&amp; state, Boolean&amp; isCompleted)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ControllerActionInvoker.&lt;InvokeInnerFilterAsync&gt;g__Awaited|13_0(ControllerActionInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeFilterPipelineAsync&gt;g__Awaited|20_0(ResourceInvoker invoker, Task lastTask, State next, Scope scope, Object state, Boolean isCompleted)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeAsync&gt;g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)&#xD;
+         at Microsoft.AspNetCore.Mvc.Infrastructure.ResourceInvoker.&lt;InvokeAsync&gt;g__Awaited|17_0(ResourceInvoker invoker, Task task, IDisposable scope)&#xD;
+         at SportsCenterManagement.Api.Middleware.ModulePermissionMiddleware.InvokeAsync(HttpContext context, IRolePermissionService rolePermissions) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\Middleware\ModulePermissionMiddleware.cs:line 92&#xD;
+         at Microsoft.AspNetCore.Authorization.AuthorizationMiddleware.Invoke(HttpContext context)&#xD;
+         at Microsoft.AspNetCore.Authentication.AuthenticationMiddleware.Invoke(HttpContext context)&#xD;
+         at Swashbuckle.AspNetCore.SwaggerUI.SwaggerUIMiddleware.Invoke(HttpContext httpContext)&#xD;
+         at Swashbuckle.AspNetCore.Swagger.SwaggerMiddleware.Invoke(HttpContext httpContext, ISwaggerProvider swaggerProvider)&#xD;
+         at Microsoft.AspNetCore.Diagnostics.StatusCodePagesMiddleware.Invoke(HttpContext context)&#xD;
+         at SportsCenterManagement.Api.Middleware.ExceptionHandlingMiddleware.InvokeAsync(HttpContext context) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\Middleware\ExceptionHandlingMiddleware.cs:line 13&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (84ms) [Parameters=[@bookingId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [b].[BookingId], [b].[BookingNumber], [b].[SessionId], [c0].[ClassId], [c0].[ClassNumber], [c0].[ClassName], [a].[Name] AS [SportName], [b].[MemberId], [m].[FullName] AS [MemberName], [b].[MembershipId], [c].[StartAt], [c].[EndAt], [c].[Location], [b].[Status], [b].[BookedAt], [b].[CancelledAt], [b].[CancelledBy], [b].[CancellationReason]&#xD;
+      FROM [dbo].[Bookings] AS [b]&#xD;
+      INNER JOIN [dbo].[ClassSessions] AS [c] ON [b].[SessionId] = [c].[SessionId]&#xD;
+      INNER JOIN [dbo].[Classes] AS [c0] ON [c].[ClassId] = [c0].[ClassId]&#xD;
+      INNER JOIN [dbo].[Activities] AS [a] ON [c0].[SportId] = [a].[ActivityId]&#xD;
+      INNER JOIN [dbo].[Members] AS [m] ON [b].[MemberId] = [m].[MemberId]&#xD;
+      WHERE [b].[BookingId] = @bookingId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (8ms) [Parameters=[@p0='?' (Size = 100), @p1='?' (Size = 4000), @p2='?' (Size = 4000), @p3='?' (Scale = 3) (DbType = DateTime2), @p4='?' (Size = 45) (DbType = AnsiString), @p5='?' (Size = 500), @p6='?' (DbType = Guid), @p7='?' (Size = 50), @p8='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[ChangeHistory] ([Action], [AfterJson], [BeforeJson], [CreatedAt], [IpAddress], [Reason], [RecordId], [RecordType], [UserId])&#xD;
+      OUTPUT INSERTED.[ChangeId]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (8ms) [Parameters=[@recipientUserId='?' (Size = 450), @type='?' (Size = 50), @relatedType='?' (Size = 40) (DbType = AnsiString), @relatedId='?' (DbType = Guid)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Messages] AS [m]&#xD;
+              WHERE [m].[MessageType] = 'Notification' AND [m].[RecipientUserId] = @recipientUserId AND [m].[Category] = @type AND [m].[RelatedType] = @relatedType AND [m].[RelatedId] = @relatedId) THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (24ms) [Parameters=[@p0='?' (DbType = Guid), @p1='?' (Size = 450), @p2='?' (Size = 4000), @p3='?' (Size = 50), @p4='?' (Size = 30), @p5='?' (Scale = 3) (DbType = DateTime2), @p6='?' (DbType = Boolean), @p7='?' (DbType = Guid), @p8='?' (Size = 14) (DbType = AnsiString), @p9='?' (DbType = Guid), @p10='?' (Scale = 3) (DbType = DateTime2), @p11='?' (Size = 450), @p12='?' (DbType = Guid), @p13='?' (Size = 40) (DbType = AnsiString), @p14='?' (Scale = 3) (DbType = DateTime2), @p15='?' (Size = 450), @p16='?' (Size = 10) (DbType = AnsiString), @p17='?' (Size = 200)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Messages] ([MessageId], [AssignedToUserId], [Body], [Category], [Code], [CreatedAt], [IsRead], [MemberId], [MessageType], [ParentMessageId], [ReadAt], [RecipientUserId], [RelatedId], [RelatedType], [ResolvedAt], [SenderUserId], [Status], [Subject])&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15, @p16, @p17);&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:12.75]       Assert.Single() Failure: The collection did not contain any matching items&#xD;
+[xUnit.net 00:00:12.75]       Expected:   (predicate expression)&#xD;
+[xUnit.net 00:00:12.75]       Collection: [StatusCode: 500, ReasonPhrase: 'Internal Server Error', Version: 1.1, Content: System.Net.Http.StreamContent, Headers:&#xD;
+[xUnit.net 00:00:12.75]       {&#xD;
+[xUnit.net 00:00:12.75]         Content-Type: application/problem+json&#xD;
+[xUnit.net 00:00:12.75]       }, StatusCode: 201, ReasonPhrase: 'Created', Version: 1.1, Content: System.Net.Http.StreamContent, Headers:&#xD;
+[xUnit.net 00:00:12.75]       {&#xD;
+[xUnit.net 00:00:12.75]         Location: http://localhost/api/v1/bookings/69b0608d-b948-4154-86fa-82ce45b546fe&#xD;
+[xUnit.net 00:00:12.75]         Content-Type: application/json; charset=utf-8&#xD;
+[xUnit.net 00:00:12.75]       }]&#xD;
+[xUnit.net 00:00:12.75]       Stack Trace:&#xD;
+[xUnit.net 00:00:12.75]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlServerSpecificationTests.cs(168,0): at SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings()&#xD;
+[xUnit.net 00:00:12.75]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:12.75]       Output:&#xD;
+[xUnit.net 00:00:12.75]         Isolated database: SportsCenterSpecAudit_89638b9527cf4f6f989928ace844114d&#xD;
+[xUnit.net 00:00:12.75]         Booking InternalServerError: {"title":"An unexpected error occurred.","status":500,"detail":"The request could not be completed.","instance":"/api/v1/bookings","traceId":"0HNQGK20BS89A","code":"INTERNAL_ERROR"}&#xD;
+[xUnit.net 00:00:12.75]         Booking Created: {"bookingId":"69b0608d-b948-4154-86fa-82ce45b546fe","bookingNumber":"BK-20261202-E09545","sessionId":"0ce8164c-372b-44e1-b8aa-6ea3f16cbe8c","classId":"c0e6e475-57bc-4db5-868a-75540f5cc8f8","classNumber":"SQLCL","className":"SQL Class","sportName":"SQL Sport","memberId":"305df9c5-bffb-4a85-88f0-9d6b48ffd78e","memberName":"SQL Book 1","membershipId":"57076391-58de-4c07-837e-ab3059bf5cd9","startAt":"2026-12-04T18:17:18.903Z","endAt":"2026-12-04T19:17:18.903Z","location":null,"status":"Confirmed","bookedAt":"2026-12-02T18:17:20.061Z","cancelledAt":null,"cancelledBy":null,"cancellationReason":null}&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (19ms) [Parameters=[@normalizedName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (9ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (DbType = Int32), @p2='?' (Size = 12) (DbType = AnsiString), @p3='?' (Size = 4000), @p4='?' (Size = 256), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (Scale = 7) (DbType = DateTimeOffset), @p8='?' (Size = 256), @p9='?' (Size = 256), @p10='?' (Size = 4000), @p11='?' (Size = 4000), @p12='?' (DbType = Boolean), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Users] ([Id], [AccessFailedCount], [AccountStatus], [ConcurrencyStamp], [Email], [EmailConfirmed], [LockoutEnabled], [LockoutEnd], [NormalizedEmail], [NormalizedUserName], [PasswordHash], [PhoneNumber], [PhoneNumberConfirmed], [SecurityStamp], [TwoFactorEnabled], [UserName])&#xD;
+      OUTPUT INSERTED.[CreatedAt], INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p='?' (Size = 450), @p1='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[UserId], [u].[RoleId]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      WHERE [u].[UserId] = @p AND [u].[RoleId] = @p1&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (6ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (13ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p18='?' (Size = 450), @p2='?' (DbType = Int32), @p3='?' (Size = 12) (DbType = AnsiString), @p4='?' (Size = 4000), @p19='?' (Size = 4000), @p5='?' (Scale = 3) (DbType = DateTime2), @p6='?' (Size = 256), @p7='?' (DbType = Boolean), @p8='?' (DbType = Boolean), @p9='?' (Scale = 7) (DbType = DateTimeOffset), @p10='?' (Size = 256), @p11='?' (Size = 256), @p12='?' (Size = 4000), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 4000), @p16='?' (DbType = Boolean), @p17='?' (Size = 256), @p20='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserRoles] ([RoleId], [UserId])&#xD;
+      VALUES (@p0, @p1);&#xD;
+      UPDATE [dbo].[Users] SET [AccessFailedCount] = @p2, [AccountStatus] = @p3, [ConcurrencyStamp] = @p4, [CreatedAt] = @p5, [Email] = @p6, [EmailConfirmed] = @p7, [LockoutEnabled] = @p8, [LockoutEnd] = @p9, [NormalizedEmail] = @p10, [NormalizedUserName] = @p11, [PasswordHash] = @p12, [PhoneNumber] = @p13, [PhoneNumberConfirmed] = @p14, [SecurityStamp] = @p15, [TwoFactorEnabled] = @p16, [UserName] = @p17&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [Id] = @p18 AND [ConcurrencyStamp] = @p19 AND [Version] = @p20;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (DbType = Int32), @p2='?' (Size = 12) (DbType = AnsiString), @p3='?' (Size = 4000), @p4='?' (Size = 256), @p5='?' (DbType = Boolean), @p6='?' (DbType = Boolean), @p7='?' (Scale = 7) (DbType = DateTimeOffset), @p8='?' (Size = 256), @p9='?' (Size = 256), @p10='?' (Size = 4000), @p11='?' (Size = 4000), @p12='?' (DbType = Boolean), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Users] ([Id], [AccessFailedCount], [AccountStatus], [ConcurrencyStamp], [Email], [EmailConfirmed], [LockoutEnabled], [LockoutEnd], [NormalizedEmail], [NormalizedUserName], [PasswordHash], [PhoneNumber], [PhoneNumberConfirmed], [SecurityStamp], [TwoFactorEnabled], [UserName])&#xD;
+      OUTPUT INSERTED.[CreatedAt], INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@p='?' (Size = 450), @p1='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[UserId], [u].[RoleId]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      WHERE [u].[UserId] = @p AND [u].[RoleId] = @p1&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@normalizedRoleName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(2) [r].[Id], [r].[ConcurrencyStamp], [r].[Name], [r].[NormalizedName]&#xD;
+      FROM [dbo].[Roles] AS [r]&#xD;
+      WHERE [r].[NormalizedName] = @normalizedRoleName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p18='?' (Size = 450), @p2='?' (DbType = Int32), @p3='?' (Size = 12) (DbType = AnsiString), @p4='?' (Size = 4000), @p19='?' (Size = 4000), @p5='?' (Scale = 3) (DbType = DateTime2), @p6='?' (Size = 256), @p7='?' (DbType = Boolean), @p8='?' (DbType = Boolean), @p9='?' (Scale = 7) (DbType = DateTimeOffset), @p10='?' (Size = 256), @p11='?' (Size = 256), @p12='?' (Size = 4000), @p13='?' (Size = 4000), @p14='?' (DbType = Boolean), @p15='?' (Size = 4000), @p16='?' (DbType = Boolean), @p17='?' (Size = 256), @p20='?' (Size = 8) (DbType = Binary)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserRoles] ([RoleId], [UserId])&#xD;
+      VALUES (@p0, @p1);&#xD;
+      UPDATE [dbo].[Users] SET [AccessFailedCount] = @p2, [AccountStatus] = @p3, [ConcurrencyStamp] = @p4, [CreatedAt] = @p5, [Email] = @p6, [EmailConfirmed] = @p7, [LockoutEnabled] = @p8, [LockoutEnd] = @p9, [NormalizedEmail] = @p10, [NormalizedUserName] = @p11, [PasswordHash] = @p12, [PhoneNumber] = @p13, [PhoneNumberConfirmed] = @p14, [SecurityStamp] = @p15, [TwoFactorEnabled] = @p16, [UserName] = @p17&#xD;
+      OUTPUT INSERTED.[Version]&#xD;
+      WHERE [Id] = @p18 AND [ConcurrencyStamp] = @p19 AND [Version] = @p20;&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (5ms) [Parameters=[@userId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT [r].[Name]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      INNER JOIN [dbo].[Roles] AS [r] ON [u].[RoleId] = [r].[Id]&#xD;
+      WHERE [u].[UserId] = @userId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (2ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p2='?' (Size = 450), @p3='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserTokens] ([LoginProvider], [Name], [UserId], [Value])&#xD;
+      VALUES (@p0, @p1, @p2, @p3);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (0ms) [Parameters=[@normalizedUserName='?' (Size = 256)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT TOP(1) [u].[Id], [u].[AccessFailedCount], [u].[AccountStatus], [u].[ConcurrencyStamp], [u].[CreatedAt], [u].[Email], [u].[EmailConfirmed], [u].[LockoutEnabled], [u].[LockoutEnd], [u].[NormalizedEmail], [u].[NormalizedUserName], [u].[PasswordHash], [u].[PhoneNumber], [u].[PhoneNumberConfirmed], [u].[SecurityStamp], [u].[TwoFactorEnabled], [u].[UserName], [u].[Version]&#xD;
+      FROM [dbo].[Users] AS [u]&#xD;
+      WHERE [u].[NormalizedUserName] = @normalizedUserName&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@userId='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT [r].[Name]&#xD;
+      FROM [dbo].[UserRoles] AS [u]&#xD;
+      INNER JOIN [dbo].[Roles] AS [r] ON [u].[RoleId] = [r].[Id]&#xD;
+      WHERE [u].[UserId] = @userId&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (1ms) [Parameters=[@p0='?' (Size = 450), @p1='?' (Size = 450), @p2='?' (Size = 450), @p3='?' (Size = 4000)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[UserTokens] ([LoginProvider], [Name], [UserId], [Value])&#xD;
+      VALUES (@p0, @p1, @p2, @p3);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (4ms) [Parameters=[@phoneNumber='?' (Size = 20)], CommandType='Text', CommandTimeout='30']&#xD;
+      SELECT CASE&#xD;
+          WHEN EXISTS (&#xD;
+              SELECT 1&#xD;
+              FROM [dbo].[Members] AS [m]&#xD;
+              WHERE [m].[PhoneNumber] = @phoneNumber) THEN CAST(1 AS bit)&#xD;
+          ELSE CAST(0 AS bit)&#xD;
+      END&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (7ms) [Parameters=[@p0='?' (Size = 500), @p1='?' (Scale = 3) (DbType = DateTime2), @p2='?' (Size = 450), @p3='?' (DbType = Date), @p4='?' (Size = 256), @p5='?' (Size = 150), @p6='?' (Size = 20), @p7='?' (Size = 150), @p8='?' (Size = 20), @p9='?' (Size = 30), @p10='?' (Size = 1000), @p11='?' (Size = 20), @p12='?' (Size = 10) (DbType = AnsiString), @p13='?' (Scale = 3) (DbType = DateTime2), @p14='?' (Size = 450), @p15='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[Members] ([Address], [CreatedAt], [CreatedBy], [DateOfBirth], [Email], [EmergencyContactName], [EmergencyContactPhone], [FullName], [Gender], [MemberNumber], [Notes], [PhoneNumber], [Status], [UpdatedAt], [UpdatedBy], [UserId])&#xD;
+      OUTPUT INSERTED.[MemberId], INSERTED.[Version]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12, @p13, @p14, @p15);&#xD;
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]&#xD;
+      Executed DbCommand (5ms) [Parameters=[@p0='?' (Size = 100), @p1='?' (Size = 4000), @p2='?' (Size = 4000), @p3='?' (Scale = 3) (DbType = DateTime2), @p4='?' (Size = 45) (DbType = AnsiString), @p5='?' (Size = 500), @p6='?' (DbType = Guid), @p7='?' (Size = 50), @p8='?' (Size = 450)], CommandType='Text', CommandTimeout='30']&#xD;
+      SET IMPLICIT_TRANSACTIONS OFF;&#xD;
+      SET NOCOUNT ON;&#xD;
+      INSERT INTO [dbo].[ChangeHistory] ([Action], [AfterJson], [BeforeJson], [CreatedAt], [IpAddress], [Reason], [RecordId], [RecordType], [UserId])&#xD;
+      OUTPUT INSERTED.[ChangeId]&#xD;
+      VALUES (@p0, @p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8);&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:30.81]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:17:27.0950219+07:00">
+        <Text>[xUnit.net 00:00:12.74]     SportsCenterManagement.Tests.SqlServerSpecificationTests.ConcurrentLastSeatNeverCreatesTwoConfirmedBookings [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
