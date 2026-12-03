@@ -80,10 +80,14 @@ export default function ManagerUsersPage() {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      saveUser(
+      const res = await saveUser(
         editingUser ? { ...editingUser, ...values } : values,
         `${currentUser?.fullName} (${currentUser?.role})`
       );
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu tài khoản thất bại.');
+        return;
+      }
       notify.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
       setModalOpen(false);
       form.resetFields();
@@ -92,12 +96,16 @@ export default function ManagerUsersPage() {
     }
   };
 
-  const handleToggleLock = (record) => {
+  const handleToggleLock = async (record) => {
     if (record.id === currentUser?.id) {
       notify.warning('Không thể tự khóa tài khoản đang đăng nhập.');
       return;
     }
-    toggleUserStatus(record.id, `${currentUser?.fullName} (${currentUser?.role})`);
+    const res = await toggleUserStatus(record.id, `${currentUser?.fullName} (${currentUser?.role})`);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Cập nhật trạng thái thất bại.');
+      return;
+    }
     notify.success(
       record.status === 'Active'
         ? `Đã khóa tài khoản ${record.fullName}`

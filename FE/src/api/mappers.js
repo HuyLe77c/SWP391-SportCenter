@@ -51,9 +51,19 @@ export function mapEmployeeDto(e) {
 
 export function mapPlanDto(p) {
   let durationDays = Number(p.durationValue || 30);
-  if (p.durationUnit === 'Months') durationDays = Number(p.durationValue || 1) * 30;
-  if (p.durationUnit === 'Years') durationDays = Number(p.durationValue || 1) * 365;
-  if (p.durationUnit === 'Weeks') durationDays = Number(p.durationValue || 1) * 7;
+  const unit = String(p.durationUnit || '').toLowerCase();
+  if (unit === 'month' || unit === 'months') durationDays = Number(p.durationValue || 1) * 30;
+  if (unit === 'year' || unit === 'years') durationDays = Number(p.durationValue || 1) * 365;
+  if (unit === 'week' || unit === 'weeks') durationDays = Number(p.durationValue || 1) * 7;
+
+  const groupBenefit = Array.isArray(p.benefits)
+    ? p.benefits.find((b) => String(b.type || '').toLowerCase() === 'groupclass')
+    : null;
+  const maxClassesPerWeek = groupBenefit
+    ? groupBenefit.isUnlimited
+      ? 99
+      : Number(groupBenefit.value || 99)
+    : 99;
 
   return {
     id: p.planId,
@@ -61,7 +71,7 @@ export function mapPlanDto(p) {
     name: p.name,
     price: Number(p.price || 0),
     durationDays,
-    maxClassesPerWeek: 99,
+    maxClassesPerWeek,
     description: p.description || '',
     status: p.isActive ? 'Active' : 'Inactive',
     activeMembers: p.activeMemberCount || 0,
@@ -187,4 +197,62 @@ export function mapWorkoutPlanDto(wp) {
     exercises: Array.isArray(exercises) ? exercises : [],
     raw: wp,
   };
+}
+
+export function mapWorkoutResultDto(r) {
+  return {
+    id: r.workoutResultId || r.resultId || r.id,
+    coachId: r.coachId,
+    coachName: r.coachName || 'Huấn luyện viên',
+    memberId: r.memberId,
+    memberName: r.memberName || 'Học viên',
+    classId: r.workoutPlanId || r.ptSessionId,
+    className: r.workoutPlanName || r.exerciseName || 'Buổi tập',
+    date: r.performedAt ? dayjs(r.performedAt).format('YYYY-MM-DD') : '',
+    durationMins: r.actualDurationSeconds ? Math.round(r.actualDurationSeconds / 60) : 60,
+    caloriesBurned: 0,
+    completionRate: r.status === 'Complete' ? 100 : r.status === 'Partial' ? 60 : 0,
+    metrics: [
+      r.actualSets ? `${r.actualSets} hiệp` : null,
+      r.actualRepetitions ? `${r.actualRepetitions} lần` : null,
+      r.actualWeight ? `${r.actualWeight} kg` : null,
+    ]
+      .filter(Boolean)
+      .join(' · ') || r.status || '',
+    progressStatus:
+      r.status === 'Complete'
+        ? 'Vượt mục tiêu'
+        : r.status === 'Partial'
+          ? 'Đúng tiến độ'
+          : 'Cần cố gắng',
+    rating: Number(r.rating || 4),
+    feedback: r.notes || '',
+    raw: r,
+  };
+}
+
+export function mapRevenueReportToSeries(report) {
+  const rows = report?.rows;
+  if (!Array.isArray(rows) || rows.length === 0) return [];
+  return rows.map((row) => ({
+    month: row.date ? dayjs(row.date).format('DD/MM') : row.period || '',
+    revenue: Number(row.collectedAmount ?? row.amount ?? 0),
+    members: Number(row.paymentCount ?? row.count ?? 0),
+  }));
+}
+
+export function mapRolePermissionsMatrix(apiResponse, fallbackMatrix) {
+  const matrix = apiResponse?.matrix;
+  if (!matrix || typeof matrix !== 'object') return fallbackMatrix;
+  const mapped = { ...fallbackMatrix };
+  for (const [beRole, modules] of Object.entries(matrix)) {
+    const feRole = mapBackendRoleToFe(beRole);
+    if (modules && typeof modules === 'object') {
+      mapped[feRole] = {
+        ...(fallbackMatrix?.[feRole] || {}),
+        ...modules,
+      };
+    }
+  }
+  return mapped;
 }

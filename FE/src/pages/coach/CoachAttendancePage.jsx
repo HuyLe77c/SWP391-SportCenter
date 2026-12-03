@@ -82,23 +82,28 @@ export default function CoachAttendancePage() {
     notify.info('Đã đánh dấu toàn bộ học viên Có mặt.');
   };
 
-  const handleSaveAttendance = () => {
+  const handleSaveAttendance = async () => {
     if (!selectedClass) return;
-    saveAttendanceSession(
+    const res = await saveAttendanceSession(
       {
         classId: selectedClass.id,
         className: selectedClass.name,
         coachId: user.id,
         date: dateKey,
-        records: draftRows.map(({ memberId, memberName, status, note }) => ({
+        records: draftRows.map(({ memberId, memberName, status, note, bookingId }) => ({
           memberId,
           memberName,
+          bookingId,
           status,
           note,
         })),
       },
       `${user.fullName} (Coach)`
     );
+    if (res && !res.ok) {
+      notify.error(res.message || 'Lưu điểm danh thất bại.');
+      return;
+    }
     notify.success(`Đã lưu điểm danh lớp "${selectedClass.name}" ngày ${formatDate(dateKey)}!`);
   };
 

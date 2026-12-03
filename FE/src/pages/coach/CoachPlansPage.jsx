@@ -106,7 +106,7 @@ export default function CoachPlansPage() {
           ? myClasses.find((c) => c.id === values.targetId)?.name || 'Cả lớp'
           : myStudents.find((s) => s.id === values.targetId)?.fullName || 'Học viên';
 
-      saveWorkoutPlan(
+      const res = await saveWorkoutPlan(
         {
           ...(editingPlan || {}),
           ...values,
@@ -116,6 +116,10 @@ export default function CoachPlansPage() {
         },
         `${user.fullName} (Coach)`
       );
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu kế hoạch tập luyện thất bại.');
+        return;
+      }
       notify.success(
         editingPlan ? 'Đã cập nhật kế hoạch tập luyện!' : `Đã tạo kế hoạch tập cho ${targetName}!`
       );

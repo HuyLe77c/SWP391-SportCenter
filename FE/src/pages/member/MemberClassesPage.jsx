@@ -64,15 +64,16 @@ export default function MemberClassesPage() {
     });
   }, [classes, sportFilter, availabilityFilter, myBookedClassIds, keyword]);
 
-  const handleBook = (classId) => {
-    const res = bookClass(currentMember.id, classId);
-    if (res.ok) notify.success(res.message);
-    else notify.error(res.message);
+  const handleBook = async (classId) => {
+    const res = await bookClass(currentMember.id, classId);
+    if (res?.ok) notify.success(res.message);
+    else notify.error(res?.message || 'Đăng ký lớp thất bại.');
   };
 
-  const handleCancel = (classId) => {
-    const res = cancelBooking(currentMember.id, classId);
-    if (res.ok) notify.info(res.message);
+  const handleCancel = async (classId) => {
+    const res = await cancelBooking(currentMember.id, classId);
+    if (res?.ok) notify.info(res.message);
+    else notify.error(res?.message || 'Hủy đăng ký lớp thất bại.');
   };
 
   const openCoachInfo = (coachId) => {

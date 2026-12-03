@@ -43,8 +43,8 @@ export const reportsApi = {
     return unwrapData(res);
   },
 
-  updateRolePermissions: async (backendRole, permissions) => {
-    const res = await axiosClient.put(`/roles/permissions/${backendRole}`, { permissions });
+  updateRolePermissions: async (backendRole, modules) => {
+    const res = await axiosClient.put(`/roles/permissions/${backendRole}`, { modules });
     return unwrapData(res);
   },
 

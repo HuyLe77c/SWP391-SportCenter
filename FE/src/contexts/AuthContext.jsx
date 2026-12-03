@@ -53,6 +53,11 @@ function normalizeBackendUser(meData, fallbackRoles = []) {
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
+    const savedToken = storage.getToken();
+    if (!ENV.USE_MOCK && savedToken && savedToken.startsWith('mock-jwt-token')) {
+      storage.clearAll();
+      return null;
+    }
     const saved = storage.getUser();
     return saved || null;
   });

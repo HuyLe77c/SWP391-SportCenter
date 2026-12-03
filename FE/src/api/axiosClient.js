@@ -57,14 +57,33 @@ export function unwrapList(payload) {
 }
 
 const ERROR_CODE_MESSAGES = {
-  INVALID_CREDENTIALS: 'Email/tên đăng nhập hoặc mật khẩu không chính xác.',
+  INVALID_CREDENTIALS: 'Email/tên đăng nhập hoặc mật khẩu không chính xác (hoặc tài khoản chưa xác thực email).',
+  AUTH_INVALID_CREDENTIALS: 'Email/tên đăng nhập hoặc mật khẩu không chính xác (hoặc tài khoản chưa xác thực email).',
   ACCOUNT_LOCKED: 'Tài khoản đang bị tạm khóa. Vui lòng thử lại sau.',
-  ACCOUNT_DISABLED: 'Tài khoản đã bị vô hiệu hóa.',
+  AUTH_ACCOUNT_LOCKED: 'Tài khoản đang bị tạm khóa. Vui lòng thử lại sau.',
+  ACCOUNT_DISABLED: 'Tài khoản chưa kích hoạt hoặc đã bị vô hiệu hóa.',
+  AUTH_ACCOUNT_DISABLED: 'Tài khoản chưa kích hoạt hoặc đã bị vô hiệu hóa.',
   TOKEN_EXPIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
   FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
+  AUTH_FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
   VALIDATION_ERROR: 'Dữ liệu nhập chưa hợp lệ. Vui lòng kiểm tra lại.',
+  REGISTER_VALIDATION: 'Thông tin đăng ký chưa hợp lệ. Kiểm tra lại họ tên, email, SĐT (10 số bắt đầu bằng 0) và mật khẩu (≥ 8 ký tự gồm chữ hoa, thường và số).',
   REGISTER_EMAIL_TAKEN: 'Email này đã được đăng ký.',
   REGISTER_PHONE_TAKEN: 'Số điện thoại này đã được sử dụng.',
+  REGISTER_CODE_INVALID: 'Mã xác thực 6 số không đúng hoặc đã sử dụng.',
+  REGISTER_CODE_EXPIRED: 'Mã xác thực đã hết hạn. Vui lòng bấm gửi lại mã mới.',
+  REGISTER_CODE_ATTEMPTS: 'Bạn đã nhập sai mã quá số lần quy định. Vui lòng yêu cầu mã mới.',
+  REGISTER_ALREADY_VERIFIED: 'Tài khoản này đã được xác thực trước đó. Bạn có thể đăng nhập ngay.',
+  SPORT_ALREADY_EXISTS: 'Bộ môn hoặc mã bộ môn này đã tồn tại.',
+  CLASS_ALREADY_EXISTS: 'Lớp học hoặc mã lớp này đã tồn tại.',
+  CLASS_SESSION_FULL: 'Lớp học đã đủ sĩ số.',
+  COACH_TIME_CONFLICT: 'Huấn luyện viên bị trùng lịch dạy trong khung giờ này.',
+  BOOKING_DUPLICATE: 'Bạn đã đăng ký lớp học này rồi.',
+  BOOKING_TIME_CONFLICT: 'Lịch tập bị trùng với một lớp khác bạn đã đăng ký.',
+  MEMBERSHIP_EXPIRED: 'Gói thành viên của bạn đã hết hạn hoặc chưa đăng ký gói.',
+  MEMBERSHIP_ALREADY_ACTIVE: 'Hội viên hiện đã có gói thành viên đang hoạt động.',
+  ORDER_ALREADY_PAID: 'Đơn hàng này đã được thanh toán.',
+  PAYMENT_AMOUNT_MISMATCH: 'Số tiền xác nhận không khớp với giá trị đơn hàng.',
 };
 
 function extractProblemMessage(error) {

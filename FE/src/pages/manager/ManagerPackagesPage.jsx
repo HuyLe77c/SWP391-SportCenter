@@ -45,7 +45,11 @@ export default function ManagerPackagesPage() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
+      const res = await savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu gói thành viên thất bại.');
+        return;
+      }
       notify.success(editingPkg ? 'Đã cập nhật gói thành viên!' : 'Đã tạo gói thành viên mới!');
       setModalOpen(false);
     } catch {
@@ -53,8 +57,12 @@ export default function ManagerPackagesPage() {
     }
   };
 
-  const handleToggle = (pkg) => {
-    togglePackageStatus(pkg.id, `${user?.fullName} (${user?.role})`);
+  const handleToggle = async (pkg) => {
+    const res = await togglePackageStatus(pkg.id, `${user?.fullName} (${user?.role})`);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Cập nhật trạng thái gói thất bại.');
+      return;
+    }
     notify.success(
       pkg.status === 'Active' ? `Đã tạm ngưng bán "${pkg.name}"` : `Đã mở bán lại "${pkg.name}"`
     );

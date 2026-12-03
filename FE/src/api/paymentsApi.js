@@ -11,7 +11,7 @@ export const paymentsApi = {
     return unwrapData(res);
   },
 
-  createOrder: async ({ memberId, orderType = 'NewMembership', planId }) => {
+  createOrder: async ({ memberId, orderType = 'Membership', planId }) => {
     const res = await axiosClient.post(
       '/orders',
       { memberId, orderType, planId },
@@ -20,11 +20,20 @@ export const paymentsApi = {
     return unwrapData(res);
   },
 
-  createPayment: async ({ orderId, method }) => {
+  createPayment: async ({ orderId, method = 'Cash' }) => {
     const res = await axiosClient.post(
       '/payments',
       { orderId, method },
       { headers: { 'Idempotency-Key': createIdempotencyKey('payment') } }
+    );
+    return unwrapData(res);
+  },
+
+  purchaseMemberMembershipAtCounter: async (memberId, payload) => {
+    const res = await axiosClient.post(
+      `/members/${memberId}/memberships`,
+      payload,
+      { headers: { 'Idempotency-Key': createIdempotencyKey('counter-membership') } }
     );
     return unwrapData(res);
   },

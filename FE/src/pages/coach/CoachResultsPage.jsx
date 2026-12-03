@@ -109,7 +109,7 @@ export default function CoachResultsPage() {
       const member = myStudents.find((s) => s.id === values.memberId);
       const cls = myClasses.find((c) => c.id === values.classId);
 
-      saveTrainingResult(
+      const res = await saveTrainingResult(
         {
           ...(editingResult || {}),
           ...values,
@@ -121,6 +121,10 @@ export default function CoachResultsPage() {
         },
         `${user.fullName} (Coach)`
       );
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu kết quả buổi tập thất bại.');
+        return;
+      }
       notify.success(
         editingResult
           ? 'Đã cập nhật kết quả & nhận xét!'

@@ -94,13 +94,17 @@ export default function PaymentTransactionsPage() {
     try {
       const values = await form.validateFields();
       const member = members.find((m) => m.id === values.memberId);
-      const created = createTransaction(
+      const created = await createTransaction(
         {
           ...values,
           memberName: member?.fullName || 'Khách lẻ',
         },
         `${user?.fullName} (${role})`
       );
+      if (created && created.ok === false) {
+        notify.error(created.message || 'Tạo hóa đơn thất bại.');
+        return;
+      }
       notify.success(`Đã tạo hóa đơn ${created.id} thành công!`);
       setCreateOpen(false);
       form.resetFields();
@@ -110,8 +114,12 @@ export default function PaymentTransactionsPage() {
     }
   };
 
-  const handleConfirmPaid = (tx, methodOverride) => {
-    confirmTransactionPaid(tx.id, methodOverride || tx.method, `${user?.fullName} (${role})`);
+  const handleConfirmPaid = async (tx, methodOverride) => {
+    const res = await confirmTransactionPaid(tx.id, methodOverride || tx.method, `${user?.fullName} (${role})`);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Xác nhận thanh toán thất bại.');
+      return;
+    }
     notify.success(`Hóa đơn ${tx.id} đã được xác nhận thanh toán!`);
     setPayTx(null);
   };

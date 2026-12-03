@@ -44,4 +44,8 @@ export const authApi = {
   resetPassword: async (payload) => {
     await axiosClient.post('/auth/reset-password', payload);
   },
+
+  resetPasswordWithCode: async ({ email, code, newPassword }) => {
+    await axiosClient.post('/auth/reset-password/code', { email, code, newPassword });
+  },
 };

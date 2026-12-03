@@ -156,8 +156,8 @@ export default function ManagerClassesPage() {
       };
       delete payload.days;
 
-      const res = saveClass(payload, actorName);
-      if (!res.ok) {
+      const res = await saveClass(payload, actorName);
+      if (res && !res.ok) {
         notify.error(res.message);
         return;
       }
@@ -179,7 +179,11 @@ export default function ManagerClassesPage() {
   const handleSaveSport = async () => {
     try {
       const values = await sportForm.validateFields();
-      saveSport(editingSport ? { ...editingSport, ...values } : values, actorName);
+      const res = await saveSport(editingSport ? { ...editingSport, ...values } : values, actorName);
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu bộ môn thất bại.');
+        return;
+      }
       notify.success(editingSport ? 'Đã cập nhật bộ môn!' : 'Đã thêm bộ môn mới!');
       setSportModalOpen(false);
     } catch {
