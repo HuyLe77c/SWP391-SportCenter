@@ -1,0 +1,75 @@
+import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+
+export const coachApi = {
+  getCoachSchedule: async (coachId, params = {}) => {
+    const res = await axiosClient.get(`/coaches/${coachId}/schedule`, { params });
+    return unwrapData(res);
+  },
+
+  getMyStudents: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/coaches/me/students', { params });
+    return unwrapList(res);
+  },
+
+  // Attendance
+  getMyAttendanceHistory: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/attendances/my', { params });
+    return unwrapList(res);
+  },
+
+  getSessionAttendance: async (sessionId) => {
+    const res = await axiosClient.get(`/class-sessions/${sessionId}/attendance`);
+    return unwrapData(res);
+  },
+
+  recordSessionAttendance: async (sessionId, entries) => {
+    const res = await axiosClient.post(`/class-sessions/${sessionId}/attendance`, { entries });
+    return unwrapData(res);
+  },
+
+  updateAttendance: async (attendanceId, payload) => {
+    const res = await axiosClient.patch(`/attendances/${attendanceId}`, payload);
+    return unwrapData(res);
+  },
+
+  // Workout Plans
+  getWorkoutPlans: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/workout-plans', { params });
+    return unwrapList(res);
+  },
+
+  createWorkoutPlan: async (payload) => {
+    const res = await axiosClient.post('/workout-plans', payload);
+    return unwrapData(res);
+  },
+
+  updateWorkoutPlan: async (id, payload) => {
+    const res = await axiosClient.put(`/workout-plans/${id}`, payload);
+    return unwrapData(res);
+  },
+
+  archiveWorkoutPlan: async (id) => {
+    await axiosClient.post(`/workout-plans/${id}/archive`);
+  },
+
+  evaluateWorkoutPlan: async (id, payload) => {
+    const res = await axiosClient.post(`/workout-plans/${id}/evaluate`, payload);
+    return unwrapData(res);
+  },
+
+  // Workout Results
+  getWorkoutResults: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/workout-results', { params });
+    return unwrapList(res);
+  },
+
+  createWorkoutResult: async (payload) => {
+    const res = await axiosClient.post('/workout-results', payload);
+    return unwrapData(res);
+  },
+
+  getExercises: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/exercises', { params });
+    return unwrapList(res);
+  },
+};

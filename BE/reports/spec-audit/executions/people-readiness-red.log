@@ -1,0 +1,50 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:04.00]     SportsCenterManagement.Tests.PeopleReadinessTests.PauseHonorsConfiguredDurationWithoutChangingMembership [FAIL]
+  Failed SportsCenterManagement.Tests.PeopleReadinessTests.PauseHonorsConfiguredDurationWithoutChangingMembership [3 s]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleReadinessTests.PauseHonorsConfiguredDurationWithoutChangingMembership() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 59
+   at SportsCenterManagement.Tests.PeopleReadinessTests.PauseHonorsConfiguredDurationWithoutChangingMembership() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 63
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:05.82]     SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(query: "createdFrom=2026-01-02T00:00:00Z&createdTo=2026-01"···) [FAIL]
+  Failed SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(query: "createdFrom=2026-01-02T00:00:00Z&createdTo=2026-01"···) [1 s]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(String query) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 46
+   at SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(String query) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 47
+--- End of stack trace from previous location ---
+[xUnit.net 00:00:06.21]     SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(query: "hasCurrentMembership=true") [FAIL]
+[xUnit.net 00:00:06.36]     SportsCenterManagement.Tests.PeopleReadinessTests.PauseCountSurvivesResumeAndRejectsSecondPauseAtConfiguredLimit [FAIL]
+  Failed SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(query: "hasCurrentMembership=true") [389 ms]
+  Error Message:
+   Assert.Equal() Failure: Values differ
+Expected: 1
+Actual:   3
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(String query) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 46
+   at SportsCenterManagement.Tests.PeopleReadinessTests.MemberSearchAppliesDateAndCurrentMembershipFilters(String query) in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 47
+--- End of stack trace from previous location ---
+  Failed SportsCenterManagement.Tests.PeopleReadinessTests.PauseCountSurvivesResumeAndRejectsSecondPauseAtConfiguredLimit [150 ms]
+  Error Message:
+   Assert.False() Failure
+Expected: False
+Actual:   True
+  Stack Trace:
+     at SportsCenterManagement.Tests.PeopleReadinessTests.PauseCountSurvivesResumeAndRejectsSecondPauseAtConfiguredLimit() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 76
+   at SportsCenterManagement.Tests.PeopleReadinessTests.PauseCountSurvivesResumeAndRejectsSecondPauseAtConfiguredLimit() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\PeopleReadinessTests.cs:line 81
+--- End of stack trace from previous location ---
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\people-readiness-red.trx
+
+Failed!  - Failed:     4, Passed:     0, Skipped:     0, Total:     4, Duration: 5 s - SportsCenterManagement.Tests.dll (net10.0)

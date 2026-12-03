@@ -1,0 +1,193 @@
+S00869 [§8; heading] CHƯƠNG 8. ĐẶC TẢ MEMBERSHIP MANAGEMENT
+S00870 [§8.1; heading] 8.1. Mục tiêu
+S00871 [§8.1; paragraph] Membership Management quản lý sản phẩm gói tập và quyền sử dụng dịch vụ của Member.
+S00872 [§8.1; paragraph] Phân hệ phải phân biệt rõ:
+S00873 [§8.1; paragraph] MembershipPlan: Mẫu gói do trung tâm tạo và bán.
+S00874 [§8.1; paragraph] PlanBenefit: Quyền lợi của mẫu gói.
+S00875 [§8.1; paragraph] Membership: Gói thực tế Member đã mua.
+S00876 [§8.1; paragraph] MembershipBenefitSnapshot: Quyền lợi được chụp tại thời điểm mua.
+S00877 [§8.1; paragraph] MembershipTransaction/History: Lịch sử thay đổi vòng đời gói.
+S00878 [§8.1; paragraph] Không dùng MembershipPlan để đại diện cho một giao dịch đã bán.
+S00879 [§8.2; heading] 8.2. MembershipPlan
+S00880 [§8.2; heading] Thuộc tính
+S00881 [§8.2; table_row] Trường | Kiểu | Bắt buộc | Mô tả
+S00882 [§8.2; table_row] PlanId | uniqueidentifier | Có | Khóa chính
+S00883 [§8.2; table_row] PlanCode | nvarchar(30) | Có | Mã gói duy nhất
+S00884 [§8.2; table_row] PlanName | nvarchar(150) | Có | Tên gói
+S00885 [§8.2; table_row] Description | nvarchar(1000) | Không | Mô tả
+S00886 [§8.2; table_row] Price | decimal(18,2) | Có | Giá bán
+S00887 [§8.2; table_row] DurationValue | int | Có | Số lượng thời hạn
+S00888 [§8.2; table_row] DurationUnit | enum | Có | Day, Month, Year
+S00889 [§8.2; table_row] IsActive | bit | Có | Có được bán không
+S00890 [§8.2; table_row] EffectiveFrom | datetime2 | Không | Thời điểm bắt đầu bán
+S00891 [§8.2; table_row] EffectiveTo | datetime2 | Không | Thời điểm kết thúc bán
+S00892 [§8.2; table_row] CreatedAt | datetime2 | Có | Thời điểm tạo
+S00893 [§8.2; table_row] CreatedBy | uniqueidentifier | Có | Người tạo
+S00894 [§8.2; heading] Quy tắc
+S00895 [§8.2; paragraph] Giá phải lớn hơn hoặc bằng 0.
+S00896 [§8.2; paragraph] DurationValue phải lớn hơn 0.
+S00897 [§8.2; paragraph] EffectiveTo phải lớn hơn EffectiveFrom nếu cả hai được nhập.
+S00898 [§8.2; paragraph] PlanCode không trùng.
+S00899 [§8.2; paragraph] Plan đã được dùng trong giao dịch không được xóa cứng.
+S00900 [§8.2; paragraph] Khi ngừng bán, chỉ đặt IsActive = false.
+S00901 [§8.2; paragraph] Chỉnh sửa giá chỉ ảnh hưởng giao dịch mua mới.
+S00902 [§8.3; heading] 8.3. PlanBenefit
+S00903 [§8.3; paragraph] Một MembershipPlan có thể có nhiều quyền lợi.
+S00904 [§8.3; table_row] Trường | Mô tả
+S00905 [§8.3; table_row] BenefitId | Khóa chính
+S00906 [§8.3; table_row] PlanId | Gói liên quan
+S00907 [§8.3; table_row] BenefitType | Loại quyền lợi
+S00908 [§8.3; table_row] BenefitValue | Giá trị quyền lợi
+S00909 [§8.3; table_row] Unit | Đơn vị
+S00910 [§8.3; table_row] Description | Mô tả
+S00911 [§8.3; table_row] IsUnlimited | Không giới hạn hay không
+S00912 [§8.3; paragraph] Ví dụ quyền lợi:
+S00913 [§8.3; paragraph] Truy cập phòng tập trong thời hạn.
+S00914 [§8.3; paragraph] Số buổi lớp nhóm.
+S00915 [§8.3; paragraph] Số buổi PT.
+S00916 [§8.3; paragraph] Quyền tham gia bộ môn cụ thể.
+S00917 [§8.3; paragraph] Khung giờ được sử dụng.
+S00918 [§8.3; paragraph] Quyền lợi bổ sung.
+S00919 [§8.3; paragraph] Các quyền lợi có cấu trúc khác nhau nên cần dùng BenefitType và bảng chi tiết hoặc Value Object phù hợp, không nhồi tất cả vào một trường mô tả tự do.
+S00920 [§8.4; heading] 8.4. Membership
+S00921 [§8.4; table_row] Trường | Kiểu | Bắt buộc | Mô tả
+S00922 [§8.4; table_row] MembershipId | uniqueidentifier | Có | Khóa chính
+S00923 [§8.4; table_row] MembershipCode | nvarchar(30) | Có | Mã Membership
+S00924 [§8.4; table_row] MemberId | uniqueidentifier | Có | Chủ sở hữu
+S00925 [§8.4; table_row] PlanId | uniqueidentifier | Có | Gói gốc
+S00926 [§8.4; table_row] PlanNameSnapshot | nvarchar(150) | Có | Tên gói lúc mua
+S00927 [§8.4; table_row] PriceSnapshot | decimal(18,2) | Có | Giá lúc mua
+S00928 [§8.4; table_row] StartDate | datetime2 | Có | Ngày bắt đầu
+S00929 [§8.4; table_row] EndDate | datetime2 | Có | Ngày kết thúc
+S00930 [§8.4; table_row] Status | enum | Có | Trạng thái
+S00931 [§8.4; table_row] PaymentId | uniqueidentifier | Không | Thanh toán liên quan
+S00932 [§8.4; table_row] CreatedAt | datetime2 | Có | Thời điểm tạo
+S00933 [§8.4; table_row] CreatedBy | uniqueidentifier | Có | Người tạo
+S00934 [§8.5; heading] 8.5. Quy tắc xác định thời hạn
+S00935 [§8.5; paragraph] Gói có thời hạn theo ngày/tháng/năm.
+S00936 [§8.5; paragraph] Backend tính ngày kết thúc, không nhận EndDate do FE tự quyết định.
+S00937 [§8.5; paragraph] Cần thống nhất cách tính ngày cuối cùng và thời điểm hết hiệu lực.
+S00938 [§8.5; paragraph] Nếu gói bắt đầu ngày 01/01 và có thời hạn 1 tháng, quy tắc mặc định là kết thúc tại thời điểm tương ứng của tháng kế tiếp, theo timezone trung tâm.
+S00939 [§8.5; paragraph] Backend phải lưu thời điểm rõ ràng và dùng một quy tắc nhất quán cho tất cả giao dịch.
+S00940 [§8.5; paragraph] Để tránh nhập nhằng, một Membership chỉ được xem là còn hiệu lực khi:
+S00941 [§8.5; paragraph] StartDate≤Now<EndDate
+S00942 [§8.5; paragraph] và trạng thái phải là Active.
+S00943 [§8.6; heading] 8.6. MEMB-001 – Mua Membership
+S00944 [§8.6; heading] Điều kiện trước
+S00945 [§8.6; paragraph] Member tồn tại và đang hoạt động.
+S00946 [§8.6; paragraph] Plan đang được phép bán.
+S00947 [§8.6; paragraph] Member đáp ứng điều kiện mua.
+S00948 [§8.6; paragraph] Giá và quyền lợi đã được cấu hình.
+S00949 [§8.6; heading] Luồng chính
+S00950 [§8.6; paragraph] Member chọn Plan.
+S00951 [§8.6; paragraph] FE gửi PlanId.
+S00952 [§8.6; paragraph] Backend truy vấn Plan.
+S00953 [§8.6; paragraph] Kiểm tra Plan đang Active và nằm trong thời gian bán.
+S00954 [§8.6; paragraph] Kiểm tra Member có được phép mua không.
+S00955 [§8.6; paragraph] Backend lấy giá hiện tại từ database.
+S00956 [§8.6; paragraph] Backend tính tổng tiền và các khoản điều chỉnh hợp lệ.
+S00957 [§8.6; paragraph] Tạo Order/Payment Request.
+S00958 [§8.6; paragraph] Tạo Payment ở trạng thái Pending.
+S00959 [§8.6; paragraph] Trả thông tin giao dịch cho FE.
+S00960 [§8.6; paragraph] Khi Payment thành công, Backend tạo Membership.
+S00961 [§8.6; paragraph] Snapshot giá và quyền lợi vào Membership.
+S00962 [§8.6; paragraph] Ghi lịch sử.
+S00963 [§8.6; paragraph] Trả kết quả cho Member.
+S00964 [§8.6; heading] Không được thực hiện
+S00965 [§8.6; paragraph] Không nhận Price do FE gửi.
+S00966 [§8.6; paragraph] Không nhận Status = Active do FE gửi.
+S00967 [§8.6; paragraph] Không cho FE tự gửi EndDate.
+S00968 [§8.6; paragraph] Không tạo Membership Active chỉ vì FE gọi API mua gói thành công.
+S00969 [§8.7; heading] 8.7. MEMB-002 – Kích hoạt Membership
+S00970 [§8.7; paragraph] Membership chỉ được kích hoạt khi:
+S00971 [§8.7; paragraph] Payment thành công hoặc có nguồn xác nhận thanh toán hợp lệ.
+S00972 [§8.7; paragraph] Member hợp lệ.
+S00973 [§8.7; paragraph] Plan snapshot đã được tạo.
+S00974 [§8.7; paragraph] Ngày bắt đầu/kết thúc hợp lệ.
+S00975 [§8.7; paragraph] Không có Membership trùng do xử lý lặp.
+S00976 [§8.7; paragraph] Quy trình kích hoạt phải chống việc callback thanh toán gửi nhiều lần. Payment thành công chỉ được kích hoạt quyền lợi đúng một lần.
+S00977 [§8.8; heading] 8.8. MEMB-003 – Gia hạn Membership
+S00978 [§8.8; heading] Quy tắc mặc định
+S00979 [§8.8; paragraph] Nếu Membership hiện tại còn hiệu lực, gói gia hạn được nối tiếp sau ngày hết hạn hiện tại.
+S00980 [§8.8; paragraph] Nếu Membership hiện tại đã hết hạn, gói mới bắt đầu theo thời điểm được cấu hình trong giao dịch mua.
+S00981 [§8.8; heading] Luồng chính
+S00982 [§8.8; paragraph] Member chọn gói gia hạn.
+S00983 [§8.8; paragraph] Backend kiểm tra Membership hiện tại.
+S00984 [§8.8; paragraph] Backend kiểm tra Plan mới.
+S00985 [§8.8; paragraph] Backend tạo Payment Request.
+S00986 [§8.8; paragraph] Thanh toán thành công.
+S00987 [§8.8; paragraph] Backend xác định ngày bắt đầu mới.
+S00988 [§8.8; paragraph] Tính ngày kết thúc.
+S00989 [§8.8; paragraph] Tạo Membership mới hoặc tạo phiên bản gia hạn theo mô hình dữ liệu đã chọn.
+S00990 [§8.8; paragraph] Lưu liên kết Membership cũ/mới.
+S00991 [§8.8; paragraph] Ghi lịch sử.
+S00992 [§8.8; paragraph] Không sửa đè toàn bộ Membership cũ vì sẽ làm mất lịch sử thời hạn và giao dịch.
+S00993 [§8.9; heading] 8.9. MEMB-004 – Tạm dừng Membership
+S00994 [§8.9; paragraph] Tạm dừng là nghiệp vụ tạm thời làm ngưng quyền sử dụng trong một khoảng thời gian được phê duyệt.
+S00995 [§8.9; heading] Điều kiện
+S00996 [§8.9; paragraph] Membership đang Active.
+S00997 [§8.9; paragraph] Không vượt quá số lần tạm dừng cho phép.
+S00998 [§8.9; paragraph] Khoảng thời gian tạm dừng hợp lệ.
+S00999 [§8.9; paragraph] Có lý do.
+S01000 [§8.9; paragraph] Được người có quyền phê duyệt.
+S01001 [§8.9; heading] Dữ liệu cần lưu
+S01002 [§8.9; paragraph] MembershipId.
+S01003 [§8.9; paragraph] PauseStart.
+S01004 [§8.9; paragraph] PauseEnd.
+S01005 [§8.9; paragraph] Reason.
+S01006 [§8.9; paragraph] RequestedBy.
+S01007 [§8.9; paragraph] ApprovedBy.
+S01008 [§8.9; paragraph] ApprovedAt.
+S01009 [§8.9; paragraph] Status.
+S01010 [§8.9; heading] Quy tắc
+S01011 [§8.9; paragraph] Không xóa hoặc sửa ngày gốc mà không lưu lịch sử.
+S01012 [§8.9; paragraph] Khi tạm dừng, quyền lợi bị đóng băng theo chính sách.
+S01013 [§8.9; paragraph] Thời gian kết thúc Membership được điều chỉnh nếu chính sách cho phép cộng bù ngày.
+S01014 [§8.9; paragraph] Không cho đặt Booking mới trong thời gian Membership bị Suspended.
+S01015 [§8.9; paragraph] Các Booking tương lai cần được rà soát nếu thời gian tạm dừng trùng với buổi đã đăng ký.
+S01016 [§8.10; heading] 8.10. MEMB-005 – Hết hạn Membership
+S01017 [§8.10; paragraph] Hệ thống cần có tác vụ nền kiểm tra Membership hết hạn.
+S01018 [§8.10; paragraph] Điều kiện:
+S01019 [§8.10; paragraph] Status đang Active.
+S01020 [§8.10; paragraph] EndDate đã đến hoặc vượt qua thời điểm hiện tại.
+S01021 [§8.10; paragraph] Xử lý:
+S01022 [§8.10; paragraph] Chuyển trạng thái sang Expired.
+S01023 [§8.10; paragraph] Ghi thời điểm hết hạn.
+S01024 [§8.10; paragraph] Không cho sử dụng quyền lợi mới.
+S01025 [§8.10; paragraph] Giữ toàn bộ lịch sử Booking/Attendance/Payment.
+S01026 [§8.10; paragraph] Gửi thông báo nếu hệ thống có bật Notification.
+S01027 [§8.10; paragraph] Không tự động xóa hoặc hủy giao dịch.
+S01028 [§8.10; paragraph] Tác vụ nền phải chạy lặp an toàn; việc chạy lại không được tạo nhiều lịch sử hoặc thông báo trùng.
+S01029 [§8.11; heading] 8.11. MEMB-006 – Hủy Membership
+S01030 [§8.11; paragraph] Hủy Membership phải qua quy trình có kiểm soát.
+S01031 [§8.11; heading] Luồng
+S01032 [§8.11; paragraph] Member hoặc nhân viên có quyền gửi yêu cầu hủy.
+S01033 [§8.11; paragraph] Backend kiểm tra Membership.
+S01034 [§8.11; paragraph] Kiểm tra trạng thái và lịch sử sử dụng.
+S01035 [§8.11; paragraph] Kiểm tra chính sách hủy.
+S01036 [§8.11; paragraph] Tính khoản có thể hoàn nếu có.
+S01037 [§8.11; paragraph] Người có quyền duyệt.
+S01038 [§8.11; paragraph] Cập nhật Membership thành Cancelled khi điều kiện hủy hoàn tất.
+S01039 [§8.11; paragraph] Ghi lịch sử và lý do.
+S01040 [§8.11; paragraph] Không cho hủy Membership đã hết hạn chỉ để thay đổi báo cáo lịch sử.
+S01041 [§8.12; heading] 8.12. MEMB-007 – Kiểm tra quyền lợi sử dụng
+S01042 [§8.12; paragraph] Mọi thao tác Booking/PT cần gọi dịch vụ kiểm tra quyền lợi.
+S01043 [§8.12; paragraph] Ví dụ:
+S01044 [§8.12; paragraph] Member có Membership Active không?
+S01045 [§8.12; paragraph] Membership còn trong thời hạn không?
+S01046 [§8.12; paragraph] Membership có bao gồm Class/Sport tương ứng không?
+S01047 [§8.12; paragraph] Member còn lượt không?
+S01048 [§8.12; paragraph] Membership có đang Suspended không?
+S01049 [§8.12; paragraph] Quyền lợi có bị giới hạn thời gian không?
+S01050 [§8.12; paragraph] Booking có vượt hạn mức không?
+S01051 [§8.12; paragraph] Không để từng Controller tự viết lại logic kiểm tra Membership vì sẽ dẫn đến sai lệch giữa các phân hệ.
+S01052 [§8.13; heading] 8.13. Tiêu chí nghiệm thu Membership
+S01053 [§8.13; paragraph] Không mua được Plan đã ngừng bán.
+S01054 [§8.13; paragraph] Không thay đổi giá giao dịch cũ khi sửa Plan.
+S01055 [§8.13; paragraph] Không kích hoạt gói khi Payment chưa thành công.
+S01056 [§8.13; paragraph] Gia hạn tính ngày đúng chính sách.
+S01057 [§8.13; paragraph] Tạm dừng có lịch sử và người phê duyệt.
+S01058 [§8.13; paragraph] Membership hết hạn không thể sử dụng quyền lợi.
+S01059 [§8.13; paragraph] Hủy Membership không xóa giao dịch.
+S01060 [§8.13; paragraph] Không tạo Membership trùng khi Payment callback lặp.
+S01061 [§8.13; paragraph] Quyền lợi được kiểm tra thống nhất ở Booking và PT.

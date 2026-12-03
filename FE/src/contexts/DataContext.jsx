@@ -1,0 +1,1718 @@
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import dayjs from 'dayjs';
+import {
+  MOCK_AUDIT_LOGS,
+  MOCK_CLASSES,
+  MOCK_NOTIFICATIONS,
+  MOCK_PACKAGES,
+  MOCK_REVENUE_SERIES,
+  MOCK_ROOMS,
+  MOCK_SPORTS,
+  MOCK_TRANSACTIONS,
+  MOCK_USERS,
+} from '@/mocks/mockData';
+import { ROLES } from '@/constants/roles';
+import { ENV } from '@/config/env';
+import { useAuth, mapFeRoleToBackend } from '@/contexts/AuthContext';
+import {
+  classesApi,
+  coachApi,
+  frontDeskApi,
+  paymentsApi,
+  plansApi,
+  reportsApi,
+  usersApi,
+} from '@/api';
+import {
+  mapAuditLogDto,
+  mapCheckInDayDto,
+  mapEmployeeDto,
+  mapFeSupportCategoryToBe,
+  mapFeSupportStatusToBe,
+  mapMemberAttendanceDto,
+  mapMemberDto,
+  mapNotificationDto,
+  mapPaymentDto,
+  mapPlanDto,
+  mapRevenueReportToSeries,
+  mapRolePermissionsMatrix,
+  mapSessionOrClassDto,
+  mapSportDto,
+  mapSupportRequestDto,
+  mapWorkoutPlanDto,
+  mapWorkoutResultDto,
+} from '@/api/mappers';
+import { notify } from '@/utils/notify';
+
+const STORE_KEY = 'sporthub_mock_store_v2';
+
+const DEFAULT_ROLE_PERMISSIONS = {
+  [ROLES.MANAGER]: {
+    users: { view: true, create: true, edit: true, delete: true },
+    packages: { view: true, create: true, edit: true, delete: true },
+    classes: { view: true, create: true, edit: true, delete: true },
+    payments: { view: true, create: true, edit: true, delete: false },
+    reports: { view: true, create: false, edit: false, delete: false },
+    roles: { view: true, create: true, edit: true, delete: false },
+    audit: { view: true, create: false, edit: false, delete: false },
+  },
+  [ROLES.RECEPTIONIST]: {
+    users: { view: true, create: true, edit: true, delete: false },
+    packages: { view: true, create: false, edit: false, delete: false },
+    classes: { view: true, create: false, edit: true, delete: false },
+    payments: { view: true, create: true, edit: true, delete: false },
+    reports: { view: false, create: false, edit: false, delete: false },
+    roles: { view: false, create: false, edit: false, delete: false },
+    audit: { view: false, create: false, edit: false, delete: false },
+  },
+  [ROLES.COACH]: {
+    users: { view: true, create: false, edit: false, delete: false },
+    packages: { view: false, create: false, edit: false, delete: false },
+    classes: { view: true, create: false, edit: true, delete: false },
+    payments: { view: false, create: false, edit: false, delete: false },
+    reports: { view: false, create: false, edit: false, delete: false },
+    roles: { view: false, create: false, edit: false, delete: false },
+    audit: { view: false, create: false, edit: false, delete: false },
+  },
+  [ROLES.MEMBER]: {
+    users: { view: false, create: false, edit: false, delete: false },
+    packages: { view: true, create: false, edit: false, delete: false },
+    classes: { view: true, create: true, edit: false, delete: true },
+    payments: { view: true, create: true, edit: false, delete: false },
+    reports: { view: false, create: false, edit: false, delete: false },
+    roles: { view: false, create: false, edit: false, delete: false },
+    audit: { view: false, create: false, edit: false, delete: false },
+  },
+};
+
+const DEFAULT_ROOMS_PRESETS = [
+  { id: 'Studio A', name: 'Studio A (Tầng 2)', capacity: 25, status: 'Active' },
+  { id: 'Studio B', name: 'Studio B - Yoga Zen', capacity: 20, status: 'Active' },
+  { id: 'Boxing Ring', name: 'Khu Boxing Arena', capacity: 16, status: 'Active' },
+  { id: 'Aqua Pool 25m', name: 'Hồ bơi 4 mùa 25m', capacity: 15, status: 'Active' },
+];
+
+const INITIAL_BOOKINGS = [
+  { id: 1, memberId: 3, classId: 101, bookedAt: '2026-11-28 10:00', status: 'Confirmed' },
+  { id: 2, memberId: 3, classId: 102, bookedAt: '2026-11-29 08:30', status: 'Confirmed' },
+  { id: 3, memberId: 7, classId: 103, bookedAt: '2026-11-27 16:20', status: 'Confirmed' },
+  { id: 4, memberId: 7, classId: 101, bookedAt: '2026-11-28 11:15', status: 'Confirmed' },
+  { id: 5, memberId: 8, classId: 103, bookedAt: '2026-11-26 09:00', status: 'Confirmed' },
+];
+
+const INITIAL_WORKOUT_PLANS = [
+  {
+    id: 1,
+    coachId: 2,
+    coachName: 'Trần Hoàng Long',
+    title: 'Lộ trình Đốt Mỡ & Tăng Sức Bền 4 Tuần',
+    scope: 'Individual',
+    targetId: 3,
+    targetName: 'Lê Thị Thu Hà',
+    level: 'Trung bình',
+    durationWeeks: 4,
+    goal: 'Giảm 5kg mỡ & tăng sức bền tim mạch',
+    createdAt: '2026-11-25',
+    exercises: [
+      { name: 'Chạy bộ biến tốc HIIT (Treadmill)', sets: 4, reps: '3 phút chạy / 1 phút đi bộ', note: 'Giữ nhịp tim 145–160 bpm' },
+      { name: 'Kettlebell Swing', sets: 4, reps: '15 lần', note: 'Siết core, đẩy hông dứt khoát' },
+    ],
+  },
+];
+
+const INITIAL_ATTENDANCE = [];
+const INITIAL_TRAINING_RESULTS = [];
+const INITIAL_COACH_MESSAGES = [];
+
+const INITIAL_CHECKINS = [
+  {
+    id: 1,
+    memberId: 3,
+    memberName: 'Lê Thị Thu Hà',
+    phone: '0987654321',
+    membershipPackage: 'Gói Pro 3 Tháng',
+    checkedInAt: `${dayjs().format('YYYY-MM-DD')} 07:15`,
+    staffName: 'Phạm Bảo Ngọc',
+    status: 'Verified',
+  },
+  {
+    id: 2,
+    memberId: 7,
+    memberName: 'Ngô Quang Huy',
+    phone: '0977112233',
+    membershipPackage: 'Gói VIP 12 Tháng',
+    checkedInAt: `${dayjs().format('YYYY-MM-DD')} 08:40`,
+    staffName: 'Phạm Bảo Ngọc',
+    status: 'Verified',
+  },
+];
+
+const INITIAL_SUPPORT_TICKETS = [
+  {
+    id: 'TK-101',
+    memberId: 3,
+    memberName: 'Lê Thị Thu Hà',
+    phone: '0987654321',
+    category: 'Tủ đồ & Tiện ích',
+    priority: 'Medium',
+    subject: 'Quên mã khóa tủ đồ số 24 khu nữ',
+    detail: 'Hội viên nhờ lễ tân hỗ trợ reset khóa tủ đồ cá nhân sau buổi tập CrossFit sáng.',
+    status: 'In Progress',
+    createdAt: `${dayjs().format('YYYY-MM-DD')} 07:35`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+  {
+    id: 'TK-102',
+    memberId: 8,
+    memberName: 'Bùi Thanh Tùng',
+    phone: '0966223344',
+    category: 'Gói tập & Thanh toán',
+    priority: 'High',
+    subject: 'Hỏi thủ tục gia hạn gói và mở khóa tài khoản',
+    detail: 'Gói Cơ Bản 1 Tháng đã hết hạn, hội viên muốn nâng cấp lên Gói Pro 3 Tháng.',
+    status: 'New',
+    createdAt: `${dayjs().format('YYYY-MM-DD')} 09:10`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+  {
+    id: 'TK-103',
+    memberId: 7,
+    memberName: 'Ngô Quang Huy',
+    phone: '0977112233',
+    category: 'Lịch lớp học',
+    priority: 'Low',
+    subject: 'Xin đổi khung giờ lớp Boxing tối Thứ 5 sang sáng Thứ 7',
+    detail: 'Đã kiểm tra chỗ trống lớp cuối tuần và hướng dẫn đặt lịch thành công.',
+    status: 'Resolved',
+    createdAt: `${dayjs().subtract(1, 'day').format('YYYY-MM-DD')} 17:20`,
+    handledBy: 'Phạm Bảo Ngọc',
+  },
+];
+
+/**
+ * State sạch hoàn toàn dùng cho chế độ API thật (VITE_USE_MOCK=false)
+ * Không bao giờ nạp dữ liệu giả từ MOCK_* khi kết nối Backend thật.
+ */
+const getEmptyLiveState = () => ({
+  users: [],
+  packages: [],
+  sports: [],
+  rooms: DEFAULT_ROOMS_PRESETS,
+  classes: [],
+  bookings: [],
+  transactions: [],
+  revenueSeries: [],
+  auditLogs: [],
+  notifications: [],
+  rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+  workoutPlans: [],
+  attendanceRecords: [],
+  trainingResults: [],
+  coachMessages: [],
+  checkins: [],
+  todayCheckinBookings: [],
+  supportTickets: [],
+  myAttendanceHistory: [],
+});
+
+const getDefaultSeed = () => ({
+  users: MOCK_USERS,
+  packages: MOCK_PACKAGES,
+  sports: MOCK_SPORTS,
+  rooms: MOCK_ROOMS,
+  classes: MOCK_CLASSES,
+  bookings: INITIAL_BOOKINGS,
+  transactions: MOCK_TRANSACTIONS,
+  revenueSeries: MOCK_REVENUE_SERIES,
+  auditLogs: MOCK_AUDIT_LOGS,
+  notifications: MOCK_NOTIFICATIONS,
+  rolePermissions: DEFAULT_ROLE_PERMISSIONS,
+  workoutPlans: INITIAL_WORKOUT_PLANS,
+  attendanceRecords: INITIAL_ATTENDANCE,
+  trainingResults: INITIAL_TRAINING_RESULTS,
+  coachMessages: INITIAL_COACH_MESSAGES,
+  checkins: INITIAL_CHECKINS,
+  todayCheckinBookings: [],
+  supportTickets: INITIAL_SUPPORT_TICKETS,
+  myAttendanceHistory: [],
+});
+
+const getInitialState = () => {
+  if (!ENV.USE_MOCK) {
+    return getEmptyLiveState();
+  }
+  const defaults = getDefaultSeed();
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.users) && Array.isArray(parsed.classes)) {
+        return { ...defaults, ...parsed };
+      }
+    }
+  } catch {
+    // fallback to default seed
+  }
+  return defaults;
+};
+
+/** Tính DateTimeOffset ISO tiếp theo cho 1 buổi học tương lai (BE từ chối startAt ở quá khứ) */
+function computeNextSessionWindow(dayOfWeek, startTime = '18:00', endTime = '19:00') {
+  const [sh, sm] = String(startTime || '18:00').split(':').map(Number);
+  const [eh, em] = String(endTime || '19:00').split(':').map(Number);
+
+  const dayMap = { CN: 0, '2': 1, '3': 2, '4': 3, '5': 4, '6': 5, '7': 6 };
+  const firstToken = String(dayOfWeek || '2')
+    .replace(/Thứ\s*/gi, '')
+    .split(',')[0]
+    ?.trim();
+  const targetDow = dayMap[firstToken] ?? 1;
+
+  let candidate = dayjs().hour(sh || 18).minute(sm || 0).second(0).millisecond(0);
+  const diff = (targetDow - candidate.day() + 7) % 7;
+  candidate = candidate.add(diff, 'day');
+  if (!candidate.isAfter(dayjs().add(10, 'minute'))) {
+    candidate = candidate.add(7, 'day');
+  }
+
+  let end = candidate.hour(eh || (sh || 18) + 1).minute(em || 0);
+  if (!end.isAfter(candidate)) {
+    end = candidate.add(60, 'minute');
+  }
+
+  return {
+    startAt: candidate.toISOString(),
+    endAt: end.toISOString(),
+    durationMinutes: Math.max(15, end.diff(candidate, 'minute')),
+  };
+}
+
+const DataContext = createContext(null);
+
+export function DataProvider({ children }) {
+  const { user, isAuthenticated, role } = useAuth();
+  const [state, setState] = useState(getInitialState);
+  const [apiLoading, setApiLoading] = useState(false);
+
+  useEffect(() => {
+    if (!ENV.USE_MOCK) return;
+    try {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [state]);
+
+  // Đồng bộ 100% dữ liệu thật từ Backend .NET khi VITE_USE_MOCK=false
+  const refreshFromApi = useCallback(async () => {
+    if (ENV.USE_MOCK || !isAuthenticated) return;
+    setApiLoading(true);
+    try {
+      const [
+        plansRes,
+        sportsRes,
+        sessionsRes,
+        classesRes,
+        notificationsRes,
+        membersRes,
+        employeesRes,
+        paymentsRes,
+        auditRes,
+        revenueRes,
+        rolesPermRes,
+        bookingsRes,
+        myMembershipsRes,
+        coachesRes,
+        coachStudentsRes,
+        workoutPlansRes,
+        workoutResultsRes,
+        checkInsDayRes,
+        supportRes,
+        myAttendanceRes,
+      ] = await Promise.allSettled([
+        plansApi.getPlans(),
+        classesApi.getSports(),
+        classesApi.getClassSessions(),
+        classesApi.getClasses(),
+        reportsApi.getNotifications(),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? usersApi.getMembers() : Promise.resolve(null),
+        role === ROLES.MANAGER ? usersApi.getEmployees() : Promise.resolve(null),
+        role !== ROLES.COACH ? paymentsApi.getPayments() : Promise.resolve(null),
+        role === ROLES.MANAGER ? reportsApi.getAuditLogs() : Promise.resolve(null),
+        role === ROLES.MANAGER ? reportsApi.getRevenueReport() : Promise.resolve(null),
+        role === ROLES.MANAGER ? reportsApi.getRolePermissions() : reportsApi.getMyRolePermissions(),
+        role === ROLES.MEMBER ? classesApi.getMyBookings() : Promise.resolve(null),
+        role === ROLES.MEMBER ? plansApi.getMyMemberships() : Promise.resolve(null),
+        role === ROLES.MEMBER || role === ROLES.RECEPTIONIST ? usersApi.getCoaches() : Promise.resolve(null),
+        role === ROLES.COACH ? coachApi.getMyStudents() : Promise.resolve(null),
+        role === ROLES.COACH || role === ROLES.MEMBER ? coachApi.getWorkoutPlans() : Promise.resolve(null),
+        role === ROLES.COACH || role === ROLES.MEMBER ? coachApi.getWorkoutResults() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? frontDeskApi.getTodayCheckIns() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST || role === ROLES.MEMBER
+          ? frontDeskApi.getSupportRequests()
+          : Promise.resolve(null),
+        role === ROLES.MEMBER ? coachApi.getMyAttendanceHistory() : Promise.resolve(null),
+      ]);
+
+      setState((prev) => {
+        const next = { ...prev };
+
+        if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value)) {
+          next.packages = plansRes.value.map(mapPlanDto);
+        }
+        if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
+          next.sports = sportsRes.value.map(mapSportDto);
+        }
+
+        const rawSessions =
+          sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value) ? sessionsRes.value : [];
+        const rawClasses =
+          classesRes.status === 'fulfilled' && Array.isArray(classesRes.value) ? classesRes.value : [];
+        if (rawSessions.length > 0) {
+          const classById = new Map(rawClasses.map((c) => [c.classId, c]));
+          next.classes = rawSessions.map((s) => mapSessionOrClassDto(s, classById.get(s.classId) || null));
+        } else {
+          next.classes = rawClasses.map((c) => mapSessionOrClassDto(null, c));
+        }
+
+        if (notificationsRes.status === 'fulfilled' && Array.isArray(notificationsRes.value)) {
+          next.notifications = notificationsRes.value.map(mapNotificationDto);
+        }
+
+        // Users theo từng vai trò
+        if (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST) {
+          const mappedMembers =
+            membersRes.status === 'fulfilled' && Array.isArray(membersRes.value)
+              ? membersRes.value.map(mapMemberDto)
+              : [];
+          const mappedEmployees =
+            employeesRes.status === 'fulfilled' && Array.isArray(employeesRes.value)
+              ? employeesRes.value.map(mapEmployeeDto)
+              : [];
+          const mappedCoaches =
+            role === ROLES.RECEPTIONIST && coachesRes.status === 'fulfilled' && Array.isArray(coachesRes.value)
+              ? coachesRes.value.map(mapEmployeeDto)
+              : [];
+          next.users = [...mappedEmployees, ...mappedCoaches, ...mappedMembers];
+        } else if (role === ROLES.COACH) {
+          const students =
+            coachStudentsRes.status === 'fulfilled' && Array.isArray(coachStudentsRes.value)
+              ? coachStudentsRes.value.map(mapMemberDto)
+              : [];
+          next.users = students;
+        } else if (role === ROLES.MEMBER) {
+          const activeMembership =
+            myMembershipsRes.status === 'fulfilled' && Array.isArray(myMembershipsRes.value)
+              ? myMembershipsRes.value.find((m) => m.status === 'Active') || myMembershipsRes.value[0]
+              : null;
+          const selfUser = user
+            ? {
+                ...user,
+                membershipPackage: activeMembership?.planNameAtPurchase || activeMembership?.planName || null,
+                membershipExpiry: activeMembership?.endAt
+                  ? dayjs(activeMembership.endAt).format('YYYY-MM-DD')
+                  : null,
+              }
+            : null;
+          const coaches =
+            coachesRes.status === 'fulfilled' && Array.isArray(coachesRes.value)
+              ? coachesRes.value.map(mapEmployeeDto)
+              : [];
+          next.users = [...(selfUser ? [selfUser] : []), ...coaches];
+        }
+
+        if (paymentsRes.status === 'fulfilled' && Array.isArray(paymentsRes.value)) {
+          next.transactions = paymentsRes.value.map(mapPaymentDto);
+        }
+        if (auditRes.status === 'fulfilled' && Array.isArray(auditRes.value)) {
+          next.auditLogs = auditRes.value.map(mapAuditLogDto);
+        }
+        if (revenueRes.status === 'fulfilled' && revenueRes.value) {
+          next.revenueSeries = mapRevenueReportToSeries(revenueRes.value);
+        }
+        if (rolesPermRes.status === 'fulfilled' && rolesPermRes.value) {
+          if (rolesPermRes.value.matrix) {
+            next.rolePermissions = mapRolePermissionsMatrix(rolesPermRes.value, DEFAULT_ROLE_PERMISSIONS);
+          } else if (rolesPermRes.value.modules && role) {
+            next.rolePermissions = {
+              ...prev.rolePermissions,
+              [role]: {
+                ...(prev.rolePermissions?.[role] || {}),
+                ...rolesPermRes.value.modules,
+              },
+            };
+          }
+        }
+        if (bookingsRes.status === 'fulfilled' && Array.isArray(bookingsRes.value)) {
+          next.bookings = bookingsRes.value.map((b) => ({
+            id: b.bookingId,
+            bookingId: b.bookingId,
+            memberId: b.memberId,
+            classId: b.sessionId || b.classId,
+            sessionId: b.sessionId,
+            bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
+            status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
+          }));
+        }
+        if (workoutPlansRes.status === 'fulfilled' && Array.isArray(workoutPlansRes.value)) {
+          next.workoutPlans = workoutPlansRes.value.map(mapWorkoutPlanDto);
+        }
+        if (workoutResultsRes.status === 'fulfilled' && Array.isArray(workoutResultsRes.value)) {
+          next.trainingResults = workoutResultsRes.value.map(mapWorkoutResultDto);
+        }
+        if (checkInsDayRes.status === 'fulfilled' && checkInsDayRes.value) {
+          const mappedDay = mapCheckInDayDto(checkInsDayRes.value);
+          next.todayCheckinBookings = mappedDay.todayCheckinBookings;
+          next.checkins = mappedDay.checkins;
+        }
+        if (supportRes.status === 'fulfilled' && Array.isArray(supportRes.value)) {
+          next.supportTickets = supportRes.value.map(mapSupportRequestDto);
+        }
+        if (myAttendanceRes.status === 'fulfilled' && Array.isArray(myAttendanceRes.value)) {
+          next.myAttendanceHistory = myAttendanceRes.value.map(mapMemberAttendanceDto);
+        }
+
+        return next;
+      });
+    } finally {
+      setApiLoading(false);
+    }
+  }, [isAuthenticated, role, user]);
+
+  useEffect(() => {
+    if (ENV.USE_MOCK) return;
+    if (isAuthenticated) {
+      refreshFromApi();
+    } else {
+      setState(getEmptyLiveState());
+    }
+  }, [isAuthenticated, user?.userId, role, refreshFromApi]);
+
+  const nowStr = () => dayjs().format('YYYY-MM-DD HH:mm');
+
+  const appendAudit = (prev, actor, action, module, detail) => [
+    {
+      id: Date.now() + Math.floor(Math.random() * 1000),
+      actor: actor || 'Hệ thống',
+      action,
+      module,
+      timestamp: nowStr(),
+      detail,
+    },
+    ...prev.auditLogs,
+  ];
+
+  // ===================== FLOW 1: USERS =====================
+  const saveUser = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const isMember = payload.role === ROLES.MEMBER;
+        let createdDto = null;
+        if (isMember) {
+          if (payload.memberId) {
+            createdDto = await usersApi.updateMember(payload.memberId, {
+              fullName: payload.fullName?.trim(),
+              email: payload.email?.trim() || null,
+              phoneNumber: payload.phone?.trim(),
+              notes: payload.goal || null,
+            });
+          } else {
+            createdDto = await usersApi.createMember({
+              fullName: payload.fullName?.trim(),
+              email: payload.email?.trim() || null,
+              phoneNumber: payload.phone?.trim(),
+              notes: payload.goal || null,
+            });
+          }
+        } else if (payload.employeeId) {
+          createdDto = await usersApi.updateEmployee(payload.employeeId, {
+            fullName: payload.fullName?.trim(),
+            email: payload.email?.trim(),
+            phoneNumber: payload.phone?.trim(),
+            position: payload.specialty || payload.role,
+          });
+        } else {
+          const beRole = mapFeRoleToBackend(payload.role);
+          createdDto = await usersApi.createEmployee({
+            fullName: payload.fullName?.trim(),
+            email: payload.email?.trim(),
+            phoneNumber: payload.phone?.trim(),
+            position: payload.specialty || (beRole === 'Coach' ? 'Huấn luyện viên' : 'Nhân viên'),
+            hireDate: dayjs().format('YYYY-MM-DD'),
+            role: beRole,
+            coachProfile:
+              beRole === 'Coach'
+                ? {
+                    specialization: payload.specialty || 'Huấn luyện thể hình',
+                    yearsOfExperience: 1,
+                    isPublic: true,
+                  }
+                : null,
+          });
+        }
+        await refreshFromApi();
+        return { ok: true, data: createdDto };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu tài khoản thất bại.' };
+      }
+    }
+
+    const exists = payload.id && state.users.some((u) => u.id === payload.id);
+    const assignedId = exists ? payload.id : Math.max(0, ...state.users.map((u) => u.id)) + 1;
+    const avatar = (payload.fullName || 'U')
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map((w) => w[0]?.toUpperCase() || '')
+      .join('');
+
+    const savedRecord = exists
+      ? { ...(state.users.find((u) => u.id === payload.id) || {}), ...payload, id: assignedId, avatar }
+      : {
+          ...payload,
+          id: assignedId,
+          status: payload.status || 'Active',
+          avatar,
+        };
+
+    setState((prev) => {
+      const prevExists = prev.users.some((u) => u.id === assignedId);
+      const nextUsers = prevExists
+        ? prev.users.map((u) => (u.id === assignedId ? { ...u, ...savedRecord } : u))
+        : [savedRecord, ...prev.users];
+
+      const nextState = {
+        ...prev,
+        users: nextUsers,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          prevExists ? `Cập nhật tài khoản ${payload.fullName}` : `Tạo tài khoản mới ${payload.fullName}`,
+          'Users',
+          `Vai trò: ${payload.role} | Email: ${payload.email}`
+        ),
+      };
+
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(nextState));
+      } catch {
+        // ignore storage quota errors
+      }
+
+      return nextState;
+    });
+    return { ok: true, data: savedRecord };
+  };
+
+  const toggleUserStatus = async (userId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.users.find((u) => u.id === userId);
+      if (!target) return { ok: false, message: 'Không tìm thấy tài khoản.' };
+      try {
+        const isActive = target.status === 'Active';
+        if (target.role === ROLES.MEMBER) {
+          if (isActive) await usersApi.blockMember(target.memberId || target.id);
+          else await usersApi.activateMember(target.memberId || target.id);
+        } else {
+          if (isActive) await usersApi.terminateEmployee(target.employeeId || target.id);
+          else await usersApi.activateEmployee(target.employeeId || target.id);
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Cập nhật trạng thái thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const target = prev.users.find((u) => u.id === userId);
+      if (!target) return prev;
+      const nextStatus = target.status === 'Active' ? 'Locked' : 'Active';
+      return {
+        ...prev,
+        users: prev.users.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u)),
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          nextStatus === 'Locked' ? `Khóa tài khoản ${target.fullName}` : `Mở khóa tài khoản ${target.fullName}`,
+          'Users',
+          `Trạng thái: ${target.status} -> ${nextStatus}`
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  // ===================== FLOW 1: PACKAGES =====================
+  const savePackage = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const maxClasses = Number(payload.maxClassesPerWeek || 99);
+        const dto = {
+          code: payload.code || `PLAN-${Date.now().toString().slice(-6)}`,
+          name: payload.name?.trim(),
+          description: payload.description?.trim() || null,
+          price: Number(payload.price),
+          durationValue: Number(payload.durationDays || 30),
+          durationUnit: 'Day',
+          benefits: [
+            {
+              type: 'GroupClass',
+              isUnlimited: maxClasses >= 99,
+              value: maxClasses >= 99 ? null : maxClasses * 4,
+              unit: maxClasses >= 99 ? null : 'sessions',
+              description: maxClasses >= 99 ? 'Lớp nhóm không giới hạn' : `${maxClasses} lớp/tuần`,
+            },
+          ],
+          isActive: payload.status !== 'Inactive',
+        };
+        if (payload.id) {
+          const { code: _code, ...patchDto } = dto;
+          await plansApi.updatePlan(payload.id, patchDto);
+        } else {
+          await plansApi.createPlan(dto);
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu gói thành viên thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const exists = payload.id && prev.packages.some((p) => p.id === payload.id);
+      const nextPackages = exists
+        ? prev.packages.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+        : [
+            {
+              ...payload,
+              id: Math.max(0, ...prev.packages.map((p) => p.id)) + 1,
+              activeMembers: 0,
+              status: payload.status || 'Active',
+            },
+            ...prev.packages,
+          ];
+
+      return {
+        ...prev,
+        packages: nextPackages,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật gói tập ${payload.name}` : `Tạo gói tập mới ${payload.name}`,
+          'Membership',
+          `Học phí: ${Number(payload.price).toLocaleString('vi-VN')}đ | ${payload.durationDays} ngày`
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  const togglePackageStatus = async (packageId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.packages.find((p) => p.id === packageId);
+      if (!target) return { ok: false, message: 'Không tìm thấy gói thành viên.' };
+      try {
+        if (target.status === 'Active') {
+          await plansApi.deactivatePlan(packageId);
+        } else {
+          await plansApi.updatePlan(packageId, { isActive: true });
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Cập nhật trạng thái gói thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const target = prev.packages.find((p) => p.id === packageId);
+      if (!target) return prev;
+      const nextStatus = target.status === 'Active' ? 'Inactive' : 'Active';
+      return {
+        ...prev,
+        packages: prev.packages.map((p) => (p.id === packageId ? { ...p, status: nextStatus } : p)),
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          `Đổi trạng thái gói ${target.name}`,
+          'Membership',
+          `${target.status} -> ${nextStatus}`
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  // ===================== FLOW 1: ROLES & PERMISSIONS =====================
+  const syncRolePermissionsToApi = async (nextPermissions, targetRole = null) => {
+    if (ENV.USE_MOCK) return { ok: true };
+    try {
+      const entries = Object.entries(nextPermissions).filter(
+        ([feRole]) => feRole !== ROLES.MANAGER && (!targetRole || feRole === targetRole)
+      );
+      // Gửi tuần tự từng vai trò để tránh DbUpdateConcurrencyException trên cùng dòng setting role_permissions
+      for (const [feRole, perms] of entries) {
+        await reportsApi.updateRolePermissions(mapFeRoleToBackend(feRole), perms);
+      }
+      return { ok: true };
+    } catch (err) {
+      return { ok: false, message: err.message || 'Không thể lưu phân quyền lên máy chủ.' };
+    }
+  };
+
+  const saveRolePermissions = async (nextPermissions, actorName, targetRole = null) => {
+    if (!ENV.USE_MOCK) {
+      const res = await syncRolePermissionsToApi(nextPermissions, targetRole);
+      if (!res.ok) return res;
+      await refreshFromApi();
+      return { ok: true };
+    }
+    setState((prev) => ({
+      ...prev,
+      rolePermissions: nextPermissions,
+      auditLogs: appendAudit(
+        prev,
+        actorName,
+        'Cập nhật ma trận phân quyền hệ thống',
+        'Permission',
+        'Đã lưu cấu hình quyền truy cập cho các vai trò'
+      ),
+    }));
+    return { ok: true };
+  };
+
+  const resetRolePermissions = async (actorName) => {
+    return saveRolePermissions(DEFAULT_ROLE_PERMISSIONS, actorName);
+  };
+
+  // ===================== FLOW 2: SPORTS, ROOMS, CLASSES =====================
+  const saveSport = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        if (payload.id) {
+          await classesApi.updateSport(payload.id, {
+            name: payload.name?.trim(),
+            description: payload.description?.trim() || null,
+          });
+        } else {
+          await classesApi.createSport({
+            name: payload.name?.trim(),
+            description: payload.description?.trim() || null,
+          });
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu bộ môn thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const exists = payload.id && prev.sports.some((s) => s.id === payload.id);
+      const nextSports = exists
+        ? prev.sports.map((s) => (s.id === payload.id ? { ...s, ...payload } : s))
+        : [...prev.sports, { ...payload, id: Math.max(0, ...prev.sports.map((s) => s.id)) + 1 }];
+      return {
+        ...prev,
+        sports: nextSports,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật bộ môn ${payload.name}` : `Thêm bộ môn ${payload.name}`,
+          'Schedule',
+          `Màu hiển thị: ${payload.color}`
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  const deleteSport = async (sportId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        await classesApi.deactivateSport(sportId);
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        notify.error(err.message || 'Ngừng kích hoạt bộ môn thất bại.');
+        return { ok: false, message: err.message };
+      }
+    }
+
+    setState((prev) => {
+      const target = prev.sports.find((s) => s.id === sportId);
+      return {
+        ...prev,
+        sports: prev.sports.filter((s) => s.id !== sportId),
+        auditLogs: appendAudit(prev, actorName, `Xóa bộ môn ${target?.name || sportId}`, 'Schedule', ''),
+      };
+    });
+    return { ok: true };
+  };
+
+  const saveRoom = (payload, actorName) => {
+    setState((prev) => {
+      const exists = payload.id && prev.rooms.some((r) => r.id === payload.id);
+      const nextRooms = exists
+        ? prev.rooms.map((r) => (r.id === payload.id ? { ...r, ...payload } : r))
+        : [...prev.rooms, { ...payload, id: payload.name || `Room-${Date.now()}` }];
+      return {
+        ...prev,
+        rooms: nextRooms,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật phòng tập ${payload.name}` : `Thêm phòng tập ${payload.name}`,
+          'Schedule',
+          `Sức chứa: ${payload.capacity} | Trạng thái: ${payload.status}`
+        ),
+      };
+    });
+  };
+
+  const saveClass = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const room = state.rooms.find((r) => r.id === payload.roomId);
+        const location = room?.name || payload.roomName || String(payload.roomId || 'Phòng tập chính');
+        const { startAt, endAt, durationMinutes } = computeNextSessionWindow(
+          payload.dayOfWeek,
+          payload.startTime,
+          payload.endTime
+        );
+
+        if (payload.classId || payload.sessionId) {
+          const targetClassId = payload.classId || payload.id;
+          await classesApi.updateClass(targetClassId, {
+            className: payload.name?.trim(),
+            defaultCapacity: Number(payload.capacity || 20),
+            defaultDurationMinutes: durationMinutes,
+          });
+          if (payload.sessionId) {
+            await classesApi.updateClassSession(payload.sessionId, {
+              capacity: Number(payload.capacity || 20),
+              location,
+            });
+            if (payload.coachId && payload.coachId !== payload.raw?.coaches?.[0]?.coachId) {
+              await classesApi.assignCoachToSession(payload.sessionId, payload.coachId);
+            }
+          }
+        } else {
+          const createdClass = await classesApi.createClass({
+            sportId: payload.sportId,
+            className: payload.name?.trim(),
+            defaultCapacity: Number(payload.capacity || 20),
+            defaultDurationMinutes: durationMinutes,
+          });
+          await classesApi.publishClass(createdClass.classId);
+          await classesApi.createClassSession({
+            classId: createdClass.classId,
+            startAt,
+            endAt,
+            capacity: Number(payload.capacity || 20),
+            location,
+            coachId: payload.coachId || null,
+          });
+        }
+
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu lớp học thất bại.' };
+      }
+    }
+
+    // Mock mode conflict check
+    const daysA = String(payload.dayOfWeek || '')
+      .replace(/Thứ\s*/gi, '')
+      .split(',')
+      .map((d) => d.trim())
+      .filter(Boolean);
+
+    const hasDayOverlap = (dayStr) => {
+      const daysB = String(dayStr || '')
+        .replace(/Thứ\s*/gi, '')
+        .split(',')
+        .map((d) => d.trim())
+        .filter(Boolean);
+      return daysA.some((d) => daysB.includes(d));
+    };
+
+    const hasTimeOverlap = (s1, e1, s2, e2) => s1 < e2 && s2 < e1;
+
+    const conflict = state.classes.find((c) => {
+      if (payload.id && c.id === payload.id) return false;
+      if (!hasDayOverlap(c.dayOfWeek)) return false;
+      if (!hasTimeOverlap(payload.startTime, payload.endTime, c.startTime, c.endTime)) return false;
+      return c.roomId === payload.roomId || c.coachId === payload.coachId;
+    });
+
+    if (conflict) {
+      const reason =
+        conflict.roomId === payload.roomId
+          ? `Phòng "${conflict.roomName}" đã có lớp "${conflict.name}"`
+          : `HLV "${conflict.coachName}" đã phụ trách lớp "${conflict.name}"`;
+      return {
+        ok: false,
+        message: `Trùng lịch! ${reason} vào ${conflict.dayOfWeek} (${conflict.startTime}–${conflict.endTime}).`,
+      };
+    }
+
+    setState((prev) => {
+      const sport = prev.sports.find((s) => s.id === payload.sportId);
+      const room = prev.rooms.find((r) => r.id === payload.roomId);
+      const coach = prev.users.find((u) => u.id === payload.coachId);
+      const exists = payload.id && prev.classes.some((c) => c.id === payload.id);
+
+      const enriched = {
+        ...payload,
+        sportName: sport?.name || payload.sportName || '',
+        roomName: room?.name || payload.roomName || '',
+        coachName: coach?.fullName || payload.coachName || 'Chưa phân công',
+      };
+
+      const nextClasses = exists
+        ? prev.classes.map((c) => (c.id === payload.id ? { ...c, ...enriched } : c))
+        : [
+            {
+              ...enriched,
+              id: Math.max(100, ...prev.classes.map((c) => c.id)) + 1,
+              enrolled: 0,
+              status: payload.status || 'Open',
+            },
+            ...prev.classes,
+          ];
+
+      return {
+        ...prev,
+        classes: nextClasses,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật lớp học ${enriched.name}` : `Tạo lớp học mới ${enriched.name}`,
+          'Schedule',
+          `HLV: ${enriched.coachName} | Phòng: ${enriched.roomName} | ${enriched.dayOfWeek} (${enriched.startTime}–${enriched.endTime})`
+        ),
+      };
+    });
+
+    return { ok: true };
+  };
+
+  const deleteClass = async (classId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.classes.find((c) => c.id === classId);
+      try {
+        if (target?.sessionId) {
+          await classesApi.cancelSession(target.sessionId, `Hủy bởi ${actorName}`);
+        } else if (target?.classId || classId) {
+          await classesApi.archiveClass(target?.classId || classId);
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        notify.error(err.message || 'Hủy/lưu trữ lớp học thất bại.');
+        return { ok: false, message: err.message };
+      }
+    }
+
+    setState((prev) => {
+      const target = prev.classes.find((c) => c.id === classId);
+      return {
+        ...prev,
+        classes: prev.classes.filter((c) => c.id !== classId),
+        bookings: prev.bookings.filter((b) => b.classId !== classId),
+        auditLogs: appendAudit(prev, actorName, `Xóa lớp học ${target?.name || classId}`, 'Schedule', ''),
+      };
+    });
+    return { ok: true };
+  };
+
+  // ===================== FLOW 2: MEMBER CLASS BOOKING =====================
+  const bookClass = async (memberId, classId) => {
+    if (!ENV.USE_MOCK) {
+      const targetClass = state.classes.find((c) => c.id === classId);
+      const sessionId = targetClass?.sessionId || classId;
+      const member = state.users.find((u) => u.id === memberId);
+      const resolvedMemberId = member?.memberId || (role === ROLES.RECEPTIONIST ? memberId : undefined);
+      try {
+        await classesApi.createBooking({
+          sessionId,
+          ...(resolvedMemberId ? { memberId: resolvedMemberId } : {}),
+        });
+        await refreshFromApi();
+        return { ok: true, message: `Đăng ký lớp "${targetClass?.name || ''}" thành công!` };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Đăng ký lớp thất bại.' };
+      }
+    }
+
+    const member = state.users.find((u) => u.id === memberId);
+    const targetClass = state.classes.find((c) => c.id === classId);
+    if (!targetClass) return { ok: false, message: 'Không tìm thấy lớp học.' };
+
+    if (member?.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs(), 'day')) {
+      return { ok: false, message: 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn trước khi đăng ký lớp!' };
+    }
+
+    const already = state.bookings.some(
+      (b) => b.memberId === memberId && b.classId === classId && b.status === 'Confirmed'
+    );
+    if (already) return { ok: false, message: 'Bạn đã đăng ký lớp học này rồi.' };
+
+    if (targetClass.enrolled >= targetClass.capacity || targetClass.status === 'Full') {
+      return { ok: false, message: 'Lớp học này đã đủ học viên.' };
+    }
+
+    setState((prev) => {
+      const nextEnrolled = targetClass.enrolled + 1;
+      return {
+        ...prev,
+        bookings: [
+          {
+            id: Date.now(),
+            memberId,
+            classId,
+            bookedAt: nowStr(),
+            status: 'Confirmed',
+          },
+          ...prev.bookings,
+        ],
+        classes: prev.classes.map((c) =>
+          c.id === classId
+            ? { ...c, enrolled: nextEnrolled, status: nextEnrolled >= c.capacity ? 'Full' : 'Open' }
+            : c
+        ),
+      };
+    });
+
+    return { ok: true, message: `Đăng ký lớp "${targetClass.name}" thành công!` };
+  };
+
+  const cancelBooking = async (memberId, classId) => {
+    if (!ENV.USE_MOCK) {
+      const targetBooking = state.bookings.find(
+        (b) => (b.classId === classId || b.sessionId === classId) && b.status === 'Confirmed'
+      );
+      if (!targetBooking) return { ok: false, message: 'Không tìm thấy lượt đặt lớp.' };
+      try {
+        await classesApi.cancelBooking(targetBooking.bookingId || targetBooking.id);
+        await refreshFromApi();
+        return { ok: true, message: 'Đã hủy đăng ký lớp học.' };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Hủy đăng ký lớp thất bại.' };
+      }
+    }
+
+    const targetClass = state.classes.find((c) => c.id === classId);
+    setState((prev) => ({
+      ...prev,
+      bookings: prev.bookings.filter((b) => !(b.memberId === memberId && b.classId === classId)),
+      classes: prev.classes.map((c) => {
+        if (c.id !== classId) return c;
+        const nextEnrolled = Math.max(0, c.enrolled - 1);
+        return { ...c, enrolled: nextEnrolled, status: nextEnrolled < c.capacity ? 'Open' : c.status };
+      }),
+    }));
+    return { ok: true, message: `Đã hủy đăng ký lớp "${targetClass?.name || ''}".` };
+  };
+
+  // ===================== FLOW 3: PAYMENTS & INVOICES =====================
+  const createTransaction = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        if (!payload.packageId) {
+          return {
+            ok: false,
+            message: 'Vui lòng chọn Gói thành viên từ danh mục (Backend tính giá trực tiếp từ gói).',
+          };
+        }
+        const order = await paymentsApi.createOrder({
+          memberId: payload.memberId || undefined,
+          orderType: 'Membership',
+          planId: payload.packageId,
+        });
+        const payment = await paymentsApi.createPayment({
+          orderId: order.orderId,
+          method: 'Cash',
+        });
+        let finalPayment = payment;
+        if (payload.status === 'Paid' && (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST)) {
+          const receiverId =
+            user?.employeeId ||
+            state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
+            undefined;
+          finalPayment = await paymentsApi.confirmCashPayment(payment.paymentId, {
+            amount: Number(payment.amount ?? order.totalAmount),
+            ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
+          });
+        }
+        await refreshFromApi();
+        return { ok: true, ...mapPaymentDto(finalPayment) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Tạo hóa đơn thanh toán thất bại.' };
+      }
+    }
+
+    const nextNum = String(state.transactions.length + 1).padStart(3, '0');
+    const invoiceId = `INV-${dayjs().format('YYYYMM')}-${nextNum}`;
+    const newTx = {
+      id: invoiceId,
+      memberId: payload.memberId,
+      memberName: payload.memberName,
+      itemName: payload.itemName,
+      amount: Number(payload.amount),
+      method: payload.method || 'Tiền mặt',
+      status: payload.status || 'Paid',
+      createdAt: nowStr(),
+      cashier: actorName || 'Hệ thống',
+      note: payload.note || '',
+    };
+
+    setState((prev) => ({
+      ...prev,
+      transactions: [newTx, ...prev.transactions],
+      auditLogs: appendAudit(
+        prev,
+        actorName,
+        `Tạo hóa đơn ${invoiceId}`,
+        'Payment',
+        `${newTx.memberName} — ${newTx.itemName} (${newTx.amount.toLocaleString('vi-VN')}đ)`
+      ),
+    }));
+
+    return { ok: true, ...newTx };
+  };
+
+  const confirmTransactionPaid = async (txId, method, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.transactions.find((t) => t.id === txId || t.paymentId === txId);
+      if (!target?.paymentId) return { ok: false, message: 'Không tìm thấy giao dịch.' };
+      try {
+        const receiverId =
+          user?.employeeId ||
+          state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
+          undefined;
+        await paymentsApi.confirmCashPayment(target.paymentId, {
+          amount: Number(target.amount),
+          ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
+        });
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Xác nhận thanh toán thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const target = prev.transactions.find((t) => t.id === txId);
+      if (!target || target.status === 'Paid') return prev;
+      return {
+        ...prev,
+        transactions: prev.transactions.map((t) =>
+          t.id === txId ? { ...t, status: 'Paid', method: method || t.method } : t
+        ),
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          `Xác nhận thanh toán hóa đơn ${txId}`,
+          'Payment',
+          `Số tiền: ${target.amount.toLocaleString('vi-VN')}đ (${method || target.method})`
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  // ===================== FLOW 4 & 5: COACH PORTAL =====================
+  const saveWorkoutPlan = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const startDate = dayjs().format('YYYY-MM-DD');
+        const endDate = dayjs().add(Number(payload.durationWeeks || 4) * 7, 'day').format('YYYY-MM-DD');
+        const catalog = await coachApi.getExercises().catch(() => []);
+        const defaultExerciseId = catalog[0]?.exerciseId || catalog[0]?.activityId || null;
+
+        const normalizedItems = defaultExerciseId
+          ? (payload.exercises || [])
+              .filter((ex) => ex?.name?.trim())
+              .map((ex) => {
+                const matched = catalog.find(
+                  (c) => c.name?.toLowerCase() === ex.name?.trim().toLowerCase()
+                );
+                const parsedReps = Number.parseInt(String(ex.reps ?? ''), 10);
+                return {
+                  exerciseId: ex.exerciseId || matched?.exerciseId || matched?.activityId || defaultExerciseId,
+                  name: ex.name.trim(),
+                  sets: Math.max(0, Number(ex.sets) || 3),
+                  reps: Number.isFinite(parsedReps) && parsedReps >= 0 ? parsedReps : 12,
+                  note: ex.note || (Number.isNaN(parsedReps) && ex.reps ? String(ex.reps) : ''),
+                };
+              })
+          : [];
+
+        const dto = {
+          name: payload.title?.trim(),
+          goal: payload.goal?.trim() || '',
+          startDate,
+          endDate,
+          active: true,
+          visibleToMember: true,
+          memberId: payload.targetId,
+          itemsJson: JSON.stringify(normalizedItems),
+        };
+        if (payload.id) {
+          await coachApi.updateWorkoutPlan(payload.id, dto);
+        } else {
+          await coachApi.createWorkoutPlan(dto);
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu kế hoạch tập luyện thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const exists = payload.id && prev.workoutPlans.some((p) => p.id === payload.id);
+      const nextPlans = exists
+        ? prev.workoutPlans.map((p) => (p.id === payload.id ? { ...p, ...payload } : p))
+        : [
+            {
+              ...payload,
+              id: Math.max(0, ...prev.workoutPlans.map((p) => p.id)) + 1,
+              createdAt: dayjs().format('YYYY-MM-DD'),
+            },
+            ...prev.workoutPlans,
+          ];
+      return {
+        ...prev,
+        workoutPlans: nextPlans,
+        auditLogs: appendAudit(
+          prev,
+          actorName,
+          exists ? `Cập nhật kế hoạch tập "${payload.title}"` : `Tạo kế hoạch tập "${payload.title}"`,
+          'Training',
+          payload.targetName
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  const deleteWorkoutPlan = async (planId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        await coachApi.archiveWorkoutPlan(planId);
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        notify.error(err.message || 'Lưu trữ kế hoạch tập thất bại.');
+        return { ok: false, message: err.message };
+      }
+    }
+
+    setState((prev) => ({
+      ...prev,
+      workoutPlans: prev.workoutPlans.filter((p) => p.id !== planId),
+      auditLogs: appendAudit(prev, actorName, `Xóa kế hoạch tập ${planId}`, 'Training', ''),
+    }));
+    return { ok: true };
+  };
+
+  const saveAttendanceSession = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const entries = (payload.records || [])
+          .filter((r) => r.bookingId)
+          .map((r) => ({
+            bookingId: r.bookingId,
+            status: r.status || 'Present',
+            notes: r.note || null,
+          }));
+        if (entries.length > 0 && payload.classId) {
+          await coachApi.recordSessionAttendance(payload.classId, entries);
+          await refreshFromApi();
+        }
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu điểm danh thất bại.' };
+      }
+    }
+
+    const sessionId = `${payload.classId}_${payload.date}`;
+    setState((prev) => {
+      const exists = prev.attendanceRecords.some((a) => a.id === sessionId);
+      const nextItem = { ...payload, id: sessionId };
+      return {
+        ...prev,
+        attendanceRecords: exists
+          ? prev.attendanceRecords.map((a) => (a.id === sessionId ? nextItem : a))
+          : [nextItem, ...prev.attendanceRecords],
+        auditLogs: appendAudit(prev, actorName, `Lưu điểm danh lớp ${payload.className}`, 'Training', ''),
+      };
+    });
+    return { ok: true };
+  };
+
+  const saveTrainingResult = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const matchedPlan = state.workoutPlans.find((p) => p.targetId === payload.memberId);
+        if (!matchedPlan) {
+          return {
+            ok: false,
+            message: 'Học viên cần có ít nhất 1 kế hoạch tập luyện trước khi ghi nhận kết quả lên máy chủ.',
+          };
+        }
+        await coachApi.createWorkoutResult({
+          workoutPlanId: matchedPlan.id,
+          memberId: payload.memberId,
+          performedAt: payload.date ? dayjs(payload.date).toISOString() : new Date().toISOString(),
+          status:
+            payload.progressStatus === 'Vượt mục tiêu' || Number(payload.completionRate) >= 85
+              ? 'Complete'
+              : 'Partial',
+          actualDurationSeconds: Number(payload.durationMins || 60) * 60,
+          rating: Number(payload.rating || 4),
+          notes: `${payload.metrics ? `[${payload.metrics}] ` : ''}${payload.feedback || ''}`.trim(),
+        });
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu kết quả buổi tập thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const exists = payload.id && prev.trainingResults.some((r) => r.id === payload.id);
+      const nextResults = exists
+        ? prev.trainingResults.map((r) => (r.id === payload.id ? { ...r, ...payload } : r))
+        : [
+            {
+              ...payload,
+              id: Math.max(0, ...prev.trainingResults.map((r) => r.id)) + 1,
+            },
+            ...prev.trainingResults,
+          ];
+      return {
+        ...prev,
+        trainingResults: nextResults,
+        auditLogs: appendAudit(prev, actorName, `Ghi nhận kết quả cho ${payload.memberName}`, 'Training', ''),
+      };
+    });
+    return { ok: true };
+  };
+
+  const sendCoachMessage = (payload, actorName) => {
+    const newMsg = {
+      ...payload,
+      id: Date.now(),
+      createdAt: nowStr(),
+    };
+    setState((prev) => ({
+      ...prev,
+      coachMessages: [newMsg, ...prev.coachMessages],
+      auditLogs: appendAudit(prev, actorName, `Gửi thông báo cho ${payload.targetName}`, 'Training', payload.title),
+    }));
+  };
+
+  const markNotificationRead = (notificationId) => {
+    if (!ENV.USE_MOCK) {
+      reportsApi.markNotificationRead(notificationId).catch(() => {});
+    }
+    setState((prev) => ({
+      ...prev,
+      notifications: (prev.notifications || []).map((n) =>
+        n.id === notificationId ? { ...n, read: true } : n
+      ),
+    }));
+  };
+
+  const markAllNotificationsRead = () => {
+    if (!ENV.USE_MOCK) {
+      reportsApi.markAllNotificationsRead().catch(() => {});
+    }
+    setState((prev) => ({
+      ...prev,
+      notifications: (prev.notifications || []).map((n) => ({ ...n, read: true })),
+    }));
+  };
+
+  // ===================== RECEPTIONIST & MEMBER: CHECK-IN & SUPPORT TICKETS (100% BE API + MOCK) =====================
+  const recordCheckin = async (target, staffName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        let bookingId = null;
+        let bookingNumber = null;
+
+        if (target && typeof target === 'object') {
+          bookingId = target.bookingId || null;
+          bookingNumber = target.bookingNumber?.trim() || null;
+        } else {
+          const matched = (state.todayCheckinBookings || []).find(
+            (b) => (b.memberId === target || b.bookingId === target) && !b.checkedIn
+          );
+          if (!matched) {
+            return {
+              ok: false,
+              message:
+                'Hội viên chưa có lịch đặt lớp nào trong hôm nay (hoặc đã check-in rồi). Vui lòng đặt lớp hộ hoặc nhập mã Booking.',
+            };
+          }
+          bookingId = matched.bookingId;
+          bookingNumber = matched.bookingNumber;
+        }
+
+        const res = await frontDeskApi.checkIn({ bookingId, bookingNumber });
+        await refreshFromApi();
+        return {
+          ok: true,
+          data: res,
+          message: `Check-in thành công cho ${res?.memberName || 'hội viên'} (${res?.className || 'buổi học'})!`,
+        };
+      } catch (err) {
+        return {
+          ok: false,
+          message: err.message || 'Check-in thất bại.',
+        };
+      }
+    }
+
+    const memberId = typeof target === 'object' ? target?.memberId : target;
+    const member = state.users.find((u) => u.id === memberId);
+    if (!member) return { ok: false, message: 'Không tìm thấy hội viên trong hệ thống.' };
+    if (member.status === 'Locked') {
+      return { ok: false, message: `Tài khoản "${member.fullName}" hiện đang bị khóa.` };
+    }
+    const isExpired =
+      member.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs().startOf('day'), 'day');
+    if (isExpired) {
+      return {
+        ok: false,
+        expired: true,
+        message: `Gói "${member.membershipPackage || 'thành viên'}" của ${member.fullName} đã hết hạn! Cần gia hạn trước khi vào tập.`,
+      };
+    }
+
+    const newCheckin = {
+      id: Date.now(),
+      memberId: member.id,
+      memberName: member.fullName,
+      phone: member.phone || '—',
+      membershipPackage: member.membershipPackage || 'Gói thành viên',
+      checkedInAt: nowStr(),
+      staffName: staffName || 'Lễ tân',
+      status: 'Verified',
+    };
+
+    setState((prev) => ({
+      ...prev,
+      checkins: [newCheckin, ...(prev.checkins || [])],
+      auditLogs: appendAudit(
+        prev,
+        staffName,
+        `Xác nhận Check-in cho ${member.fullName}`,
+        'Check-in',
+        `Gói: ${member.membershipPackage || 'Thành viên'}`
+      ),
+    }));
+
+    return { ok: true, data: newCheckin, message: `Check-in thành công cho ${member.fullName}!` };
+  };
+
+  const createSupportTicket = async (payload, staffName) => {
+    const rawSubject = (payload.title || payload.subject || '').trim();
+    const rawDesc = (payload.description || payload.detail || '').trim();
+
+    if (!ENV.USE_MOCK) {
+      try {
+        const beCategory = mapFeSupportCategoryToBe(payload.category);
+        const created = await frontDeskApi.createSupportRequest({
+          category: beCategory,
+          subject: rawSubject.length >= 5 ? rawSubject : `${rawSubject} - Yêu cầu hỗ trợ`,
+          description: rawDesc.length >= 10 ? rawDesc : `${rawDesc || rawSubject} (Gửi từ cổng SportHub)`,
+          ...(payload.relatedType ? { relatedType: payload.relatedType } : {}),
+          ...(payload.relatedId ? { relatedId: payload.relatedId } : {}),
+        });
+        await refreshFromApi();
+        return { ok: true, data: mapSupportRequestDto(created) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Gửi yêu cầu hỗ trợ thất bại.' };
+      }
+    }
+
+    const nextNum = 100 + (state.supportTickets?.length || 0) + 1;
+    const newTicket = {
+      ...payload,
+      id: `TK-${nextNum}`,
+      title: rawSubject,
+      subject: rawSubject,
+      description: rawDesc,
+      detail: rawDesc,
+      status: 'New',
+      createdAt: nowStr(),
+      handledBy: staffName || 'Lễ tân',
+      replies: [],
+      replyCount: 0,
+    };
+
+    setState((prev) => ({
+      ...prev,
+      supportTickets: [newTicket, ...(prev.supportTickets || [])],
+      auditLogs: appendAudit(
+        prev,
+        staffName,
+        `Tạo phiếu hỗ trợ ${newTicket.id}`,
+        'Support',
+        `${payload.memberName}: ${rawSubject}`
+      ),
+    }));
+
+    return { ok: true, data: newTicket };
+  };
+
+  const updateSupportTicketStatus = async (ticketId, nextStatus, staffName) => {
+    if (!ENV.USE_MOCK) {
+      const target = (state.supportTickets || []).find(
+        (t) => t.id === ticketId || t.supportRequestId === ticketId
+      );
+      const beId = target?.supportRequestId || ticketId;
+      try {
+        await frontDeskApi.changeSupportRequestStatus(beId, mapFeSupportStatusToBe(nextStatus));
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Cập nhật trạng thái phiếu hỗ trợ thất bại.' };
+      }
+    }
+
+    setState((prev) => {
+      const target = (prev.supportTickets || []).find((t) => t.id === ticketId);
+      if (!target) return prev;
+      return {
+        ...prev,
+        supportTickets: (prev.supportTickets || []).map((t) =>
+          t.id === ticketId ? { ...t, status: nextStatus, handledBy: staffName || t.handledBy } : t
+        ),
+        auditLogs: appendAudit(
+          prev,
+          staffName,
+          `Cập nhật phiếu ${ticketId} -> ${nextStatus}`,
+          'Support',
+          target.title || target.subject
+        ),
+      };
+    });
+    return { ok: true };
+  };
+
+  const replySupportTicket = async (ticketId, body, actorName) => {
+    const cleanBody = (body || '').trim();
+    if (!cleanBody) return { ok: false, message: 'Vui lòng nhập nội dung phản hồi.' };
+
+    if (!ENV.USE_MOCK) {
+      const target = (state.supportTickets || []).find(
+        (t) => t.id === ticketId || t.supportRequestId === ticketId
+      );
+      const beId = target?.supportRequestId || ticketId;
+      try {
+        const updated = await frontDeskApi.replySupportRequest(beId, cleanBody);
+        await refreshFromApi();
+        return { ok: true, data: mapSupportRequestDto(updated) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Gửi phản hồi thất bại.' };
+      }
+    }
+
+    const replyItem = {
+      id: Date.now(),
+      senderName: actorName || 'Lễ tân',
+      senderKind: role === ROLES.MEMBER ? 'Member' : 'Staff',
+      body: cleanBody,
+      createdAt: nowStr(),
+    };
+    setState((prev) => ({
+      ...prev,
+      supportTickets: (prev.supportTickets || []).map((t) =>
+        t.id === ticketId
+          ? {
+              ...t,
+              replies: [...(t.replies || []), replyItem],
+              replyCount: (t.replyCount || 0) + 1,
+            }
+          : t
+      ),
+    }));
+    return { ok: true, data: replyItem };
+  };
+
+  const getSupportTicketDetail = async (ticketId) => {
+    const target = (state.supportTickets || []).find(
+      (t) => t.id === ticketId || t.supportRequestId === ticketId
+    );
+    if (!ENV.USE_MOCK) {
+      try {
+        const beId = target?.supportRequestId || ticketId;
+        const dto = await frontDeskApi.getSupportRequestById(beId);
+        return { ok: true, data: mapSupportRequestDto(dto) };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Không tải được chi tiết phiếu hỗ trợ.' };
+      }
+    }
+    return { ok: true, data: target || null };
+  };
+
+  const resetMockStore = () => {
+    localStorage.removeItem(STORE_KEY);
+    setState(getInitialState());
+  };
+
+  return (
+    <DataContext.Provider
+      value={{
+        ...state,
+        saveUser,
+        toggleUserStatus,
+        savePackage,
+        togglePackageStatus,
+        saveRolePermissions,
+        resetRolePermissions,
+        saveSport,
+        deleteSport,
+        saveRoom,
+        saveClass,
+        deleteClass,
+        bookClass,
+        cancelBooking,
+        createTransaction,
+        confirmTransactionPaid,
+        saveWorkoutPlan,
+        deleteWorkoutPlan,
+        saveAttendanceSession,
+        saveTrainingResult,
+        sendCoachMessage,
+        markNotificationRead,
+        markAllNotificationsRead,
+        recordCheckin,
+        createSupportTicket,
+        updateSupportTicketStatus,
+        replySupportTicket,
+        getSupportTicketDetail,
+        apiLoading,
+        refreshFromApi,
+        syncRolePermissionsToApi,
+        resetMockStore,
+      }}
+    >
+      {children}
+    </DataContext.Provider>
+  );
+}
+
+export function useData() {
+  const ctx = useContext(DataContext);
+  if (!ctx) throw new Error('useData phải được dùng bên trong DataProvider');
+  return ctx;
+}

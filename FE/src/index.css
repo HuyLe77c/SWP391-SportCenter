@@ -1,0 +1,750 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  html,
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f6f7f9;
+    color: #111827;
+    margin: 0;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  html.dark,
+  html.dark body {
+    background-color: #080a0f;
+    color: #f3f4f6;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== ENTERPRISE LIGHT MODE (DEFAULT) ==================== */
+
+.ant-card {
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04) !important;
+  border-radius: 12px !important;
+  background-color: #ffffff !important;
+}
+
+.ant-card .ant-card-head {
+  border-bottom: 1px solid #f1f3f5 !important;
+  min-height: 52px;
+  padding: 0 20px;
+}
+
+.ant-card .ant-card-body {
+  padding: 20px;
+}
+
+.ant-table-wrapper .ant-table {
+  font-size: 13.5px;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background-color: #f9fafb !important;
+  color: #4b5563 !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid #e5e7eb !important;
+  padding: 11px 14px !important;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none !important;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom: 1px solid #f1f3f5 !important;
+  padding: 13px 14px !important;
+  color: #1f2937;
+}
+
+.ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background-color: #f9fafb !important;
+}
+
+.ant-tabs .ant-tabs-ink-bar {
+  background: #0f766e !important;
+  height: 2.5px !important;
+}
+
+.ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn {
+  color: #0f766e !important;
+  font-weight: 600;
+}
+
+.ant-tabs .ant-tabs-tab:hover {
+  color: #0f766e !important;
+}
+
+.ant-tag {
+  border-radius: 6px !important;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+/* Alert thanh thoát chuẩn Enterprise (Light Mode) */
+.ant-alert {
+  border-radius: 10px !important;
+  padding: 12px 16px !important;
+}
+
+.ant-alert-info {
+  background-color: #f0f9ff !important;
+  border: 1px solid #bae6fd !important;
+}
+
+.ant-alert-info .ant-alert-icon {
+  color: #0284c7 !important;
+}
+
+.ant-alert-success {
+  background-color: #f0fdf9 !important;
+  border: 1px solid #99f6e4 !important;
+}
+
+.ant-alert-success .ant-alert-icon {
+  color: #0f766e !important;
+}
+
+.ant-alert-warning {
+  background-color: #fffbeb !important;
+  border: 1px solid #fde68a !important;
+}
+
+.ant-alert-error {
+  background-color: #fff1f2 !important;
+  border: 1px solid #fecdd3 !important;
+}
+
+.ant-alert-message {
+  color: #111827 !important;
+  font-weight: 600 !important;
+}
+
+.ant-alert-description {
+  color: #4b5563 !important;
+}
+
+/* Checkbox sắc nét dễ nhìn ở cả Light Mode (ô to 18px, viền rõ, nền xanh Pine) */
+.ant-checkbox-inner {
+  width: 18px !important;
+  height: 18px !important;
+  border-width: 1.5px !important;
+  border-color: #94a3b8 !important;
+  background-color: #ffffff !important;
+  border-radius: 5px !important;
+}
+
+.ant-checkbox-wrapper:hover .ant-checkbox-inner,
+.ant-checkbox:hover .ant-checkbox-inner {
+  border-color: #0f766e !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+}
+
+.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
+.ant-checkbox-disabled .ant-checkbox-inner {
+  background-color: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+}
+
+.ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: rgba(15, 118, 110, 0.55) !important;
+  border-color: rgba(15, 118, 110, 0.55) !important;
+}
+
+.ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
+.ant-btn {
+  font-weight: 500 !important;
+  box-shadow: none !important;
+}
+
+.ant-btn-primary {
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+}
+
+.ant-btn-primary:hover:not(:disabled) {
+  background-color: #115e59 !important;
+  border-color: #115e59 !important;
+}
+
+.ant-btn-primary.ant-btn-background-ghost {
+  background-color: transparent !important;
+  color: #0f766e !important;
+  border-color: #99f6e4 !important;
+}
+
+.ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
+  background-color: #f0fdf9 !important;
+  border-color: #0f766e !important;
+}
+
+.ant-btn-default {
+  border-color: #d1d5db !important;
+  color: #374151 !important;
+}
+
+.ant-btn-default:hover:not(:disabled) {
+  border-color: #9ca3af !important;
+  color: #111827 !important;
+}
+
+.ant-modal .ant-modal-content,
+.ant-drawer .ant-drawer-content {
+  background-color: #ffffff !important;
+  opacity: 1 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.16) !important;
+}
+
+.ant-modal .ant-modal-header {
+  background-color: #ffffff !important;
+  border-bottom: 1px solid #f1f3f5;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+}
+
+.ant-modal-mask,
+.ant-drawer-mask {
+  background-color: rgba(9, 13, 22, 0.56) !important;
+  backdrop-filter: blur(3px);
+}
+
+.ant-segmented {
+  background-color: #f3f4f6 !important;
+  padding: 3px !important;
+  border-radius: 9px !important;
+}
+
+.ant-segmented-item-selected {
+  background-color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.08) !important;
+  color: #0f766e !important;
+  font-weight: 600 !important;
+}
+
+.ant-segmented-item-label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px;
+}
+
+/* ==================== ENTERPRISE DARK MODE (LINEAR / VERCEL OBSIDIAN) ==================== */
+
+html.dark .ant-card {
+  background-color: #11141b !important;
+  border-color: #242938 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.dark .ant-card .ant-card-head {
+  border-bottom-color: #1d2230 !important;
+  color: #f3f4f6 !important;
+}
+
+html.dark .ant-table-wrapper .ant-table {
+  background-color: #11141b !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-thead > tr > th {
+  background-color: #161a24 !important;
+  color: #9ca3af !important;
+  border-bottom-color: #242938 !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: #1d2230 !important;
+  color: #e5e7eb !important;
+  background-color: transparent !important;
+}
+
+html.dark .ant-table-wrapper .ant-table-tbody > tr:hover > td {
+  background-color: #171c28 !important;
+}
+
+html.dark .ant-tabs .ant-tabs-ink-bar {
+  background: #2dd4bf !important;
+}
+
+html.dark .ant-tabs .ant-tabs-tab {
+  color: #9ca3af !important;
+}
+
+html.dark .ant-tabs .ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn,
+html.dark .ant-tabs .ant-tabs-tab:hover {
+  color: #2dd4bf !important;
+}
+
+html.dark .ant-btn-primary {
+  background-color: #2dd4bf !important;
+  border-color: #2dd4bf !important;
+  color: #080b12 !important;
+  font-weight: 700 !important;
+}
+
+html.dark .ant-btn-primary:hover:not(:disabled) {
+  background-color: #5eead4 !important;
+  border-color: #5eead4 !important;
+}
+
+html.dark .ant-btn-primary.ant-btn-background-ghost {
+  background-color: transparent !important;
+  color: #5eead4 !important;
+  border-color: rgba(45, 212, 191, 0.45) !important;
+}
+
+html.dark .ant-btn-primary.ant-btn-background-ghost:hover:not(:disabled) {
+  background-color: rgba(20, 184, 166, 0.14) !important;
+  border-color: #2dd4bf !important;
+}
+
+html.dark .ant-btn-default {
+  background-color: #161a24 !important;
+  border-color: #2b3142 !important;
+  color: #e5e7eb !important;
+}
+
+html.dark .ant-btn-default:hover:not(:disabled) {
+  border-color: #4b5563 !important;
+  color: #ffffff !important;
+}
+
+html.dark .ant-modal .ant-modal-content,
+html.dark .ant-drawer .ant-drawer-content {
+  background-color: #11141b !important;
+  border: 1px solid #242938;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65) !important;
+}
+
+html.dark .ant-modal .ant-modal-header {
+  background-color: #11141b !important;
+  border-bottom-color: #242938 !important;
+}
+
+html.dark .ant-segmented {
+  background-color: #161a24 !important;
+}
+
+html.dark .ant-segmented-item {
+  color: #9ca3af !important;
+}
+
+html.dark .ant-segmented-item-selected {
+  background-color: rgba(15, 118, 110, 0.3) !important;
+  color: #5eead4 !important;
+  box-shadow: none !important;
+}
+
+html.dark .ant-radio-button-wrapper {
+  background-color: #161a24;
+  border-color: #2b3142;
+  color: #d1d5db;
+}
+
+html.dark .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled) {
+  background-color: #2dd4bf !important;
+  border-color: #2dd4bf !important;
+  color: #080b12 !important;
+  font-weight: 600 !important;
+}
+
+/* Checkbox & Radio sắc nét ở Dark Mode (tránh dấu tick trắng trùng nền trắng) */
+html.dark .ant-checkbox-inner {
+  background-color: #161a24 !important;
+  border-color: #4b5563 !important;
+}
+
+html.dark .ant-checkbox-checked .ant-checkbox-inner {
+  background-color: #0f766e !important;
+  border-color: #14b8a6 !important;
+}
+
+html.dark .ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #ffffff !important;
+}
+
+html.dark .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner {
+  background-color: rgba(15, 118, 110, 0.45) !important;
+  border-color: rgba(20, 184, 166, 0.5) !important;
+}
+
+html.dark .ant-checkbox-disabled.ant-checkbox-checked .ant-checkbox-inner::after {
+  border-color: #e5e7eb !important;
+}
+
+html.dark .ant-checkbox-wrapper:hover .ant-checkbox-inner {
+  border-color: #2dd4bf !important;
+}
+
+/* Tự động chuyển tông hài hòa cho toàn bộ các trang quản lý bên trong Workspace (trừ tờ hóa đơn in giấy trắng) */
+html.dark .workspace-content .bg-white:not(.keep-light),
+html.dark .ant-modal-body .bg-white:not(.keep-light),
+html.dark .ant-drawer-body .bg-white:not(.keep-light) {
+  background-color: #161a24 !important;
+}
+
+html.dark .workspace-content .bg-slate-50:not(.keep-light),
+html.dark .workspace-content .bg-slate-50\/70:not(.keep-light),
+html.dark .ant-modal-body .bg-slate-50:not(.keep-light),
+html.dark .ant-drawer-body .bg-slate-50:not(.keep-light) {
+  background-color: #0e1118 !important;
+}
+
+html.dark .workspace-content .bg-emerald-50\/50,
+html.dark .workspace-content .bg-emerald-50\/70,
+html.dark .ant-modal-body .bg-emerald-50,
+html.dark .ant-modal-body .bg-emerald-50\/30,
+html.dark .ant-modal-body .bg-emerald-50\/40,
+html.dark .ant-modal-body .bg-emerald-50\/50 {
+  background-color: rgba(15, 118, 110, 0.14) !important;
+}
+
+html.dark .workspace-content .border-slate-200,
+html.dark .workspace-content .border-slate-200\/80,
+html.dark .workspace-content .border-slate-200\/90,
+html.dark .workspace-content .border-slate-100,
+html.dark .ant-modal-body .border-slate-200,
+html.dark .ant-drawer-body .border-slate-200 {
+  border-color: #242938 !important;
+}
+
+html.dark .workspace-content .text-slate-900,
+html.dark .ant-modal-body .text-slate-900,
+html.dark .ant-drawer-body .text-slate-900 {
+  color: #f3f4f6 !important;
+}
+
+html.dark .workspace-content .text-slate-800,
+html.dark .ant-modal-body .text-slate-800,
+html.dark .ant-drawer-body .text-slate-800 {
+  color: #e5e7eb !important;
+}
+
+html.dark .workspace-content .text-slate-700,
+html.dark .ant-modal-body .text-slate-700,
+html.dark .ant-drawer-body .text-slate-700 {
+  color: #d1d5db !important;
+}
+
+html.dark .workspace-content .text-slate-600,
+html.dark .ant-modal-body .text-slate-600,
+html.dark .ant-drawer-body .text-slate-600 {
+  color: #9ca3af !important;
+}
+
+html.dark .workspace-content .text-slate-500,
+html.dark .ant-modal-body .text-slate-500,
+html.dark .ant-drawer-body .text-slate-500 {
+  color: #9ca3af !important;
+}
+
+html.dark .workspace-content .text-emerald-800 {
+  color: #5eead4 !important;
+}
+
+html.dark .workspace-content .text-emerald-600 {
+  color: #2dd4bf !important;
+}
+
+html.dark .workspace-content .text-indigo-600,
+html.dark .workspace-content .text-sky-600 {
+  color: #7dd3fc !important;
+}
+
+/* Đảm bảo chữ Tooltip của Recharts luôn sáng rõ ở Dark Mode */
+html.dark .ant-alert-info {
+  background-color: rgba(14, 165, 233, 0.1) !important;
+  border-color: rgba(56, 189, 248, 0.28) !important;
+}
+
+html.dark .ant-alert-info .ant-alert-icon {
+  color: #38bdf8 !important;
+}
+
+html.dark .ant-alert-success {
+  background-color: rgba(20, 184, 166, 0.12) !important;
+  border-color: rgba(45, 212, 191, 0.28) !important;
+}
+
+html.dark .ant-alert-success .ant-alert-icon {
+  color: #2dd4bf !important;
+}
+
+html.dark .ant-alert-warning {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+
+html.dark .ant-alert-error {
+  background-color: rgba(244, 63, 94, 0.12) !important;
+  border-color: rgba(251, 113, 133, 0.28) !important;
+}
+
+html.dark .ant-alert-message {
+  color: #f3f4f6 !important;
+}
+
+html.dark .ant-alert-description {
+  color: #9ca3af !important;
+}
+
+html.dark .recharts-default-tooltip {
+  background-color: #171b24 !important;
+  border-color: #2b3142 !important;
+  color: #f3f4f6 !important;
+}
+
+html.dark .recharts-tooltip-label {
+  color: #9ca3af !important;
+}
+
+html.dark .recharts-tooltip-item,
+html.dark .recharts-tooltip-item-name,
+html.dark .recharts-tooltip-item-value,
+html.dark .recharts-tooltip-item-separator {
+  color: #f3f4f6 !important;
+}
+
+/* Scrollbar siêu mảnh */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 9999px;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  background: #2b3142;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4b5563;
+}
+
+/* ==================== LANDING PAGE KINETIC ANIMATIONS (GPU 60FPS) ==================== */
+
+@keyframes landingKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.12) translate3d(-1.8%, -1.2%, 0);
+  }
+}
+
+.landing-kb-active {
+  animation: landingKenBurns 6.4s ease-out forwards;
+  will-change: transform;
+}
+
+@keyframes landingFloatA {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -8px, 0);
+  }
+}
+
+@keyframes landingFloatB {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, 7px, 0);
+  }
+}
+
+.landing-float-a {
+  animation: landingFloatA 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.landing-float-b {
+  animation: landingFloatB 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes landingMarqueeLeft {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes landingMarqueeRight {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.landing-marquee-l {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeLeft 20s linear infinite;
+  will-change: transform;
+}
+
+.landing-marquee-r {
+  display: flex;
+  width: max-content;
+  animation: landingMarqueeRight 24s linear infinite;
+  will-change: transform;
+}
+
+.landing-marquee-l:hover,
+.landing-marquee-r:hover {
+  animation-play-state: paused;
+}
+
+@keyframes landingPulseStroke {
+  0% {
+    stroke-dashoffset: 480;
+    opacity: 0.45;
+  }
+  50% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: -480;
+    opacity: 0.45;
+  }
+}
+
+.landing-energy-wave {
+  stroke-dasharray: 480;
+  stroke-dashoffset: 480;
+  animation: landingPulseStroke 3.4s ease-in-out infinite;
+}
+
+@keyframes landingBarFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.landing-bar-running {
+  transform-origin: left center;
+  animation: landingBarFill 5.2s linear forwards;
+}
+
+.landing-reveal {
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  will-change: opacity, transform;
+}
+
+.landing-reveal:not(.is-visible) {
+  opacity: 0;
+  transform: translate3d(0, 32px, 0) scale(0.98);
+}
+
+.landing-reveal.is-visible {
+  opacity: 1;
+}
+
+.landing-glow-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.landing-glow-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+  background: radial-gradient(
+    300px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(45, 212, 191, 0.2),
+    transparent 62%
+  );
+  z-index: 2;
+}
+
+.landing-glow-card:hover::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .landing-kb-active,
+  .landing-float-a,
+  .landing-float-b,
+  .landing-marquee-l,
+  .landing-marquee-r,
+  .landing-energy-wave,
+  .landing-bar-running {
+    animation: none !important;
+  }
+  .landing-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+/* In hóa đơn chuẩn PDF */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+}

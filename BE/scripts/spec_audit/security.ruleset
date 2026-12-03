@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RuleSet Name="Sports Center Security Gate" Description="Built-in .NET security analysis; complements executable API threat tests" ToolsVersion="17.0">
+  <Rules AnalyzerId="Microsoft.CodeAnalysis.NetAnalyzers" RuleNamespace="Microsoft.CodeAnalysis.NetAnalyzers">
+    <Rule Id="CA2100" Action="Error" />
+    <Rule Id="CA2300" Action="Error" />
+    <Rule Id="CA2301" Action="Error" />
+    <Rule Id="CA2302" Action="Error" />
+    <Rule Id="CA2326" Action="Error" />
+    <Rule Id="CA2327" Action="Error" />
+    <Rule Id="CA2328" Action="Error" />
+    <Rule Id="CA5350" Action="Error" />
+    <Rule Id="CA5351" Action="Error" />
+    <Rule Id="CA5359" Action="Error" />
+    <Rule Id="CA5364" Action="Error" />
+    <Rule Id="CA5367" Action="Error" />
+    <Rule Id="CA5370" Action="Error" />
+    <Rule Id="CA5371" Action="Error" />
+    <Rule Id="CA5394" Action="Error" />
+    <Rule Id="CA5400" Action="Error" />
+    <Rule Id="CA5401" Action="Error" />
+  </Rules>
+</RuleSet>

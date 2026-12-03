@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "parameters": "--vulnerable --include-transitive",
+  "sources": [
+    "https://api.nuget.org/v3/index.json",
+    "C:/Program Files (x86)/Microsoft SDKs/NuGetPackages/"
+  ],
+  "projects": [
+    {
+      "path": "C:/Users/cubin/OneDrive/Desktop/Steam Games/Project/new-chat/outputs/SportsCenterManagement/src/SportsCenterManagement.Api/SportsCenterManagement.Api.csproj"
+    },
+    {
+      "path": "C:/Users/cubin/OneDrive/Desktop/Steam Games/Project/new-chat/outputs/SportsCenterManagement/src/SportsCenterManagement.Application/SportsCenterManagement.Application.csproj"
+    },
+    {
+      "path": "C:/Users/cubin/OneDrive/Desktop/Steam Games/Project/new-chat/outputs/SportsCenterManagement/src/SportsCenterManagement.Domain/SportsCenterManagement.Domain.csproj"
+    },
+    {
+      "path": "C:/Users/cubin/OneDrive/Desktop/Steam Games/Project/new-chat/outputs/SportsCenterManagement/src/SportsCenterManagement.Infrastructure/SportsCenterManagement.Infrastructure.csproj"
+    },
+    {
+      "path": "C:/Users/cubin/OneDrive/Desktop/Steam Games/Project/new-chat/outputs/SportsCenterManagement/tests/SportsCenterManagement.Tests/SportsCenterManagement.Tests.csproj"
+    }
+  ]
+}

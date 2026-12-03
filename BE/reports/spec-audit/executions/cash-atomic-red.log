@@ -1,0 +1,22 @@
+  SportsCenterManagement.Domain -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+[xUnit.net 00:00:09.90]     SportsCenterManagement.Tests.SqlServerSpecificationTests.CashConfirmationAuditFailureRollsBackPaymentOrderAndMembership [FAIL]
+  Failed SportsCenterManagement.Tests.SqlServerSpecificationTests.CashConfirmationAuditFailureRollsBackPaymentOrderAndMembership [5 s]
+  Error Message:
+   A cash confirmation must not succeed without its mandatory audit record.
+  Stack Trace:
+     at SportsCenterManagement.Tests.SqlServerSpecificationTests.CashConfirmationAuditFailureRollsBackPaymentOrderAndMembership() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlPaymentAtomicityTests.cs:line 32
+   at SportsCenterManagement.Tests.SqlServerSpecificationTests.CashConfirmationAuditFailureRollsBackPaymentOrderAndMembership() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\SqlPaymentAtomicityTests.cs:line 36
+--- End of stack trace from previous location ---
+  Standard Output Messages:
+ Isolated database: SportsCenterSpecAudit_54fc04cf94b64a3ea6ce883aaf02e736
+
+
+Results File: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\reports\spec-audit\executions\cash-atomic-red.trx
+
+Failed!  - Failed:     1, Passed:     0, Skipped:     0, Total:     1, Duration: 9 s - SportsCenterManagement.Tests.dll (net10.0)

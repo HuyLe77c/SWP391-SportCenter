@@ -1,0 +1,57 @@
+import axiosClient, { createIdempotencyKey, unwrapData, unwrapList } from './axiosClient';
+
+export const plansApi = {
+  getPlans: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/plans', { params });
+    return unwrapList(res);
+  },
+
+  getPlanById: async (id) => {
+    const res = await axiosClient.get(`/plans/${id}`);
+    return unwrapData(res);
+  },
+
+  createPlan: async (payload) => {
+    const res = await axiosClient.post('/plans', payload);
+    return unwrapData(res);
+  },
+
+  updatePlan: async (id, payload) => {
+    const res = await axiosClient.patch(`/plans/${id}`, payload);
+    return unwrapData(res);
+  },
+
+  deactivatePlan: async (id) => {
+    const res = await axiosClient.post(`/plans/${id}/deactivate`);
+    return unwrapData(res);
+  },
+
+  // Memberships
+  getMemberships: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/memberships', { params });
+    return unwrapList(res);
+  },
+
+  getMyMemberships: async () => {
+    const res = await axiosClient.get('/memberships/my');
+    return unwrapList(res);
+  },
+
+  purchaseMembership: async ({ planId, paymentMethod }) => {
+    const res = await axiosClient.post(
+      '/memberships/purchase',
+      { planId, paymentMethod },
+      { headers: { 'Idempotency-Key': createIdempotencyKey('purchase') } }
+    );
+    return unwrapData(res);
+  },
+
+  renewMembership: async (membershipId, payload) => {
+    const res = await axiosClient.post(
+      `/memberships/${membershipId}/renew`,
+      payload,
+      { headers: { 'Idempotency-Key': createIdempotencyKey('renew') } }
+    );
+    return unwrapData(res);
+  },
+};

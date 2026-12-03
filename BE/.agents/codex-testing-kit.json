@@ -1,0 +1,53 @@
+{
+  "repository": "https://github.com/anhtester/codex-testing-kit",
+  "revision": "5364b92ff91ee904ba9bb1b058355f71d26f80f5",
+  "verifiedOn": "2026-12-03",
+  "scope": "repository",
+  "license": "MIT",
+  "licensePath": ".agents/licenses/codex-testing-kit.MIT.txt",
+  "resourceDirectories": [
+    ".agents/skills",
+    ".agents/rules",
+    "plans",
+    "prompt_templates"
+  ],
+  "skills": [
+    "analyze-flaky-tests",
+    "analyze-requirement-document",
+    "fetch-jira-requirements",
+    "flaky-test-analyzer",
+    "framework-architect",
+    "generate-api-tests-from-swagger",
+    "generate-application-test-plan",
+    "generate-automation-framework",
+    "generate-automation-from-testcases",
+    "generate-automation-from-ui-flow",
+    "generate-combinatorial-test-data",
+    "generate-cross-module-test-plan",
+    "generate-locator",
+    "generate-manual-testcases-rbt",
+    "generate-requirements-from-website",
+    "generate-test-data",
+    "generate-testcases-from-requirements",
+    "import-test-results-xray",
+    "jira-integration",
+    "locator-healer-agent",
+    "qa-automation-engineer",
+    "rbt-manual-testing",
+    "requirements-analyzer",
+    "smart-locator-agent",
+    "test-data-generator",
+    "ui-debug-agent"
+  ],
+  "adaptedUpstreamFiles": [
+    "AGENTS.md",
+    "README.md",
+    ".agents/skills/qa-automation-engineer/SKILL.md",
+    ".agents/skills/qa-automation-engineer/references/PROJECT_CONTEXT.md"
+  ],
+  "projectContext": ".agents/qa-project-context.md",
+  "verificationCommands": [
+    "dotnet build SportsCenterManagement.sln",
+    "dotnet test SportsCenterManagement.sln --no-build"
+  ]
+}

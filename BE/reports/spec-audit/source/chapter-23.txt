@@ -1,0 +1,174 @@
+S02611 [§23; heading] CHƯƠNG 23. KIỂM THỬ VÀ TIÊU CHÍ NGHIỆM THU
+S02612 [§23.1; heading] 23.1. Mục tiêu kiểm thử
+S02613 [§23.1; paragraph] Kiểm thử nhằm xác minh hệ thống đáp ứng đúng yêu cầu nghiệp vụ, dữ liệu được lưu chính xác, phân quyền không bị vượt qua và các tình huống bất thường không làm hỏng trạng thái hệ thống.
+S02614 [§23.1; paragraph] Không được chỉ kiểm tra trường hợp thành công. Các nghiệp vụ Booking, Membership và Payment phải có kiểm thử thất bại, request lặp và xử lý đồng thời.
+S02615 [§23.2; heading] 23.2. Phương pháp kiểm thử
+S02616 [§23.2; table_row] Loại kiểm thử | Mục tiêu | Công cụ đề xuất
+S02617 [§23.2; table_row] Unit Test | Kiểm tra từng Domain Rule/Service | xUnit
+S02618 [§23.2; table_row] Integration Test | Kiểm tra API với database | WebApplicationFactory, SQL Server test
+S02619 [§23.2; table_row] API Test | Kiểm tra request/response | Postman
+S02620 [§23.2; table_row] Authorization Test | Kiểm tra role và ownership | xUnit/Integration
+S02621 [§23.2; table_row] Concurrency Test | Kiểm tra request đồng thời | Integration Test
+S02622 [§23.2; table_row] Regression Test | Đảm bảo chức năng cũ không lỗi sau thay đổi | Test Suite
+S02623 [§23.2; table_row] Performance Test | Kiểm tra hiệu năng | k6 hoặc công cụ tương đương
+S02624 [§23.2; table_row] Security Test | Kiểm tra xác thực, phân quyền và dữ liệu đầu vào | Test thủ công và tự động
+S02625 [§23.3; heading] 23.3. Kiểm thử Authentication
+S02626 [§23.3; table_row] ID | Kịch bản | Kết quả mong đợi
+S02627 [§23.3; table_row] AUTH-T01 | Đăng nhập đúng email/password | Trả token hợp lệ
+S02628 [§23.3; table_row] AUTH-T02 | Đăng nhập sai password | 401, không cấp token
+S02629 [§23.3; table_row] AUTH-T03 | Email không tồn tại | Trả lỗi xác thực chung
+S02630 [§23.3; table_row] AUTH-T04 | Tài khoản Locked | Không đăng nhập
+S02631 [§23.3; table_row] AUTH-T05 | Tài khoản Disabled | Không đăng nhập
+S02632 [§23.3; table_row] AUTH-T06 | Access Token hết hạn | API trả 401
+S02633 [§23.3; table_row] AUTH-T07 | Refresh Token hợp lệ | Cấp token mới
+S02634 [§23.3; table_row] AUTH-T08 | Refresh Token đã thu hồi | Từ chối
+S02635 [§23.3; table_row] AUTH-T09 | Member truy cập endpoint Manager | 403
+S02636 [§23.3; table_row] AUTH-T10 | Member thay đổi role của mình | 403
+S02637 [§23.3; table_row] AUTH-T11 | Reset Password bằng token hết hạn | Từ chối
+S02638 [§23.3; table_row] AUTH-T12 | Reset Password bằng token đã sử dụng | Từ chối
+S02639 [§23.4; heading] 23.4. Kiểm thử Member
+S02640 [§23.4; table_row] ID | Kịch bản | Kết quả mong đợi
+S02641 [§23.4; table_row] MEM-T01 | Tạo Member hợp lệ | Tạo thành công
+S02642 [§23.4; table_row] MEM-T02 | Thiếu FullName | 400
+S02643 [§23.4; table_row] MEM-T03 | Số điện thoại sai định dạng | 400
+S02644 [§23.4; table_row] MEM-T04 | Email trùng | Từ chối theo chính sách
+S02645 [§23.4; table_row] MEM-T05 | Member xem hồ sơ người khác | 403 hoặc 404
+S02646 [§23.4; table_row] MEM-T06 | Receptionist sửa trường bị hạn chế | 403 hoặc validation error
+S02647 [§23.4; table_row] MEM-T07 | Manager khóa Member | Status chuyển Blocked
+S02648 [§23.4; table_row] MEM-T08 | Member bị khóa gọi Booking API | Từ chối
+S02649 [§23.4; table_row] MEM-T09 | Khóa Member có lịch tương lai | Giữ lịch sử và cảnh báo xử lý
+S02650 [§23.4; table_row] MEM-T10 | Hai người cập nhật cùng hồ sơ | Phát hiện concurrency conflict
+S02651 [§23.5; heading] 23.5. Kiểm thử Employee và Coach
+S02652 [§23.5; table_row] ID | Kịch bản | Kết quả mong đợi
+S02653 [§23.5; table_row] EMP-T01 | Tạo Employee hợp lệ | Thành công
+S02654 [§23.5; table_row] EMP-T02 | Tạo Employee với email trùng | Từ chối
+S02655 [§23.5; table_row] EMP-T03 | Tạo CoachProfile cho Employee | Liên kết đúng
+S02656 [§23.5; table_row] EMP-T04 | Phân công Coach Active | Thành công nếu không trùng lịch
+S02657 [§23.5; table_row] EMP-T05 | Phân công Coach Inactive | Từ chối
+S02658 [§23.5; table_row] EMP-T06 | Coach có lịch trùng | Từ chối
+S02659 [§23.5; table_row] EMP-T07 | Coach nghỉ việc | Không nhận lịch mới
+S02660 [§23.5; table_row] EMP-T08 | Coach truy cập lớp không phụ trách | 403
+S02661 [§23.6; heading] 23.6. Kiểm thử Membership
+S02662 [§23.6; table_row] ID | Kịch bản | Kết quả mong đợi
+S02663 [§23.6; table_row] MEMB-T01 | Tạo MembershipPlan hợp lệ | Thành công
+S02664 [§23.6; table_row] MEMB-T02 | Giá âm | Từ chối
+S02665 [§23.6; table_row] MEMB-T03 | DurationValue bằng 0 | Từ chối
+S02666 [§23.6; table_row] MEMB-T04 | Mua Plan Active | Tạo Order/Payment
+S02667 [§23.6; table_row] MEMB-T05 | Mua Plan đã ngừng bán | Từ chối
+S02668 [§23.6; table_row] MEMB-T06 | Payment Pending | Membership chưa Active
+S02669 [§23.6; table_row] MEMB-T07 | Payment Succeeded | Membership được tạo/kích hoạt
+S02670 [§23.6; table_row] MEMB-T08 | Callback lặp | Không tạo Membership trùng
+S02671 [§23.6; table_row] MEMB-T09 | Sửa giá Plan | Membership cũ giữ snapshot
+S02672 [§23.6; table_row] MEMB-T10 | Gia hạn gói còn hạn | Ngày bắt đầu nối tiếp đúng chính sách
+S02673 [§23.6; table_row] MEMB-T11 | Membership hết hạn | Không dùng được quyền lợi
+S02674 [§23.6; table_row] MEMB-T12 | Tạm dừng Membership | Chuyển Suspended và lưu lịch sử
+S02675 [§23.6; table_row] MEMB-T13 | Member sử dụng gói Suspended | Từ chối
+S02676 [§23.6; table_row] MEMB-T14 | Hủy Membership | Giữ lịch sử và xử lý quyền lợi
+S02677 [§23.6; table_row] MEMB-T15 | Member không đủ credit | Từ chối Booking/PT
+S02678 [§23.7; heading] 23.7. Kiểm thử Class và Schedule
+S02679 [§23.7; table_row] ID | Kịch bản | Kết quả mong đợi
+S02680 [§23.7; table_row] CLS-T01 | Tạo Sport hợp lệ | Thành công
+S02681 [§23.7; table_row] CLS-T02 | Tạo Class với Sport Inactive | Từ chối
+S02682 [§23.7; table_row] CLS-T03 | Capacity bằng 0 | Từ chối
+S02683 [§23.7; table_row] CLS-T04 | EndAt nhỏ hơn StartAt | Từ chối
+S02684 [§23.7; table_row] CLS-T05 | Tạo Session hợp lệ | Thành công
+S02685 [§23.7; table_row] CLS-T06 | Phân công Coach trùng lịch | Từ chối
+S02686 [§23.7; table_row] CLS-T07 | Công bố Session thiếu Coach bắt buộc | Từ chối
+S02687 [§23.7; table_row] CLS-T08 | Hủy Session đã Completed | Từ chối
+S02688 [§23.7; table_row] CLS-T09 | Thay đổi lịch đã có Booking | Giữ Booking và ghi lịch sử
+S02689 [§23.7; table_row] CLS-T10 | Coach nghỉ việc có Session tương lai | Cảnh báo và yêu cầu thay thế
+S02690 [§23.8; heading] 23.8. Kiểm thử Booking
+S02691 [§23.8; table_row] ID | Kịch bản | Kết quả mong đợi
+S02692 [§23.8; table_row] BOOK-T01 | Member đủ quyền lợi đặt lớp | Confirmed
+S02693 [§23.8; table_row] BOOK-T02 | Member hết Membership | Từ chối
+S02694 [§23.8; table_row] BOOK-T03 | Membership Suspended | Từ chối
+S02695 [§23.8; table_row] BOOK-T04 | Gói không bao gồm Sport | Từ chối
+S02696 [§23.8; table_row] BOOK-T05 | Session đầy | CLASS_SESSION_FULL
+S02697 [§23.8; table_row] BOOK-T06 | Member đăng ký trùng Session | BOOKING_DUPLICATE
+S02698 [§23.8; table_row] BOOK-T07 | Member đăng ký buổi trùng giờ | Từ chối
+S02699 [§23.8; table_row] BOOK-T08 | Member hủy trong hạn | Cancelled, giải phóng chỗ
+S02700 [§23.8; table_row] BOOK-T09 | Member hủy ngoài hạn | Áp dụng chính sách hủy muộn
+S02701 [§23.8; table_row] BOOK-T10 | Hủy Booking lần thứ hai | Từ chối hoặc trả trạng thái hiện tại
+S02702 [§23.8; table_row] BOOK-T11 | Hủy Session | Booking được giữ lịch sử
+S02703 [§23.8; table_row] BOOK-T12 | Hai Member đặt chỗ cuối cùng đồng thời | Chỉ một người được Confirmed
+S02704 [§23.8; table_row] BOOK-T13 | Member khác hủy Booking | 403
+S02705 [§23.8; table_row] BOOK-T14 | Booking đã Cancelled bị tính vào sức chứa | Không được tính
+S02706 [§23.9; heading] 23.9. Kiểm thử PT
+S02707 [§23.9; table_row] ID | Kịch bản | Kết quả mong đợi
+S02708 [§23.9; table_row] PT-T01 | Member có credit đặt PT | Thành công
+S02709 [§23.9; table_row] PT-T02 | Member không có credit | Từ chối
+S02710 [§23.9; table_row] PT-T03 | Coach Inactive | Từ chối
+S02711 [§23.9; table_row] PT-T04 | Coach trùng lịch | Từ chối
+S02712 [§23.9; table_row] PT-T05 | Member trùng lịch | Từ chối
+S02713 [§23.9; table_row] PT-T06 | Slot bị người khác đặt trước | Từ chối
+S02714 [§23.9; table_row] PT-T07 | Member hủy đúng hạn | Giải phóng credit
+S02715 [§23.9; table_row] PT-T08 | Coach hủy PT | Xử lý credit theo chính sách
+S02716 [§23.9; table_row] PT-T09 | Hoàn thành PT hai lần | Không trừ credit hai lần
+S02717 [§23.9; table_row] PT-T10 | Coach truy cập PT không được giao | 403
+S02718 [§23.10; heading] 23.10. Kiểm thử Attendance và Workout
+S02719 [§23.10; table_row] ID | Kịch bản | Kết quả mong đợi
+S02720 [§23.10; table_row] ATT-T01 | Coach điểm danh lớp phụ trách | Thành công
+S02721 [§23.10; table_row] ATT-T02 | Coach điểm danh lớp khác | 403
+S02722 [§23.10; table_row] ATT-T03 | Member tự sửa Attendance | 403
+S02723 [§23.10; table_row] ATT-T04 | Điểm danh trùng | Không tạo bản ghi trùng
+S02724 [§23.10; table_row] ATT-T05 | Sửa Attendance | Có Audit Log
+S02725 [§23.10; table_row] ATT-T06 | Attendance của Session hủy | Không tính NoShow
+S02726 [§23.10; table_row] WORK-T01 | Coach tạo Workout Plan | Thành công
+S02727 [§23.10; table_row] WORK-T02 | Coach tạo kế hoạch cho Member ngoài phạm vi | 403
+S02728 [§23.10; table_row] WORK-T03 | Member sửa Workout Plan | 403
+S02729 [§23.10; table_row] WORK-T04 | Ghi Workout Result hợp lệ | Thành công
+S02730 [§23.10; table_row] WORK-T05 | Sửa mục tiêu kế hoạch | Không thay đổi kết quả cũ
+S02731 [§23.10; table_row] WORK-T06 | Xóa bài tập đã có kết quả | Từ chối hoặc archive theo chính sách
+S02732 [§23.11; heading] 23.11. Kiểm thử Payment
+S02733 [§23.11; table_row] ID | Kịch bản | Kết quả mong đợi
+S02734 [§23.11; table_row] PAY-T01 | Tạo Payment hợp lệ | Pending
+S02735 [§23.11; table_row] PAY-T02 | Amount âm | Từ chối
+S02736 [§23.11; table_row] PAY-T03 | Xác nhận tiền mặt đúng quyền | Succeeded
+S02737 [§23.11; table_row] PAY-T04 | Member tự xác nhận tiền mặt | 403
+S02738 [§23.11; table_row] PAY-T05 | Callback hợp lệ | Succeeded
+S02739 [§23.11; table_row] PAY-T06 | Callback sai chữ ký | Từ chối
+S02740 [§23.11; table_row] PAY-T07 | Callback gửi lặp | Không ghi nhận trùng
+S02741 [§23.11; table_row] PAY-T08 | Callback sai số tiền | Từ chối/đưa vào đối soát
+S02742 [§23.11; table_row] PAY-T09 | Payment Pending | Không cộng doanh thu
+S02743 [§23.11; table_row] PAY-T10 | Payment đã thành công bị xóa | Không cho phép
+S02744 [§23.12; heading] 23.12. Kiểm thử Report
+S02745 [§23.12; paragraph] Báo cáo doanh thu khớp Payment Succeeded.
+S02746 [§23.12; paragraph] Báo cáo Membership không dùng giá Plan hiện tại thay cho giá snapshot.
+S02747 [§23.12; paragraph] Báo cáo Booking không tính Cancelled vào số chỗ.
+S02748 [§23.12; paragraph] Báo cáo Attendance loại trừ Session bị hủy.
+S02749 [§23.12; paragraph] Lọc từ ngày đến ngày đúng timezone.
+S02750 [§23.12; paragraph] Member không thể xem báo cáo toàn trung tâm.
+S02751 [§23.13; heading] 23.13. Kiểm thử hiệu năng
+S02752 [§23.13; paragraph] Các truy vấn cần ưu tiên đo:
+S02753 [§23.13; paragraph] Danh sách Member có lọc.
+S02754 [§23.13; paragraph] Lịch ClassSession theo tuần/tháng.
+S02755 [§23.13; paragraph] Lịch Coach.
+S02756 [§23.13; paragraph] Lịch Booking của Member.
+S02757 [§23.13; paragraph] Danh sách Attendance.
+S02758 [§23.13; paragraph] Báo cáo doanh thu theo khoảng thời gian.
+S02759 [§23.13; paragraph] Dashboard Manager.
+S02760 [§23.13; paragraph] Nguyên tắc:
+S02761 [§23.13; paragraph] Có Index cho cột lọc thường xuyên.
+S02762 [§23.13; paragraph] Phân trang dữ liệu.
+S02763 [§23.13; paragraph] Dùng Projection DTO, tránh tải toàn bộ Entity graph.
+S02764 [§23.13; paragraph] Tránh N+1 Query.
+S02765 [§23.13; paragraph] Không giữ transaction dài.
+S02766 [§23.13; paragraph] Có timeout hợp lý.
+S02767 [§23.13; paragraph] Đo hiệu năng trên dữ liệu đủ lớn, không chỉ database vài dòng.
+S02768 [§23.14; heading] 23.14. Điều kiện nghiệm thu tổng thể
+S02769 [§23.14; paragraph] Backend chỉ được xem là đạt nghiệm thu khi:
+S02770 [§23.14; paragraph] Các API nghiệp vụ chính hoạt động đúng.
+S02771 [§23.14; paragraph] Ba luồng bắt buộc User/Membership, Class Booking/Schedule và Payment/Report hoạt động xuyên suốt.
+S02772 [§23.14; paragraph] Các role được kiểm tra ở Backend.
+S02773 [§23.14; paragraph] Member không truy cập dữ liệu Member khác.
+S02774 [§23.14; paragraph] Coach không truy cập dữ liệu ngoài phạm vi phân công.
+S02775 [§23.14; paragraph] Booking không vượt sức chứa.
+S02776 [§23.14; paragraph] Payment callback không bị xử lý trùng.
+S02777 [§23.14; paragraph] Attendance và Credit không bị trừ/ghi nhận lặp.
+S02778 [§23.14; paragraph] Database Migration có thể tạo mới database.
+S02779 [§23.14; paragraph] Swagger mô tả đúng API.
+S02780 [§23.14; paragraph] Có Postman Collection.
+S02781 [§23.14; paragraph] Có Unit Test và Integration Test cho nghiệp vụ quan trọng.
+S02782 [§23.14; paragraph] Có log và Audit Log.
+S02783 [§23.14; paragraph] Không có secret trong source code.
+S02784 [§23.14; paragraph] Có hướng dẫn cấu hình và chạy dự án.

@@ -1,0 +1,394 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="8e4cea03-a579-4295-8a8f-58c6243dd341" name="cubin@HUY 2026-12-03 02:05:53" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T02:05:53.5662207+07:00" queuing="2026-12-03T02:05:53.5662213+07:00" start="2026-12-03T02:05:48.5220976+07:00" finish="2026-12-03T02:05:57.7390160+07:00" />
+  <TestSettings name="default" id="f2e2bced-966d-4d3d-8689-a087de571c2d">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_02_05_53" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="6d9b501e-a76d-4dcf-83e3-84faedc20e27" testId="894d729d-8300-4e5a-5682-6a15e60a8407" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;negativeSets&quot;)" computerName="HUY" duration="00:00:02.6675367" startTime="2026-12-03T02:05:50.9991211+07:00" endTime="2026-12-03T02:05:53.6708929+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="6d9b501e-a76d-4dcf-83e3-84faedc20e27" />
+    <UnitTestResult executionId="09e5222c-18b5-48e1-b5a0-d2efc40ebd20" testId="523fc965-d4b4-e644-4e0b-a93e40cf6f5f" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: &quot;Payment&quot;)" computerName="HUY" duration="00:00:00.4993923" startTime="2026-12-03T02:05:55.4330183+07:00" endTime="2026-12-03T02:05:55.9328656+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="09e5222c-18b5-48e1-b5a0-d2efc40ebd20" />
+    <UnitTestResult executionId="c889af4a-625b-4764-b629-1c9bae0bd909" testId="a50bb1c2-0592-d71e-67ea-3ba53b8aae7d" testName="SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim" computerName="HUY" duration="00:00:03.7304885" startTime="2026-12-03T02:05:50.9961040+07:00" endTime="2026-12-03T02:05:54.7467384+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c889af4a-625b-4764-b629-1c9bae0bd909" />
+    <UnitTestResult executionId="eefc59c7-822a-4f87-8517-47873406ed7c" testId="6c311bad-7882-9c68-3291-06780590490e" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.CashConfirmationRechecksMemberStatusBeforeActivatingMembership" computerName="HUY" duration="00:00:00.1888493" startTime="2026-12-03T02:05:57.4300580+07:00" endTime="2026-12-03T02:05:57.6183794+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="eefc59c7-822a-4f87-8517-47873406ed7c" />
+    <UnitTestResult executionId="fe8ec204-c936-44be-a6da-ea6a641af078" testId="c82d3135-f120-9501-b1a1-88fa736580eb" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession" computerName="HUY" duration="00:00:00.1311452" startTime="2026-12-03T02:05:54.0679317+07:00" endTime="2026-12-03T02:05:54.1990702+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="fe8ec204-c936-44be-a6da-ea6a641af078" />
+    <UnitTestResult executionId="54a8af06-60fc-4092-a79a-acb687cbabdb" testId="204276b2-5b83-e9e5-141e-337ae2b93c2a" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember" computerName="HUY" duration="00:00:00.1024921" startTime="2026-12-03T02:05:54.1995768+07:00" endTime="2026-12-03T02:05:54.3014369+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="54a8af06-60fc-4092-a79a-acb687cbabdb" />
+    <UnitTestResult executionId="30af49a6-26f5-449b-9583-c1063168069b" testId="f3fda7ee-340e-c077-ff20-8ed4419def44" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: &quot;Order&quot;)" computerName="HUY" duration="00:00:00.3810498" startTime="2026-12-03T02:05:55.9332058+07:00" endTime="2026-12-03T02:05:56.3159624+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="30af49a6-26f5-449b-9583-c1063168069b" />
+    <UnitTestResult executionId="40b6d9f8-4ac8-4c83-a8ee-8ac118842e65" testId="4a762bb0-55a2-0ebb-a423-b2b6aeebb664" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.AssignedCoachCanCreatePlanWithActiveExercise" computerName="HUY" duration="00:00:00.2450672" startTime="2026-12-03T02:05:53.8229616+07:00" endTime="2026-12-03T02:05:54.0675976+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="40b6d9f8-4ac8-4c83-a8ee-8ac118842e65" />
+    <UnitTestResult executionId="7ac5ee73-bc7b-40de-90cd-152a83b60a2c" testId="32531582-f38c-1a33-9e68-f680044d849a" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus" computerName="HUY" duration="00:00:00.4136673" startTime="2026-12-03T02:05:56.8736059+07:00" endTime="2026-12-03T02:05:57.2875375+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7ac5ee73-bc7b-40de-90cd-152a83b60a2c" />
+    <UnitTestResult executionId="766c9631-62f1-450a-889e-42d440169c5a" testId="e459f9f5-9367-f0a1-d8c6-7305f190a8f5" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;inactive&quot;)" computerName="HUY" duration="00:00:00.0220735" startTime="2026-12-03T02:05:53.7694499+07:00" endTime="2026-12-03T02:05:53.7929626+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="766c9631-62f1-450a-889e-42d440169c5a" />
+    <UnitTestResult executionId="93f51c71-43f6-49f6-8282-6a147bb32f68" testId="89ba52a2-689d-09ef-c146-d1db3f2fc880" testName="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" computerName="HUY" duration="00:00:00.1447484" startTime="2026-12-03T02:05:54.9930838+07:00" endTime="2026-12-03T02:05:55.1349316+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="93f51c71-43f6-49f6-8282-6a147bb32f68" />
+    <UnitTestResult executionId="f8288ff2-79a0-45c9-89ee-383dd2d00ea8" testId="cb31f403-f9f3-57eb-ee37-a4eab354b0b2" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.ReportRejectsAnUnrepresentableExclusiveUpperDate" computerName="HUY" duration="00:00:00.1417103" startTime="2026-12-03T02:05:57.2879563+07:00" endTime="2026-12-03T02:05:57.4295464+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="f8288ff2-79a0-45c9-89ee-383dd2d00ea8" />
+    <UnitTestResult executionId="06507040-d2f8-4264-8d8d-0f7dbdef743e" testId="e5c884ef-110d-c660-a06c-fee4e8439d6a" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: null)" computerName="HUY" duration="00:00:00.3957795" startTime="2026-12-03T02:05:56.3163843+07:00" endTime="2026-12-03T02:05:56.7122379+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="06507040-d2f8-4264-8d8d-0f7dbdef743e" />
+    <UnitTestResult executionId="4e93f2f9-4add-49ed-9f31-40c6442611b9" testId="58e51ef1-328f-e7db-2ac2-6e314e9a39de" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;missing&quot;)" computerName="HUY" duration="00:00:00.0312180" startTime="2026-12-03T02:05:53.7937571+07:00" endTime="2026-12-03T02:05:53.8224392+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4e93f2f9-4add-49ed-9f31-40c6442611b9" />
+    <UnitTestResult executionId="8e7f965c-9157-4a33-9914-7493c1abd6c0" testId="6f40bd8e-bd6f-e38a-70d4-31d764c551cf" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.IdempotencyReplayIsScopedToActorEndpointAndPayload" computerName="HUY" duration="00:00:00.1608226" startTime="2026-12-03T02:05:56.7125824+07:00" endTime="2026-12-03T02:05:56.8733146+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8e7f965c-9157-4a33-9914-7493c1abd6c0" />
+    <UnitTestResult executionId="8d1065e9-696c-4970-80e4-4f7eadcd3499" testId="01011938-99de-762d-d568-12862c0cd68e" testName="SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles" computerName="HUY" duration="00:00:00.4183198" startTime="2026-12-03T02:05:54.7491763+07:00" endTime="2026-12-03T02:05:55.1681462+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8d1065e9-696c-4970-80e4-4f7eadcd3499" />
+    <UnitTestResult executionId="ec843eb5-1000-4a67-932c-cfbb168782d4" testId="89d10b50-924d-6ed4-ebd4-1024ee9542ab" testName="SportsCenterManagement.Tests.FinanceSpecificationTests.CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition" computerName="HUY" duration="00:00:04.4288717" startTime="2026-12-03T02:05:50.9992386+07:00" endTime="2026-12-03T02:05:55.4325475+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="ec843eb5-1000-4a67-932c-cfbb168782d4" />
+    <UnitTestResult executionId="8e1eaf1f-77c7-46db-8e90-7fd6904b11a5" testId="57330250-f0de-e56f-2af5-775b25d22d9e" testName="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" computerName="HUY" duration="00:00:02.4564668" startTime="2026-12-03T02:05:50.9992851+07:00" endTime="2026-12-03T02:05:53.4637210+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8e1eaf1f-77c7-46db-8e90-7fd6904b11a5" />
+    <UnitTestResult executionId="52b0d7f2-c3b6-4103-a91c-90a28f975deb" testId="04c38d6a-d52a-9953-90a8-47c36b214918" testName="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;scalar&quot;)" computerName="HUY" duration="00:00:00.0980571" startTime="2026-12-03T02:05:53.6726419+07:00" endTime="2026-12-03T02:05:53.7689280+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="52b0d7f2-c3b6-4103-a91c-90a28f975deb" />
+    <UnitTestResult executionId="2d739b77-a4a8-4144-85a4-2d119d151c3e" testId="4c1b8f04-191b-1cca-f473-fad5f4a7ac99" testName="SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" computerName="HUY" duration="00:00:01.5250662" startTime="2026-12-03T02:05:53.5413764+07:00" endTime="2026-12-03T02:05:54.9895559+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="2d739b77-a4a8-4144-85a4-2d119d151c3e" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="89ba52a2-689d-09ef-c146-d1db3f2fc880">
+      <Execution id="93f51c71-43f6-49f6-8282-6a147bb32f68" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.CashConfirmationRechecksMemberStatusBeforeActivatingMembership" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="6c311bad-7882-9c68-3291-06780590490e">
+      <Execution id="eefc59c7-822a-4f87-8517-47873406ed7c" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="CashConfirmationRechecksMemberStatusBeforeActivatingMembership" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: &quot;Order&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="f3fda7ee-340e-c077-ff20-8ed4419def44">
+      <Execution id="30af49a6-26f5-449b-9583-c1063168069b" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="PaymentSupportRejectsMissingOrWrongBusinessLink" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: &quot;Payment&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="523fc965-d4b4-e644-4e0b-a93e40cf6f5f">
+      <Execution id="09e5222c-18b5-48e1-b5a0-d2efc40ebd20" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="PaymentSupportRejectsMissingOrWrongBusinessLink" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.ReportRejectsAnUnrepresentableExclusiveUpperDate" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="cb31f403-f9f3-57eb-ee37-a4eab354b0b2">
+      <Execution id="f8288ff2-79a0-45c9-89ee-383dd2d00ea8" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="ReportRejectsAnUnrepresentableExclusiveUpperDate" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;scalar&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="04c38d6a-d52a-9953-90a8-47c36b214918">
+      <Execution id="52b0d7f2-c3b6-4103-a91c-90a28f975deb" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="32531582-f38c-1a33-9e68-f680044d849a">
+      <Execution id="7ac5ee73-bc7b-40de-90cd-152a83b60a2c" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="UnassignedReceptionistCannotReadRequestByRepeatingItsCurrentStatus" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.ResultCannotReferenceAnotherCoachsPtSession" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="c82d3135-f120-9501-b1a1-88fa736580eb">
+      <Execution id="fe8ec204-c936-44be-a6da-ea6a641af078" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="ResultCannotReferenceAnotherCoachsPtSession" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.PeopleSpecificationTests.ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="01011938-99de-762d-d568-12862c0cd68e">
+      <Execution id="8d1065e9-696c-4970-80e4-4f7eadcd3499" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.PeopleSpecificationTests" name="ProvisionAccountRejectsUserLinkedToAnotherMemberWithoutChangingProfiles" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;missing&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="58e51ef1-328f-e7db-2ac2-6e314e9a39de">
+      <Execution id="4e93f2f9-4add-49ed-9f31-40c6442611b9" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.IdempotencyReplayIsScopedToActorEndpointAndPayload" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="6f40bd8e-bd6f-e38a-70d4-31d764c551cf">
+      <Execution id="8e7f965c-9157-4a33-9914-7493c1abd6c0" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="IdempotencyReplayIsScopedToActorEndpointAndPayload" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.CoachCannotCreatePlanForUnassignedMember" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="204276b2-5b83-e9e5-141e-337ae2b93c2a">
+      <Execution id="54a8af06-60fc-4092-a79a-acb687cbabdb" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="CoachCannotCreatePlanForUnassignedMember" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;inactive&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e459f9f5-9367-f0a1-d8c6-7305f190a8f5">
+      <Execution id="766c9631-62f1-450a-889e-42d440169c5a" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="89d10b50-924d-6ed4-ebd4-1024ee9542ab">
+      <Execution id="ec843eb5-1000-4a67-932c-cfbb168782d4" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="CashPurchaseEnforcesServerPriceOwnershipAndSingleRevenueRecognition" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.PeopleSpecificationTests.LoginTokenContainsRequiredIssuedAtClaim" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="a50bb1c2-0592-d71e-67ea-3ba53b8aae7d">
+      <Execution id="c889af4a-625b-4764-b629-1c9bae0bd909" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.PeopleSpecificationTests" name="LoginTokenContainsRequiredIssuedAtClaim" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="57330250-f0de-e56f-2af5-775b25d22d9e">
+      <Execution id="8e1eaf1f-77c7-46db-8e90-7fd6904b11a5" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.PlanRejectsInvalidExerciseItemsWithoutPersistence(invalid: &quot;negativeSets&quot;)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="894d729d-8300-4e5a-5682-6a15e60a8407">
+      <Execution id="6d9b501e-a76d-4dcf-83e3-84faedc20e27" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="PlanRejectsInvalidExerciseItemsWithoutPersistence" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSpecificationTests.PaymentSupportRejectsMissingOrWrongBusinessLink(relatedType: null)" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="e5c884ef-110d-c660-a06c-fee4e8439d6a">
+      <Execution id="06507040-d2f8-4264-8d8d-0f7dbdef743e" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSpecificationTests" name="PaymentSupportRejectsMissingOrWrongBusinessLink" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.SchedulingSpecificationTests.AssignedCoachCanCreatePlanWithActiveExercise" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="4a762bb0-55a2-0ebb-a423-b2b6aeebb664">
+      <Execution id="40b6d9f8-4ac8-4c83-a8ee-8ac118842e65" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.SchedulingSpecificationTests" name="AssignedCoachCanCreatePlanWithActiveExercise" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" storage="c:\users\cubin\appdata\local\temp\sports-mutation-rofxx4sj\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="4c1b8f04-191b-1cca-f473-fad5f4a7ac99">
+      <Execution id="2d739b77-a4a8-4144-85a4-2d119d151c3e" />
+      <TestMethod codeBase="C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="894d729d-8300-4e5a-5682-6a15e60a8407" executionId="6d9b501e-a76d-4dcf-83e3-84faedc20e27" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="523fc965-d4b4-e644-4e0b-a93e40cf6f5f" executionId="09e5222c-18b5-48e1-b5a0-d2efc40ebd20" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="a50bb1c2-0592-d71e-67ea-3ba53b8aae7d" executionId="c889af4a-625b-4764-b629-1c9bae0bd909" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6c311bad-7882-9c68-3291-06780590490e" executionId="eefc59c7-822a-4f87-8517-47873406ed7c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="c82d3135-f120-9501-b1a1-88fa736580eb" executionId="fe8ec204-c936-44be-a6da-ea6a641af078" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="204276b2-5b83-e9e5-141e-337ae2b93c2a" executionId="54a8af06-60fc-4092-a79a-acb687cbabdb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="f3fda7ee-340e-c077-ff20-8ed4419def44" executionId="30af49a6-26f5-449b-9583-c1063168069b" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4a762bb0-55a2-0ebb-a423-b2b6aeebb664" executionId="40b6d9f8-4ac8-4c83-a8ee-8ac118842e65" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="32531582-f38c-1a33-9e68-f680044d849a" executionId="7ac5ee73-bc7b-40de-90cd-152a83b60a2c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e459f9f5-9367-f0a1-d8c6-7305f190a8f5" executionId="766c9631-62f1-450a-889e-42d440169c5a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="89ba52a2-689d-09ef-c146-d1db3f2fc880" executionId="93f51c71-43f6-49f6-8282-6a147bb32f68" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="cb31f403-f9f3-57eb-ee37-a4eab354b0b2" executionId="f8288ff2-79a0-45c9-89ee-383dd2d00ea8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="e5c884ef-110d-c660-a06c-fee4e8439d6a" executionId="06507040-d2f8-4264-8d8d-0f7dbdef743e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="58e51ef1-328f-e7db-2ac2-6e314e9a39de" executionId="4e93f2f9-4add-49ed-9f31-40c6442611b9" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="6f40bd8e-bd6f-e38a-70d4-31d764c551cf" executionId="8e7f965c-9157-4a33-9914-7493c1abd6c0" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="01011938-99de-762d-d568-12862c0cd68e" executionId="8d1065e9-696c-4970-80e4-4f7eadcd3499" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="89d10b50-924d-6ed4-ebd4-1024ee9542ab" executionId="ec843eb5-1000-4a67-932c-cfbb168782d4" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="57330250-f0de-e56f-2af5-775b25d22d9e" executionId="8e1eaf1f-77c7-46db-8e90-7fd6904b11a5" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="04c38d6a-d52a-9953-90a8-47c36b214918" executionId="52b0d7f2-c3b6-4103-a91c-90a28f975deb" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4c1b8f04-191b-1cca-f473-fad5f4a7ac99" executionId="2d739b77-a4a8-4144-85a4-2d119d151c3e" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Completed">
+    <Counters total="20" executed="20" passed="20" failed="0" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.01] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.61]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.91]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.98]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 3 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 3 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 3 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 2 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\AppData\Local\Temp\sports-mutation-rofxx4sj\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 5 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:07.66]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+  </ResultSummary>
+</TestRun>

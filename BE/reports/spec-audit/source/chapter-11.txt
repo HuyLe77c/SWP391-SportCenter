@@ -1,0 +1,121 @@
+S01194 [§11; heading] CHƯƠNG 11. ĐẶC TẢ PT SCHEDULING
+S01195 [§11.1; heading] 11.1. Mục tiêu
+S01196 [§11.1; paragraph] PT Scheduling quản lý lịch huấn luyện cá nhân giữa Member và Coach. Mô hình cơ bản là một Member – một Coach – một buổi PT.
+S01197 [§11.1; paragraph] PTSession là thực thể riêng, không dùng ClassSession để biểu diễn PT vì hai nghiệp vụ có cách quản lý quyền lợi, lịch và số lượng người tham gia khác nhau.
+S01198 [§11.2; heading] 11.2. Dữ liệu PTSession
+S01199 [§11.2; table_row] Trường | Kiểu | Bắt buộc | Mô tả
+S01200 [§11.2; table_row] PTSessionId | uniqueidentifier | Có | Khóa chính
+S01201 [§11.2; table_row] PTSessionCode | nvarchar(30) | Có | Mã lịch PT
+S01202 [§11.2; table_row] MemberId | uniqueidentifier | Có | Member
+S01203 [§11.2; table_row] CoachId | uniqueidentifier | Có | Coach
+S01204 [§11.2; table_row] MembershipId | uniqueidentifier | Có | Gói PT liên quan
+S01205 [§11.2; table_row] StartAt | datetime2 | Có | Giờ bắt đầu
+S01206 [§11.2; table_row] EndAt | datetime2 | Có | Giờ kết thúc
+S01207 [§11.2; table_row] Status | enum | Có | Requested, Confirmed, Cancelled, InProgress, Completed, NoShow
+S01208 [§11.2; table_row] BookingAt | datetime2 | Có | Thời điểm đặt
+S01209 [§11.2; table_row] CancelledAt | datetime2 | Không | Thời điểm hủy
+S01210 [§11.2; table_row] CancellationReason | nvarchar(500) | Không | Lý do
+S01211 [§11.2; table_row] Location | nvarchar(150) | Không | Địa điểm
+S01212 [§11.2; table_row] Notes | nvarchar(1000) | Không | Ghi chú
+S01213 [§11.2; table_row] CreatedAt | datetime2 | Có | Thời điểm tạo
+S01214 [§11.2; table_row] RowVersion | rowversion | Có | Kiểm soát đồng thời
+S01215 [§11.3; heading] 11.3. Quy tắc đặt PT
+S01216 [§11.3; paragraph] Member phải đang hoạt động.
+S01217 [§11.3; paragraph] Coach phải Active.
+S01218 [§11.3; paragraph] Coach phải có lịch khả dụng.
+S01219 [§11.3; paragraph] Member không được có lịch khác trùng.
+S01220 [§11.3; paragraph] Membership phải bao gồm quyền lợi PT hoặc Member phải mua dịch vụ PT tương ứng.
+S01221 [§11.3; paragraph] Member còn credit PT nếu gói có giới hạn.
+S01222 [§11.3; paragraph] Thời lượng PT phải nằm trong cấu hình hợp lệ.
+S01223 [§11.3; paragraph] Không được đặt lịch trong quá khứ.
+S01224 [§11.3; paragraph] Không được đặt lịch trong khoảng thời gian Coach đã nghỉ hoặc không khả dụng.
+S01225 [§11.3; paragraph] Không được tạo lịch trùng cho cùng Member hoặc Coach.
+S01226 [§11.4; heading] 11.4. PT-001 – Member đặt lịch PT
+S01227 [§11.4; heading] Luồng chính
+S01228 [§11.4; paragraph] Member mở chức năng đặt PT.
+S01229 [§11.4; paragraph] Chọn Coach.
+S01230 [§11.4; paragraph] Chọn ngày và khung giờ.
+S01231 [§11.4; paragraph] Backend truy vấn lịch khả dụng.
+S01232 [§11.4; paragraph] Member chọn slot.
+S01233 [§11.4; paragraph] Backend kiểm tra lại slot tại thời điểm gửi request.
+S01234 [§11.4; paragraph] Kiểm tra Membership và quyền lợi PT.
+S01235 [§11.4; paragraph] Kiểm tra credit còn lại.
+S01236 [§11.4; paragraph] Kiểm tra lịch Member.
+S01237 [§11.4; paragraph] Kiểm tra lịch Coach.
+S01238 [§11.4; paragraph] Tạo PTSession.
+S01239 [§11.4; paragraph] Giữ credit nếu quy trình sử dụng credit reservation.
+S01240 [§11.4; paragraph] Chuyển trạng thái theo quy trình xác nhận.
+S01241 [§11.4; paragraph] Gửi thông báo.
+S01242 [§11.4; paragraph] Trả kết quả.
+S01243 [§11.4; heading] Ngoại lệ
+S01244 [§11.4; table_row] Mã | Tình huống | Xử lý
+S01245 [§11.4; table_row] PT-E01 | Coach không tồn tại | Từ chối
+S01246 [§11.4; table_row] PT-E02 | Coach Inactive | Từ chối
+S01247 [§11.4; table_row] PT-E03 | Coach trùng lịch | Từ chối
+S01248 [§11.4; table_row] PT-E04 | Member trùng lịch | Từ chối
+S01249 [§11.4; table_row] PT-E05 | Member hết credit | Từ chối
+S01250 [§11.4; table_row] PT-E06 | Membership hết hạn | Từ chối
+S01251 [§11.4; table_row] PT-E07 | Slot đã được người khác đặt | Từ chối và yêu cầu chọn slot khác
+S01252 [§11.4; table_row] PT-E08 | Member bị khóa | Từ chối
+S01253 [§11.4; table_row] PT-E09 | Session ở quá khứ | Từ chối
+S01254 [§11.5; heading] 11.5. PT-002 – Coach xác nhận lịch
+S01255 [§11.5; paragraph] Nếu trung tâm sử dụng cơ chế Coach xác nhận:
+S01256 [§11.5; paragraph] Member gửi yêu cầu.
+S01257 [§11.5; paragraph] PTSession ở trạng thái Requested.
+S01258 [§11.5; paragraph] Coach xem yêu cầu.
+S01259 [§11.5; paragraph] Coach xác nhận hoặc từ chối.
+S01260 [§11.5; paragraph] Nếu xác nhận, chuyển Confirmed.
+S01261 [§11.5; paragraph] Nếu từ chối, chuyển trạng thái phù hợp và giải phóng credit đã giữ.
+S01262 [§11.5; paragraph] Thông báo kết quả cho Member.
+S01263 [§11.5; paragraph] Nếu hệ thống tự động xác nhận, có thể bỏ bước này và tạo Confirmed trực tiếp sau khi kiểm tra thành công.
+S01264 [§11.6; heading] 11.6. PT-003 – Hủy PT
+S01265 [§11.6; heading] Member hủy
+S01266 [§11.6; paragraph] Kiểm tra quyền sở hữu.
+S01267 [§11.6; paragraph] Kiểm tra trạng thái.
+S01268 [§11.6; paragraph] Kiểm tra thời hạn hủy.
+S01269 [§11.6; paragraph] Xác định credit có được hoàn lại không.
+S01270 [§11.6; paragraph] Chuyển Cancelled.
+S01271 [§11.6; paragraph] Lưu lý do và người hủy.
+S01272 [§11.6; heading] Coach hủy
+S01273 [§11.6; paragraph] Coach phải thuộc lịch đó.
+S01274 [§11.6; paragraph] Có lý do hủy.
+S01275 [§11.6; paragraph] Thông báo Member.
+S01276 [§11.6; paragraph] Giải phóng lịch Coach.
+S01277 [§11.6; paragraph] Hoàn credit theo chính sách.
+S01278 [§11.6; paragraph] Ghi Audit Log.
+S01279 [§11.6; heading] Manager hủy
+S01280 [§11.6; paragraph] Có quyền quản trị.
+S01281 [§11.6; paragraph] Bắt buộc ghi lý do.
+S01282 [§11.6; paragraph] Không xóa lịch sử.
+S01283 [§11.6; paragraph] Không được âm thầm thay đổi trạng thái buổi đã Completed.
+S01284 [§11.7; heading] 11.7. PT-004 – Hoàn thành buổi PT
+S01285 [§11.7; paragraph] Coach mở PTSession.
+S01286 [§11.7; paragraph] Kiểm tra Member và thời gian buổi tập.
+S01287 [§11.7; paragraph] Ghi nhận Attendance.
+S01288 [§11.7; paragraph] Ghi kết quả tập luyện.
+S01289 [§11.7; paragraph] Ghi chú sau buổi.
+S01290 [§11.7; paragraph] Xác nhận hoàn thành.
+S01291 [§11.7; paragraph] Backend chuyển PTSession sang Completed.
+S01292 [§11.7; paragraph] Ghi nhận credit đã sử dụng.
+S01293 [§11.7; paragraph] Cập nhật lịch sử Member.
+S01294 [§11.7; paragraph] Thông báo kết quả nếu cần.
+S01295 [§11.7; paragraph] Credit chỉ được chuyển từ Reserved sang Consumed một lần. Không được trừ credit nhiều lần nếu Coach gửi request hoàn tất lặp.
+S01296 [§11.8; heading] 11.8. PT-005 – NoShow
+S01297 [§11.8; paragraph] Nếu Member không tham gia:
+S01298 [§11.8; paragraph] Coach xác nhận Member vắng mặt.
+S01299 [§11.8; paragraph] Backend kiểm tra trạng thái PTSession.
+S01300 [§11.8; paragraph] Chuyển kết quả thành NoShow.
+S01301 [§11.8; paragraph] Trừ credit nếu chính sách quy định.
+S01302 [§11.8; paragraph] Ghi người xác nhận và thời điểm.
+S01303 [§11.8; paragraph] Member có thể gửi yêu cầu khiếu nại nếu có chức năng hỗ trợ.
+S01304 [§11.8; paragraph] Không để Coach tự chỉnh số credit còn lại bằng cách gửi một con số tùy ý.
+S01305 [§11.9; heading] 11.9. Tiêu chí nghiệm thu PT
+S01306 [§11.9; paragraph] Không đặt được PT khi Coach trùng lịch.
+S01307 [§11.9; paragraph] Không đặt được PT khi Member trùng lịch.
+S01308 [§11.9; paragraph] Không đặt được PT khi không có quyền lợi.
+S01309 [§11.9; paragraph] Không đặt trùng slot do request đồng thời.
+S01310 [§11.9; paragraph] Hủy PT giải phóng lịch đúng một lần.
+S01311 [§11.9; paragraph] Hoàn thành PT chỉ trừ credit một lần.
+S01312 [§11.9; paragraph] Coach chỉ xem và cập nhật lịch được phân công.
+S01313 [§11.9; paragraph] Member chỉ xem lịch PT của mình.
+S01314 [§11.9; paragraph] Không xóa lịch PT đã hoàn tất.

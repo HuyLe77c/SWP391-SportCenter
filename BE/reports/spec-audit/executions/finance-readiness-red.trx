@@ -1,0 +1,147 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="fb4d0a0e-7c42-4a4b-b3f7-42baf63fc992" name="cubin@HUY 2026-12-03 01:54:55" runUser="HUY\cubin" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-03T01:54:55.7215109+07:00" queuing="2026-12-03T01:54:55.7215114+07:00" start="2026-12-03T01:54:51.1851633+07:00" finish="2026-12-03T01:54:59.6627833+07:00" />
+  <TestSettings name="default" id="349244d9-bb4a-40b5-b589-fe18ca8f8f87">
+    <Deployment runDeploymentRoot="cubin_HUY_2026-12-03_01_54_55" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="1493db44-4b24-4bfa-ab73-b497461550f8" testId="3c80ea55-3bd2-21bf-f7e3-82a14d36ea37" testName="SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors" computerName="HUY" duration="00:00:02.8854342" startTime="2026-12-03T01:54:52.4941296+07:00" endTime="2026-12-03T01:54:59.5032126+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="1493db44-4b24-4bfa-ab73-b497461550f8">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Single() Failure: The collection contained 2 matching items&#xD;
+Expected:      (predicate expression)&#xD;
+Collection:    [True, True]&#xD;
+Match indices: 0, 1</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 59&#xD;
+   at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 71&#xD;
+   at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs:line 71&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="8bc283a2-b362-4fc3-89f8-531527a878a3" testId="57330250-f0de-e56f-2af5-775b25d22d9e" testName="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" computerName="HUY" duration="00:00:03.1678509" startTime="2026-12-03T01:54:52.4919653+07:00" endTime="2026-12-03T01:54:55.6698495+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="8bc283a2-b362-4fc3-89f8-531527a878a3" />
+    <UnitTestResult executionId="7aadf17e-1e69-4cf7-93e2-24cb644cd733" testId="89ba52a2-689d-09ef-c146-d1db3f2fc880" testName="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" computerName="HUY" duration="00:00:00.2721316" startTime="2026-12-03T01:54:56.6029506+07:00" endTime="2026-12-03T01:54:56.8443920+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="7aadf17e-1e69-4cf7-93e2-24cb644cd733">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: New&#xD;
+Actual:   Conflict</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs:line 73&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="0b5bdca9-fd9b-4d6d-aaa2-9bdf95abdcee" testId="4c1b8f04-191b-1cca-f473-fad5f4a7ac99" testName="SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" computerName="HUY" duration="00:00:00.8915571" startTime="2026-12-03T01:54:55.6992343+07:00" endTime="2026-12-03T01:54:56.5731768+07:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="0b5bdca9-fd9b-4d6d-aaa2-9bdf95abdcee">
+      <Output>
+        <ErrorInfo>
+          <Message>The plan price must be greater than zero.</Message>
+          <StackTrace>   at SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero() in C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs:line 28&#xD;
+--- End of stack trace from previous location ---</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="3c80ea55-3bd2-21bf-f7e3-82a14d36ea37">
+      <Execution id="1493db44-4b24-4bfa-ab73-b497461550f8" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceSqlSpecificationTests" name="ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="89ba52a2-689d-09ef-c146-d1db3f2fc880">
+      <Execution id="7aadf17e-1e69-4cf7-93e2-24cb644cd733" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="57330250-f0de-e56f-2af5-775b25d22d9e">
+      <Execution id="8bc283a2-b362-4fc3-89f8-531527a878a3" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="ExpiredProcessingKeyDoesNotAuthorizeASecondFinancialOperation" />
+    </UnitTest>
+    <UnitTest name="SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" storage="c:\users\cubin\onedrive\desktop\steam games\project\new-chat\outputs\sportscentermanagement\tests\sportscentermanagement.tests\bin\debug\net10.0\sportscentermanagement.tests.dll" id="4c1b8f04-191b-1cca-f473-fad5f4a7ac99">
+      <Execution id="0b5bdca9-fd9b-4d6d-aaa2-9bdf95abdcee" />
+      <TestMethod codeBase="C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll" adapterTypeName="executor://xunit/VsTestRunner3/netcore/" className="SportsCenterManagement.Tests.FinanceReadinessTests" name="FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="3c80ea55-3bd2-21bf-f7e3-82a14d36ea37" executionId="1493db44-4b24-4bfa-ab73-b497461550f8" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="57330250-f0de-e56f-2af5-775b25d22d9e" executionId="8bc283a2-b362-4fc3-89f8-531527a878a3" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="89ba52a2-689d-09ef-c146-d1db3f2fc880" executionId="7aadf17e-1e69-4cf7-93e2-24cb644cd733" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="4c1b8f04-191b-1cca-f473-fad5f4a7ac99" executionId="0b5bdca9-fd9b-4d6d-aaa2-9bdf95abdcee" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="4" executed="4" passed="1" failed="3" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v3.1.4+50e68bbb8b (64-bit .NET 10.0.12)&#xD;
+[xUnit.net 00:00:00.20]   Discovering: SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.35]   Discovered:  SportsCenterManagement.Tests&#xD;
+[xUnit.net 00:00:00.40]   Starting:    SportsCenterManagement.Tests&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 3 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:04.53]       The plan price must be greater than zero.&#xD;
+[xUnit.net 00:00:04.54]       Stack Trace:&#xD;
+[xUnit.net 00:00:04.54]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs(28,0): at SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero()&#xD;
+[xUnit.net 00:00:04.54]         --- End of stack trace from previous location ---&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application started. Press Ctrl+C to shut down.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Hosting environment: Development&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Content root path: C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\src\SportsCenterManagement.Api&#xD;
+info: Microsoft.EntityFrameworkCore.Update[30100]&#xD;
+      Saved 1 entities to in-memory store.&#xD;
+info: Microsoft.Hosting.Lifetime[0]&#xD;
+      Application is shutting down...&#xD;
+[xUnit.net 00:00:04.79]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:04.79]       Expected: New&#xD;
+[xUnit.net 00:00:04.79]       Actual:   Conflict&#xD;
+[xUnit.net 00:00:04.79]       Stack Trace:&#xD;
+[xUnit.net 00:00:04.79]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceReadinessTests.cs(73,0): at SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult()&#xD;
+[xUnit.net 00:00:04.79]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:07.45]       Assert.Single() Failure: The collection contained 2 matching items&#xD;
+[xUnit.net 00:00:07.45]       Expected:      (predicate expression)&#xD;
+[xUnit.net 00:00:07.45]       Collection:    [True, True]&#xD;
+[xUnit.net 00:00:07.45]       Match indices: 0, 1&#xD;
+[xUnit.net 00:00:07.45]       Stack Trace:&#xD;
+[xUnit.net 00:00:07.45]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs(59,0): at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors()&#xD;
+[xUnit.net 00:00:07.45]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs(71,0): at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors()&#xD;
+[xUnit.net 00:00:07.45]         C:\Users\cubin\OneDrive\Desktop\Steam Games\Project\new-chat\outputs\SportsCenterManagement\tests\SportsCenterManagement.Tests\FinanceSqlSpecificationTests.cs(71,0): at SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors()&#xD;
+[xUnit.net 00:00:07.45]         --- End of stack trace from previous location ---&#xD;
+[xUnit.net 00:00:07.46]   Finished:    SportsCenterManagement.Tests&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:54:56.5912962+07:00">
+        <Text>[xUnit.net 00:00:04.53]     SportsCenterManagement.Tests.FinanceReadinessTests.FreePlanRequiresStaffConfirmationActivatesOnceAndCollectsZero [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:54:56.8467795+07:00">
+        <Text>[xUnit.net 00:00:04.79]     SportsCenterManagement.Tests.FinanceReadinessTests.ExpiredCompletedIdempotencyKeyCanBeReclaimedWithoutReplayingOldResult [FAIL]</Text>
+      </RunInfo>
+      <RunInfo computerName="HUY" outcome="Error" timestamp="2026-12-03T01:54:59.5038278+07:00">
+        <Text>[xUnit.net 00:00:07.45]     SportsCenterManagement.Tests.FinanceSqlSpecificationTests.ConcurrentNotificationProducersPersistOneEventAndDoNotHideForeignKeyErrors [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>
