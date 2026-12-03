@@ -1116,6 +1116,27 @@ export function DataProvider({ children }) {
       try {
         const startDate = dayjs().format('YYYY-MM-DD');
         const endDate = dayjs().add(Number(payload.durationWeeks || 4) * 7, 'day').format('YYYY-MM-DD');
+        const catalog = await coachApi.getExercises().catch(() => []);
+        const defaultExerciseId = catalog[0]?.exerciseId || catalog[0]?.activityId || null;
+
+        const normalizedItems = defaultExerciseId
+          ? (payload.exercises || [])
+              .filter((ex) => ex?.name?.trim())
+              .map((ex) => {
+                const matched = catalog.find(
+                  (c) => c.name?.toLowerCase() === ex.name?.trim().toLowerCase()
+                );
+                const parsedReps = Number.parseInt(String(ex.reps ?? ''), 10);
+                return {
+                  exerciseId: ex.exerciseId || matched?.exerciseId || matched?.activityId || defaultExerciseId,
+                  name: ex.name.trim(),
+                  sets: Math.max(0, Number(ex.sets) || 3),
+                  reps: Number.isFinite(parsedReps) && parsedReps >= 0 ? parsedReps : 12,
+                  note: ex.note || (Number.isNaN(parsedReps) && ex.reps ? String(ex.reps) : ''),
+                };
+              })
+          : [];
+
         const dto = {
           name: payload.title?.trim(),
           goal: payload.goal?.trim() || '',
@@ -1124,7 +1145,7 @@ export function DataProvider({ children }) {
           active: true,
           visibleToMember: true,
           memberId: payload.targetId,
-          itemsJson: JSON.stringify(payload.exercises || []),
+          itemsJson: JSON.stringify(normalizedItems),
         };
         if (payload.id) {
           await coachApi.updateWorkoutPlan(payload.id, dto);
