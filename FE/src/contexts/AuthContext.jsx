@@ -1,10 +1,55 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ENV } from '@/config/env';
-import axiosClient, { storage } from '@/api/axiosClient';
+import axiosClient, { storage, unwrapData } from '@/api/axiosClient';
 import { DEMO_ACCOUNTS } from '@/mocks/mockData';
 import { ROLES, ROLE_META } from '@/constants/roles';
 
 const AuthContext = createContext(null);
+
+/**
+ * Chuẩn hóa tên Role giữa Backend .NET (BusinessRoles.CenterManager) và Frontend (ROLES.MANAGER)
+ */
+export function mapBackendRoleToFe(backendRole) {
+  if (!backendRole) return ROLES.MEMBER;
+  const normalized = String(backendRole).trim();
+  if (normalized === 'CenterManager' || normalized === 'Manager') return ROLES.MANAGER;
+  if (normalized === 'Coach') return ROLES.COACH;
+  if (normalized === 'Receptionist') return ROLES.RECEPTIONIST;
+  return ROLES.MEMBER;
+}
+
+export function mapFeRoleToBackend(feRole) {
+  if (feRole === ROLES.MANAGER) return 'CenterManager';
+  return feRole;
+}
+
+function buildAvatar(name) {
+  return (name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+}
+
+function normalizeBackendUser(meData, fallbackRoles = []) {
+  const roles = meData?.roles || fallbackRoles || [];
+  const primaryRole = mapBackendRoleToFe(roles[0]);
+  const fullName = meData?.fullName || meData?.userName || meData?.email || 'Người dùng';
+  return {
+    id: meData?.memberId || meData?.employeeId || meData?.userId,
+    userId: meData?.userId,
+    memberId: meData?.memberId || null,
+    employeeId: meData?.employeeId || null,
+    userName: meData?.userName,
+    fullName,
+    email: meData?.email || '',
+    status: meData?.status || 'Active',
+    role: primaryRole,
+    roles,
+    avatar: buildAvatar(fullName),
+  };
+}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
@@ -12,10 +57,35 @@ export function AuthProvider({ children }) {
     return saved || null;
   });
 
-  const login = async ({ email, password }) => {
+  // Khi chạy API thật và đã có token lưu sẵn -> đồng bộ lại thông tin /auth/me
+  useEffect(() => {
+    if (ENV.USE_MOCK || !storage.getToken()) return;
+    let cancelled = false;
+    axiosClient
+      .get('/auth/me')
+      .then((res) => {
+        if (cancelled) return;
+        const me = unwrapData(res);
+        if (me?.userId) {
+          const normalized = normalizeBackendUser(me);
+          storage.setUser(normalized);
+          setUser(normalized);
+        }
+      })
+      .catch(() => {
+        // Interceptor sẽ xử lý nếu token hết hạn không refresh được
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const login = async ({ email, login: loginInput, password }) => {
+    const identifier = (loginInput || email || '').trim();
+
     if (ENV.USE_MOCK) {
       const matched = Object.values(DEMO_ACCOUNTS).find(
-        (acc) => acc.email.toLowerCase() === email?.trim().toLowerCase()
+        (acc) => acc.email.toLowerCase() === identifier.toLowerCase()
       );
       const loggedUser = matched || DEMO_ACCOUNTS[ROLES.MEMBER];
       storage.setUser(loggedUser);
@@ -24,14 +94,40 @@ export function AuthProvider({ children }) {
       return loggedUser;
     }
 
-    const res = await axiosClient.post('/auth/login', { email, password });
-    const data = res?.data || res;
-    if (data?.token) storage.setToken(data.token);
-    if (data?.user) {
-      storage.setUser(data.user);
-      setUser(data.user);
+    // Backend .NET: POST /api/v1/auth/login nhận { login, password }
+    const loginRes = await axiosClient.post('/auth/login', {
+      login: identifier,
+      password,
+    });
+    const loginData = unwrapData(loginRes);
+
+    if (loginData?.accessToken) {
+      storage.setToken(loginData.accessToken);
     }
-    return data?.user;
+    if (loginData?.refreshToken) {
+      storage.setRefreshToken(loginData.refreshToken);
+    }
+
+    // Gọi GET /api/v1/auth/me để lấy đầy đủ fullName, email, memberId, employeeId
+    let normalizedUser;
+    try {
+      const meRes = await axiosClient.get('/auth/me');
+      normalizedUser = normalizeBackendUser(unwrapData(meRes), loginData?.roles);
+    } catch {
+      normalizedUser = normalizeBackendUser(
+        {
+          userId: loginData?.userId,
+          userName: loginData?.userName,
+          email: identifier,
+          roles: loginData?.roles,
+        },
+        loginData?.roles
+      );
+    }
+
+    storage.setUser(normalizedUser);
+    setUser(normalizedUser);
+    return normalizedUser;
   };
 
   const switchDemoRole = (role) => {
@@ -42,7 +138,17 @@ export function AuthProvider({ children }) {
     setUser(nextUser);
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (!ENV.USE_MOCK) {
+      const refreshToken = storage.getRefreshToken();
+      if (refreshToken) {
+        try {
+          await axiosClient.post('/auth/logout', { refreshToken });
+        } catch {
+          // vẫn tiếp tục xóa session local
+        }
+      }
+    }
     storage.clearAll();
     setUser(null);
   };

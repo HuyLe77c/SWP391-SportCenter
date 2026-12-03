@@ -1,0 +1,190 @@
+import dayjs from 'dayjs';
+import { ROLES } from '@/constants/roles';
+import { mapBackendRoleToFe } from '@/contexts/AuthContext';
+
+const initials = (name) =>
+  (name || 'U')
+    .trim()
+    .split(/\s+/)
+    .slice(-2)
+    .map((w) => w[0]?.toUpperCase() || '')
+    .join('');
+
+const DAY_LABELS = ['CN', '2', '3', '4', '5', '6', '7'];
+
+export function mapMemberDto(m) {
+  return {
+    id: m.memberId,
+    memberId: m.memberId,
+    userId: m.userId,
+    memberNumber: m.memberNumber,
+    fullName: m.fullName,
+    email: m.email || '',
+    phone: m.phoneNumber || '',
+    role: ROLES.MEMBER,
+    status: m.status === 'Blocked' || m.status === 'Inactive' ? 'Locked' : 'Active',
+    goal: m.notes || '',
+    avatar: initials(m.fullName),
+    raw: m,
+  };
+}
+
+export function mapEmployeeDto(e) {
+  const role = e.isCoach
+    ? ROLES.COACH
+    : mapBackendRoleToFe(e.position?.includes('Manager') ? 'CenterManager' : e.position || 'Receptionist');
+  return {
+    id: e.employeeId,
+    employeeId: e.employeeId,
+    userId: e.userId,
+    employeeNumber: e.employeeNumber,
+    fullName: e.fullName,
+    email: e.email || '',
+    phone: e.phoneNumber || '',
+    role,
+    specialty: e.coachProfile?.specialties || e.position || '',
+    status: e.status === 'Terminated' || e.status === 'Inactive' ? 'Locked' : 'Active',
+    avatar: initials(e.fullName),
+    raw: e,
+  };
+}
+
+export function mapPlanDto(p) {
+  let durationDays = Number(p.durationValue || 30);
+  if (p.durationUnit === 'Months') durationDays = Number(p.durationValue || 1) * 30;
+  if (p.durationUnit === 'Years') durationDays = Number(p.durationValue || 1) * 365;
+  if (p.durationUnit === 'Weeks') durationDays = Number(p.durationValue || 1) * 7;
+
+  return {
+    id: p.planId,
+    code: p.code,
+    name: p.name,
+    price: Number(p.price || 0),
+    durationDays,
+    maxClassesPerWeek: 99,
+    description: p.description || '',
+    status: p.isActive ? 'Active' : 'Inactive',
+    activeMembers: p.activeMemberCount || 0,
+    raw: p,
+  };
+}
+
+export function mapSportDto(s, idx = 0) {
+  const palette = ['#0F766E', '#0369A1', '#B45309', '#4F46E5', '#BE123C'];
+  return {
+    id: s.sportId,
+    code: s.code,
+    name: s.name,
+    description: s.description || '',
+    color: palette[idx % palette.length],
+    isActive: s.isActive,
+    raw: s,
+  };
+}
+
+export function mapSessionOrClassDto(session, fallbackClass = null) {
+  const start = session?.startAt ? dayjs(session.startAt) : null;
+  const end = session?.endAt ? dayjs(session.endAt) : null;
+  const primaryCoach = session?.coaches?.[0];
+  const dayCode = start && start.isValid() ? DAY_LABELS[start.day()] : '2';
+  const dayOfWeek = dayCode === 'CN' ? 'CN' : `Thứ ${dayCode}`;
+  const capacity = Number(session?.capacity || fallbackClass?.defaultCapacity || 20);
+  const enrolled = Number(session?.bookedCount || 0);
+
+  return {
+    id: session?.sessionId || fallbackClass?.classId,
+    sessionId: session?.sessionId || null,
+    classId: session?.classId || fallbackClass?.classId,
+    name: session?.className || fallbackClass?.className || 'Lớp tập',
+    sportId: session?.sportId || fallbackClass?.sportId,
+    sportName: session?.sportName || fallbackClass?.sportName || '',
+    roomId: session?.location || 'Studio',
+    roomName: session?.location || 'Phòng tập chính',
+    coachId: primaryCoach?.coachId || primaryCoach?.employeeId || null,
+    coachName: primaryCoach?.coachName || primaryCoach?.fullName || 'Chưa phân công',
+    dayOfWeek,
+    startTime: start && start.isValid() ? start.format('HH:mm') : '08:00',
+    endTime: end && end.isValid() ? end.format('HH:mm') : '09:00',
+    capacity,
+    enrolled,
+    status: enrolled >= capacity ? 'Full' : session?.status === 'Cancelled' ? 'Closed' : 'Open',
+    raw: session || fallbackClass,
+  };
+}
+
+export function mapPaymentDto(p) {
+  const methodMap = {
+    Cash: 'Tiền mặt',
+    BankTransfer: 'Chuyển khoản',
+    Card: 'Thẻ tín dụng',
+    VietQR: 'Chuyển khoản QR',
+    VNPay: 'VNPay',
+    MoMo: 'Ví MoMo',
+  };
+  return {
+    id: p.paymentNumber || p.paymentId,
+    paymentId: p.paymentId,
+    orderId: p.orderId,
+    memberId: p.memberId,
+    memberName: p.memberName || 'Thành viên',
+    itemName: p.orderNumber ? `Đơn hàng ${p.orderNumber}` : 'Thanh toán dịch vụ',
+    amount: Number(p.amount || 0),
+    method: methodMap[p.method] || p.method || 'Tiền mặt',
+    status: p.status === 'Succeeded' ? 'Paid' : 'Pending',
+    createdAt: p.paidAt || p.createdAt ? dayjs(p.paidAt || p.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    cashier: p.receivedByName || 'Hệ thống',
+    receiptCode: p.receiptCode || '',
+    raw: p,
+  };
+}
+
+export function mapAuditLogDto(a) {
+  return {
+    id: a.changeId,
+    actor: a.actorEmail || a.actorUserId || 'Hệ thống',
+    action: `${a.action} ${a.recordType || ''}`.trim(),
+    module: a.recordType || 'System',
+    timestamp: a.createdAt ? dayjs(a.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    detail: a.reason || '',
+    raw: a,
+  };
+}
+
+export function mapNotificationDto(n) {
+  return {
+    id: n.notificationId,
+    title: n.title,
+    content: n.message,
+    time: n.createdAt ? dayjs(n.createdAt).format('DD/MM HH:mm') : '',
+    read: Boolean(n.isRead),
+    type: (n.type || 'general').toLowerCase(),
+    raw: n,
+  };
+}
+
+export function mapWorkoutPlanDto(wp) {
+  let exercises = [];
+  try {
+    exercises = wp.itemsJson ? JSON.parse(wp.itemsJson) : [];
+  } catch {
+    exercises = [];
+  }
+  return {
+    id: wp.workoutPlanId,
+    coachId: wp.coachId,
+    coachName: 'Huấn luyện viên',
+    title: wp.name,
+    scope: wp.memberId ? 'Individual' : 'Class',
+    targetId: wp.memberId,
+    targetName: wp.memberName || 'Học viên',
+    level: 'Trung bình',
+    durationWeeks:
+      wp.startDate && wp.endDate
+        ? Math.max(1, Math.round(dayjs(wp.endDate).diff(dayjs(wp.startDate), 'day') / 7))
+        : 4,
+    goal: wp.goal || '',
+    createdAt: wp.createdAt ? dayjs(wp.createdAt).format('YYYY-MM-DD') : '',
+    exercises: Array.isArray(exercises) ? exercises : [],
+    raw: wp,
+  };
+}

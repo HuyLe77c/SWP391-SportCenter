@@ -1,0 +1,80 @@
+import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+
+export const usersApi = {
+  // Members
+  getMembers: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/members', { params });
+    return unwrapList(res);
+  },
+
+  getMemberById: async (id) => {
+    const res = await axiosClient.get(`/members/${id}`);
+    return unwrapData(res);
+  },
+
+  createMember: async (payload) => {
+    const res = await axiosClient.post('/members', payload);
+    return unwrapData(res);
+  },
+
+  updateMember: async (id, payload) => {
+    const res = await axiosClient.patch(`/members/${id}`, payload);
+    return unwrapData(res);
+  },
+
+  blockMember: async (id, reason = 'Khóa bởi Quản lý Trung tâm') => {
+    const res = await axiosClient.post(`/members/${id}/block`, { reason });
+    return unwrapData(res);
+  },
+
+  activateMember: async (id) => {
+    const res = await axiosClient.post(`/members/${id}/activate`);
+    return unwrapData(res);
+  },
+
+  // Employees (Manager, Coach, Receptionist)
+  getEmployees: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/employees', { params });
+    return unwrapList(res);
+  },
+
+  createEmployee: async (payload) => {
+    const res = await axiosClient.post('/employees', payload);
+    return unwrapData(res);
+  },
+
+  updateEmployee: async (id, payload) => {
+    const res = await axiosClient.patch(`/employees/${id}`, payload);
+    return unwrapData(res);
+  },
+
+  activateEmployee: async (id) => {
+    const res = await axiosClient.post(`/employees/${id}/activate`);
+    return unwrapData(res);
+  },
+
+  terminateEmployee: async (id, reason = 'Tạm khóa bởi Quản lý Trung tâm') => {
+    const res = await axiosClient.post(`/employees/${id}/terminate`, { reason });
+    return unwrapData(res);
+  },
+
+  // Coaches directory
+  getCoaches: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/coaches', { params });
+    return unwrapList(res);
+  },
+
+  // Identity account lock / unlock / roles
+  lockAccount: async (userId, reason = 'Khóa tài khoản bởi Quản lý') => {
+    await axiosClient.post(`/users/${userId}/lock`, { reason });
+  },
+
+  unlockAccount: async (userId) => {
+    await axiosClient.post(`/users/${userId}/unlock`);
+  },
+
+  updateUserRoles: async (userId, roles) => {
+    const res = await axiosClient.put(`/users/${userId}/roles`, { roles });
+    return unwrapData(res);
+  },
+};

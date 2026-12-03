@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import dayjs from 'dayjs';
 import {
   MOCK_AUDIT_LOGS,
@@ -12,6 +12,28 @@ import {
   MOCK_USERS,
 } from '@/mocks/mockData';
 import { ROLES } from '@/constants/roles';
+import { ENV } from '@/config/env';
+import { useAuth, mapFeRoleToBackend } from '@/contexts/AuthContext';
+import {
+  classesApi,
+  coachApi,
+  paymentsApi,
+  plansApi,
+  reportsApi,
+  usersApi,
+} from '@/api';
+import {
+  mapAuditLogDto,
+  mapEmployeeDto,
+  mapMemberDto,
+  mapNotificationDto,
+  mapPaymentDto,
+  mapPlanDto,
+  mapSessionOrClassDto,
+  mapSportDto,
+  mapWorkoutPlanDto,
+} from '@/api/mappers';
+import { notify } from '@/utils/notify';
 
 const STORE_KEY = 'sporthub_mock_store_v2';
 
@@ -218,15 +240,111 @@ const getInitialState = () => {
 const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
+  const { user, isAuthenticated, role } = useAuth();
   const [state, setState] = useState(getInitialState);
+  const [apiLoading, setApiLoading] = useState(false);
 
   useEffect(() => {
+    if (!ENV.USE_MOCK) return;
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify(state));
     } catch {
       // ignore storage quota errors
     }
   }, [state]);
+
+  // Đồng bộ dữ liệu thật từ Backend .NET khi VITE_USE_MOCK=false
+  const refreshFromApi = useCallback(async () => {
+    if (ENV.USE_MOCK || !isAuthenticated) return;
+    setApiLoading(true);
+    try {
+      const [
+        plansRes,
+        sportsRes,
+        sessionsRes,
+        classesRes,
+        notificationsRes,
+        membersRes,
+        employeesRes,
+        paymentsRes,
+        auditRes,
+        bookingsRes,
+        workoutPlansRes,
+      ] = await Promise.allSettled([
+        plansApi.getPlans(),
+        classesApi.getSports(),
+        classesApi.getClassSessions(),
+        classesApi.getClasses(),
+        reportsApi.getNotifications(),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? usersApi.getMembers() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? usersApi.getEmployees() : Promise.resolve(null),
+        role !== ROLES.COACH ? paymentsApi.getPayments() : Promise.resolve(null),
+        role === ROLES.MANAGER ? reportsApi.getAuditLogs() : Promise.resolve(null),
+        role === ROLES.MEMBER ? classesApi.getMyBookings() : Promise.resolve(null),
+        role === ROLES.COACH || role === ROLES.MEMBER ? coachApi.getWorkoutPlans() : Promise.resolve(null),
+      ]);
+
+      setState((prev) => {
+        const next = { ...prev };
+
+        if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value)) {
+          next.packages = plansRes.value.map(mapPlanDto);
+        }
+        if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
+          next.sports = sportsRes.value.map(mapSportDto);
+        }
+        if (sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value) && sessionsRes.value.length > 0) {
+          next.classes = sessionsRes.value.map((s) => mapSessionOrClassDto(s));
+        } else if (classesRes.status === 'fulfilled' && Array.isArray(classesRes.value)) {
+          next.classes = classesRes.value.map((c) => mapSessionOrClassDto(null, c));
+        }
+        if (notificationsRes.status === 'fulfilled' && Array.isArray(notificationsRes.value)) {
+          next.notifications = notificationsRes.value.map(mapNotificationDto);
+        }
+
+        const mappedMembers =
+          membersRes.status === 'fulfilled' && Array.isArray(membersRes.value)
+            ? membersRes.value.map(mapMemberDto)
+            : null;
+        const mappedEmployees =
+          employeesRes.status === 'fulfilled' && Array.isArray(employeesRes.value)
+            ? employeesRes.value.map(mapEmployeeDto)
+            : null;
+        if (mappedMembers || mappedEmployees) {
+          next.users = [...(mappedEmployees || []), ...(mappedMembers || [])];
+        }
+
+        if (paymentsRes.status === 'fulfilled' && Array.isArray(paymentsRes.value)) {
+          next.transactions = paymentsRes.value.map(mapPaymentDto);
+        }
+        if (auditRes.status === 'fulfilled' && Array.isArray(auditRes.value)) {
+          next.auditLogs = auditRes.value.map(mapAuditLogDto);
+        }
+        if (bookingsRes.status === 'fulfilled' && Array.isArray(bookingsRes.value)) {
+          next.bookings = bookingsRes.value.map((b) => ({
+            id: b.bookingId,
+            memberId: b.memberId,
+            classId: b.sessionId || b.classId,
+            bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
+            status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
+          }));
+        }
+        if (workoutPlansRes.status === 'fulfilled' && Array.isArray(workoutPlansRes.value)) {
+          next.workoutPlans = workoutPlansRes.value.map(mapWorkoutPlanDto);
+        }
+
+        return next;
+      });
+    } finally {
+      setApiLoading(false);
+    }
+  }, [isAuthenticated, role]);
+
+  useEffect(() => {
+    if (!ENV.USE_MOCK && isAuthenticated) {
+      refreshFromApi();
+    }
+  }, [isAuthenticated, user?.userId, role, refreshFromApi]);
 
   const nowStr = () => dayjs().format('YYYY-MM-DD HH:mm');
 
@@ -244,6 +362,44 @@ export function DataProvider({ children }) {
 
   // ===================== FLOW 1: USERS =====================
   const saveUser = (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const isMember = payload.role === ROLES.MEMBER;
+      const apiCall = isMember
+        ? payload.memberId
+          ? usersApi.updateMember(payload.memberId, {
+              fullName: payload.fullName,
+              email: payload.email,
+              phoneNumber: payload.phone,
+              notes: payload.goal,
+            })
+          : usersApi.createMember({
+              fullName: payload.fullName,
+              email: payload.email,
+              phoneNumber: payload.phone,
+              notes: payload.goal,
+            })
+        : payload.employeeId
+          ? usersApi.updateEmployee(payload.employeeId, {
+              fullName: payload.fullName,
+              email: payload.email,
+              phoneNumber: payload.phone,
+              position: payload.specialty || payload.role,
+            })
+          : usersApi.createEmployee({
+              fullName: payload.fullName,
+              email: payload.email,
+              phoneNumber: payload.phone,
+              position: payload.specialty || payload.role,
+              hireDate: dayjs().format('YYYY-MM-DD'),
+              role: mapFeRoleToBackend(payload.role),
+            });
+
+      apiCall
+        .then(() => refreshFromApi())
+        .catch((err) => notify.error(err.message || 'Lưu tài khoản thất bại.'));
+      return;
+    }
+
     setState((prev) => {
       const exists = payload.id && prev.users.some((u) => u.id === payload.id);
       const avatar = (payload.fullName || 'U')
@@ -280,6 +436,25 @@ export function DataProvider({ children }) {
   };
 
   const toggleUserStatus = (userId, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.users.find((u) => u.id === userId);
+      if (target) {
+        const isActive = target.status === 'Active';
+        const call =
+          target.role === ROLES.MEMBER
+            ? isActive
+              ? usersApi.blockMember(target.memberId || target.id)
+              : usersApi.activateMember(target.memberId || target.id)
+            : isActive
+              ? usersApi.terminateEmployee(target.employeeId || target.id)
+              : usersApi.activateEmployee(target.employeeId || target.id);
+        call
+          .then(() => refreshFromApi())
+          .catch((err) => notify.error(err.message || 'Cập nhật trạng thái thất bại.'));
+      }
+      return;
+    }
+
     setState((prev) => {
       const target = prev.users.find((u) => u.id === userId);
       if (!target) return prev;
@@ -300,6 +475,23 @@ export function DataProvider({ children }) {
 
   // ===================== FLOW 1: PACKAGES =====================
   const savePackage = (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const dto = {
+        code: payload.code || `PKG-${Date.now().toString().slice(-4)}`,
+        name: payload.name,
+        description: payload.description,
+        price: Number(payload.price),
+        durationValue: Number(payload.durationDays || 30),
+        durationUnit: 'Days',
+        isActive: payload.status !== 'Inactive',
+      };
+      const call = payload.id ? plansApi.updatePlan(payload.id, dto) : plansApi.createPlan(dto);
+      call
+        .then(() => refreshFromApi())
+        .catch((err) => notify.error(err.message || 'Lưu gói thành viên thất bại.'));
+      return;
+    }
+
     setState((prev) => {
       const exists = payload.id && prev.packages.some((p) => p.id === payload.id);
       const nextPackages = exists
@@ -349,6 +541,9 @@ export function DataProvider({ children }) {
 
   // ===================== FLOW 1: ROLES & PERMISSIONS =====================
   const saveRolePermissions = (nextPermissions, actorName) => {
+    if (!ENV.USE_MOCK) {
+      syncRolePermissionsToApi(nextPermissions);
+    }
     setState((prev) => ({
       ...prev,
       rolePermissions: nextPermissions,
@@ -699,6 +894,17 @@ export function DataProvider({ children }) {
   };
 
   const confirmTransactionPaid = (txId, method, actorName) => {
+    if (!ENV.USE_MOCK) {
+      const target = state.transactions.find((t) => t.id === txId || t.paymentId === txId);
+      if (target?.paymentId) {
+        paymentsApi
+          .confirmCashPayment(target.paymentId, { notes: `Xác nhận bởi ${actorName}` })
+          .then(() => refreshFromApi())
+          .catch((err) => notify.error(err.message || 'Xác nhận thanh toán thất bại.'));
+      }
+      return;
+    }
+
     setState((prev) => {
       const target = prev.transactions.find((t) => t.id === txId);
       if (!target || target.status === 'Paid') return prev;
@@ -866,6 +1072,9 @@ export function DataProvider({ children }) {
   };
 
   const markNotificationRead = (notificationId) => {
+    if (!ENV.USE_MOCK) {
+      reportsApi.markNotificationRead(notificationId).catch(() => {});
+    }
     setState((prev) => ({
       ...prev,
       notifications: (prev.notifications || []).map((n) =>
@@ -875,10 +1084,26 @@ export function DataProvider({ children }) {
   };
 
   const markAllNotificationsRead = () => {
+    if (!ENV.USE_MOCK) {
+      reportsApi.markAllNotificationsRead().catch(() => {});
+    }
     setState((prev) => ({
       ...prev,
       notifications: (prev.notifications || []).map((n) => ({ ...n, read: true })),
     }));
+  };
+
+  const syncRolePermissionsToApi = async (nextPermissions) => {
+    if (ENV.USE_MOCK) return;
+    try {
+      await Promise.all(
+        Object.entries(nextPermissions).map(([feRole, perms]) =>
+          reportsApi.updateRolePermissions(mapFeRoleToBackend(feRole), perms)
+        )
+      );
+    } catch (err) {
+      notify.error(err.message || 'Không thể lưu phân quyền lên máy chủ.');
+    }
   };
 
   const resetMockStore = () => {
@@ -913,6 +1138,9 @@ export function DataProvider({ children }) {
         sendCoachMessage,
         markNotificationRead,
         markAllNotificationsRead,
+        apiLoading,
+        refreshFromApi,
+        syncRolePermissionsToApi,
         resetMockStore,
       }}
     >
