@@ -1021,8 +1021,13 @@ export function DataProvider({ children }) {
         });
         let finalPayment = payment;
         if (payload.status === 'Paid' && (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST)) {
+          const receiverId =
+            user?.employeeId ||
+            state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
+            undefined;
           finalPayment = await paymentsApi.confirmCashPayment(payment.paymentId, {
             amount: Number(payment.amount ?? order.totalAmount),
+            ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
           });
         }
         await refreshFromApi();
@@ -1067,8 +1072,13 @@ export function DataProvider({ children }) {
       const target = state.transactions.find((t) => t.id === txId || t.paymentId === txId);
       if (!target?.paymentId) return { ok: false, message: 'Không tìm thấy giao dịch.' };
       try {
+        const receiverId =
+          user?.employeeId ||
+          state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
+          undefined;
         await paymentsApi.confirmCashPayment(target.paymentId, {
           amount: Number(target.amount),
+          ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
         });
         await refreshFromApi();
         return { ok: true };

@@ -24,9 +24,10 @@ export default function MemberSchedulePage() {
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [classes, bookings, user]);
 
-  const handleCancel = (classId) => {
-    const res = cancelBooking(user.id, classId);
-    if (res.ok) notify.info(res.message);
+  const handleCancel = async (classId) => {
+    const res = await cancelBooking(user.id, classId);
+    if (res?.ok) notify.info(res.message);
+    else if (res?.message) notify.error(res.message);
   };
 
   const openCoach = (coachId) => {

@@ -88,7 +88,7 @@ export default function OnlineCheckoutModal({
     return base.add(selectedPkg.durationDays, 'day').format('DD/MM/YYYY');
   }, [selectedPkg, currentMember]);
 
-  const handlePayNow = () => {
+  const handlePayNow = async () => {
     if (!selectedPkg) {
       notify.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
       return;
@@ -99,8 +99,8 @@ export default function OnlineCheckoutModal({
     }
 
     setProcessing(true);
-    setTimeout(() => {
-      const createdTx = createTransaction(
+    try {
+      const createdTx = await createTransaction(
         {
           memberId: currentMember.id,
           memberName: currentMember.fullName,
@@ -113,11 +113,25 @@ export default function OnlineCheckoutModal({
         `${currentMember.fullName} (Online Checkout)`
       );
 
-      setProcessing(false);
-      notify.success(`Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`);
+      if (createdTx && createdTx.ok === false) {
+        notify.error(createdTx.message || 'Tạo đơn thanh toán thất bại.');
+        return;
+      }
+
+      if (createdTx?.status === 'Pending') {
+        notify.success(
+          `Đã tạo đơn đăng ký gói "${selectedPkg.name}" (${createdTx.id}). Vui lòng hoàn tất thanh toán tại quầy để kích hoạt gói.`
+        );
+      } else {
+        notify.success(
+          `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`
+        );
+      }
       onClose?.();
       onSuccess?.(createdTx);
-    }, 650);
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (

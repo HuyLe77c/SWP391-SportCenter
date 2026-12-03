@@ -90,13 +90,15 @@ export default function MemberClassesPage() {
 
       {/* Membership Banner */}
       <Alert
-        type={isExpired ? 'error' : 'success'}
+        type={isExpired ? 'error' : currentMember?.membershipPackage ? 'success' : 'warning'}
         showIcon
         className="mb-5 rounded-2xl"
         message={
           isExpired
             ? 'Gói thành viên của bạn đã hết hạn!'
-            : `Gói hiện tại: ${currentMember?.membershipPackage || 'Gói Pro 3 Tháng'} — Còn hiệu lực đến ${formatDate(currentMember?.membershipExpiry)}`
+            : currentMember?.membershipPackage
+              ? `Gói hiện tại: ${currentMember.membershipPackage} — Còn hiệu lực đến ${formatDate(currentMember.membershipExpiry)}`
+              : 'Bạn chưa đăng ký gói thành viên nào'
         }
         description={
           isExpired

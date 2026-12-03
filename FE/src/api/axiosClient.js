@@ -84,6 +84,10 @@ const ERROR_CODE_MESSAGES = {
   MEMBERSHIP_ALREADY_ACTIVE: 'Hội viên hiện đã có gói thành viên đang hoạt động.',
   ORDER_ALREADY_PAID: 'Đơn hàng này đã được thanh toán.',
   PAYMENT_AMOUNT_MISMATCH: 'Số tiền xác nhận không khớp với giá trị đơn hàng.',
+  PAYMENT_RECEIVER_REQUIRED: 'Cần có ít nhất 1 hồ sơ Nhân viên hoạt động (Quản lý/Lễ tân) để đứng tên thu ngân khi xác nhận thu tiền.',
+  BOOKING_CANCELLATION_EXPIRED: 'Đã quá thời hạn cho phép hủy lớp trước giờ học.',
+  MEMBERSHIP_BENEFIT_INVALID: 'Gói thành viên hiện tại không bao gồm quyền lợi đăng ký lớp này.',
+  MEMBERSHIP_INSUFFICIENT_CREDIT: 'Bạn đã dùng hết số buổi tập của gói thành viên.',
 };
 
 function extractProblemMessage(error) {
