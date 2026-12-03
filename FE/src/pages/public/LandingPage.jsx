@@ -24,6 +24,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { ROLES } from '@/constants/roles';
+import { MOCK_CLASSES, MOCK_PACKAGES, MOCK_SPORTS, MOCK_USERS } from '@/mocks/mockData';
 import { formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
@@ -652,9 +653,30 @@ export default function LandingPage() {
   const [trialOpen, setTrialOpen] = useState(false);
   const [trialForm] = Form.useForm();
 
-  const activePackages = useMemo(
-    () => packages.filter((p) => p.status === 'Active'),
+  // Ưu tiên 100% dữ liệu thật từ BE sau khi đăng nhập; khách vãng lai chưa đăng nhập (BE khóa [Authorize]) tự hiển thị danh mục giới thiệu
+  const displayPackages = useMemo(
+    () => (packages && packages.length > 0 ? packages : MOCK_PACKAGES),
     [packages]
+  );
+
+  const displayClasses = useMemo(
+    () => (classes && classes.length > 0 ? classes : MOCK_CLASSES),
+    [classes]
+  );
+
+  const displayUsers = useMemo(
+    () => (users && users.some((u) => u.role === ROLES.COACH) ? users : MOCK_USERS),
+    [users]
+  );
+
+  const displaySports = useMemo(
+    () => (sports && sports.length > 0 ? sports : MOCK_SPORTS),
+    [sports]
+  );
+
+  const activePackages = useMemo(
+    () => displayPackages.filter((p) => p.status === 'Active'),
+    [displayPackages]
   );
 
   const baseMonthlyPrice = useMemo(() => {
@@ -663,31 +685,31 @@ export default function LandingPage() {
   }, [activePackages]);
 
   const coaches = useMemo(() => {
-    return users
+    return displayUsers
       .filter((u) => u.role === ROLES.COACH && u.status === 'Active')
       .map((coach) => {
-        const assignedCount = classes.filter((c) => c.coachId === coach.id).length;
+        const assignedCount = displayClasses.filter((c) => c.coachId === coach.id).length;
         return {
           ...coach,
           assignedCount,
         };
       });
-  }, [users, classes]);
+  }, [displayUsers, displayClasses]);
 
   const availableSportNames = useMemo(() => {
-    const set = new Set(classes.map((c) => c.sportName).filter(Boolean));
+    const set = new Set(displayClasses.map((c) => c.sportName).filter(Boolean));
     return ['ALL', ...Array.from(set)];
-  }, [classes]);
+  }, [displayClasses]);
 
   const filteredClasses = useMemo(() => {
-    if (sportFilter === 'ALL') return classes;
-    return classes.filter((c) => c.sportName === sportFilter);
-  }, [classes, sportFilter]);
+    if (sportFilter === 'ALL') return displayClasses;
+    return displayClasses.filter((c) => c.sportName === sportFilter);
+  }, [displayClasses, sportFilter]);
 
   const activeMemberCount = useMemo(() => {
-    const sum = packages.reduce((acc, p) => acc + (p.activeMembers || 0), 0);
+    const sum = displayPackages.reduce((acc, p) => acc + (p.activeMembers || 0), 0);
     return sum > 0 ? sum : 300;
-  }, [packages]);
+  }, [displayPackages]);
 
   // Cursor spotlight glow on cards (direct CSS var update, zero re-renders)
   const handleCardMouseMove = (e) => {
@@ -1444,12 +1466,12 @@ export default function LandingPage() {
           <Form.Item
             name="sport"
             label="Bộ môn quan tâm"
-            initialValue={sports[0]?.name || 'Gym & CrossFit'}
+            initialValue={displaySports[0]?.name || 'Gym & CrossFit'}
           >
             <Select
               options={
-                sports.length > 0
-                  ? sports.map((s) => ({ value: s.name, label: s.name }))
+                displaySports.length > 0
+                  ? displaySports.map((s) => ({ value: s.name, label: s.name }))
                   : [
                       { value: 'Gym & CrossFit', label: 'Gym & CrossFit' },
                       { value: 'Boxing & Kickfit', label: 'Boxing & Kickfit' },

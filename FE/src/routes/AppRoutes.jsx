@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from '@/layouts/MainLayout';
 import ProtectedRoute from '@/components/common/ProtectedRoute';
-import ModulePlaceholder from '@/components/common/ModulePlaceholder';
 import { ROLES } from '@/constants/roles';
+import ProfilePage from '@/pages/profile/ProfilePage';
 
 import LandingPage from '@/pages/public/LandingPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/public/ErrorPages';
@@ -30,6 +30,17 @@ import CoachAttendancePage from '@/pages/coach/CoachAttendancePage';
 import CoachResultsPage from '@/pages/coach/CoachResultsPage';
 import CoachAiRecommendPage from '@/pages/coach/CoachAiRecommendPage';
 
+// Member Portal (Hoàn thiện toàn bộ)
+import MemberPackagesPage from '@/pages/member/MemberPackagesPage';
+import MemberTrainingPage from '@/pages/member/MemberTrainingPage';
+import MemberNoticesPage from '@/pages/member/MemberNoticesPage';
+
+// Receptionist Desk (Hoàn thiện toàn bộ)
+import ReceptionistMembersPage from '@/pages/receptionist/ReceptionistMembersPage';
+import ReceptionistCheckinPage from '@/pages/receptionist/ReceptionistCheckinPage';
+import ReceptionistBookingPage from '@/pages/receptionist/ReceptionistBookingPage';
+import ReceptionistSupportPage from '@/pages/receptionist/ReceptionistSupportPage';
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -48,23 +59,8 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        {/* Shared Profile (FE2) */}
-        <Route
-          path="/profile"
-          element={
-            <ModulePlaceholder
-              title="Hồ sơ cá nhân & Đổi mật khẩu"
-              subtitle="Cập nhật thông tin tài khoản cho cả 4 vai trò"
-              owner="FE2"
-              flow="Flow 1 (Required)"
-              deadline="Ngày 3–4"
-              tasks={[
-                'Xem và cập nhật họ tên, số điện thoại, ảnh đại diện, mục tiêu tập luyện',
-                'Đổi mật khẩu tài khoản có xác thực mật khẩu cũ',
-              ]}
-            />
-          }
-        />
+        {/* Shared Profile (4 Vai trò) */}
+        <Route path="/profile" element={<ProfilePage />} />
 
         {/* Payment & Invoice (FE1 - Flow 3 Required) */}
         <Route
@@ -197,18 +193,7 @@ export default function AppRoutes() {
           path="/member/packages"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Gói thành viên & Gia hạn gói tập"
-                subtitle="Xem trạng thái gói hiện tại, chọn gói mới hoặc gia hạn"
-                owner="FE2"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 5–7"
-                tasks={[
-                  'Hiển thị gói thành viên hiện tại và ngày hết hạn',
-                  'Xem danh sách các gói thành viên, so sánh quyền lợi',
-                  'Đăng ký gói mới hoặc gia hạn gói tập',
-                ]}
-              />
+              <MemberPackagesPage />
             </ProtectedRoute>
           }
         />
@@ -216,17 +201,7 @@ export default function AppRoutes() {
           path="/member/training"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Kế hoạch tập, Điểm danh & Kết quả"
-                subtitle="Xem lộ trình từ HLV, lịch sử điểm danh và nhận xét tiến độ"
-                owner="FE2"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 15–16"
-                tasks={[
-                  'Xem kế hoạch tập luyện được HLV giao và nhận xét mới nhất',
-                  'Xem lịch sử điểm danh và kết quả sau từng buổi tập',
-                ]}
-              />
+              <MemberTrainingPage />
             </ProtectedRoute>
           }
         />
@@ -234,17 +209,7 @@ export default function AppRoutes() {
           path="/member/notices"
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
-              <ModulePlaceholder
-                title="Trung tâm thông báo"
-                subtitle="Thông báo lịch học, thay đổi lịch và nhắc gia hạn gói tập"
-                owner="FE2"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 8–9"
-                tasks={[
-                  'Hiển thị danh sách thông báo theo thời gian (chưa đọc / đã đọc)',
-                  'Đánh dấu đã đọc và lọc theo loại thông báo',
-                ]}
-              />
+              <MemberNoticesPage />
             </ProtectedRoute>
           }
         />
@@ -257,24 +222,12 @@ export default function AppRoutes() {
           }
         />
 
-        {/* ==================== RECEPTIONIST ROUTES (FE2) ==================== */}
+        {/* ==================== RECEPTIONIST ROUTES ==================== */}
         <Route
           path="/receptionist/members"
           element={
             <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]}>
-              <ModulePlaceholder
-                title="Quản lý & Đăng ký hội viên tại quầy"
-                subtitle="Tra cứu thông tin, kiểm tra hạn gói, đăng ký mới và gia hạn gói tập"
-                owner="FE2"
-                flow="Flow 1 (Required)"
-                deadline="Ngày 5–7"
-                tasks={[
-                  'Tìm kiếm và xem nhanh thông tin thành viên theo tên / SĐT / email',
-                  'Kiểm tra trạng thái gói tập và ngày hết hạn sử dụng',
-                  'Đăng ký thành viên mới tại quầy',
-                  'Hỗ trợ đăng ký / gia hạn gói thành viên tại quầy',
-                ]}
-              />
+              <ReceptionistMembersPage />
             </ProtectedRoute>
           }
         />
@@ -282,18 +235,7 @@ export default function AppRoutes() {
           path="/receptionist/checkin"
           element={
             <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]}>
-              <ModulePlaceholder
-                title="Điểm danh (Check-in) thành viên tại quầy"
-                subtitle="Xác nhận thành viên đến tập và kiểm tra gói tập hợp lệ"
-                owner="FE2"
-                flow="Flow 4 (Optional)"
-                deadline="Ngày 13–14"
-                tasks={[
-                  'Tìm nhanh thành viên theo SĐT/mã thẻ để Check-in',
-                  'Hiển thị cảnh báo rõ nếu gói tập đã hết hạn',
-                  'Xem danh sách thành viên đã check-in trong ngày',
-                ]}
-              />
+              <ReceptionistCheckinPage />
             </ProtectedRoute>
           }
         />
@@ -301,17 +243,7 @@ export default function AppRoutes() {
           path="/receptionist/booking"
           element={
             <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]}>
-              <ModulePlaceholder
-                title="Hỗ trợ Đăng ký / Hủy lớp cho thành viên"
-                subtitle="Thao tác đặt chỗ hoặc hủy lớp thay thành viên tại quầy"
-                owner="FE2"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 8–9"
-                tasks={[
-                  'Chọn thành viên và chọn lớp học còn chỗ để đăng ký hộ',
-                  'Hỗ trợ hủy lớp học đã đăng ký cho thành viên',
-                ]}
-              />
+              <ReceptionistBookingPage />
             </ProtectedRoute>
           }
         />
@@ -319,17 +251,7 @@ export default function AppRoutes() {
           path="/receptionist/support"
           element={
             <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]}>
-              <ModulePlaceholder
-                title="Tiếp nhận yêu cầu hỗ trợ thành viên"
-                subtitle="Ghi nhận, phân loại và theo dõi xử lý phản hồi/hỗ trợ"
-                owner="FE2"
-                flow="Flow 2 (Required)"
-                deadline="Ngày 8–9"
-                tasks={[
-                  'Tạo phiếu yêu cầu hỗ trợ mới cho thành viên',
-                  'Cập nhật trạng thái xử lý (Mới / Đang xử lý / Đã xong)',
-                ]}
-              />
+              <ReceptionistSupportPage />
             </ProtectedRoute>
           }
         />
