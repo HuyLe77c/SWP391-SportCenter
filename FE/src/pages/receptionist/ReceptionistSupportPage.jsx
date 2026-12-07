@@ -52,7 +52,7 @@ export default function ReceptionistSupportPage() {
   const [form] = Form.useForm();
 
   const members = useMemo(
-    () => users.filter((u) => u.role === ROLES.MEMBER),
+    () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active'),
     [users]
   );
 

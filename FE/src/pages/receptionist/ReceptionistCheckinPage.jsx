@@ -29,7 +29,7 @@ export default function ReceptionistCheckinPage() {
   const [checkingIn, setCheckingIn] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
   const members = useMemo(
-    () => users.filter((u) => u.role === ROLES.MEMBER).map((member) => ({
+    () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active').map((member) => ({
       ...member,
       code: member.memberNumber || `HV-${String(member.id).padStart(3, '0')}`,
       membership: getMemberMembership(member),

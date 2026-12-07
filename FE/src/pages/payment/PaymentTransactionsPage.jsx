@@ -38,7 +38,7 @@ export default function PaymentTransactionsPage() {
   const { user, role } = useAuth();
 
   const isStaff = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
-  const members = useMemo(() => users.filter((u) => u.role === ROLES.MEMBER), [users]);
+  const members = useMemo(() => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active'), [users]);
 
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');

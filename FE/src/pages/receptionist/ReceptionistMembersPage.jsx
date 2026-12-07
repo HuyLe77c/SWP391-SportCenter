@@ -54,7 +54,7 @@ export default function ReceptionistMembersPage() {
   );
 
   const members = useMemo(
-    () => users.filter((u) => u.role === ROLES.MEMBER)
+    () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active')
       .map((member) => ({ ...member, membership: getMemberMembership(member) })),
     [users, getMemberMembership],
   );
