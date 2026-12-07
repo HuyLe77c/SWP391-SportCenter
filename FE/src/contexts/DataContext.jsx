@@ -46,6 +46,7 @@ import { summarizeMemberships } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 const STORE_KEY = 'sporthub_mock_store_v2';
+const ROOMS_STORAGE_KEY = 'sporthub_custom_rooms_v1';
 
 const DEFAULT_ROLE_PERMISSIONS = {
   [ROLES.MANAGER]: {
@@ -92,6 +93,27 @@ const DEFAULT_ROOMS_PRESETS = [
   { id: 'Boxing Ring', name: 'Khu Boxing Arena', capacity: 16, status: 'Active' },
   { id: 'Aqua Pool 25m', name: 'Hồ bơi 4 mùa 25m', capacity: 15, status: 'Active' },
 ];
+
+function loadStoredRooms() {
+  try {
+    const raw = localStorage.getItem(ROOMS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_ROOMS_PRESETS;
+}
+
+function persistRooms(roomsList) {
+  try {
+    localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(roomsList));
+  } catch {
+    // ignore storage errors
+  }
+}
 
 const INITIAL_BOOKINGS = [
   { id: 1, memberId: 3, classId: 101, bookedAt: '2026-11-28 10:00', status: 'Confirmed' },
@@ -198,7 +220,7 @@ const getEmptyLiveState = () => ({
   users: [],
   packages: [],
   sports: [],
-  rooms: DEFAULT_ROOMS_PRESETS,
+  rooms: loadStoredRooms(),
   classes: [],
   bookings: [],
   transactions: [],
@@ -382,6 +404,22 @@ export function DataProvider({ children }) {
       ]);
 
       if (sequence !== refreshSequence.current) return;
+      // Với vai trò Coach, tải thêm danh sách booking của từng buổi học được phân công để hiển thị đúng học viên ở /coach/students, /coach/plans, /coach/attendance, /coach/results
+      let coachSessionBookings = null;
+      if (role === ROLES.COACH && sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value)) {
+        const sessionIds = sessionsRes.value.map((s) => s.sessionId).filter(Boolean);
+        if (sessionIds.length > 0) {
+          const perSession = await Promise.allSettled(
+            sessionIds.map((sid) => classesApi.getSessionBookings(sid))
+          );
+          coachSessionBookings = perSession.flatMap((r) =>
+            r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []
+          );
+        } else {
+          coachSessionBookings = [];
+        }
+      }
+
       setState((prev) => {
         const next = { ...prev };
         if (role === ROLES.RECEPTIONIST || role === ROLES.MEMBER) {
@@ -544,6 +582,17 @@ export function DataProvider({ children }) {
             id: b.bookingId,
             bookingId: b.bookingId,
             memberId: b.memberId,
+            classId: b.sessionId || b.classId,
+            sessionId: b.sessionId,
+            bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
+            status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
+          }));
+        } else if (Array.isArray(coachSessionBookings)) {
+          next.bookings = coachSessionBookings.map((b) => ({
+            id: b.bookingId,
+            bookingId: b.bookingId,
+            memberId: b.memberId,
+            memberName: b.memberName,
             classId: b.sessionId || b.classId,
             sessionId: b.sessionId,
             bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
@@ -1126,6 +1175,7 @@ export function DataProvider({ children }) {
       const nextRooms = exists
         ? prev.rooms.map((r) => (r.id === payload.id ? { ...r, ...payload } : r))
         : [...prev.rooms, { ...payload, id: payload.name || `Room-${Date.now()}` }];
+      persistRooms(nextRooms);
       return {
         ...prev,
         rooms: nextRooms,
@@ -1454,8 +1504,10 @@ export function DataProvider({ children }) {
             message: 'Vui lòng chọn Gói thành viên từ danh mục (Backend tính giá trực tiếp từ gói).',
           };
         }
+        // BE OrderService cấm Member gửi kèm memberId (chỉ Staff mới được truyền memberId để tạo đơn hộ)
+        const isStaffCaller = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
         const order = await paymentsApi.createOrder({
-          memberId: payload.memberId || undefined,
+          ...(isStaffCaller && payload.memberId ? { memberId: payload.memberId } : {}),
           orderType: 'Membership',
           planId: payload.packageId,
         });

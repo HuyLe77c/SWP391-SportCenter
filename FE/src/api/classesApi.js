@@ -83,7 +83,7 @@ export const classesApi = {
     await axiosClient.post(`/class-sessions/${sessionId}/cancel`, { reason });
   },
 
-  // Member Bookings
+  // Member & Coach Bookings
   getMyBookings: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/bookings/my', { params });
     return unwrapList(res);
@@ -110,6 +110,11 @@ export const classesApi = {
       bookings.push(...details.filter((booking) => booking.status === 'Confirmed'));
     }
     return bookings;
+  },
+
+  getSessionBookings: async (sessionId, params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get(`/class-sessions/${sessionId}/bookings`, { params });
+    return unwrapList(res);
   },
 
   createBooking: async ({ sessionId, membershipId, memberId }) => {

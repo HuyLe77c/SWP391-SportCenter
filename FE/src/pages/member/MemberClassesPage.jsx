@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Alert,
   Avatar,
@@ -23,6 +24,7 @@ import { formatDate } from '@/utils/format';
 export default function MemberClassesPage() {
   const { classes, sports, users, bookings, bookClass, cancelBooking } = useData();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [keyword, setKeyword] = useState('');
   const [sportFilter, setSportFilter] = useState('ALL');
@@ -64,7 +66,17 @@ export default function MemberClassesPage() {
     });
   }, [classes, sportFilter, availabilityFilter, myBookedClassIds, keyword]);
 
+  const hasActivePackage = Boolean(currentMember?.membershipPackage) && !isExpired;
+
   const handleBook = async (classId) => {
+    if (!hasActivePackage) {
+      notify.error(
+        isExpired
+          ? 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn gói trước khi đăng ký lớp!'
+          : 'Bạn chưa đăng ký gói thành viên nào. Vui lòng đăng ký gói tập trước khi đặt lớp!'
+      );
+      return;
+    }
     const res = await bookClass(currentMember.id, classId);
     if (res?.ok) notify.success(res.message);
     else notify.error(res?.message || 'Đăng ký lớp thất bại.');
@@ -93,6 +105,13 @@ export default function MemberClassesPage() {
         type={isExpired ? 'error' : currentMember?.membershipPackage ? 'success' : 'warning'}
         showIcon
         className="mb-5 rounded-2xl"
+        action={
+          !hasActivePackage ? (
+            <Button type="primary" size="small" onClick={() => navigate('/member/packages')}>
+              Đăng ký gói tập ngay
+            </Button>
+          ) : undefined
+        }
         message={
           isExpired
             ? 'Gói thành viên của bạn đã hết hạn!'

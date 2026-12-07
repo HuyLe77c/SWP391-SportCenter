@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Checkbox,
@@ -45,6 +46,20 @@ const WEEK_DAYS = [
   { label: 'Chủ Nhật', value: 'CN' },
 ];
 
+// Danh sách khung giờ hoạt động chuẩn của trung tâm (05:30 -> 22:00, bước nhảy 30 phút)
+const TIME_SLOT_OPTIONS = (() => {
+  const slots = [];
+  for (let h = 5; h <= 22; h += 1) {
+    for (const m of [0, 30]) {
+      if (h === 5 && m === 0) continue;
+      if (h === 22 && m === 30) continue;
+      const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+      slots.push({ value: val, label: val });
+    }
+  }
+  return slots;
+})();
+
 const parseDayArray = (dayOfWeekStr) =>
   String(dayOfWeekStr || '')
     .replace(/Thứ\s*/gi, '')
@@ -85,6 +100,54 @@ export default function ManagerClassesPage() {
   const [classModalOpen, setClassModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
   const [classForm] = Form.useForm();
+
+  // Theo dõi realtime ngày/giờ/HLV/phòng để cảnh báo đỏ ngay khi bị trùng lịch
+  const watchedDays = Form.useWatch('days', classForm);
+  const watchedStart = Form.useWatch('startTime', classForm);
+  const watchedEnd = Form.useWatch('endTime', classForm);
+  const watchedCoachId = Form.useWatch('coachId', classForm);
+  const watchedRoomId = Form.useWatch('roomId', classForm);
+
+  const scheduleConflict = useMemo(() => {
+    if (!classModalOpen) return null;
+    if (watchedStart && watchedEnd && watchedStart >= watchedEnd) {
+      return {
+        type: 'time',
+        message: 'Giờ kết thúc phải lớn hơn giờ bắt đầu.',
+      };
+    }
+    if (!watchedDays?.length || !watchedStart || !watchedEnd) return null;
+
+    const selectedRoomObj = rooms.find((r) => r.id === watchedRoomId);
+    const selectedRoomName = selectedRoomObj?.name || watchedRoomId;
+
+    for (const c of classes) {
+      if (editingClass && c.id === editingClass.id) continue;
+      if (c.status === 'Closed' || c.raw?.status === 'Cancelled') continue;
+      const cDays = parseDayArray(c.dayOfWeek);
+      const hasDayOverlap = watchedDays.some((d) => cDays.includes(d));
+      if (!hasDayOverlap) continue;
+      const hasTimeOverlap = watchedStart < c.endTime && c.startTime < watchedEnd;
+      if (!hasTimeOverlap) continue;
+
+      if (watchedCoachId && c.coachId === watchedCoachId) {
+        return {
+          type: 'coach',
+          message: `Trùng lịch HLV! HLV ${c.coachName} hiện đã có lịch lớp "${c.name}" vào ${c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
+        };
+      }
+      if (
+        watchedRoomId &&
+        (c.roomId === watchedRoomId || (selectedRoomName && c.roomName === selectedRoomName))
+      ) {
+        return {
+          type: 'room',
+          message: `Trùng lịch phòng tập! Phòng "${c.roomName}" hiện đã có lớp "${c.name}" vào ${c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
+        };
+      }
+    }
+    return null;
+  }, [classModalOpen, watchedDays, watchedStart, watchedEnd, watchedCoachId, watchedRoomId, classes, rooms, editingClass]);
 
   // Sport Modal
   const [sportModalOpen, setSportModalOpen] = useState(false);
@@ -526,6 +589,7 @@ export default function ManagerClassesPage() {
         title={editingClass ? `Cập nhật lớp: ${editingClass.name}` : 'Tạo lớp học & Phân công HLV'}
         onCancel={() => setClassModalOpen(false)}
         onOk={handleSaveClass}
+        okButtonProps={{ disabled: Boolean(scheduleConflict) }}
         okText="Lưu lớp học"
         cancelText="Hủy"
         width={620}
@@ -581,18 +645,29 @@ export default function ManagerClassesPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Form.Item
               name="startTime"
-              label="Giờ bắt đầu (HH:mm)"
-              rules={[{ required: true, pattern: /^\d{2}:\d{2}$/, message: 'Định dạng HH:mm' }]}
+              label="Giờ bắt đầu"
+              rules={[{ required: true, message: 'Chọn giờ bắt đầu' }]}
             >
-              <Input placeholder="07:00" />
+              <Select
+                showSearch
+                placeholder="Chọn giờ bắt đầu"
+                options={TIME_SLOT_OPTIONS}
+              />
             </Form.Item>
 
             <Form.Item
               name="endTime"
-              label="Giờ kết thúc (HH:mm)"
-              rules={[{ required: true, pattern: /^\d{2}:\d{2}$/, message: 'Định dạng HH:mm' }]}
+              label="Giờ kết thúc"
+              rules={[{ required: true, message: 'Chọn giờ kết thúc' }]}
             >
-              <Input placeholder="08:00" />
+              <Select
+                showSearch
+                placeholder="Chọn giờ kết thúc"
+                options={TIME_SLOT_OPTIONS.map((opt) => ({
+                  ...opt,
+                  disabled: Boolean(watchedStart && opt.value <= watchedStart),
+                }))}
+              />
             </Form.Item>
 
             <Form.Item name="status" label="Trạng thái">
@@ -605,6 +680,15 @@ export default function ManagerClassesPage() {
               />
             </Form.Item>
           </div>
+
+          {scheduleConflict && (
+            <Alert
+              type="error"
+              showIcon
+              className="mt-2 rounded-xl"
+              message={scheduleConflict.message}
+            />
+          )}
         </Form>
       </Modal>
 
