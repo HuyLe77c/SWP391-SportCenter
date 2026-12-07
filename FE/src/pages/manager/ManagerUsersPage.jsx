@@ -406,20 +406,19 @@ export default function ManagerUsersPage() {
               name="role"
               label="Vai trò hệ thống"
               rules={[{ required: !editingUser, message: 'Chọn vai trò' }]}
+              tooltip={
+                editingUser && !editingUser.userId
+                  ? 'Hội viên vãng lai chưa có tài khoản đăng nhập nên chưa thể đổi vai trò'
+                  : undefined
+              }
             >
               <Select
                 disabled={
                   isSelfUser(editingUser) ||
                   isProtectedManager(editingUser) ||
-                  editingUser?.role === ROLES.MEMBER
+                  Boolean(editingUser && !editingUser.userId)
                 }
-                options={(
-                  editingUser?.role === ROLES.MANAGER
-                    ? [ROLES.MANAGER]
-                    : editingUser && editingUser.role !== ROLES.MEMBER
-                      ? [ROLES.COACH, ROLES.RECEPTIONIST]
-                      : assignableRoles
-                ).map((r) => ({
+                options={(editingUser?.role === ROLES.MANAGER ? [ROLES.MANAGER] : assignableRoles).map((r) => ({
                   value: r,
                   label: ROLE_META[r].label,
                 }))}

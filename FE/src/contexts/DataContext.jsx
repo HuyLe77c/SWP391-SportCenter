@@ -482,7 +482,13 @@ export function DataProvider({ children }) {
             role === ROLES.RECEPTIONIST && coachesRes.status === 'fulfilled' && Array.isArray(coachesRes.value)
               ? coachesRes.value.map(mapEmployeeDto)
               : [];
-          next.users = [...mappedEmployees, ...mappedCoaches, ...mappedMembers];
+          const staffUserIds = new Set(
+            [...mappedEmployees, ...mappedCoaches]
+              .filter((e) => e.userId && e.status === 'Active')
+              .map((e) => e.userId)
+          );
+          const uniqueMembers = mappedMembers.filter((m) => !m.userId || !staffUserIds.has(m.userId));
+          next.users = [...mappedEmployees, ...mappedCoaches, ...uniqueMembers];
         } else if (role === ROLES.COACH) {
           const students =
             coachStudentsRes.status === 'fulfilled' && Array.isArray(coachStudentsRes.value)
@@ -627,7 +633,9 @@ export function DataProvider({ children }) {
           return { ok: false, message: 'Không được phép khóa tài khoản Quản lý Trung tâm.' };
         }
 
-        const isMember = (existingUser?.role || payload.role) === ROLES.MEMBER;
+        const isExistingMember = Boolean(payload.memberId);
+        const isExistingEmployee = Boolean(payload.employeeId);
+        const isMember = isExistingMember || (!isExistingEmployee && payload.role === ROLES.MEMBER);
         const receiverId =
           user?.employeeId ||
           state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
@@ -650,6 +658,33 @@ export function DataProvider({ children }) {
 
             if (Object.keys(patch).length > 0) {
               createdDto = await usersApi.updateMember(payload.memberId, patch);
+            }
+
+            // Nếu đổi vai trò từ Member -> Coach hoặc Receptionist trên hội viên đã có userId
+            if (existingUser?.userId && payload.role && payload.role !== ROLES.MEMBER) {
+              const beRole = mapFeRoleToBackend(payload.role);
+              await usersApi.updateUserRoles(existingUser.userId, [beRole]);
+              try {
+                await usersApi.createEmployee({
+                  fullName: (payload.fullName || existingUser.fullName || '').trim(),
+                  email: (payload.email || existingUser.email || '').trim(),
+                  phoneNumber: (payload.phone || existingUser.phone || '').trim(),
+                  position: payload.specialty || (beRole === 'Coach' ? 'Huấn luyện viên' : 'Lễ tân'),
+                  hireDate: dayjs().format('YYYY-MM-DD'),
+                  role: beRole,
+                  userId: existingUser.userId,
+                  coachProfile:
+                    beRole === 'Coach'
+                      ? {
+                          specialization: payload.specialty || 'Huấn luyện thể hình',
+                          yearsOfExperience: 1,
+                          isPublic: true,
+                        }
+                      : null,
+                });
+              } catch {
+                // Bỏ qua nếu đã có hồ sơ Employee cho userId/SĐT này
+              }
             }
           } else {
             createdDto = await usersApi.createMember({
@@ -719,9 +754,23 @@ export function DataProvider({ children }) {
           if (Object.keys(patch).length > 0) {
             createdDto = await usersApi.updateEmployee(payload.employeeId, patch);
           }
-          // Nếu đổi vai trò giữa Coach <-> Receptionist trên nhân viên có userId
+          // Nếu đổi vai trò trên nhân viên có userId (Coach <-> Receptionist <-> Member)
           if (existingUser?.userId && payload.role && payload.role !== existingUser.role) {
-            await usersApi.updateUserRoles(existingUser.userId, [mapFeRoleToBackend(payload.role)]);
+            const beRole = mapFeRoleToBackend(payload.role);
+            await usersApi.updateUserRoles(existingUser.userId, [beRole]);
+            if (payload.role === ROLES.MEMBER) {
+              try {
+                await usersApi.createMember({
+                  fullName: (payload.fullName || existingUser.fullName || '').trim(),
+                  email: (payload.email || existingUser.email || '').trim() || null,
+                  phoneNumber: (payload.phone || existingUser.phone || '').trim(),
+                  userId: existingUser.userId,
+                });
+              } catch {
+                // Bỏ qua nếu đã có hồ sơ Member
+              }
+              await usersApi.terminateEmployee(payload.employeeId, 'Chuyển vai trò sang Hội viên', 'Inactive');
+            }
           }
           // Đồng bộ thay đổi trạng thái Active/Locked nếu sửa trực tiếp trong Modal
           if (existingUser && payload.status && payload.status !== existingUser.status) {

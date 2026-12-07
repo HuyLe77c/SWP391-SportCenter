@@ -30,9 +30,14 @@ export function mapMemberDto(m) {
 }
 
 export function mapEmployeeDto(e) {
+  const pos = String(e.position || '').toLowerCase();
+  const isManagerPos =
+    pos.includes('manager') || pos.includes('quản lý') || pos.includes('giám đốc');
   const role = e.isCoach
     ? ROLES.COACH
-    : mapBackendRoleToFe(e.position?.includes('Manager') ? 'CenterManager' : e.position || 'Receptionist');
+    : isManagerPos
+      ? ROLES.MANAGER
+      : ROLES.RECEPTIONIST;
   return {
     id: e.employeeId,
     employeeId: e.employeeId,
@@ -42,7 +47,7 @@ export function mapEmployeeDto(e) {
     email: e.email || '',
     phone: e.phoneNumber || '',
     role,
-    specialty: e.coachProfile?.specialties || e.position || '',
+    specialty: e.coachProfile?.specialization || e.coachProfile?.specialties || e.position || '',
     status: e.status === 'Terminated' || e.status === 'Inactive' ? 'Locked' : 'Active',
     avatar: initials(e.fullName),
     raw: e,
