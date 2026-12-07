@@ -9,9 +9,11 @@ import { notify } from '@/utils/notify';
 
 const MODULES = [
   { key: 'users', name: 'Quản lý Thành viên & Nhân sự', desc: 'Xem, tạo, cập nhật và khóa tài khoản' },
-  { key: 'packages', name: 'Gói thành viên & Học phí', desc: 'Quản lý giá gói, thời hạn và quyền lợi' },
-  { key: 'classes', name: 'Lớp học, Phòng tập & Lịch', desc: 'Tạo lớp, phân công HLV, đăng ký / hủy lớp' },
-  { key: 'payments', name: 'Thanh toán & Hóa đơn', desc: 'Ghi nhận thanh toán, xác nhận và in hóa đơn' },
+  { key: 'packages', name: 'Gói thành viên & Học phí', desc: 'Quản lý gói tập, đăng ký & gia hạn gói cho hội viên' },
+  { key: 'classes', name: 'Lớp học, Phòng tập & Lịch', desc: 'Quản lý bộ môn, lớp học, buổi học và phân công HLV' },
+  { key: 'operations', name: 'Vận hành Đặt lớp, Check-in & Hỗ trợ', desc: 'Đặt/hủy lớp, check-in tại quầy, điểm danh và hỗ trợ hội viên' },
+  { key: 'coach', name: 'Không gian Huấn luyện viên', desc: 'Quản lý giáo án tập luyện, đánh giá và kết quả buổi tập' },
+  { key: 'payments', name: 'Thanh toán & Hóa đơn', desc: 'Ghi nhận thanh toán, xác nhận thu tiền và in hóa đơn' },
   { key: 'reports', name: 'Báo cáo & Thống kê', desc: 'Xem doanh thu, tăng trưởng hội viên, xuất CSV' },
   { key: 'roles', name: 'Phân quyền hệ thống', desc: 'Chỉnh sửa ma trận phân quyền vai trò' },
   { key: 'audit', name: 'Lịch sử thao tác (Audit Logs)', desc: 'Theo dõi nhật ký hoạt động hệ thống' },
