@@ -9,7 +9,7 @@ public sealed class StartMembershipPurchaseRequest : IValidatableObject
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if(PlanId==Guid.Empty)yield return new ValidationResult("PlanId is required.",[nameof(PlanId)]);
-        if(!string.Equals(PaymentMethod,"Cash",StringComparison.OrdinalIgnoreCase))
-            yield return new ValidationResult("Only Cash is configured for this centre.",[nameof(PaymentMethod)]);
+        if(!string.Equals(PaymentMethod,"Cash",StringComparison.OrdinalIgnoreCase) && !string.Equals(PaymentMethod,"BankTransfer",StringComparison.OrdinalIgnoreCase))
+            yield return new ValidationResult("PaymentMethod must be Cash or BankTransfer.",[nameof(PaymentMethod)]);
     }
 }

@@ -12,6 +12,7 @@ public sealed class SportsCenterDbContext(DbContextOptions<SportsCenterDbContext
     public DbSet<Member> Members => Set<Member>();
     public DbSet<Employee> Employees => Set<Employee>();
     public DbSet<Activity> Activities => Set<Activity>();
+    public DbSet<Room> Rooms => Set<Room>();
     public DbSet<Plan> Plans => Set<Plan>();
     public DbSet<Membership> Memberships => Set<Membership>();
     public DbSet<CreditChange> CreditHistory => Set<CreditChange>();
@@ -24,6 +25,7 @@ public sealed class SportsCenterDbContext(DbContextOptions<SportsCenterDbContext
     public DbSet<WorkoutPlan> WorkoutPlans => Set<WorkoutPlan>();
     public DbSet<WorkoutResult> WorkoutResults => Set<WorkoutResult>();
     public DbSet<Order> Orders => Set<Order>();
+    public DbSet<SePayPaymentEvent> SePayPaymentEvents => Set<SePayPaymentEvent>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Message> Messages => Set<Message>();
     public DbSet<ChangeRecord> ChangeHistory => Set<ChangeRecord>();

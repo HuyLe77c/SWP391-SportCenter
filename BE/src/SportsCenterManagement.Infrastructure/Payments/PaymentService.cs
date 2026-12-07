@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Options;
+using SportsCenterManagement.Infrastructure.Payments.SePay;
 using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
@@ -20,7 +22,8 @@ public sealed class PaymentService(
     SportsCenterDbContext db,
     AuditWriter auditWriter,
     IdempotencyStore idempotency,
-    NotificationPublisher notifications) : IPaymentService
+    NotificationPublisher notifications,
+    IOptions<SePayOptions>? sePayOptions = null) : IPaymentService
 {
     private const string PaymentsPath = "/api/v1/payments";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
@@ -34,6 +37,7 @@ public sealed class PaymentService(
         string? idempotencyKey,
         CancellationToken cancellationToken = default)
     {
+        await using var mutation = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var payload = JsonSerializer.Serialize(request, JsonOptions);
         var claim = await idempotency.ClaimAsync(
             actorUserId,
@@ -45,7 +49,13 @@ public sealed class PaymentService(
         switch (claim.Outcome)
         {
             case IdempotencyOutcome.Replay:
-                return PaymentResult.Replay(claim.ResultJson!);
+                var replay = PaymentResult.Replay(claim.ResultJson!);
+                if (replay.Payment is { Method: "BankTransfer" } cached)
+                {
+                    var fresh = await GetAsync(cached.PaymentId, actorUserId, isStaff, cancellationToken);
+                    return fresh.Succeeded ? PaymentResult.Replay(JsonSerializer.Serialize(fresh.Payment, JsonOptions)) : fresh;
+                }
+                return replay;
             case IdempotencyOutcome.Conflict:
                 return PaymentResult.Failure(
                     PaymentErrorCodes.IdempotencyKeyReused,
@@ -97,22 +107,26 @@ public sealed class PaymentService(
             return await FailAsync(claim, PaymentErrorCodes.OrderCancelled, "A cancelled order cannot be paid.", cancellationToken);
         }
 
-        var method = string.IsNullOrWhiteSpace(request.Method) ? "Cash" : request.Method.Trim();
-        if (!string.Equals(method, "Cash", StringComparison.OrdinalIgnoreCase))
-        {
-            // CK_Payments_Method stores Cash only; online methods wait for a chosen provider.
-            return await FailAsync(
-                claim,
-                PaymentErrorCodes.PaymentMethodUnsupported,
-                "Only a cash payment can be created; online payments need a selected gateway provider.",
-                cancellationToken);
-        }
+        var method = string.IsNullOrWhiteSpace(request.Method) ? "Cash"
+            : string.Equals(request.Method.Trim(), "Cash", StringComparison.OrdinalIgnoreCase) ? "Cash"
+            : string.Equals(request.Method.Trim(), "BankTransfer", StringComparison.OrdinalIgnoreCase) ? "BankTransfer" : "";
+        if (method.Length == 0 || method == "Cash" && request.Provider is not null
+            || method == "BankTransfer" && request.Provider is not null && !string.Equals(request.Provider, "SePay", StringComparison.OrdinalIgnoreCase))
+            return await FailAsync(claim, PaymentErrorCodes.PaymentMethodUnsupported, "Use Cash or BankTransfer with provider SePay.", cancellationToken);
+        var config = sePayOptions?.Value ?? new SePayOptions();
+        if (method == "BankTransfer" && !config.Enabled)
+            return await FailAsync(claim, PaymentErrorCodes.ProviderUnavailable, "SePay is not enabled for this centre.", cancellationToken);
+        if (method == "BankTransfer" && order.OrderType != "Membership")
+            return await FailAsync(claim, PaymentErrorCodes.OrderTypeUnsupported, "SePay supports new membership orders only.", cancellationToken);
 
         var total = order.Subtotal - order.DiscountAmount + order.TaxAmount;
         if (total < 0)
         {
             return await FailAsync(claim, PaymentErrorCodes.PaymentAmountInvalid, "The order total must be greater than zero.", cancellationToken);
         }
+
+        if (method == "BankTransfer" && (total <= 0 || decimal.Truncate(total) != total))
+            return await FailAsync(claim, PaymentErrorCodes.PaymentAmountInvalid, "Bank transfers require a positive whole VND amount.", cancellationToken);
 
         var succeeded = await db.Payments
             .AsNoTracking()
@@ -126,6 +140,14 @@ public sealed class PaymentService(
         // creating a second one with a new reference.
         var pending = await db.Payments
             .FirstOrDefaultAsync(item => item.OrderId == order.OrderId && item.Status == "Pending", cancellationToken);
+        if (pending is { Method: "BankTransfer", ExpiresAt: { } deadline } && deadline <= DateTime.UtcNow)
+        {
+            pending.Status = "Expired";
+            await db.SaveChangesAsync(cancellationToken);
+            pending = null;
+        }
+        if (pending is not null && (pending.Method != method || method == "BankTransfer" && pending.IsTest != config.TestMode))
+            return await FailAsync(claim, PaymentErrorCodes.PendingMethodConflict, "An open payment already exists with a different method or environment.", cancellationToken);
         if (pending is not null)
         {
             var existing = await ToResponseAsync(pending, cancellationToken);
@@ -142,10 +164,25 @@ public sealed class PaymentService(
             MemberId = order.MemberId,
             Amount = total,
             Currency = "VND",
-            Method = "Cash",
+            Method = method,
             Status = "Pending",
             CreatedAt = now,
         };
+
+        if (method == "BankTransfer")
+        {
+            var plan = await db.Plans.AsNoTracking().FirstOrDefaultAsync(x => x.PlanId == order.PlanId, cancellationToken);
+            if (plan is null) return await FailAsync(claim, PaymentErrorCodes.PlanNotFound, "The order plan was not found.", cancellationToken);
+            payment.Provider = "SePay";
+            payment.TransferReference = config.TransferPrefix + RandomNumberGenerator.GetHexString(32).ToUpperInvariant();
+            payment.ExpiresAt = now.AddMinutes(config.PaymentLifetimeMinutes);
+            payment.BankCode = config.BankCode;
+            payment.BankAccountNumber = config.BankAccountNumber;
+            payment.BankSubAccount = string.IsNullOrWhiteSpace(config.BankSubAccount) ? null : config.BankSubAccount;
+            payment.AccountHolder = config.AccountHolder;
+            payment.IsTest = config.TestMode;
+            payment.FulfillmentSnapshotJson = JsonSerializer.Serialize(new MembershipFulfillmentSnapshot(plan.PlanId, plan.Name, plan.DurationValue, plan.DurationUnit, plan.BenefitsJson, total));
+        }
 
         db.Payments.Add(payment);
         await db.SaveChangesAsync(cancellationToken);
@@ -156,7 +193,7 @@ public sealed class PaymentService(
             "CreatePayment",
             "Payment",
             payment.PaymentId,
-            "Pending cash payment created for an order.",
+            "Pending payment created for an order.",
             ipAddress,
             null,
             JsonSerializer.Serialize(response, JsonOptions),
@@ -191,6 +228,15 @@ public sealed class PaymentService(
         {
             return PaymentResult.Failure(PaymentErrorCodes.OrderNotFound, "The order was not found.");
         }
+
+        if (payment.Method != "Cash")
+            return PaymentResult.Failure(PaymentErrorCodes.PaymentMethodUnsupported, "Cash Confirmation cannot settle an online payment.");
+
+        var resolution = await CashReceiver.ResolveAsync(db, request.ReceivedByEmployeeId, actorUserId, cancellationToken);
+        if (resolution.Forbidden)
+            return PaymentResult.Failure(PaymentErrorCodes.Forbidden, "Cash can only be recorded by the signed-in employee, without specifying another receiver.");
+        if (resolution.Employee is not { } receiver)
+            return PaymentResult.Failure(PaymentErrorCodes.ReceiverRequired, "The signed-in account must have an active employee profile to receive cash.");
 
         // Repeating the confirmation returns the original result; the money is never taken twice.
         if (payment.Status == "Succeeded")
@@ -242,63 +288,10 @@ public sealed class PaymentService(
                 $"The received amount must equal the payment amount of {payment.Amount} VND.");
         }
 
-        var receiver = await ResolveReceiverAsync(request.ReceivedByEmployeeId, actorUserId, cancellationToken);
-        if (receiver is null)
-        {
-            return PaymentResult.Failure(
-                string.IsNullOrWhiteSpace(request.ReceivedByEmployeeId?.ToString())
-                    ? PaymentErrorCodes.ReceiverRequired
-                    : PaymentErrorCodes.ReceiverNotFound,
-                "An active employee must be recorded as the cash receiver.");
-        }
-
-        Membership? membership = null;
-        if (order.OrderType == "Membership")
-        {
-            if (order.PlanId is not { } planId)
-            {
-                return PaymentResult.Failure(PaymentErrorCodes.ValidationError, "The membership order has no plan.");
-            }
-
-            var plan = await db.Plans.AsNoTracking().FirstOrDefaultAsync(item => item.PlanId == planId, cancellationToken);
-            if (plan is null)
-            {
-                return PaymentResult.Failure(PaymentErrorCodes.PlanNotFound, "The plan was not found.");
-            }
-
-            var fulfilled = await db.Memberships
-                .AnyAsync(item => item.PaymentId == payment.PaymentId, cancellationToken);
-            if (!fulfilled)
-            {
-                var hasCurrent = await db.Memberships.AnyAsync(
-                    item => item.MemberId == order.MemberId && (item.Status == "Active" || item.Status == "Suspended"),
-                    cancellationToken);
-                if (hasCurrent)
-                {
-                    return PaymentResult.Failure(
-                        PaymentErrorCodes.MembershipAlreadyActive,
-                        "The member already has a current membership, so this order cannot be fulfilled as a new one.");
-                }
-
-                var now = DateTime.UtcNow;
-                membership = new Membership
-                {
-                    MembershipId = Guid.NewGuid(),
-                    MembershipNumber = NewNumber("MBR"),
-                    MemberId = order.MemberId,
-                    PlanId = plan.PlanId,
-                    PaymentId = payment.PaymentId,
-                    PlanNameAtPurchase = plan.Name,
-                    PriceAtPurchase = payment.Amount,
-                    BenefitsAtPurchaseJson = plan.BenefitsJson,
-                    StartAt = now,
-                    EndAt = CalculateEndAt(now, plan.DurationValue, plan.DurationUnit),
-                    Status = "Active",
-                    CreatedAt = now,
-                    CreatedBy = actorUserId,
-                };
-            }
-        }
+        var fulfillment = await MembershipPaymentFulfillment.StageAsync(db, order, payment, DateTime.UtcNow, actorUserId, cancellationToken);
+        if (fulfillment.ErrorCode is not null)
+            return PaymentResult.Failure(fulfillment.ErrorCode, fulfillment.Detail!);
+        var membership = fulfillment.Membership;
 
         var before = JsonSerializer.Serialize(await ToResponseAsync(payment, cancellationToken), JsonOptions);
         var paidAt = DateTime.UtcNow;
@@ -428,6 +421,11 @@ public sealed class PaymentService(
             return PaymentResult.Failure(PaymentErrorCodes.Forbidden, "You can only read your own payments.");
         }
 
+        if (payment.Method == "BankTransfer" && payment.Status == "Pending" && payment.ExpiresAt <= DateTime.UtcNow)
+        {
+            await new SePayPaymentExpiry(db).ExpirePaymentAsync(paymentId, DateTime.UtcNow, cancellationToken);
+            payment = await db.Payments.AsNoTracking().SingleAsync(x => x.PaymentId == paymentId, cancellationToken);
+        }
         return PaymentResult.Success(await ToResponseAsync(payment, cancellationToken));
     }
 
@@ -629,31 +627,16 @@ public sealed class PaymentService(
             MemberName = member?.FullName ?? string.Empty,
             Amount = payment.Amount,
             Currency = payment.Currency,
+            Provider = payment.Provider,
+            ProviderTransactionId = payment.ProviderTransactionId,
+            IsTest = payment.IsTest,
+            ExpiresAt = payment.ExpiresAt,
+            PaymentInstructions = payment.Method == "BankTransfer" && payment.Status == "Pending" && payment.ExpiresAt > DateTime.UtcNow ? SePayPaymentInstructions.Create(payment) : null,
             Method = payment.Method,
             PaidAt = payment.PaidAt,
             ReceivedByEmployeeId = payment.ReceivedBy,
             ReceivedByName = receiverName,
         });
-    }
-
-    private async Task<Employee?> ResolveReceiverAsync(
-        Guid? requestedEmployeeId,
-        string? actorUserId,
-        CancellationToken cancellationToken)
-    {
-        if (requestedEmployeeId is { } receiverId)
-        {
-            return await db.Employees
-                .FirstOrDefaultAsync(item => item.EmployeeId == receiverId && item.Status == "Active", cancellationToken);
-        }
-
-        if (actorUserId is null)
-        {
-            return null;
-        }
-
-        return await db.Employees
-            .FirstOrDefaultAsync(item => item.UserId == actorUserId && item.Status == "Active", cancellationToken);
     }
 
     private async Task<PaymentResponse> ToResponseAsync(Payment payment, CancellationToken cancellationToken)
@@ -697,6 +680,11 @@ public sealed class PaymentService(
         MemberName = memberName,
         Amount = payment.Amount,
         Currency = payment.Currency,
+        Provider = payment.Provider,
+        ProviderTransactionId = payment.ProviderTransactionId,
+        IsTest = payment.IsTest,
+        ExpiresAt = payment.ExpiresAt,
+        PaymentInstructions = payment.Method == "BankTransfer" && payment.Status == "Pending" && payment.ExpiresAt > DateTime.UtcNow ? SePayPaymentInstructions.Create(payment) : null,
         Method = payment.Method,
         Status = payment.Status,
         PaidAt = payment.PaidAt,
@@ -716,14 +704,6 @@ public sealed class PaymentService(
         await idempotency.ReleaseAsync(claim, cancellationToken);
         return PaymentResult.Failure(errorCode, detail);
     }
-
-    private static DateTime CalculateEndAt(DateTime startAt, int durationValue, string durationUnit)
-        => durationUnit switch
-        {
-            "Month" => startAt.AddMonths(durationValue),
-            "Year" => startAt.AddYears(durationValue),
-            _ => startAt.AddDays(durationValue),
-        };
 
     private static string NewNumber(string prefix)
         => $"{prefix}-{DateTime.UtcNow:yyyyMMdd}-{RandomNumberGenerator.GetHexString(6)}".ToUpperInvariant();

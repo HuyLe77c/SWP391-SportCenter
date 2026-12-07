@@ -40,13 +40,14 @@ public interface IMemberService
         CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Creates (or links) the Identity account for an existing member and emails a
-    /// password-setup link, so a member registered at the desk can sign in.
+    /// Creates (or links) the Identity account for an active member. A manager can supply
+    /// an initial password for a new account; otherwise a password-setup link is emailed.
     /// </summary>
     Task<MemberResult> ProvisionAccountAsync(
         Guid memberId,
         MemberActor actor,
         string? ipAddress,
+        ProvisionMemberAccountRequest? request = null,
         CancellationToken cancellationToken = default);
 
     Task<OperationResult> ActivateAsync(

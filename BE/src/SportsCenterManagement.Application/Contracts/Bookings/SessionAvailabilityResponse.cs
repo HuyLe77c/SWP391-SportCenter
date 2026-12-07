@@ -9,5 +9,9 @@ public sealed class SessionAvailabilityResponse
     public int Capacity { get; init; }
     public int ConfirmedCount { get; init; }
     public int RemainingSeats { get; init; }
+    /// <summary>
+    /// True when the session is Open, has not started, its class is Published, and capacity remains.
+    /// This snapshot excludes member-specific eligibility; booking creation rechecks every condition.
+    /// </summary>
     public bool IsBookable { get; init; }
 }

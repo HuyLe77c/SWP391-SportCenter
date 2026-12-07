@@ -7,6 +7,7 @@ using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Notifications;
 using SportsCenterManagement.Infrastructure.Persistence;
+using SportsCenterManagement.Infrastructure.Payments;
 using SportsCenterManagement.Infrastructure.Plans;
 using SportsCenterManagement.Infrastructure.Scheduling;
 
@@ -69,13 +70,11 @@ public sealed class MembershipService(
                 "The member already has a current membership. Use the renewal flow.");
         }
 
-        var receiver = await ResolveReceiverAsync(request.ReceivedByEmployeeId, actorUserId, cancellationToken);
-        if (receiver is null)
-        {
-            return MembershipResult.Failure(
-                MembershipErrorCodes.ReceiverRequired,
-                "A cash payment needs the employee who received it.");
-        }
+        var resolution = await CashReceiver.ResolveAsync(db, request.ReceivedByEmployeeId, actorUserId, cancellationToken);
+        if (resolution.Forbidden)
+            return MembershipResult.Failure(MembershipErrorCodes.Forbidden, "Cash can only be recorded by the signed-in employee, without specifying another receiver.");
+        if (resolution.Employee is not { } receiver)
+            return MembershipResult.Failure(MembershipErrorCodes.ReceiverRequired, "The signed-in account must have an active employee profile to receive cash.");
 
         var startAt = now;
         var endAt = CalculateEndAt(startAt, plan.DurationValue, plan.DurationUnit);
@@ -132,7 +131,7 @@ public sealed class MembershipService(
         payment.OrderId = order.OrderId;
         membership.PaymentId = payment.PaymentId;
 
-        await using var transaction = db.Database.IsRelational()
+        await using var transaction = db.Database.IsRelational() && db.Database.CurrentTransaction is null
             ? await db.Database.BeginTransactionAsync(cancellationToken)
             : null;
 
@@ -447,32 +446,6 @@ public sealed class MembershipService(
         };
     }
 
-    private async Task<Employee?> ResolveReceiverAsync(
-        Guid? requestedEmployeeId,
-        string? actorUserId,
-        CancellationToken cancellationToken)
-    {
-        if (requestedEmployeeId is not null)
-        {
-            return await db.Employees
-                .AsNoTracking()
-                .FirstOrDefaultAsync(
-                    employee => employee.EmployeeId == requestedEmployeeId && employee.Status == "Active",
-                    cancellationToken);
-        }
-
-        if (actorUserId is null)
-        {
-            return null;
-        }
-
-        return await db.Employees
-            .AsNoTracking()
-            .FirstOrDefaultAsync(
-                employee => employee.UserId == actorUserId && employee.Status == "Active",
-                cancellationToken);
-    }
-
     public async Task<MembershipResult> RenewAsync(
         Guid membershipId,
         RenewMembershipRequest request,
@@ -489,6 +462,11 @@ public sealed class MembershipService(
                 MembershipErrorCodes.MembershipNotFound,
                 "The membership was not found.");
         }
+
+        if (await db.Memberships.AnyAsync(item => item.RenewedFromId == membershipId
+            && (item.Status == "Scheduled" || item.Status == "Active" || item.Status == "Suspended"), cancellationToken))
+            return MembershipResult.Failure(MembershipErrorCodes.MembershipAlreadyActive,
+                "This membership already has a current or scheduled renewal. Renew the latest membership instead.");
 
         var member = await db.Members
             .FirstOrDefaultAsync(item => item.MemberId == current.MemberId, cancellationToken);
@@ -521,13 +499,11 @@ public sealed class MembershipService(
                 "The plan is not on sale at this time.");
         }
 
-        var receiver = await ResolveReceiverAsync(request.ReceivedByEmployeeId, actorUserId, cancellationToken);
-        if (receiver is null)
-        {
-            return MembershipResult.Failure(
-                MembershipErrorCodes.ReceiverRequired,
-                "A cash payment needs the employee who received it.");
-        }
+        var resolution = await CashReceiver.ResolveAsync(db, request.ReceivedByEmployeeId, actorUserId, cancellationToken);
+        if (resolution.Forbidden)
+            return MembershipResult.Failure(MembershipErrorCodes.Forbidden, "Cash can only be recorded by the signed-in employee, without specifying another receiver.");
+        if (resolution.Employee is not { } receiver)
+            return MembershipResult.Failure(MembershipErrorCodes.ReceiverRequired, "The signed-in account must have an active employee profile to receive cash.");
 
         var startAt = current.Status is "Active" or "Suspended" ? current.EndAt : now;
         if (startAt < now)
@@ -588,7 +564,7 @@ public sealed class MembershipService(
             CreatedBy = actorUserId,
         };
 
-        await using var transaction = db.Database.IsRelational()
+        await using var transaction = db.Database.IsRelational() && db.Database.CurrentTransaction is null
             ? await db.Database.BeginTransactionAsync(cancellationToken)
             : null;
 

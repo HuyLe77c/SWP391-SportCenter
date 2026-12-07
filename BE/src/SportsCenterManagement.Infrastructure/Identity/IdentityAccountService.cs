@@ -34,11 +34,9 @@ public sealed class IdentityAccountService(
             return AccountNotFound();
         }
 
-        if (await IsLastActiveManagerAsync(user))
+        if (await userManager.IsInRoleAsync(user, BusinessRoles.CenterManager))
         {
-            return OperationResult.Failure(
-                AuthErrorCodes.ValidationError,
-                "The last active Center Manager cannot be locked.");
+            return OperationResult.Failure(AuthErrorCodes.Forbidden, "Center Manager accounts cannot be locked.");
         }
 
         if (user.AccountStatus != "Locked")
@@ -138,19 +136,16 @@ public sealed class IdentityAccountService(
         }
 
         var current = await userManager.GetRolesAsync(user);
+        if (current.Contains(BusinessRoles.CenterManager, StringComparer.OrdinalIgnoreCase)
+            || desired.Contains(BusinessRoles.CenterManager, StringComparer.OrdinalIgnoreCase))
+        {
+            return OperationResult.Failure(AuthErrorCodes.Forbidden, "Center Manager roles cannot be assigned or modified.");
+        }
         var toRemove = current.Except(desired, StringComparer.Ordinal).ToArray();
         var toAdd = desired.Except(current, StringComparer.Ordinal).ToArray();
         if (toRemove.Length == 0 && toAdd.Length == 0)
         {
             return OperationResult.Success();
-        }
-
-        if (toRemove.Contains(BusinessRoles.CenterManager, StringComparer.Ordinal)
-            && await IsLastActiveManagerAsync(user))
-        {
-            return OperationResult.Failure(
-                AuthErrorCodes.ValidationError,
-                "The last active Center Manager must keep the CenterManager role.");
         }
 
         var ensureRoles = await EnsureRolesExistAsync(toAdd);
@@ -215,17 +210,6 @@ public sealed class IdentityAccountService(
             cancellationToken: cancellationToken);
 
         return OperationResult.Success();
-    }
-
-    private async Task<bool> IsLastActiveManagerAsync(ApplicationUser user)
-    {
-        if (!await userManager.IsInRoleAsync(user, BusinessRoles.CenterManager))
-        {
-            return false;
-        }
-
-        var managers = await userManager.GetUsersInRoleAsync(BusinessRoles.CenterManager);
-        return managers.All(manager => manager.Id == user.Id || manager.AccountStatus != "Active");
     }
 
     private async Task<OperationResult?> EnsureRolesExistAsync(IReadOnlyCollection<string> roles)

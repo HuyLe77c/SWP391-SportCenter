@@ -172,7 +172,7 @@ public sealed class IdentityAccountServiceTests
         var result = await service.LockAsync(manager.Id, null, actor.Id, null);
 
         Assert.False(result.Succeeded);
-        Assert.Equal(AuthErrorCodes.ValidationError, result.ErrorCode);
+        Assert.Equal(AuthErrorCodes.Forbidden, result.ErrorCode);
     }
 
     [Fact]
@@ -187,7 +187,7 @@ public sealed class IdentityAccountServiceTests
         var result = await service.ReplaceRolesAsync(manager.Id, coachRoles, actor.Id, null);
 
         Assert.False(result.Succeeded);
-        Assert.Equal(AuthErrorCodes.ValidationError, result.ErrorCode);
+        Assert.Equal(AuthErrorCodes.Forbidden, result.ErrorCode);
     }
 
     private static async Task<ApplicationUser> CreateUserAsync(

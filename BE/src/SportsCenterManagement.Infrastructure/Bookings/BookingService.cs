@@ -19,7 +19,6 @@ public sealed class BookingService(
     AuditWriter auditWriter,
     NotificationPublisher notifications) : IBookingService
 {
-    private const string SportAccessBenefit = "SportAccess";
     private const int DefaultCancelBeforeHours = 12;
 
     public async Task<BookingResult> CreateAsync(
@@ -82,16 +81,9 @@ public sealed class BookingService(
             .AsNoTracking()
             .FirstOrDefaultAsync(item => item.ClassId == session.ClassId, cancellationToken);
 
-        if (sportClass is null)
+        if (ClassBookingError(sportClass) is { } classError)
         {
-            return BookingResult.Failure(BookingErrorCodes.ClassNotFound, "The class was not found.");
-        }
-
-        if (sportClass.Status != ScheduleRules.Published)
-        {
-            return BookingResult.Failure(
-                BookingErrorCodes.SessionClosed,
-                "The class is not published for booking.");
+            return classError;
         }
 
         // Checked before the membership allowance: retrying a booking the member already holds
@@ -110,7 +102,7 @@ public sealed class BookingService(
         var membership = await ResolveMembershipAsync(
             member,
             request.MembershipId,
-            sportClass.SportId,
+            sportClass!.SportId,
             now,
             cancellationToken);
 
@@ -147,16 +139,14 @@ public sealed class BookingService(
             item => item.SessionId == session.SessionId && item.Status == ScheduleRules.Confirmed,
             cancellationToken);
 
-        if (confirmedCount >= session.Capacity)
+        if (SessionCapacityError(session, confirmedCount) is { } capacityError)
         {
             if (transaction is not null)
             {
                 await transaction.RollbackAsync(cancellationToken);
             }
 
-            return BookingResult.Failure(
-                BookingErrorCodes.SessionFull,
-                "The class session has reached its capacity.");
+            return capacityError;
         }
 
         db.Bookings.Add(booking);
@@ -434,6 +424,9 @@ public sealed class BookingService(
             booking => booking.SessionId == sessionId && booking.Status == ScheduleRules.Confirmed,
             cancellationToken);
 
+        var sportClass = await db.Classes.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.ClassId == session.ClassId, cancellationToken);
+
         return AvailabilityResult.Success(new SessionAvailabilityResponse
         {
             SessionId = session.SessionId,
@@ -443,10 +436,25 @@ public sealed class BookingService(
             Capacity = session.Capacity,
             ConfirmedCount = confirmedCount,
             RemainingSeats = Math.Max(0, session.Capacity - confirmedCount),
-            IsBookable = session.Status == ScheduleRules.Open
-                && !ScheduleRules.HasStarted(session.StartAt, DateTime.UtcNow),
+            IsBookable = SessionBookingError(session, DateTime.UtcNow) is null
+                && ClassBookingError(sportClass) is null
+                && SessionCapacityError(session, confirmedCount) is null,
         });
     }
+
+    private static BookingResult? ClassBookingError(SportClass? sportClass)
+    {
+        if (sportClass is null)
+            return BookingResult.Failure(BookingErrorCodes.ClassNotFound, "The class was not found.");
+        return sportClass.Status != ScheduleRules.Published
+            ? BookingResult.Failure(BookingErrorCodes.SessionClosed, "The class is not published for booking.")
+            : null;
+    }
+
+    private static BookingResult? SessionCapacityError(ClassSession session, int confirmedCount)
+        => confirmedCount >= session.Capacity
+            ? BookingResult.Failure(BookingErrorCodes.SessionFull, "The class session has reached its capacity.")
+            : null;
 
     /// <summary>
     /// The session has to be open, in the future and not cancelled. Capacity is checked
@@ -539,7 +547,7 @@ public sealed class BookingService(
             }
         }
 
-        if (!await CoversSportAsync(benefits, sportId, cancellationToken))
+        if (!await MembershipAccess.CoversSportAsync(db, benefits, sportId, cancellationToken))
         {
             return MembershipChoice.Rejected(
                 BookingErrorCodes.BenefitInvalid,
@@ -549,46 +557,6 @@ public sealed class BookingService(
         return new MembershipChoice(membership.MembershipId, null);
     }
 
-    private async Task<bool> CoversSportAsync(
-        IReadOnlyCollection<BenefitDefinition> benefits,
-        Guid sportId,
-        CancellationToken cancellationToken)
-    {
-        var sportScopes = benefits
-            .Where(benefit => string.Equals(
-                benefit.Type,
-                SportAccessBenefit,
-                StringComparison.OrdinalIgnoreCase))
-            .ToList();
-
-        if (sportScopes.Count == 0)
-        {
-            return true;
-        }
-
-        var sport = await db.Activities
-            .AsNoTracking()
-            .Where(item => item.ActivityId == sportId)
-            .Select(item => new { item.Code, item.Name })
-            .FirstOrDefaultAsync(cancellationToken);
-
-        if (sport is null)
-        {
-            return false;
-        }
-
-        return sportScopes.Any(scope =>
-        {
-            if (scope.IsUnlimited && string.IsNullOrWhiteSpace(scope.Description))
-            {
-                return true;
-            }
-
-            var text = scope.Description ?? string.Empty;
-            return text.Contains(sport.Code, StringComparison.OrdinalIgnoreCase)
-                || text.Contains(sport.Name, StringComparison.OrdinalIgnoreCase);
-        });
-    }
 
     private async Task<bool> HasMemberConflictAsync(
         Guid memberId,

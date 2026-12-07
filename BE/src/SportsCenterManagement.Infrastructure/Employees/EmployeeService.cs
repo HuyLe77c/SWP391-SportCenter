@@ -28,7 +28,7 @@ public sealed partial class EmployeeService(
     ILogger<EmployeeService> logger) : IEmployeeService
 {
     private static readonly string[] AllowedStatuses = ["Active", "Inactive", "Terminated"];
-    private static readonly string[] AllowedRoles = [BusinessRoles.Coach, BusinessRoles.Receptionist, BusinessRoles.CenterManager];
+    private static readonly string[] AllowedRoles = [BusinessRoles.Coach, BusinessRoles.Receptionist];
     private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
     private readonly PasswordResetOptions _passwordReset = passwordResetOptions.Value;
@@ -161,12 +161,17 @@ public sealed partial class EmployeeService(
             return EmployeeResult.Failure(EmployeeErrorCodes.ValidationError, "Email is not valid.");
         }
 
+        if (string.Equals(request.Role?.Trim(), BusinessRoles.CenterManager, StringComparison.OrdinalIgnoreCase))
+            return EmployeeResult.Failure(EmployeeErrorCodes.Forbidden, "Center Manager accounts cannot be created.");
+        if (request.Password is not null && !string.IsNullOrWhiteSpace(request.UserId))
+            return EmployeeResult.Failure(EmployeeErrorCodes.ValidationError, "Password can only be supplied for a new account.");
+
         var role = ResolveStaffRole(request.Role);
         if (role is null)
         {
             return EmployeeResult.Failure(
                 EmployeeErrorCodes.ValidationError,
-                "Role must be CenterManager, Coach or Receptionist.");
+                "Role must be Coach or Receptionist.");
         }
 
         var isCoach = role == BusinessRoles.Coach;
@@ -222,6 +227,8 @@ public sealed partial class EmployeeService(
                     "This account is already linked to another employee.");
             }
 
+            if (await userManager.IsInRoleAsync(linkedUser, BusinessRoles.CenterManager))
+                return EmployeeResult.Failure(EmployeeErrorCodes.Forbidden, "Center Manager accounts cannot be linked through employee creation.");
             user = linkedUser;
         }
         else
@@ -230,11 +237,12 @@ public sealed partial class EmployeeService(
             {
                 UserName = email,
                 Email = email,
+                PhoneNumber = phoneNumber,
                 EmailConfirmed = true,
                 AccountStatus = "Active",
             };
 
-            var createResult = await userManager.CreateAsync(user, CreateRandomPassword());
+            var createResult = await userManager.CreateAsync(user, request.Password ?? CreateRandomPassword());
             if (!createResult.Succeeded)
             {
                 return EmployeeResult.Failure(
@@ -293,12 +301,13 @@ public sealed partial class EmployeeService(
 
         if (createdUser is not null)
         {
-            await SendPasswordSetupEmailAsync(createdUser, email, cancellationToken);
+            if (request.Password is null)
+                await SendPasswordSetupEmailAsync(createdUser, email, cancellationToken);
             await notifications.TryPublishAsync(
                 createdUser.Id,
                 NotificationTypes.AccountCreated,
                 "Account created",
-                "Your employee account is ready. Use the password setup email to sign in.",
+                request.Password is null ? "Your employee account is ready. Use the password setup email to sign in." : "Your employee account is ready. Sign in with the password provided by your administrator.",
                 "Employee",
                 employee.EmployeeId,
                 cancellationToken);
@@ -393,6 +402,16 @@ public sealed partial class EmployeeService(
                 "Only a Coach can have a coach profile.");
         }
 
+        if (request.FullName is not null && request.FullName.Trim().Length == 0
+            || request.Position is not null && request.Position.Trim().Length == 0)
+            return EmployeeResult.Failure(EmployeeErrorCodes.ValidationError, "FullName and Position cannot be empty.");
+        if (email is not null || phoneNumber is not null)
+        {
+            var sync = await LinkedAccountUpdates.SetContactAsync(userManager, user, email, phoneNumber);
+            if (!sync.Succeeded)
+                return EmployeeResult.Failure(EmployeeErrorCodes.AlreadyExists, string.Join(" ", sync.Errors.Select(error => error.Description)));
+        }
+
         var before = JsonSerializer.Serialize(await ToResponseAsync(employee, cancellationToken));
         var changed = false;
 
@@ -466,16 +485,12 @@ public sealed partial class EmployeeService(
                 EmployeeErrorCodes.ConcurrencyConflict,
                 "The employee was changed by someone else. Reload it and try again.");
         }
-
-        if (email is not null && !string.Equals(user.Email, email, StringComparison.OrdinalIgnoreCase))
+        catch (DbUpdateException)
         {
-            var emailResult = await userManager.SetEmailAsync(user, email);
-            var nameResult = await userManager.SetUserNameAsync(user, email);
-            if (!emailResult.Succeeded || !nameResult.Succeeded)
-            {
-                LogEmailSyncFailure(logger, employee.EmployeeId);
-            }
+            return EmployeeResult.Failure(EmployeeErrorCodes.AlreadyExists,
+                "The profile or linked account identifiers are already used.");
         }
+
 
         await auditWriter.TryWriteAsync(
             actorUserId,
@@ -498,6 +513,7 @@ public sealed partial class EmployeeService(
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutation = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var employee = await db.Employees
             .FirstOrDefaultAsync(item => item.EmployeeId == employeeId, cancellationToken);
 
@@ -542,10 +558,9 @@ public sealed partial class EmployeeService(
             FuturePtSessions = futurePtSessions,
         };
 
-        if (employee.Status == status)
-        {
-            return TerminateEmployeeResult.Success(response);
-        }
+        var accountUpdate = await LinkedAccountUpdates.SetStatusAsync(db, userManager, employee.UserId, false, cancellationToken);
+        if (!accountUpdate.Succeeded)
+            return TerminateEmployeeResult.Failure(accountUpdate.ErrorCode == AuthErrorCodes.Forbidden ? EmployeeErrorCodes.Forbidden : EmployeeErrorCodes.ValidationError, accountUpdate.Detail!);
 
         var before = JsonSerializer.Serialize(await ToResponseAsync(employee, cancellationToken));
         employee.Status = status;
@@ -583,6 +598,7 @@ public sealed partial class EmployeeService(
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutation = await SportsCenterManagement.Infrastructure.Scheduling.SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var employee = await db.Employees
             .FirstOrDefaultAsync(item => item.EmployeeId == employeeId, cancellationToken);
 
@@ -591,10 +607,9 @@ public sealed partial class EmployeeService(
             return OperationResult.Failure(EmployeeErrorCodes.NotFound, "The employee was not found.");
         }
 
-        if (employee.Status == "Active")
-        {
-            return OperationResult.Success();
-        }
+        var accountUpdate = await LinkedAccountUpdates.SetStatusAsync(db, userManager, employee.UserId, true, cancellationToken);
+        if (!accountUpdate.Succeeded)
+            return OperationResult.Failure(accountUpdate.ErrorCode == AuthErrorCodes.Forbidden ? EmployeeErrorCodes.Forbidden : EmployeeErrorCodes.ValidationError, accountUpdate.Detail!);
 
         var before = JsonSerializer.Serialize(await ToResponseAsync(employee, cancellationToken));
         employee.Status = "Active";
@@ -797,9 +812,6 @@ public sealed partial class EmployeeService(
                 : employees.OrderBy(employee => employee.CreatedAt),
         };
     }
-
-    [LoggerMessage(Level = LogLevel.Error, Message = "The employee {EmployeeId} account email could not be synchronized.")]
-    private static partial void LogEmailSyncFailure(ILogger logger, Guid employeeId);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Could not send the employee setup email to {Recipient}.")]
     private static partial void LogEmailFailure(ILogger logger, Exception exception, string recipient);

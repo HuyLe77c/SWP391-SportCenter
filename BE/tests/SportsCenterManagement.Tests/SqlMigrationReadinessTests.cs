@@ -20,7 +20,7 @@ public sealed partial class SqlServerSpecificationTests
         {
             Assert.False(db.Database.HasPendingModelChanges());
             await db.Database.MigrateAsync();
-            var applied=(await db.Database.GetAppliedMigrationsAsync()).ToArray();Assert.Equal(2,applied.Length);
+            var applied=(await db.Database.GetAppliedMigrationsAsync()).ToArray();Assert.Equal(db.Database.GetMigrations().Count(),applied.Length);
             var id=Guid.NewGuid();
             db.Members.Add(new Member {MemberId=id,MemberNumber="MIGRATE-KEEP",FullName="Migration synthetic row",PhoneNumber="0900000088"});
             await db.SaveChangesAsync();
@@ -29,7 +29,7 @@ public sealed partial class SqlServerSpecificationTests
             Assert.Single(await db.Database.GetAppliedMigrationsAsync());
             Assert.True(await db.Members.AsNoTracking().AnyAsync(x=>x.MemberId==id));
             await db.Database.MigrateAsync();
-            Assert.Equal(2,(await db.Database.GetAppliedMigrationsAsync()).Count());
+            Assert.Equal(applied.Length,(await db.Database.GetAppliedMigrationsAsync()).Count());
             Assert.True(await db.Members.AsNoTracking().AnyAsync(x=>x.MemberId==id));
             // Only this disposable database is reset to migration0.
             await migrator.MigrateAsync("0");

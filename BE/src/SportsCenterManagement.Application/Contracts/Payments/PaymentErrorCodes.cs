@@ -2,6 +2,8 @@ namespace SportsCenterManagement.Application.Contracts.Payments;
 
 public static class PaymentErrorCodes
 {
+    public const string ProviderUnavailable = "PAYMENT_PROVIDER_UNAVAILABLE";
+    public const string PendingMethodConflict = "PAYMENT_PENDING_METHOD_CONFLICT";
     public const string OrderNotFound = "ORDER_NOT_FOUND";
     public const string PaymentNotFound = "PAYMENT_NOT_FOUND";
     public const string MemberNotFound = "MEMBER_NOT_FOUND";

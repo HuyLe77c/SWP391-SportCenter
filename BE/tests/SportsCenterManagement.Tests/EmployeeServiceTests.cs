@@ -386,6 +386,53 @@ public sealed class EmployeeServiceTests
         Assert.True(Assert.Single(terminated.Items).IsCoach);
     }
 
+    [Fact]
+    public async Task SuppliedPasswordSkipsSetupEmailAndUsesIdentityPasswordPolicy()
+    {
+        var sender = new RecordingEmailSender();
+        await using var provider = BuildProvider(sender);
+        var service = provider.GetRequiredService<IEmployeeService>();
+        var result = await service.CreateAsync(new CreateEmployeeRequest
+        {
+            FullName = "Synthetic employee", PhoneNumber = "0902223333", Email = "password@example.test",
+            Position = "Reception", Role = "Receptionist", Password = Password,
+        }, ManagerId, null);
+        Assert.True(result.Succeeded);
+        Assert.Empty(sender.Messages);
+        var manager = provider.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = (await manager.FindByIdAsync(result.Employee!.UserId))!;
+        Assert.True(await manager.CheckPasswordAsync(user, Password));
+        Assert.True(user.EmailConfirmed);
+        Assert.Equal("Active", user.AccountStatus);
+        Assert.Equal("0902223333", user.PhoneNumber);
+    }
+
+    [Fact]
+    public async Task TerminateRevokesSessionsAndActivateRepairsAlreadyActiveProfile()
+    {
+        await using var provider = BuildProvider(new RecordingEmailSender());
+        var service = provider.GetRequiredService<IEmployeeService>();
+        var created = await service.CreateAsync(NewCoachRequest("status@example.test", "0902223333"), ManagerId, null);
+        var employee = created.Employee!;
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        var refresh = provider.GetRequiredService<RefreshTokenService>();
+        await refresh.IssueAsync(employee.UserId);
+        var terminated = await service.TerminateAsync(employee.EmployeeId,
+            new TerminateEmployeeRequest { Status = "Terminated", Reason = "Synthetic termination" }, ManagerId, null);
+        Assert.True(terminated.Succeeded);
+        Assert.Equal("Locked", (await db.Users.SingleAsync()).AccountStatus);
+        Assert.Empty(await db.UserTokens.ToListAsync());
+        // Simulate a historical mismatch: profile is already active, login remains locked.
+        (await db.Employees.SingleAsync()).Status = "Active";
+        await db.SaveChangesAsync();
+        var activated = await service.ActivateAsync(employee.EmployeeId, ManagerId, null);
+        Assert.True(activated.Succeeded);
+        var user = await db.Users.SingleAsync();
+        Assert.Equal("Active", user.AccountStatus);
+        Assert.Null(user.LockoutEnd);
+        Assert.Equal(0, user.AccessFailedCount);
+    }
+
     private static CreateEmployeeRequest NewCoachRequest(string email, string phoneNumber) => new()
     {
         FullName = "Coach Nguyen",

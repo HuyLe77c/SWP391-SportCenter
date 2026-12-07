@@ -1165,8 +1165,24 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("uniqueidentifier")
                         .HasDefaultValueSql("NEWSEQUENTIALID()");
 
+                    b.Property<string>("AccountHolder")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<decimal>("Amount")
                         .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("BankAccountNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BankCode")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("BankSubAccount")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime>("CreatedAt")
                         .ValueGeneratedOnAdd()
@@ -1179,13 +1195,22 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("char(3)")
                         .HasDefaultValue("VND");
 
+                    b.Property<DateTime?>("ExpiresAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("FulfillmentSnapshotJson")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsTest")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("MemberId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("Method")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("varchar(4)")
+                        .HasColumnType("varchar(20)")
                         .HasDefaultValue("Cash");
 
                     b.Property<Guid>("OrderId")
@@ -1197,6 +1222,12 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.Property<string>("PaymentNumber")
                         .IsRequired()
                         .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Provider")
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<long?>("ProviderTransactionId")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("ReceiptCode")
                         .HasColumnType("nvarchar(30)");
@@ -1213,6 +1244,9 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                         .HasColumnType("varchar(10)")
                         .HasDefaultValue("Pending");
 
+                    b.Property<string>("TransferReference")
+                        .HasColumnType("varchar(60)");
+
                     b.Property<byte[]>("Version")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -1224,6 +1258,16 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.HasIndex("MemberId");
 
                     b.HasIndex("ReceivedBy");
+
+                    b.HasIndex("TransferReference")
+                        .IsUnique()
+                        .HasFilter("TransferReference IS NOT NULL");
+
+                    b.HasIndex("IsTest", "ProviderTransactionId")
+                        .IsUnique()
+                        .HasFilter("ProviderTransactionId IS NOT NULL");
+
+                    b.HasIndex("Method", "Status", "ExpiresAt");
 
                     b.HasIndex(new[] { "Status", "PaidAt" }, "IX_Payments_Revenue");
 
@@ -1246,9 +1290,11 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Payments_Currency", "Currency = 'VND'");
 
-                            t.HasCheckConstraint("CK_Payments_Method", "Method = 'Cash'");
+                            t.HasCheckConstraint("CK_Payments_Method", "Method IN ('Cash','BankTransfer')");
 
-                            t.HasCheckConstraint("CK_Payments_PaidAt", "Status <> 'Succeeded' OR (PaidAt IS NOT NULL AND ReceivedBy IS NOT NULL)");
+                            t.HasCheckConstraint("CK_Payments_PaidAt", "Status <> 'Succeeded' OR (PaidAt IS NOT NULL AND (Method <> 'Cash' OR ReceivedBy IS NOT NULL))");
+
+                            t.HasCheckConstraint("CK_Payments_Provider", "(Method = 'Cash' AND Provider IS NULL AND TransferReference IS NULL AND ExpiresAt IS NULL AND BankCode IS NULL AND BankAccountNumber IS NULL AND BankSubAccount IS NULL AND AccountHolder IS NULL AND FulfillmentSnapshotJson IS NULL AND ProviderTransactionId IS NULL AND IsTest = 0) OR (Method = 'BankTransfer' AND Provider IS NOT NULL AND Provider = 'SePay' AND TransferReference IS NOT NULL AND ExpiresAt IS NOT NULL AND BankCode IS NOT NULL AND BankAccountNumber IS NOT NULL AND AccountHolder IS NOT NULL AND FulfillmentSnapshotJson IS NOT NULL AND ISJSON(FulfillmentSnapshotJson) = 1 AND ReceivedBy IS NULL AND Amount > 0 AND Amount = FLOOR(Amount) AND ExpiresAt > CreatedAt AND (Status <> 'Succeeded' OR ProviderTransactionId IS NOT NULL))");
 
                             t.HasCheckConstraint("CK_Payments_Status", "Status IN ('Pending','Succeeded','Failed','Expired','Cancelled')");
                         });
@@ -1397,6 +1443,129 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
 
                             t.HasCheckConstraint("CK_Idempotency_Status", "Status IN ('Processing','Completed','Failed')");
                         });
+                });
+
+            modelBuilder.Entity("SportsCenterManagement.Domain.Entities.Room", b =>
+                {
+                    b.Property<Guid>("RoomId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier")
+                        .HasDefaultValueSql("NEWSEQUENTIALID()");
+
+                    b.Property<int>("Capacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetime2(3)")
+                        .HasDefaultValueSql("SYSUTCDATETIME()");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasDefaultValue(true);
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("RoomId");
+
+                    b.HasIndex(new[] { "Code" }, "UX_Rooms_Code")
+                        .IsUnique();
+
+                    b.ToTable("Rooms", "dbo", t =>
+                        {
+                            t.HasCheckConstraint("CK_Rooms_Capacity", "Capacity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("SportsCenterManagement.Domain.Entities.SePayPaymentEvent", b =>
+                {
+                    b.Property<bool>("IsTest")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("ProviderTransactionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("AccountNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Direction")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.Property<string>("Disposition")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<string>("Gateway")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("LastConflictAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<int>("PayloadConflictCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PayloadDigest")
+                        .IsRequired()
+                        .HasColumnType("char(64)");
+
+                    b.Property<Guid?>("PaymentId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<DateTime>("ReceivedAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("ReferenceCode")
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<string>("SubAccount")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("TransactionAt")
+                        .HasColumnType("datetime2(3)");
+
+                    b.Property<string>("TransferReference")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<byte[]>("Version")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
+                    b.HasKey("IsTest", "ProviderTransactionId");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("Disposition", "ReceivedAt");
+
+                    b.ToTable("SePayPaymentEvents", "dbo");
                 });
 
             modelBuilder.Entity("SportsCenterManagement.Domain.Entities.Setting", b =>
@@ -2067,6 +2236,14 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Idempotency_User");
+                });
+
+            modelBuilder.Entity("SportsCenterManagement.Domain.Entities.SePayPaymentEvent", b =>
+                {
+                    b.HasOne("SportsCenterManagement.Domain.Entities.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.NoAction);
                 });
 
             modelBuilder.Entity("SportsCenterManagement.Domain.Entities.Setting", b =>

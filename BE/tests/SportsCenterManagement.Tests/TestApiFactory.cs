@@ -32,6 +32,7 @@ public static class TestApiFactory
                 .UseEnvironment("Development")
                 .UseSetting("Api:LegacyResponses", "true")
                 .UseSetting("Seed:Enabled", "false")
+                .UseSetting("SePay:Enabled", "false")
                 .UseSetting("ConnectionStrings:SportsCenterManagement", "Server=.;Database=SportsCenterManagement;Integrated Security=True;TrustServerCertificate=True")
                 .UseSetting("Jwt:Issuer", Issuer)
                 .UseSetting("Jwt:Audience", Audience)

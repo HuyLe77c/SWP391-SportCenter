@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace SportsCenterManagement.Application.Contracts.Auth;
 
-/// <summary>Public self-registration: creates the member profile and its login account together.</summary>
+/// <summary>Public self-registration: stages a pending registration; verification creates the account and member together.</summary>
 public sealed class RegisterMemberRequest
 {
     [Required]
@@ -29,17 +29,19 @@ public sealed class RegisterMemberRequest
 
 public sealed class RegisterMemberResponse
 {
+    /// <summary>Reserved identifier, not a persisted member until OTP verification succeeds.</summary>
     public Guid MemberId { get; init; }
 
     public string MemberNumber { get; init; } = string.Empty;
 
+    /// <summary>Reserved identifier, not a persisted user until OTP verification succeeds.</summary>
     public string UserId { get; init; } = string.Empty;
 
     public string Email { get; init; } = string.Empty;
 
     public string FullName { get; init; } = string.Empty;
 
-    /// <summary>The account stays inactive until the emailed code is confirmed.</summary>
+    /// <summary>No account exists until the emailed code is confirmed.</summary>
     public bool RequiresEmailVerification { get; init; }
 
     public DateTime? CodeExpiresAt { get; init; }

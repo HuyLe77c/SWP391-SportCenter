@@ -811,7 +811,7 @@ public sealed class MembershipServiceTests
         {
             EmployeeId = ReceiverId,
             EmployeeNumber = "EMP-TEST-RECEIVER",
-            UserId = "receiver-user",
+            UserId = "manager-id",
             FullName = "Cashier",
             PhoneNumber = "0909999999",
             Email = "cashier@example.test",

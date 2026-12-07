@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.ComponentModel.DataAnnotations;
 using SportsCenterManagement.Api.Configurations;
 using SportsCenterManagement.Application.Contracts.Memberships;
 using SportsCenterManagement.Application.Interfaces;
@@ -9,7 +10,7 @@ namespace SportsCenterManagement.Api.Controllers;
 [ApiController]
 [Route("api/v1")]
 [Authorize]
-public sealed class MembershipsController(IMembershipService membershipService) : ApiControllerBase
+public sealed class MembershipsController(IMembershipService membershipService, ICashMembershipOperations cashOperations) : ApiControllerBase
 {
     private string? RemoteIp => HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -18,13 +19,15 @@ public sealed class MembershipsController(IMembershipService membershipService) 
     public async Task<ActionResult<MembershipResponse>> Purchase(
         Guid memberId,
         [FromBody] PurchaseMembershipRequest request,
+        [FromHeader(Name = "Idempotency-Key"), Required, StringLength(100, MinimumLength = 1)] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var result = await membershipService.PurchaseAsync(
+        var result = await cashOperations.PurchaseAsync(
             memberId,
             request,
             CurrentUserId,
             RemoteIp,
+            idempotencyKey,
             cancellationToken);
 
         return result.Succeeded
@@ -37,9 +40,10 @@ public sealed class MembershipsController(IMembershipService membershipService) 
     public async Task<ActionResult<MembershipResponse>> Renew(
         Guid id,
         [FromBody] RenewMembershipRequest request,
+        [FromHeader(Name = "Idempotency-Key"), Required, StringLength(100, MinimumLength = 1)] string idempotencyKey,
         CancellationToken cancellationToken)
     {
-        var result = await membershipService.RenewAsync(id, request, CurrentUserId, RemoteIp, cancellationToken);
+        var result = await cashOperations.RenewAsync(id, request, CurrentUserId, RemoteIp, idempotencyKey, cancellationToken);
         return result.Succeeded
             ? CreatedAtAction(nameof(GetById), new { id = result.Membership!.MembershipId }, result.Membership)
             : ToProblem(result.ErrorCode, result.Detail);
@@ -155,6 +159,8 @@ public sealed class MembershipsController(IMembershipService membershipService) 
         MembershipErrorCodes.MembershipNotFound => StatusCodes.Status404NotFound,
         MembershipErrorCodes.MemberNotFound => StatusCodes.Status404NotFound,
         MembershipErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
+        MembershipErrorCodes.AmountMismatch or MembershipErrorCodes.IdempotencyKeyReused
+            or MembershipErrorCodes.IdempotencyInProgress => StatusCodes.Status409Conflict,
         MembershipErrorCodes.PlanInactive => StatusCodes.Status409Conflict,
         MembershipErrorCodes.PlanCodeExists => StatusCodes.Status409Conflict,
         MembershipErrorCodes.MembershipAlreadyActive => StatusCodes.Status409Conflict,

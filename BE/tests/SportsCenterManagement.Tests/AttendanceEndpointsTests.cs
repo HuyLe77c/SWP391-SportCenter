@@ -992,9 +992,9 @@ public sealed class AttendanceEndpointsTests
         var member = (await memberResponse.Content.ReadFromJsonAsync<MemberResponse>())!;
 
         var cashierId = await AddCashierAsync(factory, managerUserId);
-        var purchase = await manager.PostAsJsonAsync(
+        var purchase = await manager.PostCashMembershipAsync(
             $"/api/v1/members/{member.MemberId}/memberships",
-            new { planId = plan!.PlanId, receivedByEmployeeId = cashierId });
+            new { planId = plan!.PlanId, receivedAmount = plan!.Price, receivedByEmployeeId = cashierId });
         Assert.True(purchase.IsSuccessStatusCode, await purchase.Content.ReadAsStringAsync());
 
         var membership = await purchase.Content.ReadFromJsonAsync<MembershipResponse>();

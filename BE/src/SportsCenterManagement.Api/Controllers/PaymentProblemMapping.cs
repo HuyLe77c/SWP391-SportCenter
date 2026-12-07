@@ -7,6 +7,7 @@ internal static class PaymentProblemMapping
 {
     public static int StatusFor(string? errorCode) => errorCode switch
     {
+        PaymentErrorCodes.ProviderUnavailable => StatusCodes.Status503ServiceUnavailable,
         PaymentErrorCodes.OrderNotFound
             or PaymentErrorCodes.PaymentNotFound
             or PaymentErrorCodes.MemberNotFound
@@ -14,7 +15,8 @@ internal static class PaymentProblemMapping
             or PaymentErrorCodes.ReceiverNotFound
             => StatusCodes.Status404NotFound,
         PaymentErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
-        PaymentErrorCodes.OrderAlreadyPaid
+        PaymentErrorCodes.PendingMethodConflict
+            or PaymentErrorCodes.OrderAlreadyPaid
             or PaymentErrorCodes.PaymentAlreadySucceeded
             or PaymentErrorCodes.PaymentAmountMismatch
             or PaymentErrorCodes.MemberInactive

@@ -8491,6 +8491,25 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionMemberAccountRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionMemberAccountRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProvisionMemberAccountRequest"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -8816,6 +8835,16 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
+            }
           }
         ],
         "requestBody": {
@@ -9111,6 +9140,16 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "minLength": 1,
+              "type": "string"
             }
           }
         ],
@@ -11397,6 +11436,170 @@
                       "type": "array",
                       "items": {
                         "$ref": "#/components/schemas/PaymentResponse"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/sepay-events": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "Page",
+            "in": "query",
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "PageSize",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "Disposition",
+            "in": "query",
+            "schema": {
+              "maxLength": 40,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "PaymentId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SePayEventResponse"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SePayEventResponse"
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SePayEventResponse"
                       }
                     },
                     "meta": {
@@ -15366,6 +15569,19 @@
             "description": "OK"
           }
         }
+      }
+    },
+    "/api/v1/webhooks/sepay": {
+      "post": {
+        "tags": [
+          "SePayWebhooks"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "security": [ ]
       }
     },
     "/api/v1/sports": {
@@ -20109,6 +20325,12 @@
         ],
         "type": "object",
         "properties": {
+          "password": {
+            "maxLength": 256,
+            "minLength": 8,
+            "type": "string",
+            "nullable": true
+          },
           "fullName": {
             "maxLength": 150,
             "minLength": 1,
@@ -20315,6 +20537,10 @@
           "orderId": {
             "type": "string",
             "format": "uuid"
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
           },
           "method": {
             "type": "string",
@@ -21836,6 +22062,40 @@
         },
         "additionalProperties": false
       },
+      "PaymentInstructionsResponse": {
+        "type": "object",
+        "properties": {
+          "bankCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountHolder": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "transferContent": {
+            "type": "string",
+            "nullable": true
+          },
+          "qrUrl": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "PaymentPageResponse": {
         "type": "object",
         "properties": {
@@ -21915,6 +22175,26 @@
           "currency": {
             "type": "string",
             "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerTransactionId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "isTest": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "paymentInstructions": {
+            "$ref": "#/components/schemas/PaymentInstructionsResponse"
           },
           "method": {
             "type": "string",
@@ -22072,6 +22352,18 @@
           }
         },
         "additionalProperties": { }
+      },
+      "ProvisionMemberAccountRequest": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "maxLength": 256,
+            "minLength": 8,
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
       },
       "PtAvailabilityResponse": {
         "type": "object",
@@ -22260,8 +22552,17 @@
         "additionalProperties": false
       },
       "PurchaseMembershipRequest": {
+        "required": [
+          "receivedAmount"
+        ],
         "type": "object",
         "properties": {
+          "receivedAmount": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
           "planId": {
             "type": "string",
             "format": "uuid"
@@ -22320,6 +22621,26 @@
           "currency": {
             "type": "string",
             "nullable": true
+          },
+          "provider": {
+            "type": "string",
+            "nullable": true
+          },
+          "providerTransactionId": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "isTest": {
+            "type": "boolean"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "paymentInstructions": {
+            "$ref": "#/components/schemas/PaymentInstructionsResponse"
           },
           "method": {
             "type": "string",
@@ -22450,8 +22771,17 @@
         "additionalProperties": false
       },
       "RenewMembershipRequest": {
+        "required": [
+          "receivedAmount"
+        ],
         "type": "object",
         "properties": {
+          "receivedAmount": {
+            "maximum": 9999999999999999.99,
+            "minimum": 0,
+            "type": "number",
+            "format": "double"
+          },
           "planId": {
             "type": "string",
             "format": "uuid"
@@ -22788,6 +23118,93 @@
               }
             },
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "SePayEventPageResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SePayEventResponse"
+            },
+            "nullable": true
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "SePayEventResponse": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isTest": {
+            "type": "boolean"
+          },
+          "gateway": {
+            "type": "string",
+            "nullable": true
+          },
+          "accountNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "direction": {
+            "type": "string",
+            "nullable": true
+          },
+          "transferReference": {
+            "type": "string",
+            "nullable": true
+          },
+          "referenceCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "paymentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "transactionAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "disposition": {
+            "type": "string",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "payloadConflictCount": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -24092,6 +24509,9 @@
     },
     {
       "name": "Roles"
+    },
+    {
+      "name": "SePayWebhooks"
     },
     {
       "name": "Sports"

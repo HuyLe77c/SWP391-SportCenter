@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Memberships;
 using SportsCenterManagement.Domain.Entities;
@@ -81,6 +82,52 @@ internal sealed record MembershipAccess(Membership? Membership, string? ErrorCod
         string type)
         => benefits.FirstOrDefault(benefit =>
             string.Equals(benefit.Type, type, StringComparison.OrdinalIgnoreCase));
+
+    public static async Task<bool> CoversSportAsync(
+        SportsCenterDbContext db,
+        IReadOnlyCollection<BenefitDefinition> benefits,
+        Guid sportId,
+        CancellationToken cancellationToken)
+    {
+        var sportScopes = benefits
+            .Where(benefit => string.Equals(
+                benefit.Type,
+                "SportAccess",
+                StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        if (sportScopes.Count == 0)
+        {
+            return true;
+        }
+
+        var sport = await db.Activities
+            .AsNoTracking()
+            .Where(item => item.ActivityId == sportId)
+            .Select(item => new { item.Code, item.Name })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (sport is null)
+        {
+            return false;
+        }
+
+        return sportScopes.Any(scope =>
+        {
+            if (scope.IsUnlimited && string.IsNullOrWhiteSpace(scope.Description))
+            {
+                return true;
+            }
+
+            var text = scope.Description ?? string.Empty;
+            return MatchesSport(text, sport.Code) || MatchesSport(text, sport.Name);
+        });
+    }
+
+    private static bool MatchesSport(string description, string value)
+        => !string.IsNullOrWhiteSpace(value) && Regex.IsMatch(description,
+            @"(?<![\p{L}\p{N}_])" + Regex.Escape(value) + @"(?![\p{L}\p{N}_])",
+            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1));
 
     private static MembershipAccess Deny(string errorCode, string detail)
         => new(null, errorCode, detail);

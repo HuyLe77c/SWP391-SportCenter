@@ -48,6 +48,7 @@ public sealed partial class SqlServerSpecificationTests : IAsyncLifetime
         var patch = await File.ReadAllTextAsync(Path.Combine(root, "database/WorkoutResults.sql"));
         await ExecuteBatchesAsync(connectionString, patch);
         await ExecuteBatchesAsync(connectionString, patch);
+        await ExecuteBatchesAsync(connectionString, await File.ReadAllTextAsync(Path.Combine(root, "database/SePayPayments.sql")));
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .ConfigureLogging(logging => logging.AddProvider(new AuditLogProvider(output)))
             .UseEnvironment("Development")

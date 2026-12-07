@@ -161,10 +161,13 @@ public sealed class MemberHistoryEndpointsTests
         var member = await memberResponse.Content.ReadFromJsonAsync<MemberResponse>();
         Assert.NotNull(member);
 
-        var receiverId = await AddEmployeeAsync(factory, userId);
-        var purchase = await manager.PostAsJsonAsync(
+        using var receiverScope = factory.Services.CreateScope();
+        var receiverDb = receiverScope.ServiceProvider.GetRequiredService<SportsCenterManagement.Infrastructure.Persistence.SportsCenterDbContext>();
+        var actorId = await receiverDb.Users.Where(user => user.Email == ManagerEmail).Select(user => user.Id).SingleAsync();
+        var receiverId = await AddEmployeeAsync(factory, actorId);
+        var purchase = await manager.PostCashMembershipAsync(
             $"/api/v1/members/{member.MemberId}/memberships",
-            new { planId = plan!.PlanId, receivedByEmployeeId = receiverId });
+            new { planId = plan!.PlanId, receivedAmount = plan!.Price, receivedByEmployeeId = receiverId });
         Assert.Equal(HttpStatusCode.Created, purchase.StatusCode);
 
         return member;

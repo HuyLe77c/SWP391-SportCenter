@@ -412,10 +412,10 @@ public sealed class BookingsEndpointsTests
             ?? (await CreateMemberAsync(manager, phone, memberUserId)).MemberId;
         var cashierId = await AddCashierAsync(factory, managerUserId);
 
-        var purchase = await manager.PostAsJsonAsync($"/api/v1/members/{memberId}/memberships", new
+        var purchase = await manager.PostCashMembershipAsync($"/api/v1/members/{memberId}/memberships", new
         {
             planId = plan!.PlanId,
-            receivedByEmployeeId = cashierId,
+            receivedAmount = plan!.Price, receivedByEmployeeId = cashierId,
         });
         Assert.True(purchase.IsSuccessStatusCode, await purchase.Content.ReadAsStringAsync());
         var membership = await purchase.Content.ReadFromJsonAsync<MembershipResponse>();

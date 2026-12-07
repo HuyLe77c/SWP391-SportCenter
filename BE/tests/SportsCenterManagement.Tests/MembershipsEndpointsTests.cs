@@ -45,10 +45,10 @@ public sealed class MembershipsEndpointsTests
         var member = await memberResponse.Content.ReadFromJsonAsync<MemberResponse>();
         var receiverId = await AddEmployeeAsync(factory, manager.Id);
 
-        var purchase = await client.PostAsJsonAsync($"/api/v1/members/{member!.MemberId}/memberships", new
+        var purchase = await client.PostCashMembershipAsync($"/api/v1/members/{member!.MemberId}/memberships", new
         {
             planId = plan!.PlanId,
-            receivedByEmployeeId = receiverId,
+            receivedAmount = plan!.Price, receivedByEmployeeId = receiverId,
         });
         var membership = await purchase.Content.ReadFromJsonAsync<MembershipResponse>();
 
@@ -82,10 +82,10 @@ public sealed class MembershipsEndpointsTests
         var plan = await CreatePlanAsync(client);
         var buyer = await CreateMemberAsync(client, "0901111111", buyerUser.Id);
         var receiverId = await AddEmployeeAsync(factory, manager.Id);
-        await client.PostAsJsonAsync($"/api/v1/members/{buyer.MemberId}/memberships", new
+        await client.PostCashMembershipAsync($"/api/v1/members/{buyer.MemberId}/memberships", new
         {
             planId = plan.PlanId,
-            receivedByEmployeeId = receiverId,
+            receivedAmount = plan!.Price, receivedByEmployeeId = receiverId,
         });
 
         using var buyerClient = await TestApiFactory.ClientForAsync(factory, "buyer@example.test", TestApiFactory.Password);
@@ -160,10 +160,10 @@ public sealed class MembershipsEndpointsTests
         var member = await CreateMemberAsync(client, "0902222222", null);
         var receiverId = await AddEmployeeAsync(factory, manager.Id);
 
-        var purchase = await client.PostAsJsonAsync($"/api/v1/members/{member.MemberId}/memberships", new
+        var purchase = await client.PostCashMembershipAsync($"/api/v1/members/{member.MemberId}/memberships", new
         {
             planId = plan!.PlanId,
-            receivedByEmployeeId = receiverId,
+            receivedAmount = plan!.Price, receivedByEmployeeId = receiverId,
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
@@ -201,7 +201,7 @@ public sealed class MembershipsEndpointsTests
     public async Task StaffListMembershipsAndMembersReadTheirOwn()
     {
         using var factory = TestApiFactory.Create();
-        await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
         var memberUser = await TestApiFactory.CreateUserAsync(factory, "list-member@example.test", "Member");
         using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
         using var member = await TestApiFactory.ClientForAsync(
@@ -211,10 +211,10 @@ public sealed class MembershipsEndpointsTests
 
         var plan = await CreatePlanAsync(manager);
         var memberRecord = await CreateMemberAsync(manager, "0905555555", memberUser.Id);
-        var receiverId = await AddEmployeeAsync(factory, memberUser.Id);
-        var purchase = await manager.PostAsJsonAsync(
+        var receiverId = await AddEmployeeAsync(factory, managerUser.Id);
+        var purchase = await manager.PostCashMembershipAsync(
             $"/api/v1/members/{memberRecord.MemberId}/memberships",
-            new { planId = plan.PlanId, receivedByEmployeeId = receiverId });
+            new { planId = plan.PlanId, receivedAmount = plan!.Price, receivedByEmployeeId = receiverId });
         Assert.Equal(HttpStatusCode.Created, purchase.StatusCode);
 
         var all = await manager.GetFromJsonAsync<MembershipListResponse>("/api/v1/memberships");

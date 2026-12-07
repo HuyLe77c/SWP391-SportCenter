@@ -40,6 +40,14 @@ public sealed class PaymentsController(IPaymentService paymentService) : ApiCont
         CancellationToken cancellationToken)
         => Ok(await paymentService.ListAsync(query, CurrentUserId, IsStaff, cancellationToken));
 
+    [HttpGet("sepay-events")]
+    [Authorize(Roles = "CenterManager")]
+    public async Task<ActionResult<SePayEventPageResponse>> SePayEvents(
+        [FromQuery] SePayEventQuery query,
+        [FromServices] ISePayPaymentService service,
+        CancellationToken cancellationToken)
+        => Ok(await service.ListEventsAsync(query, cancellationToken));
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<PaymentResponse>> GetById(Guid id, CancellationToken cancellationToken)
     {

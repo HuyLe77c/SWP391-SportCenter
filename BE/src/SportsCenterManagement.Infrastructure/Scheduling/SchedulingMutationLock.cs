@@ -1,5 +1,6 @@
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using SportsCenterManagement.Infrastructure.Persistence;
 
 namespace SportsCenterManagement.Infrastructure.Scheduling;
@@ -21,6 +22,7 @@ internal sealed class SchedulingMutationLock(SportsCenterDbContext db, bool acqu
         try
         {
             await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             command.CommandText = "DECLARE @r int; EXEC @r=sys.sp_getapplock @Resource=@resource,@LockMode='Exclusive',@LockOwner='Session',@LockTimeout=30000; SELECT @r;";
             var parameter = command.CreateParameter(); parameter.ParameterName = "@resource"; parameter.Value = Resource;
             command.Parameters.Add(parameter);
@@ -42,6 +44,7 @@ internal sealed class SchedulingMutationLock(SportsCenterDbContext db, bool acqu
         try
         {
             await using var command = db.Database.GetDbConnection().CreateCommand();
+            command.Transaction = db.Database.CurrentTransaction?.GetDbTransaction();
             command.CommandText = "EXEC sys.sp_releaseapplock @Resource=@resource,@LockOwner='Session';";
             command.CommandTimeout = 10;
             var parameter = command.CreateParameter(); parameter.ParameterName = "@resource"; parameter.Value = Resource;

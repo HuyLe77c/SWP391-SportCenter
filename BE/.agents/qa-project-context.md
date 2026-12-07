@@ -118,3 +118,8 @@
 
 - Backend-only delivery; each chapter of the specification is reviewed against the tests
 - Report results in Vietnamese, concise and evidence-based
+
+
+## SePay integration tests (2026-12-07)
+
+The BE also supports disabled-by-default BankTransfer/SePay alongside Cash. `SePayProtocolTests`, `SePayCheckoutTests` (including lifecycle partial), and `SqlSePayCheckoutTests` cover signed fixture webhooks, exact matching, reconciliation, expiry and settlement atomicity. These tests use synthetic keys/accounts and disposable generated `SportsCenterSePay_<guid>` databases, not live SePay transfers. `database/SePayPayments.sql` upgrades SQL-baseline fixtures to the current payment model; EF-based fixtures apply migrations normally. Never configure a real bank or infer real-money authorization from test execution.

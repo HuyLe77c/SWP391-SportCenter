@@ -83,6 +83,14 @@ public sealed class CheckInResponse
 
 public static class CheckInErrorCodes
 {
+    public const string MemberBlocked = "CHECKIN_MEMBER_BLOCKED";
+    public const string BenefitInvalid = "CHECKIN_BENEFIT_INVALID";
+    public const string InsufficientCredit = "CHECKIN_INSUFFICIENT_CREDIT";
+    public const string SessionCancelled = "CHECKIN_SESSION_CANCELLED";
+    public const string MembershipNotFound = "MEMBERSHIP_NOT_FOUND";
+    public const string MembershipExpired = "MEMBERSHIP_EXPIRED";
+    public const string MembershipSuspended = "MEMBERSHIP_SUSPENDED";
+    public const string MembershipCancelled = "MEMBERSHIP_CANCELLED";
     public const string NotFound = "CHECKIN_BOOKING_NOT_FOUND";
     public const string NotConfirmed = "CHECKIN_BOOKING_NOT_CONFIRMED";
     public const string SessionNotFound = "CHECKIN_SESSION_NOT_FOUND";

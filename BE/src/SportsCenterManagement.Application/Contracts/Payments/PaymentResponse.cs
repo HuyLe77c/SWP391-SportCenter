@@ -10,6 +10,11 @@ public sealed class PaymentResponse
     public string MemberName { get; init; } = string.Empty;
     public decimal Amount { get; init; }
     public string Currency { get; init; } = "VND";
+    public string? Provider { get; init; }
+    public long? ProviderTransactionId { get; init; }
+    public bool IsTest { get; init; }
+    public DateTime? ExpiresAt { get; init; }
+    public PaymentInstructionsResponse? PaymentInstructions { get; init; }
     public string Method { get; init; } = "Cash";
     public string Status { get; init; } = string.Empty;
     public DateTime? PaidAt { get; init; }

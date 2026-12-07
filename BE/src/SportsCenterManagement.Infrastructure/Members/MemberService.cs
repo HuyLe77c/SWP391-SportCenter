@@ -415,6 +415,9 @@ public sealed partial class MemberService(
                     "This account is already linked to another member.");
             }
 
+            if (await userManager.IsInRoleAsync(user, BusinessRoles.CenterManager))
+                return MemberResult.Failure(MemberErrorCodes.Forbidden, "Center Manager accounts cannot be linked through member creation.");
+
             userId = user.Id;
         }
 
@@ -540,6 +543,20 @@ public sealed partial class MemberService(
             return MemberResult.Failure(MemberErrorCodes.ValidationError, "Email is not valid.");
         }
 
+        if (request.FullName is not null && request.FullName.Trim().Length == 0)
+            return MemberResult.Failure(MemberErrorCodes.ValidationError, "FullName is required.");
+        if (member.UserId is not null && (email is not null || phoneNumber is not null))
+        {
+            var user = await userManager.FindByIdAsync(member.UserId);
+            if (user is null)
+                return MemberResult.Failure(MemberErrorCodes.ValidationError, "The linked account no longer exists.");
+            if (await userManager.IsInRoleAsync(user, BusinessRoles.CenterManager))
+                return MemberResult.Failure(MemberErrorCodes.Forbidden, "Center Manager login details cannot be changed through a member profile.");
+            var sync = await LinkedAccountUpdates.SetContactAsync(userManager, user, email, phoneNumber);
+            if (!sync.Succeeded)
+                return MemberResult.Failure(MemberErrorCodes.AlreadyExists, string.Join(" ", sync.Errors.Select(error => error.Description)));
+        }
+
         var before = JsonSerializer.Serialize(ToResponse(member));
         var changed = false;
 
@@ -621,6 +638,12 @@ public sealed partial class MemberService(
                 MemberErrorCodes.ConcurrencyConflict,
                 "The member was changed by someone else. Reload it and try again.");
         }
+        catch (DbUpdateException)
+        {
+            return MemberResult.Failure(MemberErrorCodes.AlreadyExists,
+                "The profile or linked account identifiers are already used.");
+        }
+
 
         var after = JsonSerializer.Serialize(ToResponse(member));
         await auditWriter.TryWriteAsync(
@@ -653,10 +676,9 @@ public sealed partial class MemberService(
             return OperationResult.Failure(MemberErrorCodes.NotFound, "The member was not found.");
         }
 
-        if (member.Status == "Blocked")
-        {
-            return OperationResult.Success();
-        }
+        var accountUpdate = await LinkedAccountUpdates.SetStatusAsync(db, userManager, member.UserId, false, cancellationToken);
+        if (!accountUpdate.Succeeded)
+            return OperationResult.Failure(accountUpdate.ErrorCode == AuthErrorCodes.Forbidden ? MemberErrorCodes.Forbidden : MemberErrorCodes.ValidationError, accountUpdate.Detail!);
 
         var before = JsonSerializer.Serialize(ToResponse(member));
         member.Status = "Blocked";
@@ -703,10 +725,9 @@ public sealed partial class MemberService(
             return OperationResult.Failure(MemberErrorCodes.NotFound, "The member was not found.");
         }
 
-        if (member.Status == "Active")
-        {
-            return OperationResult.Success();
-        }
+        var accountUpdate = await LinkedAccountUpdates.SetStatusAsync(db, userManager, member.UserId, true, cancellationToken);
+        if (!accountUpdate.Succeeded)
+            return OperationResult.Failure(accountUpdate.ErrorCode == AuthErrorCodes.Forbidden ? MemberErrorCodes.Forbidden : MemberErrorCodes.ValidationError, accountUpdate.Detail!);
 
         var before = JsonSerializer.Serialize(ToResponse(member));
         member.Status = "Active";
@@ -742,6 +763,7 @@ public sealed partial class MemberService(
         Guid memberId,
         MemberActor actor,
         string? ipAddress,
+        ProvisionMemberAccountRequest? request = null,
         CancellationToken cancellationToken = default)
     {
         if (!actor.IsStaff)
@@ -751,6 +773,9 @@ public sealed partial class MemberService(
                 "Only staff can provision a member account.");
         }
 
+        if (request?.Password is not null && !actor.IsManager)
+            return MemberResult.Failure(MemberErrorCodes.Forbidden, "Only a Center Manager can set an initial password.");
+
         var member = await db.Members.FirstOrDefaultAsync(
             item => item.MemberId == memberId,
             cancellationToken);
@@ -759,6 +784,9 @@ public sealed partial class MemberService(
         {
             return MemberResult.Failure(MemberErrorCodes.NotFound, "The member was not found.");
         }
+
+        if (member.Status != "Active")
+            return MemberResult.Failure(MemberErrorCodes.ValidationError, "Only active members can receive a login account.");
 
         if (!string.IsNullOrWhiteSpace(member.UserId))
         {
@@ -777,6 +805,10 @@ public sealed partial class MemberService(
 
         var user = await userManager.FindByEmailAsync(email);
         ApplicationUser? createdUser = null;
+        if (user is not null && await userManager.IsInRoleAsync(user, BusinessRoles.CenterManager))
+            return MemberResult.Failure(MemberErrorCodes.Forbidden, "Center Manager accounts cannot be linked through member provisioning.");
+        if (user is not null && request?.Password is not null)
+            return MemberResult.Failure(MemberErrorCodes.AlreadyExists, "This email already belongs to an account. Its password cannot be replaced through provisioning.");
 
         if (user is not null && await db.Members.AnyAsync(
                 item => item.UserId == user.Id && item.MemberId != memberId,
@@ -793,11 +825,12 @@ public sealed partial class MemberService(
             {
                 UserName = email,
                 Email = email,
+                PhoneNumber = member.PhoneNumber,
                 EmailConfirmed = true,
                 AccountStatus = "Active",
             };
 
-            var createResult = await userManager.CreateAsync(user, CreateRandomPassword());
+            var createResult = await userManager.CreateAsync(user, request?.Password ?? CreateRandomPassword());
             if (!createResult.Succeeded)
             {
                 return MemberResult.Failure(
@@ -838,6 +871,9 @@ public sealed partial class MemberService(
         }
         catch (DbUpdateException)
         {
+            db.Entry(member).State = EntityState.Unchanged;
+            if (createdUser is not null)
+                await userManager.DeleteAsync(createdUser);
             return MemberResult.Failure(
                 MemberErrorCodes.ConcurrencyConflict,
                 "The member account could not be linked because the profile changed.");
@@ -854,7 +890,8 @@ public sealed partial class MemberService(
             JsonSerializer.Serialize(ToResponse(member)),
             cancellationToken);
 
-        await SendPasswordSetupEmailAsync(user, email, cancellationToken);
+        if (request?.Password is null)
+            await SendPasswordSetupEmailAsync(user, email, cancellationToken);
 
         return MemberResult.Success(ToResponse(member));
     }
@@ -896,7 +933,7 @@ public sealed partial class MemberService(
             buffer[index] = alphabet[RandomNumberGenerator.GetInt32(alphabet.Length)];
         }
 
-        return new string(buffer);
+        return string.Concat(new string(buffer), "Aa1!");
     }
 
     private static bool HasStaffOnlyChange(UpdateMemberRequest request)

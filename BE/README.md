@@ -69,7 +69,7 @@ A revoked or rotated refresh token cannot restore a session. Access tokens are s
 | `PUT /api/v1/users/{id}/roles` | Replaces the roles with a subset of the four approved roles and revokes refresh tokens. |
 | `POST /api/v1/users/{id}/revoke-sessions` | Allowed for `CenterManager` or the account owner. |
 
-An administrator cannot lock their own account or change their own roles (403 `AUTH_SELF_OPERATION_FORBIDDEN`), and the last active `CenterManager` cannot be locked or lose the role. Unknown accounts return 404 `AUTH_ACCOUNT_NOT_FOUND`. Every change writes `ChangeHistory` with the actor, target record, reason and client address.
+An administrator cannot lock their own account or change their own roles (403 `AUTH_SELF_OPERATION_FORBIDDEN`), and every `CenterManager` target is protected from locking and role changes (403 `AUTH_FORBIDDEN`). Assigning `CenterManager` through the role API is also forbidden. Unknown accounts return 404 `AUTH_ACCOUNT_NOT_FOUND`. Every change writes `ChangeHistory` with the actor, target record, reason and client address.
 
 ## Members
 
@@ -84,7 +84,7 @@ An administrator cannot lock their own account or change their own roles (403 `A
 | `POST /api/v1/members/{id}/block` | Manager only, requires a reason, writes the audit row and keeps every history row. |
 | `POST /api/v1/members/{id}/activate` | Manager only. |
 
-Phone numbers are normalized to `0xxxxxxxxx`; `+84` prefixes are converted. Member status changes do not remove memberships, payments or attendance, and the optional linked account lock stays an explicit `/api/v1/users/{id}/lock` operation.
+Phone numbers are normalized to `0xxxxxxxxx`; `+84` prefixes are converted. Member status changes do not remove memberships, payments or attendance, and also lock/unlock the linked login account in the same database save. Blocking revokes refresh tokens. Linked Center Manager accounts are protected (403).
 
 ## Employees and coaches
 
@@ -467,3 +467,65 @@ Sinh test cases cho luồng đặt lịch lớp và PT theo README.md; lưu tạ
 ```
 
 Sau khi thay đổi skill, có thể gọi bằng `$skill-name` ở lượt chat tiếp theo.
+
+
+## Admin account creation and linked-account synchronization
+
+`POST /api/v1/employees` accepts only `Coach` or `Receptionist` (omitted role defaults to `Receptionist`). Creating or linking a Center Manager through this endpoint is forbidden. Terminating a Center Manager employee is forbidden even if other managers exist.
+
+Both employee creation and `POST /api/v1/members/{id}/account` accept an optional `password` (8-256 characters, also subject to the configured Identity password policy). Only a Center Manager may supply a member's initial password. Example member account request:
+
+```json
+{ "password": "<admin-entered-password>" }
+```
+
+With a supplied password, the new account is Active and email-confirmed, and no password-setup email is sent. The password is never returned or written to the audit payload. Omit `password` or send null to keep the existing password-setup email flow. The member account endpoint also continues accepting an empty body or `{}`. Member registration remains a profile-only operation; use the account endpoint after creating the profile. A supplied password cannot reset or replace a pre-existing account's password; employee linking with both `userId` and `password` is rejected.
+
+Updating a linked member or employee contact synchronizes `Email`, `NormalizedEmail`, `UserName`, `NormalizedUserName` and `PhoneNumber`. Identity validation and duplicate email/username checks run before profile changes are saved. Profile and account updates share one `SaveChanges` transaction.
+
+Member block/activate and employee terminate/activate synchronize the linked `Users.AccountStatus` to Locked/Active and update lockout fields. Locking removes refresh tokens in the same save. Repeating these calls repairs an existing profile/account status mismatch. Activation explicitly unlocks the account. Existing access tokens retain their normal expiry behavior. No database migration is needed for these changes.
+
+
+## Check-in membership revalidation
+
+`POST /api/v1/check-ins` revalidates the exact membership referenced by the confirmed booking at arrival time. The member must be Active, the membership must belong to that member, be Active and within its StartAt/EndAt, and its purchase snapshot must include GroupClass and cover the session sport. Another active package does not replace an invalid booked package.
+
+A confirmed booking already reserves a class allowance. Check-in therefore permits committed usage equal to the allowance and does not write another credit entry. Missing/zero allowances or usage exceeding the allowance are rejected. Rejection does not create attendance or modify existing attendance. Cancelled class sessions are rejected as well.
+
+Errors use ProblemDetails with `code`: HTTP 403 `CHECKIN_MEMBER_BLOCKED`; HTTP 422 `MEMBERSHIP_NOT_FOUND`, `MEMBERSHIP_SUSPENDED`, `MEMBERSHIP_CANCELLED`, `MEMBERSHIP_EXPIRED` (also covers not-yet-valid packages), `CHECKIN_BENEFIT_INVALID`, `CHECKIN_INSUFFICIENT_CREDIT`, or `CHECKIN_SESSION_CANCELLED`. Existing booking/window/attendance-lock errors keep their existing mapping.
+
+SQL Server check-in acquires the same scheduling mutation lock as membership pause/resume/cancel and booking operations before resolving eligibility and writing attendance. Check-in timestamps use millisecond precision to match the database column and remain stable on retries. No schema migration or FE change is required.
+
+
+## Deferred public registration
+
+`POST /api/v1/auth/register` validates the profile and Identity password policy, then stores a pending record in `Settings` using a SHA-256-derived key (`pending_registration:<email digest>`). It stores only an Identity password hash and an OTP hash, with a 10-minute expiration. It does not insert Users, Members, UserRoles or welcome notifications. Pending records survive API restarts. The existing 201 response shape is retained; userId/memberId/memberNumber are reserved identifiers, not existing accounts or profiles.
+
+`POST /api/v1/auth/register/verify` checks the code, expiration, maximum five incorrect attempts, current email/username and phone conflicts. It creates an Active, email-confirmed User, an Active Member and the Member role link, and deletes the pending record in one SaveChanges transaction. Passwords are not rehashed as if the hash were a plaintext password. Failed inserts roll back every change and preserve the pending record for a valid retry. Successful verification is single-use and issues the normal welcome notification; repeated verification returns REGISTER_ALREADY_VERIFIED.
+
+`POST /api/v1/auth/register/resend` operates on pending records, replaces the code, resets attempts and starts a fresh 10-minute window. Expired records cannot be revived through resend: register again. Expiration is enforced at every verify/resend and expired records are deleted when accessed; this is logical TTL, not a background physical-deletion job. Re-registering replaces the existing pending record and its code. Confirmation email failures leave no Users or Members. A failed initial email removes the pending record; a failed resend restores the previously valid record.
+
+The API routes, request fields and success statuses remain unchanged. No database migration or FE edits are required. Previously persisted unverified accounts from the old flow are not automatically deleted or migrated; the new flow applies to new pending registrations.
+
+
+## Session availability semantics
+
+`GET /api/v1/class-sessions/{sessionId}/availability` returns `isBookable = true` only when the session is Open, StartAt is still in the future, its Class exists and is Published, and the number of Confirmed bookings is below Capacity. `remainingSeats` is `max(0, Capacity - ConfirmedCount)`; cancelled bookings do not consume seats. A session whose status is still Open but has no remaining seats is not bookable.
+
+Availability and booking creation share the same session, class and capacity rules. Availability is a general snapshot: it does not evaluate a particular member's membership, benefit allowance, duplicate reservation or schedule conflicts. A true value does not reserve a seat. Booking creation remains authoritative and counts capacity again inside its transaction. The response shape and endpoint remain unchanged; no FE changes or database migration are required.
+
+
+## BR-04: cash receiver identity
+
+Cash confirmation, direct membership purchase and membership renewal use one cash receiver resolver. The receiver must be the Active Employee linked to the authenticated actorUserId. Omitting receivedByEmployeeId lets the BE resolve that employee; supplying it only confirms the same employee ID. Specifying any other ID returns HTTP 403 AUTH_FORBIDDEN for both Receptionist and CenterManager. There is no delegation permission or fallback to another active employee. If no Active Employee profile exists for the caller and no explicit ID is supplied, the API returns HTTP 400 PAYMENT_RECEIVER_REQUIRED.
+
+Payment.ReceivedBy records the resolved employee; the audit records the authenticated user ID. Rejected requests do not create orders, payments, memberships, receipts or success audits and do not settle existing orders. Cash confirmation checks the receiver even when a payment has already succeeded; retries never replace the original receiver. FE clients should omit receivedByEmployeeId unless confirming their own employee ID. No FE edits or schema migration are included.
+
+## Cash membership amount and retry contract
+
+Direct cash membership purchase and renewal now require `receivedAmount` and the `Idempotency-Key` header. BE compares the confirmed amount with its current plan price; a mismatch returns 409 without collecting cash. Successful retries with the same authenticated user, endpoint, key and original data return the original transaction. Cached result and financial rows commit together. This is a contract change for API callers; FE files are not edited. See [cash membership integrity contract](docs/api/cash-membership-integrity.md) for request examples, exact errors, retention rules and transaction guarantees.
+
+
+## SePay bank-transfer payments
+
+BankTransfer/SePay is implemented alongside Cash and disabled by default. See [API contract](docs/api/sepay-payments.md) and [setup/reconciliation](docs/sepay-operations.md). Only authenticated, matching bank-transfer webhooks settle online payments and activate memberships; Cash Confirmation cannot settle them. Review the AddSePayPayments migration before enabling. Existing Cash-only descriptions above refer to the legacy baseline, which this additive upgrade extends. No online renewal or automated refund is provided in this release.

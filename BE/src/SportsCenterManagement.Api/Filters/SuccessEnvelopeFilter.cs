@@ -12,6 +12,7 @@ public sealed class SuccessEnvelopeFilter(IConfiguration configuration,IOptions<
 {
     public void OnResultExecuting(ResultExecutingContext context)
     {
+        if (context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<ProviderWebhookResponseAttribute>() is not null) return;
         if(configuration.GetValue<bool>("Api:LegacyResponses")) return;
         var status = context.Result switch { ObjectResult o=>o.StatusCode??200, ContentResult c=>c.StatusCode??200,_=>0 };
         if(status is <200 or >=300 or 204)return;

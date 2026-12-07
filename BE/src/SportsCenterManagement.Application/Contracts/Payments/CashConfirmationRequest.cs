@@ -6,6 +6,7 @@ namespace SportsCenterManagement.Application.Contracts.Payments;
 /// </summary>
 public sealed class CashConfirmationRequest
 {
+    /// <summary>Optional confirmation of the signed-in employee ID. Another employee is forbidden.</summary>
     public Guid? ReceivedByEmployeeId { get; init; }
     public decimal? Amount { get; init; }
 }

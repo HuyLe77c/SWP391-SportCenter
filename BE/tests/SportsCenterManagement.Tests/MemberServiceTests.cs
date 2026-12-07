@@ -269,6 +269,66 @@ public sealed class MemberServiceTests
         Assert.Equal(MemberErrorCodes.NotFound, result.ErrorCode);
     }
 
+    [Fact]
+    public async Task ProvisionWithPasswordSkipsSetupEmailAndRejectsReceptionistPasswordEntry()
+    {
+        await using var provider = BuildProvider();
+        var service = provider.GetRequiredService<IMemberService>();
+        var created = await service.CreateAsync(NewRequest("0902223333", "password@example.test"), Manager, null);
+        var id = created.Member!.MemberId;
+        var denied = await service.ProvisionAccountAsync(id, Receptionist, null,
+            new ProvisionMemberAccountRequest { Password = Password });
+        Assert.Equal(MemberErrorCodes.Forbidden, denied.ErrorCode);
+        var invalid = await service.ProvisionAccountAsync(id, Manager, null,
+            new ProvisionMemberAccountRequest { Password = "weak" });
+        Assert.Equal(MemberErrorCodes.ValidationError, invalid.ErrorCode);
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        Assert.Empty(await db.Users.ToListAsync());
+        Assert.Null((await db.Members.SingleAsync()).UserId);
+        var result = await service.ProvisionAccountAsync(id, Manager, null,
+            new ProvisionMemberAccountRequest { Password = Password });
+        Assert.True(result.Succeeded);
+        var user = await db.Users.SingleAsync();
+        Assert.True(await provider.GetRequiredService<UserManager<ApplicationUser>>().CheckPasswordAsync(user, Password));
+        Assert.Equal("0902223333", user.PhoneNumber);
+        Assert.Empty(((RecordingEmailSender)provider.GetRequiredService<IEmailSender>()).Messages);
+    }
+
+    [Fact]
+    public async Task ProvisionPasswordCannotOverwriteExistingAccount()
+    {
+        await using var provider = BuildProvider();
+        var user = await CreateUserAsync(provider, "existing@example.test");
+        var service = provider.GetRequiredService<IMemberService>();
+        var created = await service.CreateAsync(NewRequest("0902223333", user.Email), Manager, null);
+        var result = await service.ProvisionAccountAsync(created.Member!.MemberId, Manager, null,
+            new ProvisionMemberAccountRequest { Password = "DifferentPassword123!" });
+        Assert.Equal(MemberErrorCodes.AlreadyExists, result.ErrorCode);
+        Assert.True(await provider.GetRequiredService<UserManager<ApplicationUser>>().CheckPasswordAsync(user, Password));
+        Assert.Null((await provider.GetRequiredService<SportsCenterDbContext>().Members.SingleAsync()).UserId);
+    }
+
+    [Fact]
+    public async Task BlockRepairsAlreadyBlockedProfileAndActivateRestoresAccount()
+    {
+        await using var provider = BuildProvider();
+        var user = await CreateUserAsync(provider, "status@example.test");
+        var service = provider.GetRequiredService<IMemberService>();
+        var created = await service.CreateAsync(NewRequest("0902223333", user.Email, user.Id), Manager, null);
+        var db = provider.GetRequiredService<SportsCenterDbContext>();
+        (await db.Members.SingleAsync()).Status = "Blocked";
+        await db.SaveChangesAsync();
+        await provider.GetRequiredService<RefreshTokenService>().IssueAsync(user.Id);
+        var blocked = await service.BlockAsync(created.Member!.MemberId, "Repair old mismatch", Manager, null);
+        Assert.True(blocked.Succeeded);
+        Assert.Equal("Locked", (await db.Users.SingleAsync()).AccountStatus);
+        Assert.Empty(await db.UserTokens.ToListAsync());
+        var active = await service.ActivateAsync(created.Member.MemberId, Manager, null);
+        Assert.True(active.Succeeded);
+        Assert.Equal("Active", (await db.Users.SingleAsync()).AccountStatus);
+        Assert.Null((await db.Users.SingleAsync()).LockoutEnd);
+    }
+
     private static CreateMemberRequest NewRequest(
         string phoneNumber,
         string? email = "member@example.test",
@@ -328,6 +388,7 @@ public sealed class MemberServiceTests
             TokenMinutes = 30,
         }));
         services.AddSingleton<IEmailSender>(new RecordingEmailSender());
+        services.AddScoped<RefreshTokenService>();
         services.AddScoped<AuditWriter>();
         services.AddScoped<IMemberService, MemberService>();
         return services.BuildServiceProvider();

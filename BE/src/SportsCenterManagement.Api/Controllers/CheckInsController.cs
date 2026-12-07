@@ -43,6 +43,11 @@ public sealed class CheckInsController(ICheckInService checkInService) : ApiCont
 
     private static int StatusFor(string? errorCode) => errorCode switch
     {
+        CheckInErrorCodes.MemberBlocked => StatusCodes.Status403Forbidden,
+        CheckInErrorCodes.MembershipNotFound or CheckInErrorCodes.MembershipExpired
+            or CheckInErrorCodes.MembershipSuspended or CheckInErrorCodes.MembershipCancelled
+            or CheckInErrorCodes.BenefitInvalid or CheckInErrorCodes.InsufficientCredit
+            or CheckInErrorCodes.SessionCancelled => StatusCodes.Status422UnprocessableEntity,
         CheckInErrorCodes.NotFound => StatusCodes.Status404NotFound,
         CheckInErrorCodes.SessionNotFound => StatusCodes.Status404NotFound,
         CheckInErrorCodes.NotConfirmed => StatusCodes.Status422UnprocessableEntity,

@@ -45,6 +45,18 @@ public sealed class IdempotencyFilter(IdempotencyStore store) : IAsyncActionFilt
         switch (claim.Outcome)
         {
             case IdempotencyOutcome.Replay:
+                if (request.Path.Equals(new PathString("/api/v1/memberships/purchase")))
+                {
+                    var cached = JsonSerializer.Deserialize<SportsCenterManagement.Application.Contracts.Payments.PaymentResponse>(claim.ResultJson!, JsonOptions);
+                    if (cached is { Method: "BankTransfer" })
+                    {
+                        var payments = context.HttpContext.RequestServices.GetRequiredService<SportsCenterManagement.Application.Interfaces.IPaymentService>();
+                        var current = await payments.GetAsync(cached.PaymentId, userId, false, context.HttpContext.RequestAborted);
+                        context.Result = current.Succeeded ? new ObjectResult(current.Payment) { StatusCode = claim.ResultCode ?? 200 }
+                            : new ObjectResult(new ProblemDetails { Status = 409, Title = "The original payment is unavailable." }) { StatusCode = 409 };
+                        return;
+                    }
+                }
                 context.Result = new ContentResult
                 {
                     Content = claim.ResultJson,

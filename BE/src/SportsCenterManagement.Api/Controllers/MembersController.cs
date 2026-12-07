@@ -71,14 +71,15 @@ public sealed class MembersController(IMemberService memberService) : ApiControl
         return result.Succeeded ? Ok(result.Member) : ToProblem(result);
     }
 
-    /// <summary>Cấp tài khoản đăng nhập cho hội viên đã có hồ sơ (gửi email đặt mật khẩu).</summary>
+    /// <summary>Cấp tài khoản đăng nhập; Manager có thể nhập mật khẩu hoặc gửi email đặt mật khẩu.</summary>
     [HttpPost("{id:guid}/account")]
     [Authorize(Policy = AuthorizationPolicies.MemberAdministration)]
     public async Task<ActionResult<MemberResponse>> ProvisionAccount(
         Guid id,
+        [FromBody(EmptyBodyBehavior = Microsoft.AspNetCore.Mvc.ModelBinding.EmptyBodyBehavior.Allow)] ProvisionMemberAccountRequest? request,
         CancellationToken cancellationToken)
     {
-        var result = await memberService.ProvisionAccountAsync(id, Actor, RemoteIp, cancellationToken);
+        var result = await memberService.ProvisionAccountAsync(id, Actor, RemoteIp, request, cancellationToken);
         return result.Succeeded ? Ok(result.Member) : ToProblem(result);
     }
 

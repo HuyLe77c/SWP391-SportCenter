@@ -21,7 +21,7 @@ public sealed class ReportService(SportsCenterDbContext db) : IReportService
     private const int ExpiringWithinDays = 30;
     private const int OperatingMinutesPerDay = (CentreTime.OperatingEndHour - CentreTime.OperatingStartHour) * 60;
     private static readonly string[] PaymentStatuses = ["Pending", "Succeeded", "Failed", "Expired", "Cancelled"];
-    private static readonly string[] PaymentMethods = ["Cash"];
+    private static readonly string[] PaymentMethods = ["Cash", "BankTransfer"];
     private static readonly string[] OrderTypes = ["Membership", "PTService"];
 
     public async Task<ReportResult<DashboardResponse>> GetDashboardAsync(
@@ -452,7 +452,7 @@ public sealed class ReportService(SportsCenterDbContext db) : IReportService
         {
             return ReportResults.Failure<RevenueTotals>(
                 ReportErrorCodes.FilterInvalid,
-                $"The only stored payment method is 'Cash'.");
+                $"Payment method must be Cash or BankTransfer.");
         }
 
         var orderType = Normalize(query.OrderType, OrderTypes);

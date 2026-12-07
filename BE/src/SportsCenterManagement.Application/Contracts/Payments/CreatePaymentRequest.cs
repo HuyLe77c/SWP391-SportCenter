@@ -4,6 +4,8 @@ public sealed class CreatePaymentRequest
 {
     public Guid OrderId { get; init; }
 
-    /// <summary>Cash is the only method the approved schema stores.</summary>
+    public string? Provider { get; init; }
+
+    /// <summary>Cash or BankTransfer; BankTransfer uses SePay.</summary>
     public string? Method { get; init; }
 }

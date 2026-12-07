@@ -47,3 +47,10 @@ Scheduler/SQLExpress-compatible job; giữ7bản gần nhất tại vùng chỉ 
 đề xuất để triển khai, chưa cài lịch backup trên máy người dùng hay môi trường production.
 Kiểm tra restore định kỳ trước release; thời gian phục hồi/RPO production phải
 được chủ môi trường chốt theo tải và yêu cầu vận hành thực tế.
+
+
+## SePay additive upgrade
+
+Migration `20261207045249_AddSePayPayments` widens payment methods, adds immutable online checkout metadata and a provider transaction journal, and permits successful BankTransfer without a cashier. It preserves existing Cash data. Review [SePay operations](sepay-operations.md) before enabling provider configuration.
+
+For legacy SQL-only deployments, `database/SePayPayments.sql` is an atomic conditional patch for the current database. It separates column additions from dependent indexes/constraints so SQL Server compiles each phase against the correct schema. It does not write EF migration history. Do not apply both migration and SQL patch as independent upgrades without reconciling history. Down migration refuses to discard online financial records and restores Cash-only payment policy only when rollback is safe.

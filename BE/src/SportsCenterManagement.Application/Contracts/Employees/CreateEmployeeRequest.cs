@@ -4,6 +4,9 @@ namespace SportsCenterManagement.Application.Contracts.Employees;
 
 public sealed class CreateEmployeeRequest
 {
+    [StringLength(256, MinimumLength = 8)]
+    public string? Password { get; init; }
+
     [Required]
     [StringLength(150, MinimumLength = 1)]
     public string FullName { get; init; } = string.Empty;

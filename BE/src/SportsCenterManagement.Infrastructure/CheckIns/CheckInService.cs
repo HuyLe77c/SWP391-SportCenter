@@ -4,6 +4,7 @@ using SportsCenterManagement.Application.Contracts.CheckIns;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Persistence;
+using SportsCenterManagement.Infrastructure.Memberships;
 using SportsCenterManagement.Infrastructure.Scheduling;
 
 namespace SportsCenterManagement.Infrastructure.CheckIns;
@@ -148,6 +149,7 @@ public sealed class CheckInService(SportsCenterDbContext db, AuditWriter auditWr
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
+        await using var mutationLock = await SchedulingMutationLock.AcquireAsync(db, cancellationToken);
         var booking = await ResolveBookingAsync(request, cancellationToken);
         if (booking is null)
         {
@@ -173,7 +175,8 @@ public sealed class CheckInService(SportsCenterDbContext db, AuditWriter auditWr
                 "The class session of this booking was not found.");
         }
 
-        var now = DateTime.UtcNow;
+        var utcNow = DateTime.UtcNow;
+        var now = new DateTime(utcNow.Ticks - utcNow.Ticks % TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
         if (now < session.StartAt - EarlyWindow || now > session.EndAt)
         {
             return CheckInResult.Failure(
@@ -197,6 +200,37 @@ public sealed class CheckInService(SportsCenterDbContext db, AuditWriter auditWr
                 CheckInErrorCodes.Locked,
                 "Attendance of this session is locked.");
         }
+
+        var member = await db.Members.AsNoTracking()
+            .FirstOrDefaultAsync(item => item.MemberId == booking.MemberId, cancellationToken);
+        if (member is null || member.Status != "Active")
+            return CheckInResult.Failure(CheckInErrorCodes.MemberBlocked, "Only active members can check in.");
+
+        // Resolve the exact reserved membership, never another active package owned by the member.
+        var access = await MembershipAccess.ResolveAsync(db, booking.MemberId, booking.MembershipId, now, cancellationToken);
+        if (access.Membership is not { } membership)
+            return CheckInResult.Failure(access.ErrorCode!, access.Detail!);
+
+        var benefits = MembershipAccess.Benefits(membership);
+        var groupClass = MembershipAccess.FindBenefit(benefits, MembershipUsage.GroupClassBenefit);
+        if (groupClass is null)
+            return CheckInResult.Failure(CheckInErrorCodes.BenefitInvalid, "The membership does not include group classes.");
+
+        if (!groupClass.IsUnlimited)
+        {
+            var allowance = groupClass.Value ?? 0;
+            var committed = await MembershipUsage.CommittedAsync(db, membership.MembershipId, groupClass.Type, cancellationToken);
+            // This confirmed booking already reserves one slot, including the last available slot.
+            if (allowance <= 0 || committed > allowance)
+                return CheckInResult.Failure(CheckInErrorCodes.InsufficientCredit, "The membership class allowance is no longer sufficient for its reservations.");
+        }
+
+        var sportId = await db.Classes.AsNoTracking().Where(item => item.ClassId == session.ClassId)
+            .Select(item => (Guid?)item.SportId).FirstOrDefaultAsync(cancellationToken);
+        if (sportId is null || !await MembershipAccess.CoversSportAsync(db, benefits, sportId.Value, cancellationToken))
+            return CheckInResult.Failure(CheckInErrorCodes.BenefitInvalid, "The membership does not cover this sport.");
+        if (session.Status == ScheduleRules.Cancelled)
+            return CheckInResult.Failure(CheckInErrorCodes.SessionCancelled, "The class session was cancelled.");
 
         if (attendance is null)
         {
@@ -235,10 +269,6 @@ public sealed class CheckInService(SportsCenterDbContext db, AuditWriter auditWr
                 CheckInErrorCodes.ConcurrencyConflict,
                 "The attendance row changed while the check-in was being saved.");
         }
-
-        var member = await db.Members
-            .AsNoTracking()
-            .FirstOrDefaultAsync(item => item.MemberId == booking.MemberId, cancellationToken);
 
         var sportClass = await db.Classes
             .AsNoTracking()
