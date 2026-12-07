@@ -329,6 +329,7 @@ export function DataProvider({ children }) {
         checkInsDayRes,
         supportRes,
         myAttendanceRes,
+        allMembershipsRes,
       ] = await Promise.allSettled([
         plansApi.getPlans(),
         classesApi.getSports(),
@@ -352,13 +353,43 @@ export function DataProvider({ children }) {
           ? frontDeskApi.getSupportRequests()
           : Promise.resolve(null),
         role === ROLES.MEMBER ? coachApi.getMyAttendanceHistory() : Promise.resolve(null),
+        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? plansApi.getMemberships() : Promise.resolve(null),
       ]);
 
       setState((prev) => {
         const next = { ...prev };
 
+        const allMemberships =
+          allMembershipsRes.status === 'fulfilled' && Array.isArray(allMembershipsRes.value)
+            ? allMembershipsRes.value
+            : [];
+
+        // Đếm số hội viên đang có gói Active theo từng planId và ghép gói hiện tại theo memberId
+        const activeCountByPlanId = new Map();
+        const activeMembershipByMemberId = new Map();
+        for (const ms of allMemberships) {
+          if (ms.status === 'Active') {
+            if (ms.planId) {
+              activeCountByPlanId.set(ms.planId, (activeCountByPlanId.get(ms.planId) || 0) + 1);
+            }
+            if (ms.memberId && !activeMembershipByMemberId.has(ms.memberId)) {
+              activeMembershipByMemberId.set(ms.memberId, ms);
+            }
+          }
+        }
+        // Fallback sang gói gần nhất nếu hội viên không có gói Active (VD: Expired/Suspended)
+        for (const ms of allMemberships) {
+          if (ms.memberId && !activeMembershipByMemberId.has(ms.memberId)) {
+            activeMembershipByMemberId.set(ms.memberId, ms);
+          }
+        }
+
         if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value)) {
-          next.packages = plansRes.value.map(mapPlanDto);
+          next.packages = plansRes.value.map((p) => {
+            const mapped = mapPlanDto(p);
+            const realCount = activeCountByPlanId.get(mapped.id);
+            return realCount !== undefined ? { ...mapped, activeMembers: realCount } : mapped;
+          });
         }
         if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
           next.sports = sportsRes.value.map(mapSportDto);
@@ -383,7 +414,19 @@ export function DataProvider({ children }) {
         if (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST) {
           const mappedMembers =
             membersRes.status === 'fulfilled' && Array.isArray(membersRes.value)
-              ? membersRes.value.map(mapMemberDto)
+              ? membersRes.value.map((m) => {
+                  const base = mapMemberDto(m);
+                  const ms = activeMembershipByMemberId.get(base.memberId);
+                  if (!ms) return base;
+                  return {
+                    ...base,
+                    membershipId: ms.membershipId,
+                    membershipPlanId: ms.planId,
+                    membershipPackage: ms.planNameAtPurchase || ms.planName || null,
+                    membershipExpiry: ms.endAt ? dayjs(ms.endAt).format('YYYY-MM-DD') : null,
+                    membershipStatus: ms.status,
+                  };
+                })
               : [];
           const mappedEmployees =
             employeesRes.status === 'fulfilled' && Array.isArray(employeesRes.value)
@@ -506,8 +549,25 @@ export function DataProvider({ children }) {
   const saveUser = async (payload, actorName) => {
     if (!ENV.USE_MOCK) {
       try {
+        const isCreating = !payload.memberId && !payload.employeeId;
+        const existingUser = state.users.find((u) => u.id === payload.id);
+
+        // Chặn tạo thêm tài khoản Manager hoặc nâng role người khác lên Manager
+        if (payload.role === ROLES.MANAGER && (isCreating || existingUser?.role !== ROLES.MANAGER)) {
+          return {
+            ok: false,
+            message: 'Không được phép tạo thêm tài khoản Quản lý hoặc nâng vai trò người khác lên Quản lý.',
+          };
+        }
+
         const isMember = payload.role === ROLES.MEMBER;
+        const receiverId =
+          user?.employeeId ||
+          state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
+          undefined;
         let createdDto = null;
+        let warningMsg = '';
+
         if (isMember) {
           if (payload.memberId) {
             createdDto = await usersApi.updateMember(payload.memberId, {
@@ -523,6 +583,51 @@ export function DataProvider({ children }) {
               phoneNumber: payload.phone?.trim(),
               notes: payload.goal || null,
             });
+            // Tự động cấp tài khoản đăng nhập (Users) khi có email
+            if (createdDto?.memberId && payload.email?.trim()) {
+              try {
+                createdDto = await usersApi.provisionMemberAccount(createdDto.memberId);
+              } catch (provErr) {
+                warningMsg = `Đã lưu hồ sơ hội viên nhưng chưa cấp được tài khoản đăng nhập: ${provErr.message}`;
+              }
+            }
+          }
+
+          // Nếu Admin chọn gói thành viên và hội viên chưa có gói đó -> gán/mua gói qua BE để tự tính ngày hết hạn
+          const targetMemberId = createdDto?.memberId || payload.memberId;
+          const selectedPlan = payload.membershipPlanId
+            ? state.packages.find((p) => p.id === payload.membershipPlanId)
+            : payload.membershipPackage
+              ? state.packages.find((p) => p.name === payload.membershipPackage)
+              : null;
+
+          if (
+            targetMemberId &&
+            selectedPlan &&
+            (!existingUser?.membershipPlanId || existingUser.membershipStatus !== 'Active')
+          ) {
+            try {
+              await paymentsApi.purchaseMemberMembershipAtCounter(targetMemberId, {
+                planId: selectedPlan.id,
+                ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
+              });
+            } catch (msErr) {
+              warningMsg = warningMsg
+                ? `${warningMsg} | Chưa kích hoạt được gói: ${msErr.message}`
+                : `Đã lưu tài khoản nhưng chưa kích hoạt được gói tập: ${msErr.message}`;
+            }
+          }
+
+          // Đồng bộ thay đổi trạng thái Active/Locked nếu sửa trực tiếp trong Modal
+          if (existingUser && payload.status && payload.status !== existingUser.status) {
+            const wantLock = payload.status === 'Locked';
+            if (wantLock) {
+              await usersApi.blockMember(targetMemberId);
+              if (existingUser.userId) await usersApi.lockAccount(existingUser.userId);
+            } else {
+              await usersApi.activateMember(targetMemberId);
+              if (existingUser.userId) await usersApi.unlockAccount(existingUser.userId);
+            }
           }
         } else if (payload.employeeId) {
           createdDto = await usersApi.updateEmployee(payload.employeeId, {
@@ -531,13 +636,28 @@ export function DataProvider({ children }) {
             phoneNumber: payload.phone?.trim(),
             position: payload.specialty || payload.role,
           });
+          // Nếu đổi vai trò giữa Coach <-> Receptionist trên nhân viên có userId
+          if (existingUser?.userId && payload.role && payload.role !== existingUser.role) {
+            await usersApi.updateUserRoles(existingUser.userId, [mapFeRoleToBackend(payload.role)]);
+          }
+          // Đồng bộ thay đổi trạng thái Active/Locked nếu sửa trực tiếp trong Modal
+          if (existingUser && payload.status && payload.status !== existingUser.status) {
+            const wantLock = payload.status === 'Locked';
+            if (wantLock) {
+              await usersApi.terminateEmployee(payload.employeeId);
+              if (existingUser.userId) await usersApi.lockAccount(existingUser.userId);
+            } else {
+              await usersApi.activateEmployee(payload.employeeId);
+              if (existingUser.userId) await usersApi.unlockAccount(existingUser.userId);
+            }
+          }
         } else {
           const beRole = mapFeRoleToBackend(payload.role);
           createdDto = await usersApi.createEmployee({
             fullName: payload.fullName?.trim(),
             email: payload.email?.trim(),
             phoneNumber: payload.phone?.trim(),
-            position: payload.specialty || (beRole === 'Coach' ? 'Huấn luyện viên' : 'Nhân viên'),
+            position: payload.specialty || (beRole === 'Coach' ? 'Huấn luyện viên' : 'Lễ tân'),
             hireDate: dayjs().format('YYYY-MM-DD'),
             role: beRole,
             coachProfile:
@@ -551,7 +671,7 @@ export function DataProvider({ children }) {
           });
         }
         await refreshFromApi();
-        return { ok: true, data: createdDto };
+        return { ok: true, data: createdDto, warning: warningMsg || null };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu tài khoản thất bại.' };
       }
@@ -611,11 +731,21 @@ export function DataProvider({ children }) {
       try {
         const isActive = target.status === 'Active';
         if (target.role === ROLES.MEMBER) {
-          if (isActive) await usersApi.blockMember(target.memberId || target.id);
-          else await usersApi.activateMember(target.memberId || target.id);
+          if (isActive) {
+            await usersApi.blockMember(target.memberId || target.id);
+            if (target.userId) await usersApi.lockAccount(target.userId);
+          } else {
+            await usersApi.activateMember(target.memberId || target.id);
+            if (target.userId) await usersApi.unlockAccount(target.userId);
+          }
         } else {
-          if (isActive) await usersApi.terminateEmployee(target.employeeId || target.id);
-          else await usersApi.activateEmployee(target.employeeId || target.id);
+          if (isActive) {
+            await usersApi.terminateEmployee(target.employeeId || target.id);
+            if (target.userId) await usersApi.lockAccount(target.userId);
+          } else {
+            await usersApi.activateEmployee(target.employeeId || target.id);
+            if (target.userId) await usersApi.unlockAccount(target.userId);
+          }
         }
         await refreshFromApi();
         return { ok: true };

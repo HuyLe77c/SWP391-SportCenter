@@ -22,6 +22,11 @@ export const usersApi = {
     return unwrapData(res);
   },
 
+  provisionMemberAccount: async (id) => {
+    const res = await axiosClient.post(`/members/${id}/account`);
+    return unwrapData(res);
+  },
+
   blockMember: async (id, reason = 'Khóa bởi Quản lý Trung tâm') => {
     const res = await axiosClient.post(`/members/${id}/block`, { reason });
     return unwrapData(res);
@@ -53,8 +58,8 @@ export const usersApi = {
     return unwrapData(res);
   },
 
-  terminateEmployee: async (id, reason = 'Tạm khóa bởi Quản lý Trung tâm') => {
-    const res = await axiosClient.post(`/employees/${id}/terminate`, { reason });
+  terminateEmployee: async (id, reason = 'Tạm khóa bởi Quản lý Trung tâm', status = 'Inactive') => {
+    const res = await axiosClient.post(`/employees/${id}/terminate`, { status, reason });
     return unwrapData(res);
   },
 

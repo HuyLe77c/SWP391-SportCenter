@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
 import {
   Avatar,
   Button,
@@ -37,6 +38,26 @@ export default function ManagerUsersPage() {
   const [form] = Form.useForm();
 
   const selectedRole = Form.useWatch('role', form);
+  const selectedPlanId = Form.useWatch('membershipPlanId', form);
+
+  const selectedPlan = useMemo(
+    () => packages.find((p) => p.id === selectedPlanId) || null,
+    [packages, selectedPlanId]
+  );
+
+  const computedExpiryText = useMemo(() => {
+    if (editingUser?.membershipExpiry && editingUser?.membershipPlanId === selectedPlanId) {
+      return formatDate(editingUser.membershipExpiry);
+    }
+    if (!selectedPlan) return 'Tự động tính khi chọn gói';
+    return dayjs().add(Number(selectedPlan.durationDays || 30), 'day').format('DD/MM/YYYY');
+  }, [editingUser, selectedPlanId, selectedPlan]);
+
+  // Không cho phép Manager tạo thêm Manager khác hoặc nâng role người khác lên Manager
+  const assignableRoles = useMemo(
+    () => [ROLES.MEMBER, ROLES.COACH, ROLES.RECEPTIONIST],
+    []
+  );
 
   const filteredUsers = useMemo(() => {
     return users.filter((u) => {
@@ -73,22 +94,35 @@ export default function ManagerUsersPage() {
 
   const openEditModal = (record) => {
     setEditingUser(record);
-    form.setFieldsValue(record);
+    form.setFieldsValue({
+      ...record,
+      membershipPlanId: record.membershipPlanId || packages.find((p) => p.name === record.membershipPackage)?.id,
+    });
     setModalOpen(true);
   };
 
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const res = await saveUser(
-        editingUser ? { ...editingUser, ...values } : values,
-        `${currentUser?.fullName} (${currentUser?.role})`
-      );
+      const matchedPlan = packages.find((p) => p.id === values.membershipPlanId);
+      const submitPayload = {
+        ...(editingUser || {}),
+        ...values,
+        membershipPackage: matchedPlan?.name || editingUser?.membershipPackage || null,
+        membershipExpiry: matchedPlan
+          ? dayjs().add(Number(matchedPlan.durationDays || 30), 'day').format('YYYY-MM-DD')
+          : editingUser?.membershipExpiry || null,
+      };
+      const res = await saveUser(submitPayload, `${currentUser?.fullName} (${currentUser?.role})`);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu tài khoản thất bại.');
         return;
       }
-      notify.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
+      if (res?.warning) {
+        notify.warning(res.warning);
+      } else {
+        notify.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
+      }
       setModalOpen(false);
       form.resetFields();
     } catch {
@@ -296,7 +330,10 @@ export default function ManagerUsersPage() {
           <Form.Item
             name="fullName"
             label="Họ và tên"
-            rules={[{ required: true, message: 'Vui lòng nhập họ tên' }]}
+            rules={[
+              { required: true, message: 'Vui lòng nhập họ tên' },
+              { min: 2, message: 'Họ và tên tối thiểu 2 ký tự' },
+            ]}
           >
             <Input placeholder="Nguyễn Văn A" />
           </Form.Item>
@@ -316,9 +353,15 @@ export default function ManagerUsersPage() {
             <Form.Item
               name="phone"
               label="Số điện thoại"
-              rules={[{ required: true, message: 'Vui lòng nhập số điện thoại' }]}
+              rules={[
+                { required: true, message: 'Vui lòng nhập số điện thoại' },
+                {
+                  pattern: /^(0|\+84)\d{9}$/,
+                  message: 'SĐT gồm 10 chữ số bắt đầu bằng 0 (VD: 0901234567)',
+                },
+              ]}
             >
-              <Input placeholder="0901234567" />
+              <Input placeholder="0901234567" maxLength={12} />
             </Form.Item>
           </div>
 
@@ -329,7 +372,17 @@ export default function ManagerUsersPage() {
               rules={[{ required: true, message: 'Chọn vai trò' }]}
             >
               <Select
-                options={Object.values(ROLES).map((r) => ({
+                disabled={
+                  editingUser?.role === ROLES.MANAGER ||
+                  editingUser?.role === ROLES.MEMBER
+                }
+                options={(
+                  editingUser?.role === ROLES.MANAGER
+                    ? [ROLES.MANAGER]
+                    : editingUser && editingUser.role !== ROLES.MEMBER
+                      ? [ROLES.COACH, ROLES.RECEPTIONIST]
+                      : assignableRoles
+                ).map((r) => ({
                   value: r,
                   label: ROLE_META[r].label,
                 }))}
@@ -338,6 +391,7 @@ export default function ManagerUsersPage() {
 
             <Form.Item name="status" label="Trạng thái">
               <Select
+                disabled={editingUser?.id === currentUser?.id}
                 options={[
                   { value: 'Active', label: 'Đang hoạt động' },
                   { value: 'Locked', label: 'Đã khóa' },
@@ -354,15 +408,21 @@ export default function ManagerUsersPage() {
 
           {selectedRole === ROLES.MEMBER && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Form.Item name="membershipPackage" label="Gói thành viên hiện tại">
+              <Form.Item name="membershipPlanId" label="Gói thành viên">
                 <Select
                   allowClear
-                  placeholder="Chọn gói thành viên"
-                  options={packages.map((p) => ({ value: p.name, label: p.name }))}
+                  disabled={Boolean(editingUser?.membershipPlanId && editingUser?.membershipStatus === 'Active')}
+                  placeholder="Chọn gói thành viên (tùy chọn)"
+                  options={packages
+                    .filter((p) => p.status === 'Active' || p.id === editingUser?.membershipPlanId)
+                    .map((p) => ({
+                      value: p.id,
+                      label: `${p.name} (${p.durationDays} ngày)`,
+                    }))}
                 />
               </Form.Item>
-              <Form.Item name="membershipExpiry" label="Ngày hết hạn gói (YYYY-MM-DD)">
-                <Input placeholder="2027-03-31" />
+              <Form.Item label="Ngày hết hạn dự kiến (tự động)">
+                <Input value={computedExpiryText} readOnly disabled />
               </Form.Item>
               <Form.Item name="goal" label="Mục tiêu tập luyện" className="sm:col-span-2">
                 <Input.TextArea rows={2} placeholder="VD: Giảm cân, tăng cơ, phục hồi thể lực..." />
