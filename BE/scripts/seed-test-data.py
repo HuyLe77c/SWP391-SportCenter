@@ -2,13 +2,14 @@
 
 Creates: 2 sports, 3 membership plans, coach + receptionist employees (linked to the
 seeded accounts), 1 published class with 3 upcoming sessions assigned to the coach,
-1 paid membership for member@sportscenter.local and 1 booking on the first session.
+1 paid membership for the selected member and 1 booking on the first session.
 
 Idempotent: existing rows are matched by code / email / class code and reused.
-Run:  python scripts/seed-test-data.py [--base http://127.0.0.1:5199]
+Run:  python scripts/seed-test-data.py [--base http://127.0.0.1:5184]
 """
 
 import argparse
+from getpass import getpass
 import json
 import sys
 import urllib.error
@@ -16,10 +17,6 @@ import urllib.request
 import uuid
 from datetime import datetime, timedelta, timezone
 
-ADMIN = ("admin@sportscenter.local", "Admin#2026Scm")
-RECEPTION = ("receptionist@sportscenter.local", "Receptionist12345!")
-COACH = ("coach@sportscenter.local", "Coach12345!")
-MEMBER = ("member@sportscenter.local", "Member12345!")
 
 SPORTS = [
     ("YOGA", "Yoga", "Yoga co ban va nang cao cho moi trinh do."),
@@ -39,9 +36,9 @@ PLANS = [
 ]
 
 EMPLOYEES = [
-    (COACH, "Coach Demo", "0901000001", "coach.demo@sportscenter.local", "Coach", "Coach",
+    ("Coach Demo", "0901000001", "Coach", "Coach",
      {"specialization": "Yoga & Boxing", "yearsOfExperience": 5, "biography": "HLV demo", "isPublic": True}),
-    (RECEPTION, "Le Tan Demo", "0901000002", "reception.demo@sportscenter.local", "Receptionist", "Receptionist", None),
+    ("Le Tan Demo", "0901000002", "Receptionist", "Receptionist", None),
 ]
 
 CLASSES = [
@@ -85,6 +82,14 @@ def login(base, account, label):
     return data["accessToken"], data
 
 
+def prompt_login(base, role):
+    email = input(f"{role} email: ").strip()
+    token, account = login(base, (email, getpass(f"{role} password: ")), role)
+    if role not in account.get("roles", []):
+        sys.exit(f"{email} does not have the {role} role.")
+    return token, {**account, "email": email}
+
+
 def items(data):
     if isinstance(data, list):
         return data
@@ -100,13 +105,16 @@ def existing(items, predicate):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--base", default="http://127.0.0.1:5199")
+    parser.add_argument("--base", default="http://127.0.0.1:5184")
     args = parser.parse_args()
     base = args.base.rstrip("/") + "/api/v1"
 
-    admin_token, _ = login(base, ADMIN, "admin")
-    member_token, member_me = login(base, MEMBER, "member")
-    reception_token, _ = login(base, RECEPTION, "receptionist")
+    admin_token, _ = prompt_login(base, "CenterManager")
+    member_token, member_me = prompt_login(base, "Member")
+    reception_token, reception_me = prompt_login(base, "Receptionist")
+    _, coach_me = prompt_login(base, "Coach")
+    employee_accounts = {"Coach": coach_me, "Receptionist": reception_me}
+    member_email = member_me["email"]
 
     # 1. Sports (Activities)
     print("== Sports")
@@ -151,13 +159,14 @@ def main():
     status, payload = call(base, "GET", "/employees?pageSize=100", token=admin_token)
     employees = items(ok(status, payload, "list employees")) if status < 300 else []
     employee_ids = {}
-    for account, full_name, phone, email, position, role, coach_profile in EMPLOYEES:
-        found = existing(employees, lambda e, em=email: (e.get("email") or "").lower() == em)
+    for full_name, phone, position, role, coach_profile in EMPLOYEES:
+        me = employee_accounts[role]
+        email = me["email"]
+        found = existing(employees, lambda e: e.get("userId") == me["userId"])
         if found:
             employee_ids[role] = found["employeeId"]
             print(f"  = {email} da co ({found['employeeId']})")
             continue
-        _, me = login(base, account, role)
         body = {"fullName": full_name, "phoneNumber": phone, "email": email,
                 "position": position, "role": role, "userId": me["userId"]}
         if coach_profile:
@@ -232,7 +241,7 @@ def main():
                 print(f"  + {name} {created['startAt']} ({created['sessionId']})")
 
     # 6. Member profile for the seeded member account
-    print("== Ho so hoi vien cho member@sportscenter.local")
+    print(f"== Ho so hoi vien cho {member_email}")
     status, payload = call(base, "GET", "/members?pageSize=100", token=admin_token)
     all_members = items(ok(status, payload, "list members")) if status < 300 else []
     profile = existing(all_members, lambda m: m.get("userId") == member_me.get("userId"))
@@ -241,7 +250,7 @@ def main():
     else:
         status, payload = call(base, "POST", "/members", {
             "fullName": "Member Demo",
-            "email": MEMBER[0],
+            "email": member_email,
             "phoneNumber": "0901000003",
             "userId": member_me.get("userId"),
             "notes": "Tai khoan test",
@@ -250,8 +259,8 @@ def main():
         if profile:
             print(f"  + ho so {profile.get('memberNumber')} ({profile.get('memberId')})")
 
-    # 7. Membership for member@sportscenter.local (cash purchase + staff confirmation)
-    print("== Membership cua member@sportscenter.local")
+    # 7. Membership for the selected member (cash purchase + staff confirmation)
+    print(f"== Membership cua {member_email}")
     member_id = (profile or {}).get("memberId") or member_me.get("memberId")
     status, payload = call(base, "GET", "/memberships?pageSize=100", token=admin_token)
     memberships = items(ok(status, payload, "list memberships")) if status < 300 else []

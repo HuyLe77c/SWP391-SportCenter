@@ -1,4 +1,4 @@
-import axiosClient, { createIdempotencyKey, unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { createIdempotencyKey, fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const plansApi = {
   getPlans: async (params = { page: 1, pageSize: 100 }) => {
@@ -32,9 +32,16 @@ export const plansApi = {
     return unwrapList(res);
   },
 
-  getMyMemberships: async () => {
-    const res = await axiosClient.get('/memberships/my');
-    return unwrapList(res);
+  getAllMemberships: () => fetchAllPages('/memberships'),
+
+  getMyMemberships: () => fetchAllPages('/memberships/my'),
+
+  getEntitlement: async (memberId, benefitType, signal) => {
+    const res = await axiosClient.get(`/members/${memberId}/entitlement`, {
+      params: { benefitType },
+      signal,
+    });
+    return unwrapData(res);
   },
 
   purchaseMembership: async ({ planId, paymentMethod }) => {

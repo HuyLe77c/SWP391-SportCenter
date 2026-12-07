@@ -56,6 +56,25 @@ export function unwrapList(payload) {
   return [];
 }
 
+export async function fetchAllPages(path) {
+  const items = [];
+  let page = 1;
+  let totalPages;
+  do {
+    const payload = await axiosClient.get(path, { params: { page, pageSize: 100 } });
+    const data = unwrapData(payload);
+    const response = Array.isArray(data) ? { ...payload.meta, items: data } : data;
+    if (!Array.isArray(response?.items) || response.page !== page ||
+        !Number.isInteger(response.totalPages) || response.totalPages < 0) {
+      throw new Error('Dữ liệu phân trang từ máy chủ không hợp lệ.');
+    }
+    items.push(...response.items);
+    totalPages = response.totalPages;
+    page += 1;
+  } while (page <= totalPages);
+  return items;
+}
+
 const ERROR_CODE_MESSAGES = {
   INVALID_CREDENTIALS: 'Email/tên đăng nhập hoặc mật khẩu không chính xác (hoặc tài khoản chưa xác thực email).',
   AUTH_INVALID_CREDENTIALS: 'Email/tên đăng nhập hoặc mật khẩu không chính xác (hoặc tài khoản chưa xác thực email).',

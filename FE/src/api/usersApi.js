@@ -1,4 +1,4 @@
-import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const usersApi = {
   // Members
@@ -6,6 +6,8 @@ export const usersApi = {
     const res = await axiosClient.get('/members', { params });
     return unwrapList(res);
   },
+
+  getAllMembers: () => fetchAllPages('/members'),
 
   getMemberById: async (id) => {
     const res = await axiosClient.get(`/members/${id}`);

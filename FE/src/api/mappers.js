@@ -359,7 +359,7 @@ export function mapCheckInDayDto(dayRes) {
         memberId: b.memberId,
         memberName: b.memberName,
         phone: b.memberPhone || '—',
-        membershipStatus: b.membershipStatus || 'Active',
+        membershipStatus: b.membershipStatus ?? null,
         attendanceId: b.attendanceId || null,
         attendanceStatus: b.attendanceStatus || null,
         checkInAt: b.checkInAt ? dayjs(b.checkInAt).format('YYYY-MM-DD HH:mm') : null,

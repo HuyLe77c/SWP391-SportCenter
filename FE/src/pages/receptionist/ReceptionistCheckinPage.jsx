@@ -1,10 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Form, Input, Modal, Select, Table, Tag } from 'antd';
+import { Alert, Button, Card, Input, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import {
   AlertTriangle,
   CheckCircle2,
-  CreditCard,
   ScanLine,
   Search,
   Users,
@@ -15,11 +14,13 @@ import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ENV } from '@/config/env';
 import { ROLES } from '@/constants/roles';
-import { formatDate, formatVND } from '@/utils/format';
+import { formatDate } from '@/utils/format';
+import { useMemberEntitlement } from '@/hooks/useMemberEntitlement';
+import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 export default function ReceptionistCheckinPage() {
-  const { users, packages, checkins, todayCheckinBookings, recordCheckin, createTransaction } = useData();
+  const { users, checkins, todayCheckinBookings, recordCheckin, getMemberMembership, membershipSnapshot } = useData();
   const { user: staff } = useAuth();
   const actorName = `${staff?.fullName || 'Lễ tân'} (${staff?.role || 'Receptionist'})`;
 
@@ -27,29 +28,14 @@ export default function ReceptionistCheckinPage() {
   const [bookingCodeInput, setBookingCodeInput] = useState('');
   const [checkingIn, setCheckingIn] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
-  const [renewOpen, setRenewOpen] = useState(false);
-  const [renewForm] = Form.useForm();
-
-  const activePackages = useMemo(
-    () => packages.filter((p) => p.status === 'Active'),
-    [packages]
+  const members = useMemo(
+    () => users.filter((u) => u.role === ROLES.MEMBER).map((member) => ({
+      ...member,
+      code: member.memberNumber || `HV-${String(member.id).padStart(3, '0')}`,
+      membership: getMemberMembership(member),
+    })),
+    [users, getMemberMembership],
   );
-
-  const members = useMemo(() => {
-    return users
-      .filter((u) => u.role === ROLES.MEMBER)
-      .map((m) => {
-        const daysLeft = m.membershipExpiry
-          ? dayjs(m.membershipExpiry).diff(dayjs().startOf('day'), 'day')
-          : -1;
-        return {
-          ...m,
-          code: `HV-${String(m.id).padStart(3, '0')}`,
-          daysLeft,
-          isExpired: daysLeft < 0,
-        };
-      });
-  }, [users]);
 
   const matchedMembers = useMemo(() => {
     if (!query.trim()) return members;
@@ -67,6 +53,11 @@ export default function ReceptionistCheckinPage() {
     return byId || matchedMembers[0] || members[0] || null;
   }, [members, matchedMembers, selectedId]);
 
+  const entitlement = useMemberEntitlement(selectedMember?.memberId, undefined, membershipSnapshot);
+  const selectedBooking = todayCheckinBookings?.find(
+    (booking) => booking.memberId === selectedMember?.memberId && !booking.checkedIn,
+  );
+
   const todayStr = dayjs().format('YYYY-MM-DD');
   const todayCheckins = useMemo(
     () =>
@@ -80,7 +71,10 @@ export default function ReceptionistCheckinPage() {
     if (!selectedMember) return;
     setCheckingIn(true);
     try {
-      const res = await recordCheckin(selectedMember.id, actorName);
+      const res = await recordCheckin(
+        selectedBooking ? { bookingId: selectedBooking.bookingId } : selectedMember.id,
+        actorName,
+      );
       if (!res?.ok) {
         notify.error(res?.message || 'Check-in thất bại.');
         return;
@@ -103,46 +97,6 @@ export default function ReceptionistCheckinPage() {
       setBookingCodeInput('');
     } finally {
       setCheckingIn(false);
-    }
-  };
-
-  const openQuickRenew = () => {
-    if (!selectedMember) return;
-    renewForm.resetFields();
-    renewForm.setFieldsValue({
-      packageId: activePackages[1]?.id || activePackages[0]?.id,
-      method: 'Chuyển khoản QR',
-    });
-    setRenewOpen(true);
-  };
-
-  const handleQuickRenew = async () => {
-    try {
-      const values = await renewForm.validateFields();
-      const pkg = activePackages.find((p) => p.id === values.packageId);
-      if (!pkg || !selectedMember) return;
-      const txRes = await createTransaction(
-        {
-          memberId: selectedMember.id,
-          memberName: selectedMember.fullName,
-          packageId: pkg.id,
-          itemName: `Gia hạn nhanh tại quầy Check-in: ${pkg.name}`,
-          amount: pkg.price,
-          method: values.method,
-          status: 'Paid',
-        },
-        actorName
-      );
-      if (txRes && txRes.ok === false) {
-        notify.error(txRes.message || 'Gia hạn nhanh thất bại.');
-        return;
-      }
-      notify.success(
-        `Đã gia hạn "${pkg.name}" cho ${selectedMember.fullName}. Bạn có thể bấm Check-in ngay!`
-      );
-      setRenewOpen(false);
-    } catch {
-      // validation
     }
   };
 
@@ -211,20 +165,27 @@ export default function ReceptionistCheckinPage() {
           accent="emerald"
         />
         <StatCard
-          title="Hội viên hợp lệ"
-          value={members.filter((m) => !m.isExpired).length}
-          subtitle="Sẵn sàng vào tập"
+          title="Hội viên có gói còn hạn"
+          value={members.filter((m) => m.membership.status === 'Active').length}
+          subtitle="Theo trạng thái gói tập"
           icon={Users}
           accent="blue"
         />
         <StatCard
           title="Hội viên hết hạn gói"
-          value={members.filter((m) => m.isExpired).length}
+          value={members.filter((m) => m.membership.status === 'Expired').length}
           subtitle="Cần cảnh báo & gia hạn tại quầy"
           icon={AlertTriangle}
           accent="rose"
         />
       </div>
+
+      {(membershipSnapshot?.status === 'Error' || membershipSnapshot?.memberError) && (
+        <Alert type="error" showIcon className="mb-4"
+          message={membershipSnapshot.memberError || 'Không tải được dữ liệu gói tập'}
+          description={membershipSnapshot.error}
+        />
+      )}
 
       {/* Live BE Today Bookings & Booking Number Check-in Panel */}
       {(!ENV.USE_MOCK || (todayCheckinBookings || []).length > 0) && (
@@ -235,7 +196,7 @@ export default function ReceptionistCheckinPage() {
               <span className="font-bold">
                 Lịch đặt lớp hôm nay — Check-in trực tiếp ({(todayCheckinBookings || []).length} lượt)
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Input
                   size="small"
                   allowClear
@@ -246,7 +207,7 @@ export default function ReceptionistCheckinPage() {
                     bookingCodeInput.trim() &&
                     handleBookingCheckin({ bookingNumber: bookingCodeInput.trim() })
                   }
-                  style={{ width: 220 }}
+                  className="w-full sm:w-[220px]"
                 />
                 <Button
                   size="small"
@@ -281,6 +242,11 @@ export default function ReceptionistCheckinPage() {
                       <Tag color={row.checkedIn ? 'green' : 'gold'} className="m-0 font-semibold">
                         {row.checkedIn ? 'Đã Check-in' : 'Chờ Check-in'}
                       </Tag>
+                    {row.membershipStatus && (
+                      <Tag color={membershipColors[row.membershipStatus]} className="m-0">
+                        {membershipLabels[row.membershipStatus] || membershipLabels.Unknown}
+                      </Tag>
+                    )}
                     </div>
                     <p className="mt-1.5 text-sm font-bold text-[#111827] dark:text-white">
                       {row.memberName}
@@ -344,7 +310,7 @@ export default function ReceptionistCheckinPage() {
                 onClick={() => setSelectedId(m.id)}
                 className={`rounded-xl border p-3.5 text-left transition ${
                   active
-                    ? m.isExpired
+                    ? m.membership.status === 'Expired'
                       ? 'border-[#BE123C] bg-[#FFF1F2] ring-2 ring-[#BE123C]/30 dark:border-[#FB7185] dark:bg-[#881337]/20'
                       : 'border-[#0F766E] bg-[#F0FDF9] ring-2 ring-[#0F766E]/30 dark:border-[#2DD4BF] dark:bg-[#0F766E]/20'
                     : 'border-[#E5E7EB] bg-white hover:border-[#0F766E] dark:border-[#242938] dark:bg-[#141822] dark:hover:border-[#2DD4BF]'
@@ -354,83 +320,51 @@ export default function ReceptionistCheckinPage() {
                   <span className="font-mono text-xs font-bold text-[#6B7280] dark:text-[#9CA3AF]">
                     {m.code}
                   </span>
-                  <Tag color={m.isExpired ? 'red' : 'green'} className="m-0 font-semibold">
-                    {m.isExpired ? 'HẾT HẠN' : 'HỢP LỆ'}
+                  <Tag color={membershipColors[m.membership.status]} className="m-0 font-semibold">
+                    {membershipLabels[m.membership.status]}
                   </Tag>
                 </div>
                 <p className="mt-1.5 text-sm font-bold text-[#111827] dark:text-white">
                   {m.fullName}
                 </p>
                 <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                  {m.phone} · {m.membershipPackage || 'Chưa có gói'}
+                  {m.phone} · {membershipName(m.membership)}
                 </p>
               </button>
             );
           })}
         </div>
 
-        {/* Bold Front-Desk Verification Banner */}
         {selectedMember && (
-          <div
-            className={`mt-5 flex flex-col justify-between gap-4 rounded-2xl border-2 p-5 md:flex-row md:items-center ${
-              selectedMember.isExpired
-                ? 'border-[#BE123C] bg-[#FFF1F2] dark:border-[#FB7185] dark:bg-[#881337]/25'
-                : 'border-[#0F766E] bg-[#F0FDF9] dark:border-[#2DD4BF] dark:bg-[#0F766E]/20'
-            }`}
-          >
+          <div className="mt-5 flex flex-col justify-between gap-4 rounded-2xl border-2 border-[#0F766E] p-5 dark:border-[#2DD4BF] md:flex-row md:items-center">
             <div>
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-black uppercase text-white ${
-                  selectedMember.isExpired ? 'bg-[#BE123C]' : 'bg-[#0F766E]'
-                }`}
-              >
-                {selectedMember.isExpired ? (
-                  <>
-                    <AlertTriangle className="h-3.5 w-3.5" /> CẢNH BÁO: GÓI TẬP ĐÃ HẾT HẠN
-                  </>
-                ) : (
-                  <>
-                    <CheckCircle2 className="h-3.5 w-3.5" /> GÓI HỢP LỆ — ĐƯỢC PHÉP VÀO TẬP
-                  </>
-                )}
-              </span>
-
+              <Tag color={membershipColors[selectedMember.membership.status]}>
+                {membershipLabels[selectedMember.membership.status]}
+              </Tag>
               <h3 className="mt-2.5 text-lg font-extrabold text-[#111827] dark:text-white">
                 {selectedMember.fullName} ({selectedMember.code})
               </h3>
               <p className="mt-1 text-xs text-[#374151] dark:text-[#E5E7EB]">
-                Gói hiện tại: <strong>{selectedMember.membershipPackage || 'Chưa đăng ký'}</strong> ·
-                Hạn sử dụng: <strong>{formatDate(selectedMember.membershipExpiry)}</strong>
-                {selectedMember.isExpired
-                  ? ' — Vui lòng gia hạn gói trước khi Check-in.'
-                  : ` (Còn ${selectedMember.daysLeft} ngày)`}
+                {membershipName(selectedMember.membership)} · Hạn: {formatDate(selectedMember.membership.selected?.endAt)}
               </p>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap gap-2">
-              {selectedMember.isExpired ? (
-                <Button
-                  danger
-                  type="primary"
-                  size="large"
-                  icon={<CreditCard className="h-4 w-4" />}
-                  onClick={openQuickRenew}
-                  className="font-bold"
-                >
-                  Gia hạn ngay tại quầy
-                </Button>
-              ) : (
-                <Button
-                  type="primary"
-                  size="large"
-                  icon={<CheckCircle2 className="h-4 w-4" />}
-                  onClick={handleCheckin}
-                  className="font-bold"
-                >
-                  Xác nhận Check-in ngay
-                </Button>
+              {entitlement.loading && <p>Đang kiểm tra quyền sử dụng gói…</p>}
+              {entitlement.error && <p role="alert">{entitlement.error}</p>}
+              {entitlement.data?.reason && <p className="mt-1 text-xs">{entitlement.data.reason}</p>}
+              {!ENV.USE_MOCK && !selectedBooking && (
+                <p className="mt-1 text-xs">Chọn booking chờ check-in hoặc nhập mã booking.</p>
               )}
             </div>
+            <Button
+              type="primary"
+              size="large"
+              icon={<CheckCircle2 className="h-4 w-4" />}
+              onClick={handleCheckin}
+              loading={checkingIn}
+              disabled={!ENV.USE_MOCK && !selectedBooking}
+              className="font-bold"
+            >
+              Xác nhận Check-in ngay
+            </Button>
           </div>
         )}
       </Card>
@@ -454,39 +388,6 @@ export default function ReceptionistCheckinPage() {
         />
       </Card>
 
-      {/* Quick Renew Modal from Check-in Desk */}
-      <Modal
-        open={renewOpen}
-        onCancel={() => setRenewOpen(false)}
-        onOk={handleQuickRenew}
-        title={selectedMember ? `Gia hạn nhanh cho ${selectedMember.fullName}` : ''}
-        okText="Thu phí & Kích hoạt ngay"
-        cancelText="Hủy"
-      >
-        <Form form={renewForm} layout="vertical" requiredMark={false}>
-          <Form.Item
-            name="packageId"
-            label="Chọn gói thành viên"
-            rules={[{ required: true, message: 'Vui lòng chọn gói tập' }]}
-          >
-            <Select
-              options={activePackages.map((p) => ({
-                value: p.id,
-                label: `${p.name} — ${formatVND(p.price)} (${p.durationDays} ngày)`,
-              }))}
-            />
-          </Form.Item>
-          <Form.Item name="method" label="Phương thức thanh toán">
-            <Select
-              options={[
-                { value: 'Tiền mặt', label: 'Tiền mặt tại quầy' },
-                { value: 'Chuyển khoản QR', label: 'Chuyển khoản VietQR' },
-                { value: 'VNPay', label: 'VNPay / Thẻ POS' },
-              ]}
-            />
-          </Form.Item>
-        </Form>
-      </Modal>
     </div>
   );
 }

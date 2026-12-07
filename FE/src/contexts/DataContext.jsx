@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import {
   MOCK_AUDIT_LOGS,
@@ -42,6 +42,7 @@ import {
   mapWorkoutPlanDto,
   mapWorkoutResultDto,
 } from '@/api/mappers';
+import { summarizeMemberships } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 const STORE_KEY = 'sporthub_mock_store_v2';
@@ -293,6 +294,26 @@ export function DataProvider({ children }) {
   const { user, isAuthenticated, role } = useAuth();
   const [state, setState] = useState(getInitialState);
   const [apiLoading, setApiLoading] = useState(false);
+  const refreshSequence = useRef(0);
+  const membershipScope = isAuthenticated ? `${role}:${user?.userId}` : null;
+  const membershipSnapshot = state.membershipSnapshot?.scope === membershipScope
+    ? state.membershipSnapshot
+    : null;
+
+  const getMemberMembership = useCallback((member) => {
+    if (ENV.USE_MOCK) {
+      return summarizeMemberships(member?.membershipPackage ? [{
+        planId: member.membershipPlanId,
+        planName: member.membershipPackage,
+        endAt: member.membershipExpiry,
+        status: member.membershipStatus,
+      }] : []);
+    }
+    return summarizeMemberships(
+      membershipSnapshot?.ownRecords ?? membershipSnapshot?.byMember.get(member?.memberId) ?? [],
+      membershipSnapshot?.status || 'Loading',
+    );
+  }, [membershipSnapshot]);
 
   useEffect(() => {
     if (!ENV.USE_MOCK) return;
@@ -306,6 +327,7 @@ export function DataProvider({ children }) {
   // Đồng bộ 100% dữ liệu thật từ Backend .NET khi VITE_USE_MOCK=false
   const refreshFromApi = useCallback(async () => {
     if (ENV.USE_MOCK || !isAuthenticated) return;
+    const sequence = ++refreshSequence.current;
     setApiLoading(true);
     try {
       const [
@@ -336,7 +358,8 @@ export function DataProvider({ children }) {
         classesApi.getClassSessions(),
         classesApi.getClasses(),
         reportsApi.getNotifications(),
-        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? usersApi.getMembers() : Promise.resolve(null),
+        role === ROLES.RECEPTIONIST ? usersApi.getAllMembers()
+          : role === ROLES.MANAGER ? usersApi.getMembers() : Promise.resolve(null),
         role === ROLES.MANAGER ? usersApi.getEmployees() : Promise.resolve(null),
         role !== ROLES.COACH ? paymentsApi.getPayments() : Promise.resolve(null),
         role === ROLES.MANAGER ? reportsApi.getAuditLogs() : Promise.resolve(null),
@@ -353,11 +376,34 @@ export function DataProvider({ children }) {
           ? frontDeskApi.getSupportRequests()
           : Promise.resolve(null),
         role === ROLES.MEMBER ? coachApi.getMyAttendanceHistory() : Promise.resolve(null),
-        role === ROLES.MANAGER || role === ROLES.RECEPTIONIST ? plansApi.getMemberships() : Promise.resolve(null),
+        role === ROLES.RECEPTIONIST ? plansApi.getAllMemberships()
+          : role === ROLES.MANAGER ? plansApi.getMemberships() : Promise.resolve(null),
       ]);
 
+      if (sequence !== refreshSequence.current) return;
       setState((prev) => {
         const next = { ...prev };
+        if (role === ROLES.RECEPTIONIST || role === ROLES.MEMBER) {
+          const result = role === ROLES.MEMBER ? myMembershipsRes : allMembershipsRes;
+          const byMember = new Map();
+          if (result.status === 'fulfilled') {
+            for (const membership of new Map(result.value.map((record) => [record.membershipId, record])).values()) {
+              const records = byMember.get(membership.memberId) || [];
+              records.push(membership);
+              byMember.set(membership.memberId, records);
+            }
+          }
+          next.membershipSnapshot = {
+            scope: membershipScope,
+            status: result.status === 'fulfilled' ? 'Ready' : 'Error',
+            error: result.reason?.message,
+            memberError: role === ROLES.RECEPTIONIST && membersRes.status === 'rejected'
+              ? membersRes.reason?.message || 'Không tải được danh sách hội viên.'
+              : null,
+            byMember,
+            ownRecords: role === ROLES.MEMBER && result.status === 'fulfilled' ? result.value : null,
+          };
+        }
 
         const allMemberships =
           allMembershipsRes.status === 'fulfilled' && Array.isArray(allMembershipsRes.value)
@@ -414,9 +460,9 @@ export function DataProvider({ children }) {
         if (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST) {
           const mappedMembers =
             membersRes.status === 'fulfilled' && Array.isArray(membersRes.value)
-              ? membersRes.value.map((m) => {
+              ? [...new Map(membersRes.value.map((member) => [member.memberId, member])).values()].map((m) => {
                   const base = mapMemberDto(m);
-                  const ms = activeMembershipByMemberId.get(base.memberId);
+                  const ms = role === ROLES.MANAGER ? activeMembershipByMemberId.get(base.memberId) : null;
                   if (!ms) return base;
                   return {
                     ...base,
@@ -518,9 +564,9 @@ export function DataProvider({ children }) {
         return next;
       });
     } finally {
-      setApiLoading(false);
+      if (sequence === refreshSequence.current) setApiLoading(false);
     }
-  }, [isAuthenticated, role, user]);
+  }, [isAuthenticated, role, user, membershipScope]);
 
   useEffect(() => {
     if (ENV.USE_MOCK) return;
@@ -1292,6 +1338,19 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 3: PAYMENTS & INVOICES =====================
+  const saveMembershipAtCounter = async ({ memberId, membershipId, planId }) => {
+    try {
+      const payload = { planId };
+      const data = membershipId
+        ? await plansApi.renewMembership(membershipId, payload)
+        : await paymentsApi.purchaseMemberMembershipAtCounter(memberId, payload);
+      await refreshFromApi();
+      return { ok: true, data };
+    } catch (error) {
+      return { ok: false, message: error.message };
+    }
+  };
+
   const createTransaction = async (payload, actorName) => {
     if (!ENV.USE_MOCK) {
       try {
@@ -1875,6 +1934,9 @@ export function DataProvider({ children }) {
         getSupportTicketDetail,
         apiLoading,
         refreshFromApi,
+        getMemberMembership,
+        membershipSnapshot,
+        saveMembershipAtCounter,
         syncRolePermissionsToApi,
         resetMockStore,
       }}

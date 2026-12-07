@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  Alert,
   Avatar,
   Button,
   Card,
@@ -13,7 +14,6 @@ import {
   Table,
   Tag,
 } from 'antd';
-import dayjs from 'dayjs';
 import {
   AlertTriangle,
   CreditCard,
@@ -29,27 +29,23 @@ import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
 import { formatDate, formatVND } from '@/utils/format';
+import { ENV } from '@/config/env';
+import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
-const PAY_METHODS = [
-  { value: 'Tiền mặt', label: 'Tiền mặt tại quầy' },
-  { value: 'Chuyển khoản QR', label: 'Chuyển khoản VietQR' },
-  { value: 'VNPay', label: 'VNPay / Quẹt thẻ POS' },
-  { value: 'Ví MoMo', label: 'Ví MoMo' },
-];
-
 export default function ReceptionistMembersPage() {
-  const { users, packages, bookings, classes, transactions, saveUser, createTransaction } = useData();
+  const { users, packages, bookings, classes, transactions, saveUser, createTransaction, saveMembershipAtCounter, getMemberMembership, membershipSnapshot } = useData();
   const { user: staff } = useAuth();
   const actorName = `${staff?.fullName || 'Lễ tân'} (${staff?.role || 'Receptionist'})`;
 
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
-  const [detailMember, setDetailMember] = useState(null);
+  const [detailId, setDetailId] = useState(null);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [renewMember, setRenewMember] = useState(null);
   const [createForm] = Form.useForm();
+  const [savingMembership, setSavingMembership] = useState(false);
   const [renewForm] = Form.useForm();
 
   const activePackages = useMemo(
@@ -57,53 +53,37 @@ export default function ReceptionistMembersPage() {
     [packages]
   );
 
-  const members = useMemo(() => {
-    return users
-      .filter((u) => u.role === ROLES.MEMBER)
-      .map((m) => {
-        const daysLeft = m.membershipExpiry
-          ? dayjs(m.membershipExpiry).diff(dayjs().startOf('day'), 'day')
-          : -1;
-        return {
-          ...m,
-          daysLeft,
-          isExpired: daysLeft < 0,
-        };
-      });
-  }, [users]);
-
-  const filteredMembers = useMemo(() => {
-    return members.filter((m) => {
-      if (statusFilter === 'ACTIVE' && m.isExpired) return false;
-      if (statusFilter === 'EXPIRED' && !m.isExpired) return false;
-      if (keyword.trim()) {
-        const q = keyword.trim().toLowerCase();
-        const hit =
-          m.fullName?.toLowerCase().includes(q) ||
-          m.phone?.toLowerCase().includes(q) ||
-          m.email?.toLowerCase().includes(q) ||
-          `hv-${String(m.id).padStart(3, '0')}`.includes(q);
-        if (!hit) return false;
-      }
-      return true;
-    });
-  }, [members, statusFilter, keyword]);
-
-  const stats = useMemo(
-    () => ({
-      total: members.length,
-      valid: members.filter((m) => !m.isExpired).length,
-      expired: members.filter((m) => m.isExpired).length,
-    }),
-    [members]
+  const members = useMemo(
+    () => users.filter((u) => u.role === ROLES.MEMBER)
+      .map((member) => ({ ...member, membership: getMemberMembership(member) })),
+    [users, getMemberMembership],
   );
+  const detailMember = members.find((member) => member.id === detailId);
+  const purchase = renewMember?.membership.status === 'None';
+
+  const searchedMembers = useMemo(() => {
+    const query = keyword.trim().toLowerCase();
+    if (!query) return members;
+    return members.filter((member) => [
+      member.fullName, member.phone, member.email,
+      member.memberNumber, `hv-${String(member.id).padStart(3, '0')}`,
+    ].some((field) => field?.toLowerCase().includes(query)));
+  }, [members, keyword]);
+  const filteredMembers = searchedMembers.filter(
+    (member) => statusFilter === 'ALL' || member.membership.status === statusFilter,
+  );
+
+  const stats = {
+    total: searchedMembers.length,
+    valid: searchedMembers.filter((m) => m.membership.status === 'Active').length,
+    expired: searchedMembers.filter((m) => m.membership.status === 'Expired').length,
+    none: searchedMembers.filter((m) => m.membership.status === 'None').length,
+  };
+  const statusCountsAvailable = ENV.USE_MOCK ||
+    (membershipSnapshot?.status === 'Ready' && !membershipSnapshot.memberError);
 
   const openCreateModal = () => {
     createForm.resetFields();
-    createForm.setFieldsValue({
-      packageId: activePackages[1]?.id || activePackages[0]?.id,
-      method: 'Chuyển khoản QR',
-    });
     setCreateOpen(true);
   };
 
@@ -129,21 +109,14 @@ export default function ReceptionistMembersPage() {
       }
 
       const created = savedRes?.data || savedRes;
-      const createdMemberId = created?.memberId || created?.id;
+      const createdMemberId = ENV.USE_MOCK ? created?.id : created?.memberId;
 
       if (pkg && createdMemberId) {
-        const txRes = await createTransaction(
-          {
-            memberId: createdMemberId,
-            memberName: created?.fullName || values.fullName.trim(),
-            packageId: pkg.id,
-            itemName: `Đăng ký mới tại quầy: ${pkg.name}`,
-            amount: pkg.price,
-            method: values.method || 'Tiền mặt',
-            status: 'Paid',
-          },
-          actorName
-        );
+        const txRes = ENV.USE_MOCK
+          ? await createTransaction({
+              memberId: createdMemberId, packageId: pkg.id, amount: pkg.price, status: 'Paid',
+            }, actorName)
+          : await saveMembershipAtCounter({ memberId: createdMemberId, planId: pkg.id });
         if (txRes && txRes.ok === false) {
           notify.warning(txRes.message || 'Đã tạo hội viên nhưng xuất hóa đơn gói chưa thành công.');
           setCreateOpen(false);
@@ -151,7 +124,7 @@ export default function ReceptionistMembersPage() {
         }
       }
 
-      notify.success(`Đã đăng ký hội viên "${values.fullName}" và kích hoạt gói tập thành công!`);
+      notify.success(`Đã đăng ký hội viên "${values.fullName}"${pkg && createdMemberId ? ' và đăng ký gói tập' : ''} thành công!`);
       setCreateOpen(false);
     } catch {
       // form validation
@@ -161,43 +134,39 @@ export default function ReceptionistMembersPage() {
   const openRenewModal = (member) => {
     setRenewMember(member);
     renewForm.resetFields();
-    const matchedPkg = activePackages.find((p) => p.name === member.membershipPackage);
     renewForm.setFieldsValue({
-      packageId: matchedPkg?.id || activePackages[0]?.id,
-      method: 'Chuyển khoản QR',
+      packageId: (activePackages.find((pkg) => pkg.id === member.membership.selected?.planId) || activePackages[0])?.id,
+      membershipId: member.membership.selected?.membershipId,
     });
   };
 
   const handleRenewSubmit = async () => {
+    const values = await renewForm.validateFields().catch(() => null);
+    if (!values || !renewMember || savingMembership) return;
+
+    setSavingMembership(true);
     try {
-      const values = await renewForm.validateFields();
-      const pkg = activePackages.find((p) => p.id === values.packageId);
-      if (!pkg || !renewMember) return;
-
-      const txRes = await createTransaction(
-        {
-          memberId: renewMember.id,
-          memberName: renewMember.fullName,
-          packageId: pkg.id,
-          itemName: `Gia hạn tại quầy: ${pkg.name}`,
-          amount: pkg.price,
-          method: values.method,
-          status: 'Paid',
-        },
-        actorName
-      );
-
-      if (txRes && txRes.ok === false) {
-        notify.error(txRes.message || 'Gia hạn gói tập thất bại.');
+      const result = ENV.USE_MOCK
+        ? await createTransaction({
+            memberId: renewMember.id,
+            packageId: values.packageId,
+            amount: activePackages.find((pkg) => pkg.id === values.packageId)?.price,
+            status: 'Paid',
+          }, actorName)
+        : await saveMembershipAtCounter({
+            memberId: renewMember.memberId,
+            membershipId: purchase ? undefined : values.membershipId,
+            planId: values.packageId,
+          });
+      if (result?.ok === false) {
+        notify.error(result.message || 'Không lưu được gói tập.');
         return;
       }
 
-      notify.success(
-        `Đã gia hạn "${pkg.name}" cho ${renewMember.fullName} và xuất hóa đơn thành công!`
-      );
+      notify.success(purchase ? 'Đã đăng ký gói tập.' : 'Đã gia hạn gói tập.');
       setRenewMember(null);
-    } catch {
-      // form validation
+    } finally {
+      setSavingMembership(false);
     }
   };
 
@@ -221,7 +190,7 @@ export default function ReceptionistMembersPage() {
       key: 'fullName',
       render: (name, r) => (
         <div className="flex items-center gap-3">
-          <Avatar style={{ backgroundColor: r.isExpired ? '#BE123C' : '#0F766E' }}>
+          <Avatar style={{ backgroundColor: r.membership.status === 'Expired' ? '#BE123C' : '#0F766E' }}>
             {r.avatar || name?.charAt(0)}
           </Avatar>
           <div>
@@ -246,16 +215,16 @@ export default function ReceptionistMembersPage() {
       render: (_, r) => (
         <div>
           <p className="text-sm font-medium text-[#111827] dark:text-white">
-            {r.membershipPackage || 'Chưa đăng ký gói'}
+            {membershipName(r.membership)}
           </p>
           <p
             className={`text-xs ${
-              r.isExpired
+              r.membership.status === 'Expired'
                 ? 'font-semibold text-[#BE123C] dark:text-[#FB7185]'
                 : 'text-[#6B7280] dark:text-[#9CA3AF]'
             }`}
           >
-            Hạn: {formatDate(r.membershipExpiry)}
+            Hạn: {formatDate(r.membership.selected?.endAt)}
           </p>
         </div>
       ),
@@ -264,20 +233,11 @@ export default function ReceptionistMembersPage() {
       title: 'Trạng thái gói',
       key: 'status',
       width: 145,
-      render: (_, r) =>
-        r.isExpired ? (
-          <Tag color="red" className="font-semibold">
-            Đã hết hạn
-          </Tag>
-        ) : r.daysLeft <= 7 ? (
-          <Tag color="gold" className="font-semibold">
-            Sắp hết ({r.daysLeft} ngày)
-          </Tag>
-        ) : (
-          <Tag color="green" className="font-semibold">
-            Còn {r.daysLeft} ngày
-          </Tag>
-        ),
+      render: (_, { membership }) => (
+        <Tag color={membershipColors[membership.status]} className="font-semibold">
+          {membershipLabels[membership.status]}
+        </Tag>
+      ),
     },
     {
       title: 'Thao tác tại quầy',
@@ -289,18 +249,20 @@ export default function ReceptionistMembersPage() {
           <Button
             size="small"
             icon={<Eye className="h-3.5 w-3.5" />}
-            onClick={() => setDetailMember(r)}
+            onClick={() => setDetailId(r.id)}
           >
             Chi tiết
           </Button>
-          <Button
-            size="small"
-            type="primary"
-            icon={<CreditCard className="h-3.5 w-3.5" />}
-            onClick={() => openRenewModal(r)}
-          >
-            Gia hạn
-          </Button>
+          {(r.membership.status === 'None' || r.membership.records.some((record) => record.membershipId)) && (
+            <Button
+              size="small"
+              type="primary"
+              icon={<CreditCard className="h-3.5 w-3.5" />}
+              onClick={() => openRenewModal(r)}
+            >
+              {r.membership.status === 'None' ? 'Đăng ký gói' : 'Gia hạn'}
+            </Button>
+          )}
         </Space>
       ),
     },
@@ -323,30 +285,46 @@ export default function ReceptionistMembersPage() {
         }
       />
 
-      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           title="Tổng số hội viên"
-          value={stats.total}
-          subtitle="Đang lưu trên hệ thống"
+          value={ENV.USE_MOCK || (membershipSnapshot && !membershipSnapshot.memberError) ? stats.total : '—'}
+          subtitle={keyword.trim() ? "Khớp tìm kiếm" : "Đang lưu trên hệ thống"}
           icon={Users}
           accent="indigo"
         />
         <StatCard
           title="Gói đang còn hạn"
-          value={stats.valid}
-          subtitle="Đủ điều kiện check-in & đặt lớp"
+          value={statusCountsAvailable ? stats.valid : '—'}
+          subtitle="Gói có trạng thái Còn hạn"
           icon={UserCheck}
           accent="emerald"
         />
         <StatCard
           title="Gói đã hết hạn"
-          value={stats.expired}
+          value={statusCountsAvailable ? stats.expired : '—'}
           subtitle="Cần nhắc & hỗ trợ gia hạn"
           icon={AlertTriangle}
           accent="rose"
         />
+        <StatCard
+          title="Chưa đăng ký gói"
+          value={statusCountsAvailable ? stats.none : '—'}
+          subtitle="Chưa có bản ghi gói tập"
+          icon={CreditCard}
+          accent="indigo"
+        />
       </div>
 
+      {(membershipSnapshot?.status === 'Error' || membershipSnapshot?.memberError) && (
+        <Alert
+          type="error"
+          showIcon
+          className="mb-4"
+          message={membershipSnapshot.memberError || 'Không tải được dữ liệu gói tập'}
+          description={membershipSnapshot.error}
+        />
+      )}
       <Card className="rounded-xl">
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
           <Input
@@ -360,8 +338,9 @@ export default function ReceptionistMembersPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { k: 'ALL', label: `Tất cả (${stats.total})` },
-              { k: 'ACTIVE', label: `Còn hạn (${stats.valid})` },
-              { k: 'EXPIRED', label: `Hết hạn (${stats.expired})` },
+              { k: 'Active', label: `Còn hạn (${statusCountsAvailable ? stats.valid : '—'})` },
+              { k: 'Expired', label: `Hết hạn (${statusCountsAvailable ? stats.expired : '—'})` },
+              { k: 'None', label: `Chưa đăng ký (${statusCountsAvailable ? stats.none : '—'})` },
             ].map((opt) => (
               <button
                 key={opt.k}
@@ -383,6 +362,7 @@ export default function ReceptionistMembersPage() {
           rowKey="id"
           columns={columns}
           dataSource={filteredMembers}
+          loading={!ENV.USE_MOCK && !membershipSnapshot}
           scroll={{ x: 'max-content' }}
           pagination={{ pageSize: 8 }}
         />
@@ -391,7 +371,7 @@ export default function ReceptionistMembersPage() {
       {/* Member Detail Drawer */}
       <Drawer
         open={Boolean(detailMember)}
-        onClose={() => setDetailMember(null)}
+        onClose={() => setDetailId(null)}
         title={detailMember ? `Hồ sơ hội viên: ${detailMember.fullName}` : ''}
         width={480}
         extra={
@@ -401,7 +381,7 @@ export default function ReceptionistMembersPage() {
               size="small"
               onClick={() => {
                 const target = detailMember;
-                setDetailMember(null);
+                setDetailId(null);
                 openRenewModal(target);
               }}
             >
@@ -422,16 +402,27 @@ export default function ReceptionistMembersPage() {
               <Descriptions.Item label="Số điện thoại">{detailMember.phone}</Descriptions.Item>
               <Descriptions.Item label="Email">{detailMember.email}</Descriptions.Item>
               <Descriptions.Item label="Gói hiện tại">
-                {detailMember.membershipPackage || 'Chưa đăng ký'}
+                {membershipName(detailMember.membership)}
               </Descriptions.Item>
               <Descriptions.Item label="Ngày hết hạn">
-                <Tag color={detailMember.isExpired ? 'red' : 'green'}>
-                  {formatDate(detailMember.membershipExpiry)}
+                <Tag color={membershipColors[detailMember.membership.status]}>
+                  {formatDate(detailMember.membership.selected?.endAt)}
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Mục tiêu tập luyện">
                 {detailMember.goal || '—'}
               </Descriptions.Item>
+              {detailMember.membership.records.length > 1 && (
+                <Descriptions.Item label="Lịch sử gói">
+                  <ul>
+                    {detailMember.membership.records.map((record) => (
+                      <li key={record.membershipId}>
+                        {record.planName} · {membershipLabels[record.status]} · {formatDate(record.endAt)}
+                      </li>
+                    ))}
+                  </ul>
+                </Descriptions.Item>
+              )}
             </Descriptions>
 
             <div>
@@ -494,7 +485,7 @@ export default function ReceptionistMembersPage() {
         onCancel={() => setCreateOpen(false)}
         onOk={handleCreateMember}
         title="Đăng ký hội viên mới tại quầy"
-        okText="Tạo hội viên & Thu phí"
+        okText="Tạo hội viên"
         cancelText="Hủy"
       >
         <Form form={createForm} layout="vertical" requiredMark={false}>
@@ -530,7 +521,6 @@ export default function ReceptionistMembersPage() {
           <Form.Item
             name="packageId"
             label="Chọn gói thành viên đăng ký kèm"
-            rules={[{ required: true, message: 'Vui lòng chọn gói tập' }]}
           >
             <Select
               options={activePackages.map((p) => ({
@@ -539,8 +529,8 @@ export default function ReceptionistMembersPage() {
               }))}
             />
           </Form.Item>
-          <Form.Item name="method" label="Hình thức thanh toán">
-            <Select options={PAY_METHODS} />
+          <Form.Item label="Hình thức thanh toán nếu chọn gói">
+            <span>Tiền mặt tại quầy</span>
           </Form.Item>
         </Form>
       </Modal>
@@ -548,25 +538,38 @@ export default function ReceptionistMembersPage() {
       {/* Renew Package at Desk Modal */}
       <Modal
         open={Boolean(renewMember)}
-        onCancel={() => setRenewMember(null)}
+        onCancel={savingMembership ? undefined : () => setRenewMember(null)}
         onOk={handleRenewSubmit}
-        title={renewMember ? `Gia hạn gói tại quầy — ${renewMember.fullName}` : ''}
-        okText="Xác nhận thu phí & Gia hạn"
+        title={renewMember ? `${purchase ? 'Đăng ký' : 'Gia hạn'} gói tại quầy — ${renewMember.fullName}` : ''}
+        okText="Xác nhận thu tiền mặt"
+        confirmLoading={savingMembership}
         cancelText="Hủy"
       >
         {renewMember && (
           <Form form={renewForm} layout="vertical" requiredMark={false}>
             <div className="mb-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs dark:border-[#242938] dark:bg-[#141822]">
               <p>
-                <strong>Gói hiện tại:</strong> {renewMember.membershipPackage || 'Chưa có'}
+                <strong>Gói hiện tại:</strong> {membershipName(renewMember.membership)}
               </p>
               <p className="mt-1">
-                <strong>Hạn hiện tại:</strong> {formatDate(renewMember.membershipExpiry)}
+                <strong>Hạn hiện tại:</strong> {formatDate(renewMember.membership.selected?.endAt)}
               </p>
             </div>
+            {!purchase && (
+              <Form.Item
+                name="membershipId"
+                label="Gói cần gia hạn"
+                rules={[{ required: true, message: 'Vui lòng chọn bản ghi gói cần gia hạn' }]}
+              >
+                <Select options={renewMember.membership.records.map((record) => ({
+                  value: record.membershipId,
+                  label: `${record.planName} · ${membershipLabels[record.status]} · ${formatDate(record.endAt)}`,
+                }))} />
+              </Form.Item>
+            )}
             <Form.Item
               name="packageId"
-              label="Chọn gói tập cần gia hạn / nâng cấp"
+              label="Chọn gói tập"
               rules={[{ required: true, message: 'Vui lòng chọn gói tập' }]}
             >
               <Select
@@ -576,8 +579,8 @@ export default function ReceptionistMembersPage() {
                 }))}
               />
             </Form.Item>
-            <Form.Item name="method" label="Phương thức thanh toán">
-              <Select options={PAY_METHODS} />
+            <Form.Item label="Phương thức thanh toán">
+              <span>Tiền mặt tại quầy</span>
             </Form.Item>
           </Form>
         )}

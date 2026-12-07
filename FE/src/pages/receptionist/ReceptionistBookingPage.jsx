@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { Alert, Button, Card, Empty, Input, Popconfirm, Progress, Select, Tag } from 'antd';
-import dayjs from 'dayjs';
 import {
   CalendarCheck,
   Clock,
@@ -14,21 +13,17 @@ import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { ROLES } from '@/constants/roles';
 import { formatDate } from '@/utils/format';
+import { useMemberEntitlement } from '@/hooks/useMemberEntitlement';
+import { membershipLabels, membershipName } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 export default function ReceptionistBookingPage() {
-  const { users, classes, sports, bookings, bookClass, cancelBooking } = useData();
+  const { users, classes, sports, bookings, bookClass, cancelBooking, getMemberMembership, membershipSnapshot } = useData();
 
   const members = useMemo(
-    () =>
-      users
-        .filter((u) => u.role === ROLES.MEMBER)
-        .map((m) => {
-          const isExpired =
-            !m.membershipExpiry || dayjs(m.membershipExpiry).isBefore(dayjs(), 'day');
-          return { ...m, isExpired };
-        }),
-    [users]
+    () => users.filter((u) => u.role === ROLES.MEMBER)
+      .map((member) => ({ ...member, membership: getMemberMembership(member) })),
+    [users, getMemberMembership],
   );
 
   const [selectedMemberId, setSelectedMemberId] = useState(() => members[0]?.id || null);
@@ -39,6 +34,8 @@ export default function ReceptionistBookingPage() {
     () => members.find((m) => m.id === selectedMemberId) || members[0] || null,
     [members, selectedMemberId]
   );
+
+  const entitlement = useMemberEntitlement(selectedMember?.memberId, 'GroupClass', membershipSnapshot);
 
   const memberBookedIds = useMemo(() => {
     if (!selectedMember) return [];
@@ -112,28 +109,23 @@ export default function ReceptionistBookingPage() {
               options={members.map((m) => ({
                 value: m.id,
                 label: `${m.fullName} (HV-${String(m.id).padStart(3, '0')}) — ${
-                  m.isExpired ? 'Hết hạn' : 'Còn hạn'
+                  membershipLabels[m.membership.status]
                 }`,
               }))}
             />
 
+            {membershipSnapshot?.memberError && (
+              <Alert type="error" showIcon className="mb-4" message={membershipSnapshot.memberError} />
+            )}
             {selectedMember && (
               <Alert
-                type={selectedMember.isExpired ? 'error' : 'success'}
+                type={entitlement.error ? 'error' : entitlement.data?.allowed === false ? 'warning' : 'info'}
                 showIcon
                 className="mb-5"
-                message={
-                  selectedMember.isExpired
-                    ? `Gói của ${selectedMember.fullName} đã hết hạn!`
-                    : `${selectedMember.membershipPackage || 'Gói thành viên'} — Hạn: ${formatDate(
-                        selectedMember.membershipExpiry
-                      )}`
-                }
-                description={
-                  selectedMember.isExpired
-                    ? 'Vui lòng gia hạn gói tại mục Hội viên & Đăng ký trước khi đặt lớp hộ.'
-                    : `Đang có ${memberBookedClasses.length} lớp đã xác nhận. Hệ thống sẽ tự kiểm tra trùng giờ.`
-                }
+                message={`${membershipName(selectedMember.membership)} · ${membershipLabels[selectedMember.membership.status]} · Hạn: ${formatDate(selectedMember.membership.selected?.endAt)}`}
+                description={entitlement.loading
+                  ? 'Đang kiểm tra quyền đặt lớp…'
+                  : membershipSnapshot?.error || entitlement.error || entitlement.data?.reason}
               />
             )}
 
@@ -278,14 +270,10 @@ export default function ReceptionistBookingPage() {
                             type="primary"
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={isFull || selectedMember?.isExpired}
+                            disabled={isFull || !selectedMember}
                             onClick={() => handleBookForMember(cls.id)}
                           >
-                            {isFull
-                              ? 'Lớp đã đủ sĩ số'
-                              : selectedMember?.isExpired
-                              ? 'Gói hội viên hết hạn'
-                              : 'Đặt lớp hộ'}
+                            {isFull ? 'Lớp đã đủ sĩ số' : 'Đặt lớp hộ'}
                           </Button>
                         )}
                       </div>

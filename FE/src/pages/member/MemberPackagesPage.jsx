@@ -7,17 +7,17 @@ import {
   Check,
   CreditCard,
   Receipt,
-  ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
 import { formatDate, formatVND } from '@/utils/format';
 
 export default function MemberPackagesPage() {
-  const { packages, users, bookings } = useData();
+  const { packages, users, getMemberMembership, membershipSnapshot } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -34,33 +34,24 @@ export default function MemberPackagesPage() {
     [packages]
   );
 
-  const currentPkgObj = useMemo(
-    () => packages.find((p) => p.name === currentMember?.membershipPackage) || null,
-    [packages, currentMember]
-  );
+  const membership = getMemberMembership(currentMember);
+  const current = membership.selected;
 
   const baseMonthlyPrice = useMemo(() => {
     const monthly = activePackages.find((p) => p.durationDays <= 35);
     return monthly ? monthly.price : 550000;
   }, [activePackages]);
 
-  const daysLeft = useMemo(() => {
-    if (!currentMember?.membershipExpiry) return -1;
-    return dayjs(currentMember.membershipExpiry).diff(dayjs().startOf('day'), 'day');
-  }, [currentMember]);
-
-  const isExpired = daysLeft < 0;
-  const totalDuration = currentPkgObj?.durationDays || 90;
-  const remainingPct = isExpired
-    ? 0
-    : Math.min(100, Math.max(4, Math.round((daysLeft / totalDuration) * 100)));
-
-  const myWeeklyClassCount = useMemo(
-    () =>
-      bookings.filter((b) => b.memberId === currentMember?.id && b.status === 'Confirmed')
-        .length,
-    [bookings, currentMember]
-  );
+  const daysLeft = current?.endAt
+    ? Math.max(0, dayjs(current.endAt).diff(dayjs(), 'day', true))
+    : null;
+  const duration = current?.startAt && current.endAt
+    ? dayjs(current.endAt).diff(dayjs(current.startAt), 'day', true)
+    : 0;
+  const remainingPct = duration > 0 && daysLeft !== null
+    ? Math.min(100, Math.round(100 * daysLeft / duration))
+    : 0;
+  const isExpired = membership.status === 'Expired';
 
   const openCheckout = (pkgId = null) => {
     setSelectedPkgId(pkgId);
@@ -71,7 +62,7 @@ export default function MemberPackagesPage() {
     <div>
       <PageHeader
         title="Gói thành viên & Gia hạn gói tập"
-        subtitle="Xem trạng thái gói đang sử dụng, so sánh quyền lợi và đăng ký / gia hạn trực tuyến qua VietQR, VNPay, MoMo"
+        subtitle="Xem trạng thái gói, so sánh quyền lợi và đăng ký gói tập"
         extra={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -83,9 +74,10 @@ export default function MemberPackagesPage() {
             <Button
               type="primary"
               icon={<CreditCard className="h-4 w-4" />}
-              onClick={() => openCheckout(currentPkgObj?.id || activePackages[0]?.id || null)}
+              onClick={() => openCheckout()}
+              disabled={activePackages.length === 0}
             >
-              Gia hạn gói ngay
+              Đăng ký gói mới
             </Button>
           </div>
         }
@@ -97,8 +89,16 @@ export default function MemberPackagesPage() {
           showIcon
           className="mb-5"
           message="Gói thành viên của bạn đã hết hạn!"
-          description="Hãy chọn một gói tập bên dưới và thanh toán trực tuyến để tiếp tục đặt lớp và check-in tại trung tâm."
+          description="Bạn có thể đăng ký gói mới hoặc liên hệ lễ tân để gia hạn."
         />
+      )}
+
+      {membership.status === 'Error' && (
+        <Alert className="mb-5" type="error" showIcon message="Không tải được gói tập"
+          description={membershipSnapshot?.error} />
+      )}
+      {membership.records.length > 0 && !isExpired && (
+        <Alert className="mb-5" type="info" showIcon message="Liên hệ lễ tân để gia hạn gói hiện có." />
       )}
 
       {/* Current Membership Hero Banner */}
@@ -110,66 +110,57 @@ export default function MemberPackagesPage() {
       >
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span
-              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                isExpired
-                  ? 'bg-[#BE123C]/80 text-white'
-                  : 'bg-[#2DD4BF]/20 text-[#5EEAD4]'
-              }`}
-            >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  isExpired ? 'bg-white' : 'bg-[#2DD4BF]'
-                }`}
-              />
-              {isExpired ? 'ĐÃ HẾT HẠN' : 'ĐANG HOẠT ĐỘNG'}
-            </span>
+            <Tag color={membershipColors[membership.status]}>
+              {membershipLabels[membership.status]}
+            </Tag>
             <span className="text-xs text-[#CCFBF1]">
               Hội viên: <strong>{currentMember?.fullName}</strong>
             </span>
           </div>
 
           <h2 className="text-2xl font-black tracking-tight text-white">
-            {currentMember?.membershipPackage || 'Chưa đăng ký gói thành viên'}
+            {membershipName(membership)}
           </h2>
 
           <p className="flex flex-wrap items-center gap-4 text-xs text-[#E5E7EB]">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="h-3.5 w-3.5 text-[#5EEAD4]" />
-              Hiệu lực đến: <strong>{formatDate(currentMember?.membershipExpiry)}</strong>
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#5EEAD4]" />
-              Lớp tuần này:{' '}
-              <strong>
-                {myWeeklyClassCount} /{' '}
-                {currentPkgObj?.maxClassesPerWeek >= 99
-                  ? 'Không giới hạn'
-                  : `${currentPkgObj?.maxClassesPerWeek || 6} lớp`}
-              </strong>
+              Hiệu lực đến: <strong>{formatDate(current?.endAt)}</strong>
             </span>
           </p>
         </div>
 
+        {membership.status === 'Active' && daysLeft !== null && (
         <div className="min-w-[240px] rounded-xl border border-white/15 bg-[#080B12]/65 p-4">
           <div className="mb-1.5 flex items-center justify-between text-xs">
             <span className="text-[#D1D5DB]">Thời hạn còn lại</span>
             <span className="tabular-nums font-extrabold text-[#2DD4BF]">
-              {isExpired ? '0 ngày' : `${daysLeft} ngày`}
+              {Math.ceil(daysLeft)} ngày
             </span>
           </div>
           <Progress
             percent={remainingPct}
             showInfo={false}
-            strokeColor={isExpired ? '#FB7185' : '#2DD4BF'}
+            strokeColor="#2DD4BF"
             trailColor="rgba(255,255,255,0.18)"
             size="small"
           />
-          <p className="mt-2 text-[11.5px] text-[#9CA3AF]">
-            Gia hạn mới sẽ tự động cộng dồn ngày vào hạn hiện tại của bạn.
-          </p>
         </div>
+        )}
       </div>
+
+      {membership.records.length > 1 && (
+        <Card size="small" title="Lịch sử gói tập" className="mb-5">
+          <ul className="space-y-2">
+            {membership.records.map((record) => (
+              <li key={record.membershipId} className="flex flex-wrap items-center gap-2">
+                <Tag color={membershipColors[record.status]}>{membershipLabels[record.status]}</Tag>
+                <span>{record.planName} · {formatDate(record.startAt)} – {formatDate(record.endAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
 
       {/* Package Comparison Grid */}
       <div className="mb-3 flex items-center justify-between">
@@ -178,14 +169,14 @@ export default function MemberPackagesPage() {
             Danh sách các gói thành viên đang mở bán
           </h3>
           <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-            So sánh quyền lợi và chọn gói phù hợp để đăng ký hoặc nâng cấp tức thì
+            So sánh quyền lợi và chọn gói phù hợp để đăng ký gói mới
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {activePackages.map((pkg) => {
-          const isCurrent = pkg.name === currentMember?.membershipPackage;
+          const isCurrent = current?.status === 'Active' && pkg.id === current.planId;
           const months = Math.max(1, Math.round((pkg.durationDays || 30) / 30));
           const perMonth = Math.round(pkg.price / months);
           const savingPct =
@@ -269,7 +260,7 @@ export default function MemberPackagesPage() {
                   className="font-semibold"
                   onClick={() => openCheckout(pkg.id)}
                 >
-                  {isCurrent ? 'Gia hạn thêm gói này' : 'Đăng ký / Nâng cấp gói'}
+                  Đăng ký gói
                 </Button>
               </div>
             </Card>
@@ -279,6 +270,7 @@ export default function MemberPackagesPage() {
 
       {/* Reusable Online Checkout Modal (VietQR / VNPay / MoMo / Card) */}
       <OnlineCheckoutModal
+        purchaseOnly
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         preselectedPackageId={selectedPkgId}

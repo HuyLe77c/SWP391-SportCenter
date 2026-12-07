@@ -44,6 +44,7 @@ export default function OnlineCheckoutModal({
   onClose,
   preselectedPackageId = null,
   onSuccess,
+  purchaseOnly = false,
 }) {
   const { packages, users, createTransaction } = useData();
   const { user } = useAuth();
@@ -124,7 +125,7 @@ export default function OnlineCheckoutModal({
         );
       } else {
         notify.success(
-          `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`
+          purchaseOnly ? 'Đã hoàn tất giao dịch đăng ký gói.' : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`
         );
       }
       onClose?.();
@@ -143,7 +144,7 @@ export default function OnlineCheckoutModal({
       title={
         <div className="flex items-center gap-2">
           <Sparkles className="h-5 w-5 text-emerald-500" />
-          <span className="font-bold text-slate-900">Đăng ký / Gia hạn gói tập & Thanh toán Online</span>
+          <span className="font-bold text-slate-900">{purchaseOnly ? 'Đăng ký gói tập' : 'Đăng ký / Gia hạn gói tập & Thanh toán Online'}</span>
         </div>
       }
     >
@@ -165,8 +166,8 @@ export default function OnlineCheckoutModal({
               type="info"
               showIcon
               className="rounded-xl"
-              message={`Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentMember?.membershipExpiry)})`}
-              description="Khi gia hạn trực tuyến, thời hạn gói mới sẽ được cộng dồn tự động vào ngày hết hạn hiện tại."
+              message={purchaseOnly ? 'Chọn gói tập muốn đăng ký.' : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentMember?.membershipExpiry)})`}
+              description={purchaseOnly ? undefined : "Khi gia hạn trực tuyến, thời hạn gói mới sẽ được cộng dồn tự động vào ngày hết hạn hiện tại."}
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -222,7 +223,7 @@ export default function OnlineCheckoutModal({
                   <p className="text-xs text-slate-400">Gói đã chọn</p>
                   <p className="text-base font-bold">{selectedPkg.name}</p>
                   <p className="mt-0.5 text-xs text-emerald-400">
-                    Hạn sử dụng sau khi thanh toán: <strong>{previewExpiry}</strong>
+                    {purchaseOnly ? 'Thời hạn do hệ thống xác nhận khi kích hoạt gói.' : <>Hạn sử dụng sau khi thanh toán: <strong>{previewExpiry}</strong></>}
                   </p>
                 </div>
                 <div className="text-right">
