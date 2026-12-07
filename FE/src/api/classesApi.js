@@ -1,4 +1,7 @@
-import axiosClient, { createIdempotencyKey, unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { createIdempotencyKey, fetchAllPages, unwrapData, unwrapList } from './axiosClient';
+
+const getBooking = async (id, signal) =>
+  unwrapData(await axiosClient.get(`/bookings/${id}`, { signal }));
 
 export const classesApi = {
   // Sports
@@ -27,6 +30,8 @@ export const classesApi = {
     return unwrapList(res);
   },
 
+  getAllClasses: () => fetchAllPages('/classes'),
+
   createClass: async (payload) => {
     const res = await axiosClient.post('/classes', payload);
     return unwrapData(res);
@@ -50,6 +55,11 @@ export const classesApi = {
     const res = await axiosClient.get('/class-sessions', { params });
     return unwrapList(res);
   },
+
+  getAllClassSessions: () => fetchAllPages('/class-sessions'),
+
+  getAvailability: async (sessionId, signal) =>
+    unwrapData(await axiosClient.get(`/class-sessions/${sessionId}/availability`, { signal })),
 
   createClassSession: async (payload) => {
     const res = await axiosClient.post('/class-sessions', payload);
@@ -77,6 +87,29 @@ export const classesApi = {
   getMyBookings: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/bookings/my', { params });
     return unwrapList(res);
+  },
+
+  getBooking,
+
+  getMemberBookings: async (memberId, signal) => {
+    const history = await fetchAllPages(`/members/${memberId}/history`, {
+      params: { group: 'bookings' }, signal,
+    });
+    const confirmed = history.filter((item) => item.status === 'Confirmed');
+    if (confirmed.some((item) => !item.id)) throw new Error('Lịch sử hội viên thiếu mã lượt đặt.');
+    const bookingIds = [...new Set(confirmed.map((item) => item.id))];
+    const bookings = [];
+    for (let offset = 0; offset < bookingIds.length; offset += 6) {
+      const details = await Promise.all(bookingIds.slice(offset, offset + 6).map(async (id) => {
+        const booking = await getBooking(id, signal);
+        if (booking?.bookingId !== id || booking.memberId !== memberId || !booking.sessionId) {
+          throw new Error('Chi tiết lượt đặt không khớp với lịch sử hội viên.');
+        }
+        return booking;
+      }));
+      bookings.push(...details.filter((booking) => booking.status === 'Confirmed'));
+    }
+    return bookings;
   },
 
   createBooking: async ({ sessionId, membershipId, memberId }) => {

@@ -109,6 +109,8 @@ export function mapSessionOrClassDto(session, fallbackClass = null) {
   return {
     id: session?.sessionId || fallbackClass?.classId,
     sessionId: session?.sessionId || null,
+    sessionStatus: session?.status ?? null,
+    classStatus: fallbackClass?.status ?? null,
     classId: session?.classId || fallbackClass?.classId,
     name: session?.className || fallbackClass?.className || 'Lớp tập',
     sportId: session?.sportId || fallbackClass?.sportId,

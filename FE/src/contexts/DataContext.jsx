@@ -295,6 +295,7 @@ export function DataProvider({ children }) {
   const [state, setState] = useState(getInitialState);
   const [apiLoading, setApiLoading] = useState(false);
   const refreshSequence = useRef(0);
+  const cancellationsInFlight = useRef(new Set());
   const membershipScope = isAuthenticated ? `${role}:${user?.userId}` : null;
   const membershipSnapshot = state.membershipSnapshot?.scope === membershipScope
     ? state.membershipSnapshot
@@ -355,8 +356,8 @@ export function DataProvider({ children }) {
       ] = await Promise.allSettled([
         plansApi.getPlans(),
         classesApi.getSports(),
-        classesApi.getClassSessions(),
-        classesApi.getClasses(),
+        role === ROLES.RECEPTIONIST ? classesApi.getAllClassSessions() : classesApi.getClassSessions(),
+        role === ROLES.RECEPTIONIST ? classesApi.getAllClasses() : classesApi.getClasses(),
         reportsApi.getNotifications(),
         role === ROLES.RECEPTIONIST ? usersApi.getAllMembers()
           : role === ROLES.MANAGER ? usersApi.getMembers() : Promise.resolve(null),
@@ -1301,9 +1302,12 @@ export function DataProvider({ children }) {
   const bookClass = async (memberId, classId) => {
     if (!ENV.USE_MOCK) {
       const targetClass = state.classes.find((c) => c.id === classId);
-      const sessionId = targetClass?.sessionId || classId;
+      const sessionId = targetClass?.sessionId;
       const member = state.users.find((u) => u.id === memberId);
-      const resolvedMemberId = member?.memberId || (role === ROLES.RECEPTIONIST ? memberId : undefined);
+      const resolvedMemberId = member?.memberId;
+      if (!sessionId || (role === ROLES.RECEPTIONIST && !resolvedMemberId)) {
+        return { ok: false, message: 'Không xác định được buổi học hoặc hội viên cần đặt lớp.' };
+      }
       try {
         await classesApi.createBooking({
           sessionId,
@@ -1312,6 +1316,7 @@ export function DataProvider({ children }) {
         await refreshFromApi();
         return { ok: true, message: `Đăng ký lớp "${targetClass?.name || ''}" thành công!` };
       } catch (err) {
+        if (role === ROLES.RECEPTIONIST) await refreshFromApi();
         return { ok: false, message: err.message || 'Đăng ký lớp thất bại.' };
       }
     }
@@ -1320,7 +1325,7 @@ export function DataProvider({ children }) {
     const targetClass = state.classes.find((c) => c.id === classId);
     if (!targetClass) return { ok: false, message: 'Không tìm thấy lớp học.' };
 
-    if (member?.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs(), 'day')) {
+    if (role !== ROLES.RECEPTIONIST && member?.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs(), 'day')) {
       return { ok: false, message: 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn trước khi đăng ký lớp!' };
     }
 
@@ -1358,32 +1363,72 @@ export function DataProvider({ children }) {
     return { ok: true, message: `Đăng ký lớp "${targetClass.name}" thành công!` };
   };
 
-  const cancelBooking = async (memberId, classId) => {
+  const cancelBookingById = async ({ bookingId, memberId, sessionId }) => {
+    if (!bookingId || !memberId || !sessionId) {
+      return { ok: false, message: 'Không xác định được lượt đặt cần hủy.' };
+    }
+    if (cancellationsInFlight.current.has(bookingId)) {
+      return { ok: false, message: 'Lượt đặt đang được xử lý.' };
+    }
+
     if (!ENV.USE_MOCK) {
-      const targetBooking = state.bookings.find(
-        (b) => (b.classId === classId || b.sessionId === classId) && b.status === 'Confirmed'
-      );
-      if (!targetBooking) return { ok: false, message: 'Không tìm thấy lượt đặt lớp.' };
+      cancellationsInFlight.current.add(bookingId);
       try {
-        await classesApi.cancelBooking(targetBooking.bookingId || targetBooking.id);
+        const matches = (booking) => booking?.bookingId === bookingId &&
+          booking.memberId === memberId && booking.sessionId === sessionId;
+        const booking = await classesApi.getBooking(bookingId);
+        if (!matches(booking)) return { ok: false, message: 'Lượt đặt không khớp với lựa chọn cần hủy.' };
+        if (booking.status !== 'Confirmed') {
+          return { ok: false, message: booking.status === 'Cancelled'
+            ? 'Lượt đặt đã được hủy.'
+            : 'Lượt đặt không còn ở trạng thái xác nhận.' };
+        }
+        const result = await classesApi.cancelBooking(bookingId);
+        if (!matches(result) || result.status !== 'Cancelled') {
+          return { ok: false, message: 'Kết quả hủy không khớp với lượt đặt đã chọn.' };
+        }
         await refreshFromApi();
         return { ok: true, message: 'Đã hủy đăng ký lớp học.' };
       } catch (err) {
         return { ok: false, message: err.message || 'Hủy đăng ký lớp thất bại.' };
+      } finally {
+        cancellationsInFlight.current.delete(bookingId);
       }
     }
 
-    const targetClass = state.classes.find((c) => c.id === classId);
-    setState((prev) => ({
-      ...prev,
-      bookings: prev.bookings.filter((b) => !(b.memberId === memberId && b.classId === classId)),
-      classes: prev.classes.map((c) => {
-        if (c.id !== classId) return c;
-        const nextEnrolled = Math.max(0, c.enrolled - 1);
-        return { ...c, enrolled: nextEnrolled, status: nextEnrolled < c.capacity ? 'Open' : c.status };
-      }),
-    }));
-    return { ok: true, message: `Đã hủy đăng ký lớp "${targetClass?.name || ''}".` };
+    const matches = (booking) => booking.id === bookingId && booking.memberId === memberId &&
+      booking.classId === sessionId && booking.status === 'Confirmed';
+    if (!state.bookings.some(matches)) return { ok: false, message: 'Không tìm thấy lượt đặt lớp.' };
+    setState((prev) => {
+      if (!prev.bookings.some(matches)) return prev;
+      return {
+        ...prev,
+        bookings: prev.bookings.filter((booking) => !matches(booking)),
+        classes: prev.classes.map((session) => {
+          if (session.id !== sessionId) return session;
+          const enrolled = Math.max(0, session.enrolled - 1);
+          const status = session.status === 'Full' && enrolled < session.capacity ? 'Open' : session.status;
+          return { ...session, enrolled, status };
+        }),
+      };
+    });
+    return { ok: true, message: 'Đã hủy đăng ký lớp học.' };
+  };
+
+  // FE1 callers pass their member and the session row ID.
+  const cancelBooking = (memberId, sessionId) => {
+    const matches = state.bookings.filter((booking) =>
+      booking.memberId === memberId && booking.status === 'Confirmed' &&
+      (ENV.USE_MOCK ? booking.classId : booking.sessionId) === sessionId,
+    );
+    if (matches.length !== 1) {
+      return { ok: false, message: 'Không xác định được lượt đặt cần hủy.' };
+    }
+    return cancelBookingById({
+      bookingId: ENV.USE_MOCK ? matches[0].id : matches[0].bookingId,
+      memberId,
+      sessionId,
+    });
   };
 
   // ===================== FLOW 3: PAYMENTS & INVOICES =====================
@@ -1967,6 +2012,7 @@ export function DataProvider({ children }) {
         deleteClass,
         bookClass,
         cancelBooking,
+        cancelBookingById,
         createTransaction,
         confirmTransactionPaid,
         saveWorkoutPlan,

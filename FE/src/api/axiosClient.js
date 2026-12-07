@@ -56,12 +56,12 @@ export function unwrapList(payload) {
   return [];
 }
 
-export async function fetchAllPages(path) {
+export async function fetchAllPages(path, { params, signal } = {}) {
   const items = [];
   let page = 1;
   let totalPages;
   do {
-    const payload = await axiosClient.get(path, { params: { page, pageSize: 100 } });
+    const payload = await axiosClient.get(path, { params: { ...params, page, pageSize: 100 }, signal });
     const data = unwrapData(payload);
     const response = Array.isArray(data) ? { ...payload.meta, items: data } : data;
     if (!Array.isArray(response?.items) || response.page !== page ||

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Alert, Button, Card, Empty, Input, Popconfirm, Progress, Select, Tag } from 'antd';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Button, Card, Empty, Input, Modal, Pagination, Progress, Select, Spin, Tag } from 'antd';
 import {
   CalendarCheck,
   Clock,
@@ -9,6 +9,9 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
+import dayjs from 'dayjs';
+import { classesApi } from '@/api';
+import { ENV } from '@/config/env';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { ROLES } from '@/constants/roles';
@@ -17,8 +20,19 @@ import { useMemberEntitlement } from '@/hooks/useMemberEntitlement';
 import { membershipLabels, membershipName } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
+const PAGE_SIZE = 8;
+const sessionLabels = {
+  Scheduled: 'Chưa mở đăng ký',
+  Open: 'Đang mở đăng ký',
+  Full: 'Đã đủ sĩ số',
+  InProgress: 'Đang diễn ra',
+  Completed: 'Đã hoàn thành',
+  Cancelled: 'Đã hủy',
+};
+const sessionColors = { Open: 'green', Full: 'red', Cancelled: 'red', InProgress: 'blue' };
+
 export default function ReceptionistBookingPage() {
-  const { users, classes, sports, bookings, bookClass, cancelBooking, getMemberMembership, membershipSnapshot } = useData();
+  const { users, classes, sports, bookings, bookClass, cancelBookingById, getMemberMembership, membershipSnapshot } = useData();
 
   const members = useMemo(
     () => users.filter((u) => u.role === ROLES.MEMBER)
@@ -29,6 +43,13 @@ export default function ReceptionistBookingPage() {
   const [selectedMemberId, setSelectedMemberId] = useState(() => members[0]?.id || null);
   const [keyword, setKeyword] = useState('');
   const [sportFilter, setSportFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
+  const [revision, setRevision] = useState(0);
+  const [memberBookings, setMemberBookings] = useState(null);
+  const [availabilityResult, setAvailabilityResult] = useState(null);
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [pending, setPending] = useState(null);
+  const busy = useRef(false);
 
   const selectedMember = useMemo(
     () => members.find((m) => m.id === selectedMemberId) || members[0] || null,
@@ -37,20 +58,38 @@ export default function ReceptionistBookingPage() {
 
   const entitlement = useMemberEntitlement(selectedMember?.memberId, 'GroupClass', membershipSnapshot);
 
-  const memberBookedIds = useMemo(() => {
-    if (!selectedMember) return [];
-    return bookings
-      .filter((b) => b.memberId === selectedMember.id && b.status === 'Confirmed')
-      .map((b) => b.classId);
-  }, [bookings, selectedMember]);
+  const memberId = selectedMember?.memberId;
+  useEffect(() => {
+    if (ENV.USE_MOCK || !memberId) return;
+    const controller = new AbortController();
+    classesApi.getMemberBookings(memberId, controller.signal).then(
+      (rows) => {
+        if (!controller.signal.aborted) setMemberBookings({ memberId, revision, rows });
+      },
+      (error) => {
+        if (!controller.signal.aborted) setMemberBookings({ memberId, revision, error: error.message });
+      },
+    );
+    return () => controller.abort();
+  }, [memberId, revision]);
 
-  const memberBookedClasses = useMemo(
-    () => classes.filter((c) => memberBookedIds.includes(c.id)),
-    [classes, memberBookedIds]
-  );
+  const currentBookings = memberBookings?.memberId === memberId && memberBookings?.revision === revision
+    ? memberBookings
+    : null;
+  const bookingRows = ENV.USE_MOCK
+    ? bookings.filter((booking) => booking.memberId === selectedMember?.id && booking.status === 'Confirmed')
+        .map((booking) => {
+          const session = classes.find((item) => item.id === booking.classId);
+          return { ...booking, bookingId: booking.id, sessionId: booking.classId,
+            className: session?.name, startAt: session?.startTime, endAt: session?.endTime,
+            location: session?.roomName };
+        })
+    : currentBookings?.rows || [];
+  const bookingsLoading = !ENV.USE_MOCK && Boolean(memberId) && !currentBookings;
 
   const filteredClasses = useMemo(() => {
     return classes.filter((c) => {
+      if (!ENV.USE_MOCK && !c.sessionId) return false;
       if (sportFilter !== 'ALL' && c.sportId !== sportFilter) return false;
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
@@ -64,25 +103,68 @@ export default function ReceptionistBookingPage() {
     });
   }, [classes, sportFilter, keyword]);
 
-  const handleBookForMember = async (classId) => {
-    if (!selectedMember) return;
-    const res = await bookClass(selectedMember.id, classId);
-    if (!res?.ok) {
-      notify.error(res?.message || 'Đăng ký lớp hộ thất bại.');
-      return;
+  const visiblePage = Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / PAGE_SIZE)));
+  const visibleClasses = filteredClasses.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
+  const sessionKey = visibleClasses.map((session) => session.sessionId).join(',');
+  useEffect(() => {
+    if (ENV.USE_MOCK || !sessionKey) return;
+    const controller = new AbortController();
+    Promise.all(sessionKey.split(',').map(async (sessionId) => {
+      try {
+        const data = await classesApi.getAvailability(sessionId, controller.signal);
+        if (data?.sessionId !== sessionId || typeof data.isBookable !== 'boolean' ||
+            ![data.remainingSeats, data.capacity, data.confirmedCount].every(Number.isInteger)) {
+          throw new Error('Thông tin khả dụng của buổi học không hợp lệ.');
+        }
+        return [sessionId, { data }];
+      } catch (error) {
+        return [sessionId, { error: error.message }];
+      }
+    })).then((entries) => {
+      if (!controller.signal.aborted) {
+        setAvailabilityResult({ sessionKey, revision, entries: new Map(entries) });
+      }
+    });
+    return () => controller.abort();
+  }, [sessionKey, revision]);
+
+  const availability = availabilityResult?.sessionKey === sessionKey &&
+    availabilityResult?.revision === revision ? availabilityResult.entries : null;
+
+  const handleBookForMember = async (session) => {
+    if (busy.current || !selectedMember) return;
+    busy.current = true;
+    setPending({ sessionId: session.id });
+    try {
+      const result = await bookClass(selectedMember.id, session.id);
+      if (result?.ok) notify.success(`Đã đặt lớp hộ ${selectedMember.fullName}.`);
+      else notify.error(result?.message || 'Đăng ký lớp hộ thất bại.');
+    } finally {
+      setRevision((value) => value + 1);
+      setPending(null);
+      busy.current = false;
     }
-    notify.success(`Đã đặt lớp hộ ${selectedMember.fullName}: ${res.message}`);
   };
 
-  const handleCancelForMember = async (classId) => {
-    if (!selectedMember) return;
-    const res = await cancelBooking(selectedMember.id, classId);
-    if (res?.ok) {
-      notify.info(`Đã hủy lớp hộ ${selectedMember.fullName}: ${res.message}`);
-    } else if (res?.message) {
-      notify.error(res.message);
+  const handleCancelForMember = async () => {
+    if (!cancelTarget || busy.current) return;
+    busy.current = true;
+    setPending({ bookingId: cancelTarget.bookingId });
+    try {
+      const result = await cancelBookingById(cancelTarget);
+      if (result?.ok) notify.info(`Đã hủy lớp hộ ${cancelTarget.memberName}.`);
+      else notify.error(result?.message || 'Hủy đăng ký lớp thất bại.');
+    } finally {
+      setCancelTarget(null);
+      setRevision((value) => value + 1);
+      setPending(null);
+      busy.current = false;
     }
   };
+
+  const formatSessionTime = (value) => ENV.USE_MOCK
+    ? value
+    : value ? dayjs(value).format('DD/MM/YYYY HH:mm') : '—';
 
   return (
     <div>
@@ -119,57 +201,56 @@ export default function ReceptionistBookingPage() {
             )}
             {selectedMember && (
               <Alert
-                type={entitlement.error ? 'error' : entitlement.data?.allowed === false ? 'warning' : 'info'}
+                type={membershipSnapshot?.error || entitlement.error ? 'error' : entitlement.data?.allowed === false ? 'warning' : 'info'}
                 showIcon
                 className="mb-5"
                 message={`${membershipName(selectedMember.membership)} · ${membershipLabels[selectedMember.membership.status]} · Hạn: ${formatDate(selectedMember.membership.selected?.endAt)}`}
                 description={entitlement.loading
                   ? 'Đang kiểm tra quyền đặt lớp…'
-                  : membershipSnapshot?.error || entitlement.error || entitlement.data?.reason}
+                  : entitlement.error || membershipSnapshot?.error || entitlement.data?.reason}
               />
             )}
 
             <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
-              Các lớp hội viên đã đăng ký ({memberBookedClasses.length})
+              Các lớp hội viên đã đăng ký ({bookingRows.length})
             </h4>
 
-            {memberBookedClasses.length === 0 ? (
-              <Empty
-                image={Empty.PRESENTED_IMAGE_SIMPLE}
-                description="Hội viên chưa đăng ký lớp học nào"
-              />
-            ) : (
-              <div className="space-y-2.5">
-                {memberBookedClasses.map((cls) => (
-                  <div
-                    key={cls.id}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 dark:border-[#242938] dark:bg-[#141822]"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-[#111827] dark:text-white">
-                        {cls.name}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                        {cls.dayOfWeek} · {cls.startTime}–{cls.endTime}
-                      </p>
-                      <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                        {cls.roomName} · HLV {cls.coachName}
-                      </p>
-                    </div>
-                    <Popconfirm
-                      title={`Hủy lớp "${cls.name}" hộ ${selectedMember?.fullName}?`}
-                      onConfirm={() => handleCancelForMember(cls.id)}
-                      okText="Xác nhận hủy"
-                      cancelText="Giữ lại"
-                    >
-                      <Button danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
-                        Hủy hộ
-                      </Button>
-                    </Popconfirm>
-                  </div>
-                ))}
-              </div>
+            {bookingsLoading && <Spin tip="Đang tải lượt đặt…"><div className="py-8" /></Spin>}
+            {currentBookings?.error && (
+              <Alert type="error" showIcon message="Không tải được lượt đặt" description={currentBookings.error} />
             )}
+            {!bookingsLoading && !currentBookings?.error && bookingRows.length === 0 && (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Hội viên chưa có lượt đặt đã xác nhận" />
+            )}
+            <div className="space-y-2.5">
+              {bookingRows.map((booking) => (
+                <div
+                  key={booking.bookingId}
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 dark:border-[#242938] dark:bg-[#141822]"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-[#111827] dark:text-white">{booking.className}</p>
+                    <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                      {formatSessionTime(booking.startAt)} – {formatSessionTime(booking.endAt)}
+                      {booking.location && ` · ${booking.location}`}
+                    </p>
+                  </div>
+                  <Button
+                    danger
+                    size="small"
+                    icon={<Trash2 className="h-3.5 w-3.5" />}
+                    disabled={Boolean(pending) || !booking.bookingId || !booking.sessionId ||
+                      booking.memberId !== (ENV.USE_MOCK ? selectedMember?.id : memberId)}
+                    onClick={() => setCancelTarget({
+                      ...booking,
+                      memberName: selectedMember.fullName,
+                    })}
+                  >
+                    Hủy hộ
+                  </Button>
+                </div>
+              ))}
+            </div>
           </Card>
         </div>
 
@@ -189,12 +270,12 @@ export default function ReceptionistBookingPage() {
                 prefix={<Search className="h-4 w-4 text-[#9CA3AF]" />}
                 placeholder="Tìm tên lớp, bộ môn hoặc HLV..."
                 value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
+                onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
                 className="flex-1"
               />
               <Select
                 value={sportFilter}
-                onChange={setSportFilter}
+                onChange={(value) => { setSportFilter(value); setPage(1); }}
                 style={{ width: 190 }}
                 options={[
                   { value: 'ALL', label: 'Tất cả bộ môn' },
@@ -207,10 +288,20 @@ export default function ReceptionistBookingPage() {
               <Empty description="Không tìm thấy lớp học phù hợp." />
             ) : (
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                {filteredClasses.map((cls) => {
-                  const isBooked = memberBookedIds.includes(cls.id);
-                  const isFull = cls.enrolled >= cls.capacity || cls.status === 'Full';
-                  const pct = Math.min(100, Math.round((cls.enrolled / (cls.capacity || 1)) * 100));
+                {visibleClasses.map((cls) => {
+                  const isBooked = bookingRows.some((booking) => booking.sessionId === (cls.sessionId ?? cls.id));
+                  const result = availability?.get(cls.sessionId);
+                  const data = result?.data;
+                  const rawStatus = ENV.USE_MOCK ? cls.status : data ? data.status : cls.sessionStatus;
+                  const status = Object.hasOwn(sessionLabels, rawStatus) ? rawStatus : null;
+                  const remaining = ENV.USE_MOCK ? Math.max(0, cls.capacity - cls.enrolled) : data?.remainingSeats;
+                  const enrolled = data?.confirmedCount ?? cls.enrolled;
+                  const capacity = data?.capacity ?? cls.capacity;
+                  const pct = Math.min(100, Math.round((enrolled / (capacity || 1)) * 100));
+                  const canBook = ENV.USE_MOCK
+                    ? status === 'Open' && remaining > 0
+                    : status === 'Open' && data?.isBookable === true && remaining > 0 &&
+                      cls.classStatus === 'Published' && entitlement.data?.allowed === true;
 
                   return (
                     <div
@@ -222,8 +313,8 @@ export default function ReceptionistBookingPage() {
                           <Tag color="cyan" className="m-0 font-semibold">
                             {cls.sportName}
                           </Tag>
-                          <Tag color={isFull ? 'red' : 'green'} className="m-0 font-semibold">
-                            {isFull ? 'Hết chỗ' : `Còn ${cls.capacity - cls.enrolled} chỗ`}
+                          <Tag color={sessionColors[status]} className="m-0 font-semibold">
+                            {sessionLabels[status] || 'Chưa xác định'}
                           </Tag>
                         </div>
 
@@ -248,17 +339,26 @@ export default function ReceptionistBookingPage() {
                           <div className="mb-1 flex justify-between text-[11.5px]">
                             <span className="text-[#6B7280]">Sĩ số</span>
                             <span className="font-bold">
-                              {cls.enrolled}/{cls.capacity}
+                              {enrolled}/{capacity}
                             </span>
                           </div>
                           <Progress
                             percent={pct}
                             size="small"
                             showInfo={false}
-                            strokeColor={isFull ? '#EF4444' : '#0F766E'}
+                            strokeColor={remaining === 0 ? '#EF4444' : '#0F766E'}
                           />
                         </div>
                       </div>
+
+                      {!ENV.USE_MOCK && (
+                        <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                          {!result ? 'Đang tải khả dụng…' : result.error ||
+                            (cls.classStatus !== 'Published'
+                              ? (cls.classStatus ? 'Lớp chưa mở đăng ký.' : 'Chưa xác định trạng thái lớp.')
+                              : `Còn ${remaining} chỗ${data.isBookable ? '' : ' · Buổi chưa thể đặt'}`)}
+                        </p>
+                      )}
 
                       <div className="mt-4">
                         {isBooked ? (
@@ -270,10 +370,11 @@ export default function ReceptionistBookingPage() {
                             type="primary"
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={isFull || !selectedMember}
-                            onClick={() => handleBookForMember(cls.id)}
+                            disabled={!canBook || !selectedMember || Boolean(pending)}
+                            loading={pending?.sessionId === cls.id}
+                            onClick={() => handleBookForMember(cls)}
                           >
-                            {isFull ? 'Lớp đã đủ sĩ số' : 'Đặt lớp hộ'}
+                            Đặt lớp hộ
                           </Button>
                         )}
                       </div>
@@ -282,9 +383,37 @@ export default function ReceptionistBookingPage() {
                 })}
               </div>
             )}
+            {filteredClasses.length > PAGE_SIZE && (
+              <Pagination
+                className="mt-4"
+                current={visiblePage}
+                pageSize={PAGE_SIZE}
+                total={filteredClasses.length}
+                showSizeChanger={false}
+                onChange={setPage}
+              />
+            )}
           </Card>
         </div>
       </div>
+      <Modal
+        open={Boolean(cancelTarget)}
+        title="Xác nhận hủy lượt đặt"
+        okText="Xác nhận hủy"
+        cancelText="Giữ lại"
+        okButtonProps={{ danger: true }}
+        confirmLoading={Boolean(pending?.bookingId)}
+        onOk={handleCancelForMember}
+        onCancel={() => { if (!busy.current) setCancelTarget(null); }}
+      >
+        {cancelTarget && (
+          <>
+            <p><strong>{cancelTarget.memberName}</strong> · {cancelTarget.className}</p>
+            <p>{formatSessionTime(cancelTarget.startAt)} – {formatSessionTime(cancelTarget.endAt)}</p>
+            <p>{cancelTarget.bookingNumber}</p>
+          </>
+        )}
+      </Modal>
     </div>
   );
 }
