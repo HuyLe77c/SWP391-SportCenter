@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import {
+  Alert,
   Avatar,
   Button,
   Card,
@@ -15,6 +16,7 @@ import {
   Table,
   Tabs,
   Tag,
+  Tooltip,
 } from 'antd';
 import { Eye, Lock, Pencil, Plus, Search, Unlock, UserCheck, UserX, Users } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
@@ -130,9 +132,19 @@ export default function ManagerUsersPage() {
     }
   };
 
+  const isSelfUser = (record) =>
+    Boolean(record) &&
+    (record.id === currentUser?.id || (record.userId && record.userId === currentUser?.userId));
+
+  const isProtectedManager = (record) => record?.role === ROLES.MANAGER;
+
   const handleToggleLock = async (record) => {
-    if (record.id === currentUser?.id) {
+    if (isSelfUser(record)) {
       notify.warning('Không thể tự khóa tài khoản đang đăng nhập.');
+      return;
+    }
+    if (isProtectedManager(record)) {
+      notify.warning('Không được phép khóa tài khoản Quản lý Trung tâm khác.');
       return;
     }
     const res = await toggleUserStatus(record.id, `${currentUser?.fullName} (${currentUser?.role})`);
@@ -230,21 +242,35 @@ export default function ManagerUsersPage() {
           >
             Sửa
           </Button>
-          <Popconfirm
-            title={record.status === 'Active' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'}
-            description="Tài khoản bị khóa sẽ không thể đăng nhập hệ thống."
-            onConfirm={() => handleToggleLock(record)}
-            okText="Xác nhận"
-            cancelText="Hủy"
-          >
-            <Button
-              size="small"
-              danger={record.status === 'Active'}
-              icon={record.status === 'Active' ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+          {isProtectedManager(record) || isSelfUser(record) ? (
+            <Tooltip
+              title={
+                isSelfUser(record)
+                  ? 'Không thể tự khóa tài khoản đang đăng nhập'
+                  : 'Không được phép khóa tài khoản Quản lý Trung tâm'
+              }
             >
-              {record.status === 'Active' ? 'Khóa' : 'Mở'}
-            </Button>
-          </Popconfirm>
+              <Button size="small" disabled icon={<Lock className="h-3.5 w-3.5" />}>
+                Khóa
+              </Button>
+            </Tooltip>
+          ) : (
+            <Popconfirm
+              title={record.status === 'Active' ? 'Khóa tài khoản này?' : 'Mở khóa tài khoản này?'}
+              description="Tài khoản bị khóa sẽ không thể đăng nhập hệ thống."
+              onConfirm={() => handleToggleLock(record)}
+              okText="Xác nhận"
+              cancelText="Hủy"
+            >
+              <Button
+                size="small"
+                danger={record.status === 'Active'}
+                icon={record.status === 'Active' ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
+              >
+                {record.status === 'Active' ? 'Khóa' : 'Mở'}
+              </Button>
+            </Popconfirm>
+          )}
         </Space>
       ),
     },
@@ -327,11 +353,21 @@ export default function ManagerUsersPage() {
         width={560}
       >
         <Form form={form} layout="vertical" className="mt-4">
+          {!editingUser && (
+            <Alert
+              type="info"
+              showIcon
+              className="mb-4 rounded-xl text-xs"
+              message="Cơ chế mật khẩu ban đầu (theo API Backend hiện tại)"
+              description="Backend hiện tự sinh mật khẩu ngẫu nhiên và gửi link đặt mật khẩu qua email cho tài khoản mới (API tạo nhân viên/hội viên chưa hỗ trợ truyền mật khẩu trực tiếp)."
+            />
+          )}
+
           <Form.Item
             name="fullName"
             label="Họ và tên"
             rules={[
-              { required: true, message: 'Vui lòng nhập họ tên' },
+              { required: !editingUser, message: 'Vui lòng nhập họ tên' },
               { min: 2, message: 'Họ và tên tối thiểu 2 ký tự' },
             ]}
           >
@@ -343,7 +379,7 @@ export default function ManagerUsersPage() {
               name="email"
               label="Email"
               rules={[
-                { required: true, message: 'Vui lòng nhập email' },
+                { required: !editingUser, message: 'Vui lòng nhập email' },
                 { type: 'email', message: 'Email không hợp lệ' },
               ]}
             >
@@ -354,7 +390,7 @@ export default function ManagerUsersPage() {
               name="phone"
               label="Số điện thoại"
               rules={[
-                { required: true, message: 'Vui lòng nhập số điện thoại' },
+                { required: !editingUser, message: 'Vui lòng nhập số điện thoại' },
                 {
                   pattern: /^(0|\+84)\d{9}$/,
                   message: 'SĐT gồm 10 chữ số bắt đầu bằng 0 (VD: 0901234567)',
@@ -369,11 +405,12 @@ export default function ManagerUsersPage() {
             <Form.Item
               name="role"
               label="Vai trò hệ thống"
-              rules={[{ required: true, message: 'Chọn vai trò' }]}
+              rules={[{ required: !editingUser, message: 'Chọn vai trò' }]}
             >
               <Select
                 disabled={
-                  editingUser?.role === ROLES.MANAGER ||
+                  isSelfUser(editingUser) ||
+                  isProtectedManager(editingUser) ||
                   editingUser?.role === ROLES.MEMBER
                 }
                 options={(
@@ -391,7 +428,7 @@ export default function ManagerUsersPage() {
 
             <Form.Item name="status" label="Trạng thái">
               <Select
-                disabled={editingUser?.id === currentUser?.id}
+                disabled={isSelfUser(editingUser) || isProtectedManager(editingUser)}
                 options={[
                   { value: 'Active', label: 'Đang hoạt động' },
                   { value: 'Locked', label: 'Đã khóa' },

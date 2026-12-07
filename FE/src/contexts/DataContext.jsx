@@ -551,6 +551,9 @@ export function DataProvider({ children }) {
       try {
         const isCreating = !payload.memberId && !payload.employeeId;
         const existingUser = state.users.find((u) => u.id === payload.id);
+        const isSelf =
+          Boolean(existingUser) &&
+          (existingUser.id === user?.id || (existingUser.userId && existingUser.userId === user?.userId));
 
         // Chặn tạo thêm tài khoản Manager hoặc nâng role người khác lên Manager
         if (payload.role === ROLES.MANAGER && (isCreating || existingUser?.role !== ROLES.MANAGER)) {
@@ -560,7 +563,25 @@ export function DataProvider({ children }) {
           };
         }
 
-        const isMember = payload.role === ROLES.MEMBER;
+        // Chặn Manager tự sửa role của bản thân hoặc sửa role / khóa tài khoản Manager khác
+        if (existingUser && payload.role && payload.role !== existingUser.role) {
+          if (isSelf) {
+            return { ok: false, message: 'Không được phép tự chỉnh sửa vai trò của chính mình.' };
+          }
+          if (existingUser.role === ROLES.MANAGER) {
+            return { ok: false, message: 'Không được phép thay đổi vai trò của tài khoản Quản lý Trung tâm.' };
+          }
+        }
+        if (
+          existingUser &&
+          existingUser.role === ROLES.MANAGER &&
+          payload.status === 'Locked' &&
+          existingUser.status !== 'Locked'
+        ) {
+          return { ok: false, message: 'Không được phép khóa tài khoản Quản lý Trung tâm.' };
+        }
+
+        const isMember = (existingUser?.role || payload.role) === ROLES.MEMBER;
         const receiverId =
           user?.employeeId ||
           state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
@@ -570,12 +591,20 @@ export function DataProvider({ children }) {
 
         if (isMember) {
           if (payload.memberId) {
-            createdDto = await usersApi.updateMember(payload.memberId, {
-              fullName: payload.fullName?.trim(),
-              email: payload.email?.trim() || null,
-              phoneNumber: payload.phone?.trim(),
-              notes: payload.goal || null,
-            });
+            // Chỉ gửi các trường thực sự thay đổi (partial PATCH — không bắt buộc sửa hết)
+            const patch = {};
+            const nextName = payload.fullName?.trim();
+            const nextEmail = payload.email?.trim() || null;
+            const nextPhone = payload.phone?.trim();
+            const nextNotes = payload.goal?.trim() ?? null;
+            if (nextName && nextName !== existingUser?.fullName) patch.fullName = nextName;
+            if (nextEmail !== (existingUser?.email || null)) patch.email = nextEmail;
+            if (nextPhone && nextPhone !== existingUser?.phone) patch.phoneNumber = nextPhone;
+            if (nextNotes !== (existingUser?.goal || null)) patch.notes = nextNotes;
+
+            if (Object.keys(patch).length > 0) {
+              createdDto = await usersApi.updateMember(payload.memberId, patch);
+            }
           } else {
             createdDto = await usersApi.createMember({
               fullName: payload.fullName?.trim(),
@@ -593,7 +622,7 @@ export function DataProvider({ children }) {
             }
           }
 
-          // Nếu Admin chọn gói thành viên và hội viên chưa có gói đó -> gán/mua gói qua BE để tự tính ngày hết hạn
+          // Nếu Admin chọn gói thành viên và hội viên chưa có gói Active -> gán/mua gói qua BE để tự tính ngày hết hạn
           const targetMemberId = createdDto?.memberId || payload.memberId;
           const selectedPlan = payload.membershipPlanId
             ? state.packages.find((p) => p.id === payload.membershipPlanId)
@@ -630,12 +659,20 @@ export function DataProvider({ children }) {
             }
           }
         } else if (payload.employeeId) {
-          createdDto = await usersApi.updateEmployee(payload.employeeId, {
-            fullName: payload.fullName?.trim(),
-            email: payload.email?.trim(),
-            phoneNumber: payload.phone?.trim(),
-            position: payload.specialty || payload.role,
-          });
+          // Chỉ gửi các trường thực sự thay đổi (partial PATCH — cho phép chỉ đổi 1 trường như Email hoặc Role)
+          const patch = {};
+          const nextName = payload.fullName?.trim();
+          const nextEmail = payload.email?.trim();
+          const nextPhone = payload.phone?.trim();
+          const nextPosition = payload.specialty?.trim();
+          if (nextName && nextName !== existingUser?.fullName) patch.fullName = nextName;
+          if (nextEmail && nextEmail !== existingUser?.email) patch.email = nextEmail;
+          if (nextPhone && nextPhone !== existingUser?.phone) patch.phoneNumber = nextPhone;
+          if (nextPosition && nextPosition !== existingUser?.specialty) patch.position = nextPosition;
+
+          if (Object.keys(patch).length > 0) {
+            createdDto = await usersApi.updateEmployee(payload.employeeId, patch);
+          }
           // Nếu đổi vai trò giữa Coach <-> Receptionist trên nhân viên có userId
           if (existingUser?.userId && payload.role && payload.role !== existingUser.role) {
             await usersApi.updateUserRoles(existingUser.userId, [mapFeRoleToBackend(payload.role)]);
@@ -728,6 +765,12 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       const target = state.users.find((u) => u.id === userId);
       if (!target) return { ok: false, message: 'Không tìm thấy tài khoản.' };
+      if (target.role === ROLES.MANAGER) {
+        return { ok: false, message: 'Không được phép khóa hoặc vô hiệu hóa tài khoản Quản lý Trung tâm.' };
+      }
+      if (target.id === user?.id || (target.userId && target.userId === user?.userId)) {
+        return { ok: false, message: 'Không thể tự khóa tài khoản đang đăng nhập.' };
+      }
       try {
         const isActive = target.status === 'Active';
         if (target.role === ROLES.MEMBER) {
