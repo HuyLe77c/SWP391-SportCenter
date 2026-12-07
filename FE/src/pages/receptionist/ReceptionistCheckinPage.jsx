@@ -67,7 +67,33 @@ export default function ReceptionistCheckinPage() {
     [checkins, todayStr]
   );
 
+  const getCheckinBlockReason = () => {
+    if (!selectedMember) return 'Vui lòng chọn hội viên để Check-in.';
+    if (selectedMember.status !== 'Active') {
+      return `Hội viên "${selectedMember.fullName}" đang bị khóa, không thể Check-in.`;
+    }
+    if (!ENV.USE_MOCK && entitlement.error) {
+      return `Không kiểm tra được gói thành viên: ${entitlement.error}`;
+    }
+    if (selectedMember.membership?.status === 'Expired') {
+      return `Gói thành viên của "${selectedMember.fullName}" đã hết hạn. Vui lòng gia hạn gói trước khi Check-in!`;
+    }
+    if (selectedMember.membership?.status === 'None' || (!ENV.USE_MOCK && entitlement.data && !entitlement.data.allowed)) {
+      return `Hội viên "${selectedMember.fullName}" chưa có gói thành viên đang hoạt động!`;
+    }
+    if (!ENV.USE_MOCK && !selectedBooking) {
+      return `Hội viên "${selectedMember.fullName}" chưa có lịch đặt lớp (Booking) nào diễn ra trong ngày hôm nay (${dayjs().format('DD/MM/YYYY')}) để Check-in.`;
+    }
+    return null;
+  };
+
+  const checkinBlockReason = getCheckinBlockReason();
+
   const handleCheckin = async () => {
+    if (checkinBlockReason) {
+      notify.error(checkinBlockReason);
+      return;
+    }
     if (!selectedMember) return;
     setCheckingIn(true);
     try {
@@ -348,19 +374,25 @@ export default function ReceptionistCheckinPage() {
                 {membershipName(selectedMember.membership)} · Hạn: {formatDate(selectedMember.membership.selected?.endAt)}
               </p>
               {entitlement.loading && <p>Đang kiểm tra quyền sử dụng gói…</p>}
-              {entitlement.error && <p role="alert">{entitlement.error}</p>}
-              {entitlement.data?.reason && <p className="mt-1 text-xs">{entitlement.data.reason}</p>}
-              {!ENV.USE_MOCK && !selectedBooking && (
-                <p className="mt-1 text-xs">Chọn booking chờ check-in hoặc nhập mã booking.</p>
+              {checkinBlockReason ? (
+                <p role="alert" className="mt-1.5 text-xs font-semibold text-[#BE123C] dark:text-[#FB7185]">
+                  ⚠ {checkinBlockReason}
+                </p>
+              ) : (
+                entitlement.data?.reason && (
+                  <p className="mt-1 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
+                    ✓ Sẵn sàng Check-in ({selectedBooking?.className || 'Hợp lệ'})
+                  </p>
+                )
               )}
             </div>
             <Button
-              type="primary"
+              type={checkinBlockReason ? 'default' : 'primary'}
+              danger={Boolean(checkinBlockReason)}
               size="large"
               icon={<CheckCircle2 className="h-4 w-4" />}
               onClick={handleCheckin}
               loading={checkingIn}
-              disabled={!ENV.USE_MOCK && !selectedBooking}
               className="font-bold"
             >
               Xác nhận Check-in ngay

@@ -131,8 +131,50 @@ export default function ReceptionistBookingPage() {
   const availability = availabilityResult?.sessionKey === sessionKey &&
     availabilityResult?.revision === revision ? availabilityResult.entries : null;
 
-  const handleBookForMember = async (session) => {
-    if (busy.current || !selectedMember) return;
+  const getBookingBlockReason = (session, status, data, remaining) => {
+    if (!selectedMember) return 'Vui lòng chọn hội viên trước khi đặt lớp.';
+    if (selectedMember.status !== 'Active') {
+      return `Hội viên "${selectedMember.fullName}" đang bị khóa, không thể đặt lớp.`;
+    }
+    if (!ENV.USE_MOCK && entitlement.loading) {
+      return 'Đang kiểm tra trạng thái gói thành viên, vui lòng thử lại sau giây lát.';
+    }
+    if (!ENV.USE_MOCK && entitlement.error) {
+      return `Không kiểm tra được quyền gói tập: ${entitlement.error}`;
+    }
+    if (!ENV.USE_MOCK && entitlement.data?.allowed !== true) {
+      return `Hội viên "${selectedMember.fullName}" chưa đăng ký gói thành viên hợp lệ hoặc gói đã hết hạn. Vui lòng đăng ký/gia hạn gói trước!`;
+    }
+    if (status === 'Cancelled') return 'Buổi học này đã bị hủy, không thể đặt lớp.';
+    if (status === 'Completed' || status === 'InProgress') {
+      return 'Buổi học này đang diễn ra hoặc đã kết thúc, không thể đăng ký.';
+    }
+    if (!ENV.USE_MOCK && session.classStatus && session.classStatus !== 'Published') {
+      return 'Lớp học này chưa được phát hành (Published), chưa mở đăng ký.';
+    }
+    const startAt = data?.startAt || session.raw?.startAt;
+    if (!ENV.USE_MOCK && startAt && dayjs(startAt).isBefore(dayjs())) {
+      return `Buổi học này đã qua thời gian bắt đầu (${dayjs(startAt).format('DD/MM/YYYY HH:mm')}), không thể đặt lớp.`;
+    }
+    if (remaining !== undefined && remaining <= 0) {
+      return 'Lớp học này đã đủ sĩ số, không còn chỗ trống.';
+    }
+    if (!ENV.USE_MOCK && data && data.isBookable === false) {
+      return 'Buổi học này hiện không thể đặt (đã qua giờ hoặc đã đóng đăng ký).';
+    }
+    return null;
+  };
+
+  const handleBookForMember = async (session, blockReason = null) => {
+    if (busy.current) return;
+    if (blockReason) {
+      notify.error(blockReason);
+      return;
+    }
+    if (!selectedMember) {
+      notify.error('Vui lòng chọn hội viên trước khi đặt lớp.');
+      return;
+    }
     busy.current = true;
     setPending({ sessionId: session.id });
     try {
@@ -302,6 +344,10 @@ export default function ReceptionistBookingPage() {
                     ? status === 'Open' && remaining > 0
                     : status === 'Open' && data?.isBookable === true && remaining > 0 &&
                       cls.classStatus === 'Published' && entitlement.data?.allowed === true;
+                  const blockReason = getBookingBlockReason(cls, status, data, remaining);
+                  const sessionDateLabel = (data?.startAt || cls.raw?.startAt)
+                    ? dayjs(data?.startAt || cls.raw?.startAt).format('DD/MM')
+                    : '';
 
                   return (
                     <div
@@ -325,7 +371,7 @@ export default function ReceptionistBookingPage() {
                         <div className="mt-2 space-y-1 text-xs text-[#4B5563] dark:text-[#9CA3AF]">
                           <p className="flex items-center gap-1.5">
                             <Clock className="h-3.5 w-3.5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                            {cls.dayOfWeek} · {cls.startTime}–{cls.endTime}
+                            {cls.dayOfWeek}{sessionDateLabel ? ` (${sessionDateLabel})` : ''} · {cls.startTime}–{cls.endTime}
                           </p>
                           <p className="flex items-center gap-1.5">
                             <MapPin className="h-3.5 w-3.5" /> {cls.roomName}
@@ -352,11 +398,14 @@ export default function ReceptionistBookingPage() {
                       </div>
 
                       {!ENV.USE_MOCK && (
-                        <p className="mt-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                          {!result ? 'Đang tải khả dụng…' : result.error ||
-                            (cls.classStatus !== 'Published'
-                              ? (cls.classStatus ? 'Lớp chưa mở đăng ký.' : 'Chưa xác định trạng thái lớp.')
-                              : `Còn ${remaining} chỗ${data.isBookable ? '' : ' · Buổi chưa thể đặt'}`)}
+                        <p className={`mt-2 text-xs ${blockReason && !isBooked ? 'font-medium text-[#BE123C] dark:text-[#FB7185]' : 'text-[#6B7280] dark:text-[#9CA3AF]'}`}>
+                          {!result
+                            ? 'Đang tải khả dụng…'
+                            : result.error
+                              ? result.error
+                              : !isBooked && blockReason
+                                ? blockReason
+                                : `Còn ${remaining} chỗ · Có thể đặt lớp`}
                         </p>
                       )}
 
@@ -367,12 +416,13 @@ export default function ReceptionistBookingPage() {
                           </Button>
                         ) : (
                           <Button
-                            type="primary"
+                            type={canBook ? 'primary' : 'default'}
+                            danger={!canBook}
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={!canBook || !selectedMember || Boolean(pending)}
+                            disabled={Boolean(pending)}
                             loading={pending?.sessionId === cls.id}
-                            onClick={() => handleBookForMember(cls)}
+                            onClick={() => handleBookForMember(cls, blockReason)}
                           >
                             Đặt lớp hộ
                           </Button>
