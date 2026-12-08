@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http;
+using SportsCenterManagement.Application.Contracts.Memberships;
 using SportsCenterManagement.Application.Contracts.Payments;
 
 namespace SportsCenterManagement.Api.Controllers;
@@ -13,6 +14,7 @@ internal static class PaymentProblemMapping
             or PaymentErrorCodes.MemberNotFound
             or PaymentErrorCodes.PlanNotFound
             or PaymentErrorCodes.ReceiverNotFound
+            or MembershipErrorCodes.MembershipNotFound
             => StatusCodes.Status404NotFound,
         PaymentErrorCodes.Forbidden => StatusCodes.Status403Forbidden,
         PaymentErrorCodes.PendingMethodConflict

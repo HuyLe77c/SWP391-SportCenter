@@ -4,4 +4,4 @@ public sealed record PaymentInstructionsResponse(string BankCode, string Account
     decimal Amount, string Currency, string TransferContent, string QrUrl);
 
 public sealed record MembershipFulfillmentSnapshot(Guid PlanId, string Name, int DurationValue,
-    string DurationUnit, string BenefitsJson, decimal Amount);
+    string DurationUnit, string BenefitsJson, decimal Amount, Guid? RenewedFromMembershipId = null);

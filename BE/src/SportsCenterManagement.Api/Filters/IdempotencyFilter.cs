@@ -45,7 +45,9 @@ public sealed class IdempotencyFilter(IdempotencyStore store) : IAsyncActionFilt
         switch (claim.Outcome)
         {
             case IdempotencyOutcome.Replay:
-                if (request.Path.Equals(new PathString("/api/v1/memberships/purchase")))
+                if (request.Path.Equals(new PathString("/api/v1/memberships/purchase"))
+                    || (request.Path.Value?.StartsWith("/api/v1/memberships/", StringComparison.OrdinalIgnoreCase) == true
+                        && request.Path.Value.EndsWith("/renew-online", StringComparison.OrdinalIgnoreCase)))
                 {
                     var cached = JsonSerializer.Deserialize<SportsCenterManagement.Application.Contracts.Payments.PaymentResponse>(claim.ResultJson!, JsonOptions);
                     if (cached is { Method: "BankTransfer" })

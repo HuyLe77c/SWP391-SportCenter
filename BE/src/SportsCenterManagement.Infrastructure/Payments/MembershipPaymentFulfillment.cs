@@ -16,8 +16,6 @@ public static class MembershipPaymentFulfillment
     {
         if (order.OrderType != "Membership") return new(null);
         if (await db.Memberships.AnyAsync(x => x.PaymentId == payment.PaymentId, cancellationToken)) return new(null);
-        if (await db.Memberships.AnyAsync(x => x.MemberId == order.MemberId && (x.Status == "Active" || x.Status == "Suspended"), cancellationToken))
-            return new(null, PaymentErrorCodes.MembershipAlreadyActive, "The member already has a current membership.");
         MembershipFulfillmentSnapshot? snapshot;
         if (payment.Method == "BankTransfer")
         {
@@ -38,14 +36,56 @@ public static class MembershipPaymentFulfillment
             if (benefits.RootElement.ValueKind != JsonValueKind.Array) return new(null, PaymentErrorCodes.ValidationError, "The benefits snapshot is invalid.");
         }
         catch (JsonException) { return new(null, PaymentErrorCodes.ValidationError, "The benefits snapshot is invalid."); }
+
+        DateTime startAt;
+        DateTime endAt;
+        string status;
+        Guid? renewedFromId = snapshot.RenewedFromMembershipId;
+
+        if (renewedFromId is { } sourceId)
+        {
+            var current = await db.Memberships.FirstOrDefaultAsync(
+                x => x.MembershipId == sourceId && x.MemberId == order.MemberId,
+                cancellationToken);
+            if (current is null)
+                return new(null, PaymentErrorCodes.OrderNotFound, "The membership being renewed was not found.");
+
+            if (await db.Memberships.AnyAsync(
+                    x => x.RenewedFromId == sourceId && (x.Status == "Scheduled" || x.Status == "Active" || x.Status == "Suspended"),
+                    cancellationToken))
+                return new(null, PaymentErrorCodes.MembershipAlreadyActive, "This membership already has a current or scheduled renewal.");
+
+            startAt = current.Status is "Active" or "Suspended" ? current.EndAt : activationUtc;
+            if (startAt < activationUtc) startAt = activationUtc;
+            status = startAt > activationUtc ? "Scheduled" : "Active";
+            endAt = CalculateEndAt(startAt, snapshot.DurationValue, snapshot.DurationUnit);
+        }
+        else
+        {
+            if (await db.Memberships.AnyAsync(x => x.MemberId == order.MemberId && (x.Status == "Active" || x.Status == "Suspended"), cancellationToken))
+                return new(null, PaymentErrorCodes.MembershipAlreadyActive, "The member already has a current membership.");
+
+            startAt = activationUtc;
+            status = "Active";
+            endAt = CalculateEndAt(startAt, snapshot.DurationValue, snapshot.DurationUnit);
+        }
+
         var member = new Membership
         {
             MembershipId = Guid.NewGuid(), MembershipNumber = "MBR-" + RandomNumberGenerator.GetHexString(20),
             MemberId = order.MemberId, PlanId = snapshot.PlanId, PaymentId = payment.PaymentId,
+            RenewedFromId = renewedFromId,
             PlanNameAtPurchase = snapshot.Name, PriceAtPurchase = payment.Amount, BenefitsAtPurchaseJson = snapshot.BenefitsJson,
-            StartAt = activationUtc, EndAt = snapshot.DurationUnit switch { "Month" => activationUtc.AddMonths(snapshot.DurationValue), "Year" => activationUtc.AddYears(snapshot.DurationValue), _ => activationUtc.AddDays(snapshot.DurationValue) },
-            Status = "Active", CreatedAt = activationUtc, CreatedBy = actorUserId,
+            StartAt = startAt, EndAt = endAt,
+            Status = status, CreatedAt = activationUtc, CreatedBy = actorUserId,
         };
         return new(member);
     }
+
+    private static DateTime CalculateEndAt(DateTime startAt, int durationValue, string durationUnit) => durationUnit switch
+    {
+        "Month" => startAt.AddMonths(durationValue),
+        "Year" => startAt.AddYears(durationValue),
+        _ => startAt.AddDays(durationValue),
+    };
 }
