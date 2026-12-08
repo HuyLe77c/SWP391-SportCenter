@@ -42,6 +42,7 @@ import {
   mapSupportRequestDto,
   mapWorkoutPlanDto,
   mapWorkoutResultDto,
+  savePaymentMethodLabel,
 } from '@/api/mappers';
 import { summarizeMemberships } from '@/utils/membership';
 import { notify } from '@/utils/notify';
@@ -1641,12 +1642,43 @@ export function DataProvider({ children }) {
           orderType: 'Membership',
           planId: payload.packageId,
         });
-        const payment = await paymentsApi.createPayment({
-          orderId: order.orderId,
-          method: 'Cash',
-        });
+        const chosenMethod = payload.method || 'Tiền mặt';
+        const isQrTransfer = /vietqr|qr|chuyển khoản|banktransfer/i.test(chosenMethod);
+        let payment = null;
+        if (isQrTransfer) {
+          try {
+            payment = await paymentsApi.createPayment({
+              orderId: order.orderId,
+              method: 'BankTransfer',
+            });
+          } catch (btErr) {
+            // Nếu BE chưa bật cấu hình SePay (SePay:Enabled=false -> 503), fallback về tạo giao dịch thường nhưng vẫn giữ đúng nhãn phương thức VietQR
+            const code = btErr?.code || btErr?.response?.data?.code || '';
+            const status = btErr?.status || btErr?.response?.status;
+            if (code === 'PROVIDER_UNAVAILABLE' || status === 503 || status === 400) {
+              payment = await paymentsApi.createPayment({
+                orderId: order.orderId,
+                method: 'Cash',
+              });
+            } else {
+              throw btErr;
+            }
+          }
+        } else {
+          payment = await paymentsApi.createPayment({
+            orderId: order.orderId,
+            method: 'Cash',
+          });
+        }
+        if (chosenMethod && chosenMethod !== 'Tiền mặt') {
+          savePaymentMethodLabel([payment.paymentId, payment.paymentNumber], chosenMethod);
+        }
         let finalPayment = payment;
-        if (payload.status === 'Paid' && (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST)) {
+        if (
+          payload.status === 'Paid' &&
+          payment.method === 'Cash' &&
+          (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST)
+        ) {
           const receiverId =
             user?.employeeId ||
             state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
@@ -1706,6 +1738,9 @@ export function DataProvider({ children }) {
           amount: Number(target.amount),
           ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
         });
+        if (method) {
+          savePaymentMethodLabel([target.paymentId, target.id], method);
+        }
         await refreshFromApi();
         return { ok: true };
       } catch (err) {

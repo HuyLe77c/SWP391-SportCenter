@@ -327,15 +327,13 @@ export default function PaymentTransactionsPage() {
             <Select
               value={methodFilter}
               onChange={setMethodFilter}
-              style={{ width: 175 }}
+              style={{ width: 190 }}
               options={[
                 { value: 'ALL', label: 'Mọi phương thức' },
+                { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
+                { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế / Visa' },
+                { value: 'Thẻ nội địa', label: 'Thẻ nội địa' },
                 { value: 'Tiền mặt', label: 'Tiền mặt' },
-                { value: 'Chuyển khoản', label: 'Chuyển khoản' },
-                { value: 'Thẻ tín dụng', label: 'Thẻ tín dụng' },
-                { value: 'Chuyển khoản QR', label: 'Chuyển khoản QR' },
-                { value: 'VNPay', label: 'VNPay' },
-                { value: 'Ví MoMo', label: 'Ví MoMo' },
               ]}
             />
           </div>
@@ -418,9 +416,9 @@ export default function PaymentTransactionsPage() {
               <Select
                 options={[
                   { value: 'Tiền mặt', label: 'Tiền mặt' },
-                  { value: 'Chuyển khoản', label: 'Chuyển khoản ngân hàng' },
-                  { value: 'Thẻ tín dụng', label: 'Quẹt thẻ / POS' },
-                  { value: 'Chuyển khoản QR', label: 'VNPay / VietQR' },
+                  { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
+                  { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
+                  { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
                 ]}
               />
             </Form.Item>

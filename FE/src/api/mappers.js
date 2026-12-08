@@ -158,15 +158,46 @@ export function mapSessionOrClassDto(session, fallbackClass = null) {
   };
 }
 
+const PAYMENT_METHOD_STORE_KEY = 'sporthub_payment_methods_v1';
+
+export function savePaymentMethodLabel(keys, methodLabel) {
+  if (!methodLabel) return;
+  try {
+    const raw = localStorage.getItem(PAYMENT_METHOD_STORE_KEY);
+    const map = raw ? JSON.parse(raw) : {};
+    (Array.isArray(keys) ? keys : [keys]).filter(Boolean).forEach((k) => {
+      map[String(k)] = methodLabel;
+    });
+    localStorage.setItem(PAYMENT_METHOD_STORE_KEY, JSON.stringify(map));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function getSavedPaymentMethodLabel(p) {
+  try {
+    const raw = localStorage.getItem(PAYMENT_METHOD_STORE_KEY);
+    if (!raw) return null;
+    const map = JSON.parse(raw);
+    return (
+      (p?.paymentId && map[String(p.paymentId)]) ||
+      (p?.paymentNumber && map[String(p.paymentNumber)]) ||
+      null
+    );
+  } catch {
+    return null;
+  }
+}
+
 export function mapPaymentDto(p) {
   const methodMap = {
     Cash: 'Tiền mặt',
-    BankTransfer: 'Chuyển khoản',
-    Card: 'Thẻ tín dụng',
-    VietQR: 'Chuyển khoản QR',
-    VNPay: 'VNPay',
-    MoMo: 'Ví MoMo',
+    BankTransfer: 'Quét mã VietQR',
+    Card: 'Thẻ quốc tế / Visa',
+    VietQR: 'Quét mã VietQR',
+    DomesticCard: 'Thẻ nội địa',
   };
+  const savedLabel = getSavedPaymentMethodLabel(p);
   return {
     id: p.paymentNumber || p.paymentId,
     paymentId: p.paymentId,
@@ -175,7 +206,7 @@ export function mapPaymentDto(p) {
     memberName: p.memberName || 'Thành viên',
     itemName: p.orderNumber ? `Đơn hàng ${p.orderNumber}` : 'Thanh toán dịch vụ',
     amount: Number(p.amount || 0),
-    method: methodMap[p.method] || p.method || 'Tiền mặt',
+    method: savedLabel || methodMap[p.method] || p.method || 'Tiền mặt',
     status: p.status === 'Succeeded' ? 'Paid' : 'Pending',
     createdAt: p.paidAt || p.createdAt ? dayjs(p.paidAt || p.createdAt).format('YYYY-MM-DD HH:mm') : '',
     cashier: p.receivedByName || 'Hệ thống',
