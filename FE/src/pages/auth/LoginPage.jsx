@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Button, Divider, Form, Input, Tooltip } from 'antd';
+import { Button, Form, Input, Tooltip } from 'antd';
 import { ArrowLeft, Lock, Mail, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useTheme } from '@/contexts/ThemeContext';
-import { ROLES, ROLE_META } from '@/constants/roles';
-import { DEMO_ACCOUNTS } from '@/mocks/mockData';
-import { ENV } from '@/config/env';
+import { ROLE_META } from '@/constants/roles';
 import { notify } from '@/utils/notify';
 
 const LOGIN_SLIDES = [
@@ -214,7 +212,7 @@ function LoginVisualCarousel() {
 }
 
 export default function LoginPage() {
-  const { login, switchDemoRole } = useAuth();
+  const { login } = useAuth();
   const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -230,12 +228,6 @@ export default function LoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleQuickLogin = (role) => {
-    switchDemoRole(role);
-    notify.success(`Đã đăng nhập với vai trò ${ROLE_META[role].label}`);
-    navigate(ROLE_META[role].homePath);
   };
 
   return (
@@ -322,27 +314,6 @@ export default function LoginPage() {
               Đăng ký
             </Link>
           </p>
-
-          {ENV.USE_MOCK && (
-            <>
-              <Divider className="my-7 text-[11px] uppercase tracking-wider text-[#9CA3AF]">
-                Truy cập nhanh vai trò mẫu
-              </Divider>
-              <div className="grid grid-cols-2 gap-2.5">
-                {Object.values(ROLES).map((r) => (
-                  <button
-                    type="button"
-                    key={r}
-                    onClick={() => handleQuickLogin(r)}
-                    className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 text-left transition hover:border-[#111827] hover:bg-white dark:border-[#242938] dark:bg-[#141822] dark:hover:border-[#4B5563] dark:hover:bg-[#1B202C]"
-                  >
-                    <p className="text-xs font-semibold text-[#111827] dark:text-white">{ROLE_META[r].shortLabel}</p>
-                    <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">{DEMO_ACCOUNTS[r].email}</p>
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
         </div>
 
         <p className="text-center text-xs text-[#9CA3AF] lg:text-left">

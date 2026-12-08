@@ -318,7 +318,7 @@ export default function ProfilePage() {
     try {
       if (ENV.USE_MOCK) {
         await new Promise((r) => setTimeout(r, 300));
-        notify.success('Đổi mật khẩu thành công (chế độ Sandbox)!');
+        notify.success('Đổi mật khẩu thành công!');
       } else {
         await authApi.changePassword({ currentPassword, newPassword });
         notify.success('Đổi mật khẩu thành công!');

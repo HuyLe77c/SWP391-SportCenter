@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { ENV } from '@/config/env';
 import axiosClient, { storage, unwrapData } from '@/api/axiosClient';
-import { DEMO_ACCOUNTS, MOCK_USERS } from '@/mocks/mockData';
+import { DEMO_ACCOUNTS } from '@/mocks/mockData';
 import { ROLES, ROLE_META } from '@/constants/roles';
 
 const AuthContext = createContext(null);
@@ -126,40 +126,16 @@ export function AuthProvider({ children }) {
     const identifier = (loginInput || email || '').trim();
 
     if (ENV.USE_MOCK) {
-      let liveMockUsers = [];
-      try {
-        const rawStore = localStorage.getItem('sporthub_mock_store_v2');
-        const parsedStore = rawStore ? JSON.parse(rawStore) : null;
-        if (Array.isArray(parsedStore?.users)) {
-          liveMockUsers = parsedStore.users;
-        }
-      } catch {
-        // ignore storage parse errors
-      }
-
-      const pool = [...liveMockUsers, ...MOCK_USERS, ...Object.values(DEMO_ACCOUNTS)];
-      const normalizedId = identifier.toLowerCase();
-      const matched = pool.find(
-        (acc) =>
-          acc?.email?.toLowerCase() === normalizedId ||
-          (acc?.phone && String(acc.phone).trim() === identifier)
+      const matched = Object.values(DEMO_ACCOUNTS).find(
+        (acc) => acc.email.toLowerCase() === identifier.toLowerCase()
       );
-
       if (!matched) {
-        throw new Error('Không tìm thấy tài khoản mẫu khớp với email/SĐT vừa nhập.');
+        throw new Error('Email hoặc mật khẩu không đúng.');
       }
-      if (matched.status === 'Locked') {
-        throw new Error('Tài khoản này đang bị khóa. Vui lòng liên hệ Quản lý trung tâm để mở khóa.');
-      }
-
-      const loggedUser = {
-        ...matched,
-        avatarUrl: getSavedAvatarUrl(matched.email, matched.userId || matched.id),
-      };
-      storage.setUser(loggedUser);
-      storage.setToken(`mock-jwt-token-${String(loggedUser.role || 'member').toLowerCase()}`);
-      setUser(loggedUser);
-      return loggedUser;
+      storage.setUser(matched);
+      storage.setToken('mock-jwt-token');
+      setUser(matched);
+      return matched;
     }
 
     // Backend .NET: POST /api/v1/auth/login nhận { login, password }

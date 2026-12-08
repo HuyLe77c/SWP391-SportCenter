@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Select, Tag, Tooltip } from 'antd';
+import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Tag, Tooltip } from 'antd';
 import { notify } from '@/utils/notify';
 import {
   BarChart3,
@@ -20,7 +20,6 @@ import {
   Menu,
   Moon,
   Receipt,
-  RotateCcw,
   ScanLine,
   ShieldCheck,
   Sparkles,
@@ -68,7 +67,7 @@ const ICON_MAP = {
 };
 
 export default function MainLayout() {
-  const { user, role, logout, switchDemoRole } = useAuth();
+  const { user, role, logout } = useAuth();
   const {
     users,
     notifications,
@@ -77,7 +76,6 @@ export default function MainLayout() {
     refreshFromApi,
     markNotificationRead,
     markAllNotificationsRead,
-    resetMockStore,
   } = useData();
   const liveUser =
     users?.find((u) => (user?.id && u.id === user.id) || (user?.email && u.email === user.email)) || null;
@@ -206,12 +204,6 @@ export default function MainLayout() {
   const activeItem =
     menuItems.find((item) => item.key === location.pathname) ||
     (location.pathname === '/profile' ? { key: '/profile', label: 'Hồ sơ cá nhân' } : null);
-
-  const handleRoleSwitch = (nextRole) => {
-    switchDemoRole(nextRole);
-    navigate(ROLE_META[nextRole].homePath);
-    setMobileOpen(false);
-  };
 
   const userDropdownItems = [
     {
@@ -373,30 +365,6 @@ export default function MainLayout() {
           })}
         </nav>
       </div>
-
-      {/* Sidebar Footer */}
-      <div className="border-t border-[#E5E7EB] p-3.5 dark:border-white/10">
-        <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 dark:border-white/10 dark:bg-[#11141B]">
-          <div className="flex items-center justify-between text-[11.5px]">
-            <span className="font-semibold text-[#374151] dark:text-[#E5E7EB]">SportHub Flagship</span>
-            <span className="inline-flex items-center gap-1.5 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#14B8A6]" />
-              {ENV.USE_MOCK ? 'Sandbox' : 'Live'}
-            </span>
-          </div>
-          <p className="mt-0.5 text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">Đại học FPT University TP. Hồ Chí Minh</p>
-          {ENV.USE_MOCK && (
-            <button
-              type="button"
-              onClick={resetMockStore}
-              className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-md border border-[#E5E7EB] bg-white py-1 text-[11.5px] font-medium text-[#4B5563] transition hover:border-[#0F766E] hover:text-[#0F766E] dark:border-[#2B3142] dark:bg-[#1B202C] dark:text-[#D1D5DB] dark:hover:border-[#2DD4BF] dark:hover:text-[#2DD4BF]"
-            >
-              <RotateCcw className="h-3 w-3" />
-              Khôi phục dữ liệu mẫu
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 
@@ -442,27 +410,6 @@ export default function MainLayout() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Understated Role Switcher */}
-            {ENV.USE_MOCK && (
-              <Tooltip title="Chuyển nhanh vai trò trong môi trường dữ liệu mẫu">
-                <div className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 dark:border-[#242938] dark:bg-[#141822] md:flex">
-                  <span className="shrink-0 text-[11.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">Vai trò:</span>
-                  <Select
-                    size="small"
-                    variant="borderless"
-                    value={role}
-                    onChange={handleRoleSwitch}
-                    style={{ width: 162 }}
-                    className="font-semibold"
-                    options={Object.values(ROLES).map((r) => ({
-                      value: r,
-                      label: ROLE_META[r].label,
-                    }))}
-                  />
-                </div>
-              </Tooltip>
-            )}
-
             <Button
               type="text"
               size="small"

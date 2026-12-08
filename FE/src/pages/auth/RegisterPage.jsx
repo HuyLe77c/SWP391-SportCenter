@@ -157,9 +157,7 @@ export default function RegisterPage() {
                   Đăng ký tài khoản hội viên
                 </h1>
                 <p className="mt-1.5 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
-                  {ENV.USE_MOCK
-                    ? 'Đang ở chế độ mô phỏng.'
-                    : 'Tạo tài khoản hội viên mới và xác thực qua email.'}
+                  Tạo tài khoản hội viên mới và xác thực qua email.
                 </p>
               </div>
 

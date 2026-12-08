@@ -28,7 +28,7 @@ export default function ResetPasswordPage() {
     try {
       if (ENV.USE_MOCK) {
         await new Promise((r) => setTimeout(r, 400));
-        notify.success('Đặt mật khẩu mới thành công (chế độ Sandbox)!');
+        notify.success('Đặt mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.');
         navigate('/login', { replace: true });
         return;
       }
