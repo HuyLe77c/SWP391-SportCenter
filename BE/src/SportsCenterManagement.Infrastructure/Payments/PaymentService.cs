@@ -181,7 +181,7 @@ public sealed class PaymentService(
             payment.BankSubAccount = string.IsNullOrWhiteSpace(config.BankSubAccount) ? null : config.BankSubAccount;
             payment.AccountHolder = config.AccountHolder;
             payment.IsTest = config.TestMode;
-            payment.FulfillmentSnapshotJson = JsonSerializer.Serialize(new MembershipFulfillmentSnapshot(plan.PlanId, plan.Name, plan.DurationValue, plan.DurationUnit, plan.BenefitsJson, total));
+            payment.FulfillmentSnapshotJson = JsonSerializer.Serialize(new MembershipFulfillmentSnapshot(plan.PlanId, plan.Name, plan.DurationValue, plan.DurationUnit, plan.BenefitsJson, total, request.RenewedFromMembershipId));
         }
 
         db.Payments.Add(payment);
