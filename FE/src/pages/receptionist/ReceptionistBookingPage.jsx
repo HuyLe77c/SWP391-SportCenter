@@ -40,7 +40,7 @@ export default function ReceptionistBookingPage() {
     [users, getMemberMembership],
   );
 
-  const [selectedMemberId, setSelectedMemberId] = useState(() => members[0]?.id || null);
+  const [selectedMemberId, setSelectedMemberId] = useState(null);
   const [keyword, setKeyword] = useState('');
   const [sportFilter, setSportFilter] = useState('ALL');
   const [page, setPage] = useState(1);
@@ -52,7 +52,7 @@ export default function ReceptionistBookingPage() {
   const busy = useRef(false);
 
   const selectedMember = useMemo(
-    () => members.find((m) => m.id === selectedMemberId) || members[0] || null,
+    () => members.find((m) => m.id === selectedMemberId) || null,
     [members, selectedMemberId]
   );
 
@@ -178,7 +178,7 @@ export default function ReceptionistBookingPage() {
     busy.current = true;
     setPending({ sessionId: session.id });
     try {
-      const result = await bookClass(selectedMember.id, session.id);
+      const result = await bookClass(ENV.USE_MOCK ? selectedMember.id : selectedMember.memberId, session.id);
       if (result?.ok) notify.success(`Đã đặt lớp hộ ${selectedMember.fullName}.`);
       else notify.error(result?.message || 'Đăng ký lớp hộ thất bại.');
     } finally {

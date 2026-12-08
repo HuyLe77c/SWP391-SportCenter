@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Button,
   Card,
@@ -7,7 +7,6 @@ import {
   Input,
   InputNumber,
   Modal,
-  Popconfirm,
   Select,
   Space,
   Table,
@@ -31,7 +30,19 @@ import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
-import { exportToCsv, formatVND } from '@/utils/format';
+import { exportToCsv, formatDate, formatVND } from '@/utils/format';
+import { paymentsApi } from '@/api/paymentsApi';
+import { paymentMethodLabel } from '@/api/mappers';
+import { ENV } from '@/config/env';
+
+const PAYMENT_STATUSES = {
+  Paid: { label: 'Đã thanh toán', color: 'green' },
+  Pending: { label: 'Chờ thanh toán', color: 'gold' },
+  Failed: { label: 'Thất bại', color: 'red' },
+  Expired: { label: 'Hết hạn', color: 'default' },
+  Cancelled: { label: 'Đã hủy', color: 'default' },
+  Unknown: { label: 'Chưa xác định', color: 'default' },
+};
 
 export default function PaymentTransactionsPage() {
   const { transactions, users, packages, createTransaction, confirmTransactionPaid } = useData();
@@ -50,10 +61,63 @@ export default function PaymentTransactionsPage() {
   const [payTx, setPayTx] = useState(null);
   const [payMethod, setPayMethod] = useState('Quét mã VietQR');
   const [form] = Form.useForm();
+  const [cashTarget, setCashTarget] = useState(null);
+  const [receivedAmount, setReceivedAmount] = useState(null);
+  const [writing, setWriting] = useState(false);
+  const [loadingReceiptId, setLoadingReceiptId] = useState(null);
+  const writeInProgress = useRef(false);
+  const receiptRequest = useRef(null);
+  const selectedMethod = Form.useWatch('method', form);
+  const selectedStatus = Form.useWatch('status', form);
+  const selectedPlanId = Form.useWatch('packageId', form);
+  const selectedPlan = packages.find((plan) => plan.id === selectedPlanId);
+
+  useEffect(() => () => receiptRequest.current?.abort(), []);
+
+  const openReceipt = async (transaction) => {
+    if (transaction?.status !== 'Paid') return;
+    if (ENV.USE_MOCK) {
+      setInvoiceTx(transaction);
+      return;
+    }
+    if (!transaction.paymentId) {
+      notify.error('Chưa xác định được mã giao dịch để tải biên nhận.');
+      return;
+    }
+    receiptRequest.current?.abort();
+    const controller = new AbortController();
+    receiptRequest.current = controller;
+    setInvoiceTx(null);
+    setLoadingReceiptId(transaction.paymentId);
+    try {
+      const receipt = await paymentsApi.getReceipt(transaction.paymentId, controller.signal);
+      if (controller.signal.aborted) return;
+      if (receipt?.paymentId !== transaction.paymentId || !receipt.receiptCode || !receipt.issuedAt ||
+          receipt.amount == null || !receipt.method) {
+        notify.error('Dữ liệu biên nhận chưa đầy đủ hoặc không khớp giao dịch.');
+        return;
+      }
+      setInvoiceTx({
+        id: receipt.receiptCode,
+        memberName: receipt.memberName,
+        createdAt: formatDate(receipt.issuedAt),
+        method: paymentMethodLabel(receipt.method),
+        status: 'Paid',
+        itemName: receipt.orderNumber ? `Đơn hàng ${receipt.orderNumber}` : 'Thanh toán dịch vụ',
+        amount: receipt.amount,
+        cashier: receipt.receivedByName,
+        isTest: receipt.isTest,
+      });
+    } catch (error) {
+      if (!controller.signal.aborted) notify.error(error.message || 'Không tải được biên nhận.');
+    } finally {
+      if (!controller.signal.aborted) setLoadingReceiptId(null);
+    }
+  };
 
   // Member chỉ xem giao dịch của mình; Staff xem tất cả
   const visibleTransactions = useMemo(() => {
-    const base = isStaff ? transactions : transactions.filter((t) => t.memberId === user?.id);
+    const base = isStaff ? transactions : transactions.filter((t) => t.memberId === (ENV.USE_MOCK ? user?.id : user?.memberId));
     return base.filter((t) => {
       if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
       if (methodFilter !== 'ALL' && t.method !== methodFilter) return false;
@@ -61,6 +125,7 @@ export default function PaymentTransactionsPage() {
         const q = keyword.trim().toLowerCase();
         const hit =
           t.id?.toLowerCase().includes(q) ||
+          t.receiptCode?.toLowerCase().includes(q) ||
           t.memberName?.toLowerCase().includes(q) ||
           t.itemName?.toLowerCase().includes(q);
         if (!hit) return false;
@@ -85,43 +150,67 @@ export default function PaymentTransactionsPage() {
     if (pkg) {
       form.setFieldsValue({
         itemName: `Đăng ký / Gia hạn ${pkg.name}`,
-        amount: pkg.price,
+        amount: ENV.USE_MOCK ? pkg.price : undefined,
       });
     }
   };
 
   const handleCreatePayment = async () => {
+    if (writeInProgress.current) return;
+    const values = await form.validateFields().catch(() => null);
+    if (!values || writeInProgress.current) return;
+    const member = members.find((item) => item.id === values.memberId);
+    if (!member || (!ENV.USE_MOCK && !member.memberId)) {
+      notify.error('Chưa xác định được hội viên.');
+      return;
+    }
+    writeInProgress.current = true;
+    setWriting(true);
     try {
-      const values = await form.validateFields();
-      const member = members.find((m) => m.id === values.memberId);
-      const created = await createTransaction(
-        {
-          ...values,
-          memberName: member?.fullName || 'Khách lẻ',
-        },
-        `${user?.fullName} (${role})`
-      );
-      if (created && created.ok === false) {
-        notify.error(created.message || 'Tạo hóa đơn thất bại.');
-        return;
+      const created = await createTransaction({
+        ...values,
+        memberId: ENV.USE_MOCK ? member.id : member.memberId,
+        memberName: member.fullName,
+      }, `${user?.fullName} (${role})`);
+      if (!created?.ok) {
+        notify.error(created?.message || 'Tạo giao dịch thất bại.');
+        if (!created?.paymentId) return;
+      } else {
+        notify.success(created.status === 'Paid'
+          ? 'Đã xác nhận thu tiền.'
+          : `Đã tạo giao dịch ${created.id}.`);
       }
-      notify.success(`Đã tạo hóa đơn ${created.id} thành công!`);
       setCreateOpen(false);
       form.resetFields();
-      setInvoiceTx(created);
-    } catch {
-      // validation error
+      if (created.status === 'Paid') await openReceipt(created);
+    } finally {
+      writeInProgress.current = false;
+      setWriting(false);
     }
   };
 
-  const handleConfirmPaid = async (tx, methodOverride) => {
-    const res = await confirmTransactionPaid(tx.id, methodOverride || tx.method, `${user?.fullName} (${role})`);
-    if (res && !res.ok) {
-      notify.error(res.message || 'Xác nhận thanh toán thất bại.');
-      return;
+  const handleConfirmPaid = async (transaction, methodOverride, actualAmount) => {
+    if (!transaction || writeInProgress.current) return;
+    writeInProgress.current = true;
+    setWriting(true);
+    try {
+      const result = await confirmTransactionPaid(
+        ENV.USE_MOCK ? transaction.id : transaction.paymentId,
+        methodOverride || transaction.method,
+        `${user?.fullName} (${role})`,
+        actualAmount,
+      );
+      if (!result?.ok) {
+        notify.error(result?.message || 'Xác nhận thanh toán thất bại.');
+        return;
+      }
+      notify.success(`Đã xác nhận thanh toán giao dịch ${transaction.id}.`);
+      setPayTx(null);
+      setCashTarget(null);
+    } finally {
+      writeInProgress.current = false;
+      setWriting(false);
     }
-    notify.success(`Hóa đơn ${tx.id} đã được xác nhận thanh toán!`);
-    setPayTx(null);
   };
 
   const handleExportCsv = () => {
@@ -184,18 +273,17 @@ export default function PaymentTransactionsPage() {
       dataIndex: 'amount',
       key: 'amount',
       width: 130,
-      render: (v) => <span className="font-bold text-emerald-600">{formatVND(v)}</span>,
+      render: (v) => <span className="font-bold text-emerald-600">{v == null ? '—' : formatVND(v)}</span>,
     },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
       width: 120,
-      render: (s) => (
-        <Tag color={s === 'Paid' ? 'green' : 'gold'} className="m-0">
-          {s === 'Paid' ? 'Đã thanh toán' : 'Chờ thanh toán'}
-        </Tag>
-      ),
+      render: (status) => {
+        const display = Object.hasOwn(PAYMENT_STATUSES, status) ? PAYMENT_STATUSES[status] : PAYMENT_STATUSES.Unknown;
+        return <Tag color={display.color} className="m-0">{display.label}</Tag>;
+      },
     },
     {
       title: 'Thao tác',
@@ -204,19 +292,21 @@ export default function PaymentTransactionsPage() {
       width: 190,
       render: (_, record) => (
         <Space size="small">
-          {record.status === 'Pending' && isStaff && (
-            <Popconfirm
-              title="Xác nhận đã thu đủ tiền cho hóa đơn này?"
-              onConfirm={() => handleConfirmPaid(record)}
-              okText="Xác nhận"
-              cancelText="Hủy"
+          {record.status === 'Pending' && isStaff &&
+            (ENV.USE_MOCK ? record.method === 'Tiền mặt' : record.raw?.method === 'Cash' && record.paymentId) && (
+            <Button
+              size="small"
+              type="primary"
+              icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+              onClick={() => {
+                setReceivedAmount(null);
+                setCashTarget(record);
+              }}
             >
-              <Button size="small" type="primary" icon={<CheckCircle2 className="h-3.5 w-3.5" />}>
-                Thu tiền
-              </Button>
-            </Popconfirm>
+              Thu tiền
+            </Button>
           )}
-          {record.status === 'Pending' && !isStaff && (
+          {record.status === 'Pending' && !isStaff && ENV.USE_MOCK && (
             <Button
               size="small"
               type="primary"
@@ -226,13 +316,16 @@ export default function PaymentTransactionsPage() {
               Thanh toán
             </Button>
           )}
-          <Button
-            size="small"
-            icon={<Printer className="h-3.5 w-3.5" />}
-            onClick={() => setInvoiceTx(record)}
-          >
-            Hóa đơn
-          </Button>
+          {record.status === 'Paid' && (ENV.USE_MOCK || record.receiptCode) && (
+            <Button
+              size="small"
+              loading={Boolean(loadingReceiptId && loadingReceiptId === record.paymentId)}
+              icon={<Printer className="h-3.5 w-3.5" />}
+              onClick={() => openReceipt(record)}
+            >
+              Biên nhận
+            </Button>
+          )}
         </Space>
       ),
     },
@@ -260,7 +353,7 @@ export default function PaymentTransactionsPage() {
                   icon={<Plus className="h-4 w-4" />}
                   onClick={() => {
                     form.resetFields();
-                    form.setFieldsValue({ method: 'Tiền mặt', status: 'Paid' });
+                    form.setFieldsValue({ method: 'Tiền mặt', status: ENV.USE_MOCK ? 'Paid' : 'Pending' });
                     setCreateOpen(true);
                   }}
                 >
@@ -320,8 +413,7 @@ export default function PaymentTransactionsPage() {
               style={{ width: 175 }}
               options={[
                 { value: 'ALL', label: 'Tất cả trạng thái' },
-                { value: 'Paid', label: 'Đã thanh toán' },
-                { value: 'Pending', label: 'Chờ thanh toán' },
+                ...Object.entries(PAYMENT_STATUSES).map(([value, { label }]) => ({ value, label })),
               ]}
             />
             <Select
@@ -354,11 +446,24 @@ export default function PaymentTransactionsPage() {
         title="Ghi nhận thanh toán & Xuất hóa đơn"
         onCancel={() => setCreateOpen(false)}
         onOk={handleCreatePayment}
+        confirmLoading={writing}
+        closable={!writing}
+        maskClosable={!writing}
+        cancelButtonProps={{ disabled: writing }}
         okText="Lưu & Xem hóa đơn"
         cancelText="Hủy"
         width={560}
       >
-        <Form form={form} layout="vertical" className="mt-4">
+        <Form
+          form={form}
+          layout="vertical"
+          className="mt-4"
+          onValuesChange={(changed) => {
+            if (!ENV.USE_MOCK && 'method' in changed) {
+              form.setFieldsValue({ status: 'Pending', amount: undefined });
+            }
+          }}
+        >
           <Form.Item
             name="memberId"
             label="Chọn thành viên"
@@ -375,10 +480,14 @@ export default function PaymentTransactionsPage() {
             />
           </Form.Item>
 
-          <Form.Item name="packageId" label="Chọn nhanh Gói thành viên (tự động điền học phí & gia hạn gói)">
+          <Form.Item
+            name="packageId"
+            label="Gói thành viên"
+            rules={ENV.USE_MOCK ? [] : [{ required: true, message: 'Vui lòng chọn gói thành viên.' }]}
+          >
             <Select
               allowClear
-              placeholder="Chọn gói tập (hoặc bỏ qua nếu thu dịch vụ khác)"
+              placeholder="Chọn gói tập"
               onChange={handleSelectPackage}
               options={packages
                 .filter((p) => p.status === 'Active')
@@ -389,36 +498,41 @@ export default function PaymentTransactionsPage() {
             />
           </Form.Item>
 
-          <Form.Item
+          {!ENV.USE_MOCK && selectedPlan?.price != null && (
+            <p className="mb-4">Giá gói niêm yết: {formatVND(selectedPlan.price)}</p>
+          )}
+          {ENV.USE_MOCK && <Form.Item
             name="itemName"
             label="Nội dung thu phí"
             rules={[{ required: true, message: 'Nhập nội dung thanh toán' }]}
           >
             <Input placeholder="VD: Đăng ký Gói Pro 3 Tháng / Phí PT cá nhân" />
-          </Form.Item>
+          </Form.Item>}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Form.Item
+            {(ENV.USE_MOCK || (selectedMethod === 'Tiền mặt' && selectedStatus === 'Paid')) && <Form.Item
               name="amount"
-              label="Số tiền (VNĐ)"
+              label="Số tiền thực nhận (VND)"
+              preserve={false}
               rules={[{ required: true, message: 'Nhập số tiền' }]}
             >
               <InputNumber
                 className="w-full"
                 min={0}
-                step={50000}
-                formatter={(v) => `${v}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')}
-                parser={(v) => v.replace(/,/g, '')}
+                precision={2}
+                stringMode={!ENV.USE_MOCK}
               />
-            </Form.Item>
+            </Form.Item>}
 
             <Form.Item name="method" label="Phương thức thanh toán" rules={[{ required: true }]}>
               <Select
                 options={[
                   { value: 'Tiền mặt', label: 'Tiền mặt' },
                   { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
-                  { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
-                  { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
+                  ...(ENV.USE_MOCK ? [
+                    { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
+                    { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
+                  ] : []),
                 ]}
               />
             </Form.Item>
@@ -427,7 +541,7 @@ export default function PaymentTransactionsPage() {
           <Form.Item name="status" label="Trạng thái thanh toán">
             <Select
               options={[
-                { value: 'Paid', label: 'Đã thu đủ tiền (kích hoạt gói ngay)' },
+                { value: 'Paid', label: 'Đã nhận tiền mặt', disabled: !ENV.USE_MOCK && selectedMethod !== 'Tiền mặt' },
                 { value: 'Pending', label: 'Tạo hóa đơn chờ thanh toán' },
               ]}
             />
@@ -481,9 +595,31 @@ export default function PaymentTransactionsPage() {
         open={onlineCheckoutOpen}
         onClose={() => setOnlineCheckoutOpen(false)}
         onSuccess={(createdTx) => {
-          if (createdTx?.amount !== undefined) setInvoiceTx(createdTx);
+          if (createdTx?.status === 'Paid') void openReceipt(createdTx);
         }}
       />
+
+      <Modal
+        open={Boolean(cashTarget)}
+        title="Xác nhận thu tiền mặt"
+        onCancel={() => setCashTarget(null)}
+        onOk={() => handleConfirmPaid(cashTarget, 'Tiền mặt', receivedAmount)}
+        confirmLoading={writing}
+        closable={!writing}
+        maskClosable={!writing}
+        cancelButtonProps={{ disabled: writing }}
+        okButtonProps={{ disabled: !ENV.USE_MOCK && receivedAmount == null }}
+      >
+        <p>{cashTarget?.id} · {cashTarget?.memberName}</p>
+        {cashTarget?.amount != null && <p>Số tiền cần thu: {formatVND(cashTarget.amount)}</p>}
+        {!ENV.USE_MOCK && (
+          <label>
+            Số tiền thực nhận (VND)
+            <InputNumber className="mt-1 w-full" min={0} precision={2} stringMode
+              value={receivedAmount} onChange={setReceivedAmount} disabled={writing} />
+          </label>
+        )}
+      </Modal>
 
       {/* Modal Xem & In Hóa Đơn */}
       <Modal
@@ -501,7 +637,7 @@ export default function PaymentTransactionsPage() {
             icon={<Printer className="h-4 w-4" />}
             onClick={() => window.print()}
           >
-            In / Xuất PDF hóa đơn
+            In / Xuất PDF biên nhận
           </Button>,
         ]}
       >
@@ -518,7 +654,7 @@ export default function PaymentTransactionsPage() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">Hóa đơn thanh toán</p>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">Biên nhận thu tiền nội bộ</p>
                 <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">#{invoiceTx.id}</p>
               </div>
             </div>
@@ -531,7 +667,7 @@ export default function PaymentTransactionsPage() {
                 <p className="font-bold text-slate-900">{invoiceTx.memberName}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-slate-400">Ngày lập hóa đơn</p>
+                <p className="text-xs text-slate-400">Ngày phát hành</p>
                 <p className="font-semibold text-slate-800">{invoiceTx.createdAt}</p>
               </div>
               <div>
@@ -571,8 +707,8 @@ export default function PaymentTransactionsPage() {
             </div>
 
             <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
-              <span>Nhân viên lập phiếu: <strong>{invoiceTx.cashier}</strong></span>
-              <span>Cảm ơn quý khách đã đồng hành cùng SportHub!</span>
+              <span>Nhân viên lập phiếu: <strong>{invoiceTx.cashier || '—'}</strong></span>
+              <span>{invoiceTx.isTest ? 'Giao dịch thử nghiệm' : 'Chứng từ thu tiền nội bộ'}</span>
             </div>
           </div>
         )}

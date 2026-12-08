@@ -42,7 +42,6 @@ import {
   mapSupportRequestDto,
   mapWorkoutPlanDto,
   mapWorkoutResultDto,
-  savePaymentMethodLabel,
 } from '@/api/mappers';
 import { summarizeMemberships } from '@/utils/membership';
 import { notify } from '@/utils/notify';
@@ -689,10 +688,6 @@ export function DataProvider({ children }) {
         const isExistingMember = Boolean(payload.memberId);
         const isExistingEmployee = Boolean(payload.employeeId);
         const isMember = isExistingMember || (!isExistingEmployee && payload.role === ROLES.MEMBER);
-        const receiverId =
-          user?.employeeId ||
-          state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
-          undefined;
         let createdDto = null;
         let warningMsg = '';
 
@@ -772,7 +767,6 @@ export function DataProvider({ children }) {
             try {
               await paymentsApi.purchaseMemberMembershipAtCounter(targetMemberId, {
                 planId: selectedPlan.id,
-                ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
               });
             } catch (msErr) {
               warningMsg = warningMsg
@@ -1641,58 +1635,39 @@ export function DataProvider({ children }) {
             message: 'Vui lòng chọn Gói thành viên từ danh mục (Backend tính giá trực tiếp từ gói).',
           };
         }
-        // BE OrderService cấm Member gửi kèm memberId (chỉ Staff mới được truyền memberId để tạo đơn hộ)
         const isStaffCaller = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
+        const method = payload.method === 'Tiền mặt' ? 'Cash'
+          : payload.method === 'Quét mã VietQR' ? 'BankTransfer' : null;
+        if (!method || (method === 'Cash' && !isStaffCaller)) {
+          return { ok: false, message: 'Phương thức này chưa được hỗ trợ cho thao tác hiện tại.' };
+        }
+        if (isStaffCaller && !payload.memberId) {
+          return { ok: false, message: 'Vui lòng chọn hội viên.' };
+        }
+        const confirmCash = method === 'Cash' && payload.status === 'Paid';
+        if (confirmCash && (payload.amount == null || payload.amount === '')) {
+          return { ok: false, message: 'Vui lòng nhập số tiền thực nhận.' };
+        }
         const order = await paymentsApi.createOrder({
-          ...(isStaffCaller && payload.memberId ? { memberId: payload.memberId } : {}),
+          ...(isStaffCaller ? { memberId: payload.memberId } : {}),
           orderType: 'Membership',
           planId: payload.packageId,
         });
-        const chosenMethod = payload.method || 'Tiền mặt';
-        const isQrTransfer = /vietqr|qr|chuyển khoản|banktransfer/i.test(chosenMethod);
-        let payment = null;
-        if (isQrTransfer) {
-          try {
-            payment = await paymentsApi.createPayment({
-              orderId: order.orderId,
-              method: 'BankTransfer',
-            });
-          } catch (btErr) {
-            // Nếu BE chưa bật cấu hình SePay (SePay:Enabled=false -> 503), fallback về tạo giao dịch thường nhưng vẫn giữ đúng nhãn phương thức VietQR
-            const code = btErr?.code || btErr?.response?.data?.code || '';
-            const status = btErr?.status || btErr?.response?.status;
-            if (code === 'PROVIDER_UNAVAILABLE' || status === 503 || status === 400) {
-              payment = await paymentsApi.createPayment({
-                orderId: order.orderId,
-                method: 'Cash',
-              });
-            } else {
-              throw btErr;
-            }
-          }
-        } else {
-          payment = await paymentsApi.createPayment({
-            orderId: order.orderId,
-            method: 'Cash',
-          });
-        }
-        if (chosenMethod && chosenMethod !== 'Tiền mặt') {
-          savePaymentMethodLabel([payment.paymentId, payment.paymentNumber], chosenMethod);
-        }
+        const payment = await paymentsApi.createPayment({ orderId: order.orderId, method });
         let finalPayment = payment;
-        if (
-          payload.status === 'Paid' &&
-          payment.method === 'Cash' &&
-          (role === ROLES.MANAGER || role === ROLES.RECEPTIONIST)
-        ) {
-          const receiverId =
-            user?.employeeId ||
-            state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
-            undefined;
-          finalPayment = await paymentsApi.confirmCashPayment(payment.paymentId, {
-            amount: Number(payment.amount ?? order.totalAmount),
-            ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
-          });
+        if (confirmCash && payment.method === 'Cash' && payment.status === 'Pending') {
+          try {
+            finalPayment = await paymentsApi.confirmCashPayment(payment.paymentId, {
+              amount: payload.amount,
+            });
+          } catch (error) {
+            await refreshFromApi();
+            return {
+              ok: false,
+              paymentId: payment.paymentId,
+              message: `Đã tạo giao dịch ${payment.paymentNumber || payment.paymentId}. Kiểm tra giao dịch này trước khi xác nhận lại: ${error.message}`,
+            };
+          }
         }
         await refreshFromApi();
         return { ok: true, ...mapPaymentDto(finalPayment) };
@@ -1731,26 +1706,24 @@ export function DataProvider({ children }) {
     return { ok: true, ...newTx };
   };
 
-  const confirmTransactionPaid = async (txId, method, actorName) => {
+  const confirmTransactionPaid = async (txId, method, actorName, receivedAmount) => {
     if (!ENV.USE_MOCK) {
-      const target = state.transactions.find((t) => t.id === txId || t.paymentId === txId);
-      if (!target?.paymentId) return { ok: false, message: 'Không tìm thấy giao dịch.' };
+      const target = state.transactions.find((transaction) => transaction.paymentId === txId);
+      if (target?.raw?.method !== 'Cash' || target.raw.status !== 'Pending') {
+        return { ok: false, message: 'Chỉ xác nhận thu tiền mặt cho giao dịch đang chờ.' };
+      }
+      if (receivedAmount == null || receivedAmount === '') {
+        return { ok: false, message: 'Vui lòng nhập số tiền thực nhận.' };
+      }
       try {
-        const receiverId =
-          user?.employeeId ||
-          state.users.find((u) => u.employeeId && u.status === 'Active')?.employeeId ||
-          undefined;
-        await paymentsApi.confirmCashPayment(target.paymentId, {
-          amount: Number(target.amount),
-          ...(receiverId ? { receivedByEmployeeId: receiverId } : {}),
-        });
-        if (method) {
-          savePaymentMethodLabel([target.paymentId, target.id], method);
-        }
+        const payment = await paymentsApi.confirmCashPayment(target.paymentId, { amount: receivedAmount });
         await refreshFromApi();
-        return { ok: true };
+        return payment?.status === 'Succeeded'
+          ? { ok: true }
+          : { ok: false, message: 'Máy chủ chưa xác nhận đã thu tiền.' };
       } catch (err) {
-        return { ok: false, message: err.message || 'Xác nhận thanh toán thất bại.' };
+        await refreshFromApi();
+        return { ok: false, message: err.message || 'Chưa xác nhận được kết quả thu tiền.' };
       }
     }
 

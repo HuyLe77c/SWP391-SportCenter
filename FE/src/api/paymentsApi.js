@@ -47,8 +47,8 @@ export const paymentsApi = {
     return unwrapData(res);
   },
 
-  getReceipt: async (paymentId) => {
-    const res = await axiosClient.get(`/receipts/${paymentId}`);
+  getReceipt: async (paymentId, signal) => {
+    const res = await axiosClient.get(`/receipts/${paymentId}`, { signal });
     return unwrapData(res);
   },
 };

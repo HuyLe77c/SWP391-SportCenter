@@ -392,7 +392,7 @@ export default function OnlineCheckoutModal({
                 onChange={(e) => setMethod(e.target.value)}
                 className="w-full space-y-2.5"
               >
-                {PAYMENT_METHODS.map((pm) => {
+                {PAYMENT_METHODS.filter((pm) => ENV.USE_MOCK || pm.value === 'Quét mã VietQR').map((pm) => {
                   const Icon = pm.icon;
                   const active = method === pm.value;
                   return (

@@ -158,38 +158,7 @@ export function mapSessionOrClassDto(session, fallbackClass = null) {
   };
 }
 
-const PAYMENT_METHOD_STORE_KEY = 'sporthub_payment_methods_v1';
-
-export function savePaymentMethodLabel(keys, methodLabel) {
-  if (!methodLabel) return;
-  try {
-    const raw = localStorage.getItem(PAYMENT_METHOD_STORE_KEY);
-    const map = raw ? JSON.parse(raw) : {};
-    (Array.isArray(keys) ? keys : [keys]).filter(Boolean).forEach((k) => {
-      map[String(k)] = methodLabel;
-    });
-    localStorage.setItem(PAYMENT_METHOD_STORE_KEY, JSON.stringify(map));
-  } catch {
-    // ignore storage errors
-  }
-}
-
-export function getSavedPaymentMethodLabel(p) {
-  try {
-    const raw = localStorage.getItem(PAYMENT_METHOD_STORE_KEY);
-    if (!raw) return null;
-    const map = JSON.parse(raw);
-    return (
-      (p?.paymentId && map[String(p.paymentId)]) ||
-      (p?.paymentNumber && map[String(p.paymentNumber)]) ||
-      null
-    );
-  } catch {
-    return null;
-  }
-}
-
-export function mapPaymentDto(p) {
+export function paymentMethodLabel(method) {
   const methodMap = {
     Cash: 'Tiền mặt',
     BankTransfer: 'Quét mã VietQR',
@@ -197,7 +166,10 @@ export function mapPaymentDto(p) {
     VietQR: 'Quét mã VietQR',
     DomesticCard: 'Thẻ nội địa',
   };
-  const savedLabel = getSavedPaymentMethodLabel(p);
+  return methodMap[method] || method || 'Chưa xác định';
+}
+
+export function mapPaymentDto(p) {
   return {
     id: p.paymentNumber || p.paymentId,
     paymentId: p.paymentId,
@@ -205,9 +177,9 @@ export function mapPaymentDto(p) {
     memberId: p.memberId,
     memberName: p.memberName || 'Thành viên',
     itemName: p.orderNumber ? `Đơn hàng ${p.orderNumber}` : 'Thanh toán dịch vụ',
-    amount: Number(p.amount || 0),
-    method: savedLabel || methodMap[p.method] || p.method || 'Tiền mặt',
-    status: p.status === 'Succeeded' ? 'Paid' : 'Pending',
+    amount: p.amount,
+    method: paymentMethodLabel(p.method),
+    status: p.status === 'Succeeded' ? 'Paid' : p.status || 'Unknown',
     createdAt: p.paidAt || p.createdAt ? dayjs(p.paidAt || p.createdAt).format('YYYY-MM-DD HH:mm') : '',
     cashier: p.receivedByName || 'Hệ thống',
     receiptCode: p.receiptCode || '',
@@ -433,7 +405,7 @@ export function mapCheckInDayDto(dayRes) {
         attendanceStatus: b.attendanceStatus || null,
         checkInAt: b.checkInAt ? dayjs(b.checkInAt).format('YYYY-MM-DD HH:mm') : null,
         isLocked: Boolean(b.isLocked),
-        checkedIn: Boolean(b.checkInAt || b.attendanceId),
+        checkedIn: Boolean(b.checkInAt),
       };
       todayCheckinBookings.push(row);
 
@@ -446,9 +418,9 @@ export function mapCheckInDayDto(dayRes) {
           memberName: b.memberName,
           phone: b.memberPhone || '—',
           membershipPackage: `${session.className}${row.timeWindow ? ` (${row.timeWindow})` : ''}`,
-          checkedInAt: row.checkInAt || dayjs().format('YYYY-MM-DD HH:mm'),
-          staffName: 'Lễ tân (API)',
-          status: b.attendanceStatus || 'Present',
+          checkedInAt: row.checkInAt,
+          staffName: null,
+          status: b.attendanceStatus ?? null,
         });
       }
     });
