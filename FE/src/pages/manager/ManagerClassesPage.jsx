@@ -25,6 +25,7 @@ import {
   LayoutGrid,
   Pencil,
   Plus,
+  Power,
   Search,
   Trash2,
   UserCheck,
@@ -78,8 +79,19 @@ const formatDayArray = (arr) => {
 };
 
 export default function ManagerClassesPage() {
-  const { classes, sports, rooms, users, saveClass, deleteClass, saveSport, deleteSport, saveRoom } =
-    useData();
+  const {
+    classes,
+    sports,
+    rooms,
+    users,
+    saveClass,
+    deleteClass,
+    saveSport,
+    deleteSport,
+    saveRoom,
+    toggleRoomStatus,
+    deleteRoom,
+  } = useData();
   const { user } = useAuth();
   const actorName = `${user?.fullName} (${user?.role})`;
 
@@ -175,12 +187,19 @@ export default function ManagerClassesPage() {
   }, [classes, sportFilter, keyword]);
 
   const filteredTimetableClasses = useMemo(() => {
+    const selectedRoomObj = rooms.find((r) => r.id === timetableRoom);
     return classes.filter((c) => {
-      if (timetableRoom !== 'ALL' && c.roomId !== timetableRoom) return false;
+      if (
+        timetableRoom !== 'ALL' &&
+        c.roomId !== timetableRoom &&
+        (!selectedRoomObj || c.roomName !== selectedRoomObj.name)
+      ) {
+        return false;
+      }
       if (timetableCoach !== 'ALL' && c.coachId !== timetableCoach) return false;
       return true;
     });
-  }, [classes, timetableRoom, timetableCoach]);
+  }, [classes, rooms, timetableRoom, timetableCoach]);
 
   // Class handlers
   const openCreateClass = () => {
@@ -198,8 +217,10 @@ export default function ManagerClassesPage() {
 
   const openEditClass = (record) => {
     setEditingClass(record);
+    const matchedRoom = rooms.find((r) => r.id === record.roomId || r.name === record.roomName);
     classForm.setFieldsValue({
       ...record,
+      roomId: matchedRoom ? matchedRoom.id : record.roomId,
       days: parseDayArray(record.dayOfWeek),
     });
     setClassModalOpen(true);
@@ -265,12 +286,38 @@ export default function ManagerClassesPage() {
   const handleSaveRoom = async () => {
     try {
       const values = await roomForm.validateFields();
-      saveRoom(editingRoom ? { ...editingRoom, ...values } : values, actorName);
+      const res = await saveRoom(editingRoom ? { ...editingRoom, ...values } : values, actorName);
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu phòng tập thất bại.');
+        return;
+      }
       notify.success(editingRoom ? 'Đã cập nhật phòng tập!' : 'Đã thêm phòng tập mới!');
       setRoomModalOpen(false);
     } catch {
       // validation
     }
+  };
+
+  const handleToggleRoom = async (room) => {
+    const res = await toggleRoomStatus(room.id, actorName);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Cập nhật trạng thái phòng tập thất bại.');
+      return;
+    }
+    notify.success(
+      room.status === 'Active'
+        ? `Đã chuyển phòng "${room.name}" sang trạng thái bảo trì.`
+        : `Đã kích hoạt lại phòng "${room.name}".`
+    );
+  };
+
+  const handleDeleteRoom = async (room) => {
+    const res = await deleteRoom(room.id, actorName);
+    if (res && !res.ok) {
+      notify.error(res.message || 'Xóa phòng tập thất bại.');
+      return;
+    }
+    notify.success(`Đã xóa phòng tập "${room.name}".`);
   };
 
   const classColumns = [
@@ -430,12 +477,32 @@ export default function ManagerClassesPage() {
   ];
 
   const roomColumns = [
-    { title: 'Tên phòng tập / Khu vực', dataIndex: 'name', key: 'name', render: (v) => <strong>{v}</strong> },
-    { title: 'Sức chứa tối đa', dataIndex: 'capacity', key: 'capacity', render: (v) => `${v} người` },
+    {
+      title: 'Mã phòng',
+      dataIndex: 'code',
+      key: 'code',
+      width: 120,
+      render: (v) => (
+        <span className="font-mono text-xs font-semibold text-slate-600">{v || '—'}</span>
+      ),
+    },
+    {
+      title: 'Tên phòng tập / Khu vực',
+      dataIndex: 'name',
+      key: 'name',
+      render: (v, r) => (
+        <div>
+          <strong>{v}</strong>
+          {r.description && <p className="mt-0.5 text-xs text-slate-500">{r.description}</p>}
+        </div>
+      ),
+    },
+    { title: 'Sức chứa tối đa', dataIndex: 'capacity', key: 'capacity', width: 140, render: (v) => `${v} người` },
     {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
+      width: 130,
       render: (s) => (
         <Tag color={s === 'Active' ? 'green' : 'orange'}>
           {s === 'Active' ? 'Sẵn sàng' : 'Đang bảo trì'}
@@ -446,11 +513,31 @@ export default function ManagerClassesPage() {
       title: 'Thao tác',
       key: 'actions',
       align: 'center',
-      width: 140,
+      width: 240,
       render: (_, r) => (
-        <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openRoomModal(r)}>
-          Cập nhật
-        </Button>
+        <Space size="small">
+          <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openRoomModal(r)}>
+            Sửa
+          </Button>
+          <Tooltip title={r.status === 'Active' ? 'Chuyển sang bảo trì' : 'Kích hoạt lại phòng'}>
+            <Button
+              size="small"
+              icon={<Power className="h-3.5 w-3.5" />}
+              onClick={() => handleToggleRoom(r)}
+            >
+              {r.status === 'Active' ? 'Bảo trì' : 'Mở lại'}
+            </Button>
+          </Tooltip>
+          <Popconfirm
+            title={`Xóa phòng tập "${r.name}"?`}
+            description="Thao tác này sẽ xóa phòng khỏi cơ sở dữ liệu."
+            onConfirm={() => handleDeleteRoom(r)}
+            okText="Xóa"
+            cancelText="Hủy"
+          >
+            <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+          </Popconfirm>
+        </Space>
       ),
     },
   ];
@@ -722,18 +809,33 @@ export default function ManagerClassesPage() {
       {/* Modal Phòng tập */}
       <Modal
         open={roomModalOpen}
-        title={editingRoom ? 'Cập nhật phòng tập' : 'Thêm phòng tập mới'}
+        title={editingRoom ? `Cập nhật phòng tập: ${editingRoom.name}` : 'Thêm phòng tập mới'}
         onCancel={() => setRoomModalOpen(false)}
         onOk={handleSaveRoom}
         okText="Lưu"
         cancelText="Hủy"
       >
         <Form form={roomForm} layout="vertical" className="mt-4">
+          <Form.Item
+            name="code"
+            label="Mã phòng (không bắt buộc — tự sinh nếu để trống)"
+            rules={[
+              {
+                pattern: /^[A-Za-z0-9_-]{2,30}$/,
+                message: 'Mã phòng từ 2–30 ký tự, chỉ gồm chữ, số, dấu - hoặc _',
+              },
+            ]}
+          >
+            <Input disabled={Boolean(editingRoom)} placeholder="VD: STUDIO-A, POOL-25M" />
+          </Form.Item>
           <Form.Item name="name" label="Tên phòng tập" rules={[{ required: true, message: 'Nhập tên phòng tập' }]}>
             <Input placeholder="VD: Phòng Pilates B (Tầng 3)" />
           </Form.Item>
-          <Form.Item name="capacity" label="Sức chứa" rules={[{ required: true }]}>
+          <Form.Item name="capacity" label="Sức chứa" rules={[{ required: true, message: 'Nhập sức chứa tối đa' }]}>
             <InputNumber className="w-full" min={1} max={200} />
+          </Form.Item>
+          <Form.Item name="description" label="Mô tả / Trang thiết bị">
+            <Input.TextArea rows={2} placeholder="VD: Sàn gỗ chống trượt, thảm Yoga, gương toàn thân..." />
           </Form.Item>
           <Form.Item name="status" label="Trạng thái">
             <Select

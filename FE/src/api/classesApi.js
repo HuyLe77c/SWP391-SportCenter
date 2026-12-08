@@ -24,6 +24,39 @@ export const classesApi = {
     await axiosClient.post(`/sports/${id}/deactivate`);
   },
 
+  // Rooms (RoomsController: /api/v1/rooms)
+  getRooms: async (params = { page: 1, pageSize: 100 }) => {
+    const res = await axiosClient.get('/rooms', { params });
+    return unwrapList(res);
+  },
+
+  getRoomById: async (id) => {
+    const res = await axiosClient.get(`/rooms/${id}`);
+    return unwrapData(res);
+  },
+
+  createRoom: async (payload) => {
+    const res = await axiosClient.post('/rooms', payload);
+    return unwrapData(res);
+  },
+
+  updateRoom: async (id, payload) => {
+    const res = await axiosClient.patch(`/rooms/${id}`, payload);
+    return unwrapData(res);
+  },
+
+  activateRoom: async (id) => {
+    await axiosClient.post(`/rooms/${id}/activate`);
+  },
+
+  deactivateRoom: async (id) => {
+    await axiosClient.post(`/rooms/${id}/deactivate`);
+  },
+
+  deleteRoom: async (id) => {
+    await axiosClient.delete(`/rooms/${id}`);
+  },
+
   // Classes
   getClasses: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/classes', { params });

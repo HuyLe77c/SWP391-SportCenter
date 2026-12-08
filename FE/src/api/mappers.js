@@ -109,6 +109,21 @@ export function mapSportDto(s, idx = 0) {
   };
 }
 
+export function mapRoomDto(r) {
+  return {
+    id: r.roomId,
+    roomId: r.roomId,
+    code: r.code || '',
+    name: r.name || '',
+    capacity: Number(r.capacity || 20),
+    description: r.description || '',
+    status: r.isActive ? 'Active' : 'Maintenance',
+    isActive: Boolean(r.isActive),
+    createdAt: r.createdAt ? dayjs(r.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    raw: r,
+  };
+}
+
 export function mapSessionOrClassDto(session, fallbackClass = null) {
   const start = session?.startAt ? dayjs(session.startAt) : null;
   const end = session?.endAt ? dayjs(session.endAt) : null;

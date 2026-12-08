@@ -36,6 +36,7 @@ import {
   mapPlanDto,
   mapRevenueReportToSeries,
   mapRolePermissionsMatrix,
+  mapRoomDto,
   mapSessionOrClassDto,
   mapSportDto,
   mapSupportRequestDto,
@@ -46,7 +47,6 @@ import { summarizeMemberships } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 const STORE_KEY = 'sporthub_mock_store_v2';
-const ROOMS_STORAGE_KEY = 'sporthub_custom_rooms_v1';
 
 const DEFAULT_ROLE_PERMISSIONS = {
   [ROLES.MANAGER]: {
@@ -94,34 +94,6 @@ const DEFAULT_ROLE_PERMISSIONS = {
     operations: { view: true, create: true, edit: true, delete: false },
   },
 };
-
-const DEFAULT_ROOMS_PRESETS = [
-  { id: 'Studio A', name: 'Studio A (Tầng 2)', capacity: 25, status: 'Active' },
-  { id: 'Studio B', name: 'Studio B - Yoga Zen', capacity: 20, status: 'Active' },
-  { id: 'Boxing Ring', name: 'Khu Boxing Arena', capacity: 16, status: 'Active' },
-  { id: 'Aqua Pool 25m', name: 'Hồ bơi 4 mùa 25m', capacity: 15, status: 'Active' },
-];
-
-function loadStoredRooms() {
-  try {
-    const raw = localStorage.getItem(ROOMS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch {
-    // ignore storage errors
-  }
-  return DEFAULT_ROOMS_PRESETS;
-}
-
-function persistRooms(roomsList) {
-  try {
-    localStorage.setItem(ROOMS_STORAGE_KEY, JSON.stringify(roomsList));
-  } catch {
-    // ignore storage errors
-  }
-}
 
 const INITIAL_BOOKINGS = [
   { id: 1, memberId: 3, classId: 101, bookedAt: '2026-11-28 10:00', status: 'Confirmed' },
@@ -228,7 +200,7 @@ const getEmptyLiveState = () => ({
   users: [],
   packages: [],
   sports: [],
-  rooms: loadStoredRooms(),
+  rooms: [],
   classes: [],
   bookings: [],
   transactions: [],
@@ -364,6 +336,7 @@ export function DataProvider({ children }) {
       const [
         plansRes,
         sportsRes,
+        roomsRes,
         sessionsRes,
         classesRes,
         notificationsRes,
@@ -386,6 +359,7 @@ export function DataProvider({ children }) {
       ] = await Promise.allSettled([
         plansApi.getPlans(),
         classesApi.getSports(),
+        classesApi.getRooms(),
         role === ROLES.RECEPTIONIST ? classesApi.getAllClassSessions() : classesApi.getClassSessions(),
         role === ROLES.RECEPTIONIST ? classesApi.getAllClasses() : classesApi.getClasses(),
         reportsApi.getNotifications(),
@@ -487,6 +461,13 @@ export function DataProvider({ children }) {
         if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
           next.sports = sportsRes.value.map(mapSportDto);
         }
+        if (roomsRes.status === 'fulfilled' && Array.isArray(roomsRes.value)) {
+          next.rooms = roomsRes.value.map(mapRoomDto);
+        }
+
+        const roomByName = new Map(
+          (next.rooms || []).map((r) => [String(r.name || '').trim().toLowerCase(), r])
+        );
 
         const rawSessions =
           sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value) ? sessionsRes.value : [];
@@ -494,7 +475,11 @@ export function DataProvider({ children }) {
           classesRes.status === 'fulfilled' && Array.isArray(classesRes.value) ? classesRes.value : [];
         if (rawSessions.length > 0) {
           const classById = new Map(rawClasses.map((c) => [c.classId, c]));
-          next.classes = rawSessions.map((s) => mapSessionOrClassDto(s, classById.get(s.classId) || null));
+          next.classes = rawSessions.map((s) => {
+            const mapped = mapSessionOrClassDto(s, classById.get(s.classId) || null);
+            const matchedRoom = roomByName.get(String(mapped.roomName || '').trim().toLowerCase());
+            return matchedRoom ? { ...mapped, roomId: matchedRoom.id } : mapped;
+          });
         } else if (role === ROLES.MEMBER) {
           // Hội viên chỉ hiển thị các buổi học (ClassSessions) sắp diễn ra có sessionId & HLV thật,
           // tuyệt đối không fallback sang Class template (thiếu sessionId và coach)
@@ -1181,13 +1166,61 @@ export function DataProvider({ children }) {
     return { ok: true };
   };
 
-  const saveRoom = (payload, actorName) => {
+  const saveRoom = async (payload, actorName) => {
+    if (!ENV.USE_MOCK) {
+      try {
+        const cleanName = (payload.name || '').trim();
+        const cleanCode = (payload.code || '').trim();
+        const cleanDesc = (payload.description || '').trim() || null;
+        const capacity = Number(payload.capacity || 20);
+        const wantActive = payload.status !== 'Maintenance';
+
+        if (payload.roomId) {
+          const existing = state.rooms.find((r) => r.id === payload.roomId || r.roomId === payload.roomId);
+          await classesApi.updateRoom(payload.roomId, {
+            name: cleanName,
+            capacity,
+            description: cleanDesc,
+          });
+          if (existing && Boolean(existing.isActive) !== wantActive) {
+            if (wantActive) await classesApi.activateRoom(payload.roomId);
+            else await classesApi.deactivateRoom(payload.roomId);
+          }
+        } else {
+          const created = await classesApi.createRoom({
+            ...(cleanCode ? { code: cleanCode } : {}),
+            name: cleanName,
+            capacity,
+            description: cleanDesc,
+          });
+          if (!wantActive && created?.roomId) {
+            await classesApi.deactivateRoom(created.roomId);
+          }
+        }
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Lưu phòng tập thất bại.' };
+      }
+    }
+
     setState((prev) => {
       const exists = payload.id && prev.rooms.some((r) => r.id === payload.id);
       const nextRooms = exists
-        ? prev.rooms.map((r) => (r.id === payload.id ? { ...r, ...payload } : r))
-        : [...prev.rooms, { ...payload, id: payload.name || `Room-${Date.now()}` }];
-      persistRooms(nextRooms);
+        ? prev.rooms.map((r) =>
+            r.id === payload.id
+              ? { ...r, ...payload, isActive: payload.status !== 'Maintenance' }
+              : r
+          )
+        : [
+            ...prev.rooms,
+            {
+              ...payload,
+              id: payload.id || `Room-${Date.now()}`,
+              code: payload.code || `RM${prev.rooms.length + 1}`,
+              isActive: payload.status !== 'Maintenance',
+            },
+          ];
       return {
         ...prev,
         rooms: nextRooms,
@@ -1200,6 +1233,67 @@ export function DataProvider({ children }) {
         ),
       };
     });
+    return { ok: true };
+  };
+
+  const toggleRoomStatus = async (roomId, actorName) => {
+    const target = state.rooms.find((r) => r.id === roomId || r.roomId === roomId);
+    if (!target) return { ok: false, message: 'Không tìm thấy phòng tập.' };
+    const nextActive = target.status !== 'Active';
+
+    if (!ENV.USE_MOCK) {
+      try {
+        if (nextActive) await classesApi.activateRoom(target.roomId || roomId);
+        else await classesApi.deactivateRoom(target.roomId || roomId);
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Đổi trạng thái phòng tập thất bại.' };
+      }
+    }
+
+    setState((prev) => ({
+      ...prev,
+      rooms: prev.rooms.map((r) =>
+        r.id === roomId
+          ? { ...r, status: nextActive ? 'Active' : 'Maintenance', isActive: nextActive }
+          : r
+      ),
+      auditLogs: appendAudit(
+        prev,
+        actorName,
+        `${nextActive ? 'Kích hoạt' : 'Chuyển bảo trì'} phòng tập ${target.name}`,
+        'Schedule',
+        ''
+      ),
+    }));
+    return { ok: true };
+  };
+
+  const deleteRoom = async (roomId, actorName) => {
+    const target = state.rooms.find((r) => r.id === roomId || r.roomId === roomId);
+    if (!ENV.USE_MOCK) {
+      try {
+        await classesApi.deleteRoom(target?.roomId || roomId);
+        await refreshFromApi();
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Xóa phòng tập thất bại.' };
+      }
+    }
+
+    setState((prev) => ({
+      ...prev,
+      rooms: prev.rooms.filter((r) => r.id !== roomId),
+      auditLogs: appendAudit(
+        prev,
+        actorName,
+        `Xóa phòng tập ${target?.name || roomId}`,
+        'Schedule',
+        ''
+      ),
+    }));
+    return { ok: true };
   };
 
   const saveClass = async (payload, actorName) => {
@@ -2126,6 +2220,8 @@ export function DataProvider({ children }) {
         saveSport,
         deleteSport,
         saveRoom,
+        toggleRoomStatus,
+        deleteRoom,
         saveClass,
         deleteClass,
         bookClass,
