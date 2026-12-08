@@ -767,6 +767,7 @@ export function DataProvider({ children }) {
             try {
               await paymentsApi.purchaseMemberMembershipAtCounter(targetMemberId, {
                 planId: selectedPlan.id,
+                receivedAmount: Number(selectedPlan.price),
               });
             } catch (msErr) {
               warningMsg = warningMsg
@@ -817,6 +818,10 @@ export function DataProvider({ children }) {
                 // Bỏ qua nếu đã có hồ sơ Member
               }
               await usersApi.terminateEmployee(payload.employeeId, 'Chuyển vai trò sang Hội viên', 'Inactive');
+              // Mở khóa lại tài khoản đăng nhập vì terminateEmployee tự động khóa Users
+              if (payload.status !== 'Locked') {
+                await usersApi.unlockAccount(existingUser.userId);
+              }
             }
           }
           // Đồng bộ thay đổi trạng thái Active/Locked nếu sửa trực tiếp trong Modal
@@ -962,23 +967,36 @@ export function DataProvider({ children }) {
   const savePackage = async (payload, actorName) => {
     if (!ENV.USE_MOCK) {
       try {
+        const durationDays = Number(payload.durationDays || 30);
+        const weeks = Math.max(1, Math.round(durationDays / 7));
         const maxClasses = Number(payload.maxClassesPerWeek || 99);
+        const existingPkg = payload.id ? state.packages.find((p) => p.id === payload.id) : null;
+        const preservedBenefits = Array.isArray(existingPkg?.raw?.benefits)
+          ? existingPkg.raw.benefits
+              .filter((b) => String(b.type || '').toLowerCase() !== 'groupclass')
+              .map((b) => ({
+                type: b.type,
+                isUnlimited: Boolean(b.isUnlimited),
+                value: b.isUnlimited ? null : b.value ?? null,
+                unit: b.isUnlimited ? null : b.unit ?? null,
+                description: b.description || null,
+              }))
+          : [];
+        const groupClassBenefit = {
+          type: 'GroupClass',
+          isUnlimited: maxClasses >= 99,
+          value: maxClasses >= 99 ? null : maxClasses * weeks,
+          unit: maxClasses >= 99 ? null : 'sessions',
+          description: maxClasses >= 99 ? 'Lớp nhóm không giới hạn' : `${maxClasses} lớp/tuần`,
+        };
         const dto = {
           code: payload.code || `PLAN-${Date.now().toString().slice(-6)}`,
           name: payload.name?.trim(),
           description: payload.description?.trim() || null,
           price: Number(payload.price),
-          durationValue: Number(payload.durationDays || 30),
+          durationValue: durationDays,
           durationUnit: 'Day',
-          benefits: [
-            {
-              type: 'GroupClass',
-              isUnlimited: maxClasses >= 99,
-              value: maxClasses >= 99 ? null : maxClasses * 4,
-              unit: maxClasses >= 99 ? null : 'sessions',
-              description: maxClasses >= 99 ? 'Lớp nhóm không giới hạn' : `${maxClasses} lớp/tuần`,
-            },
-          ],
+          benefits: [...preservedBenefits, groupClassBenefit],
           isActive: payload.status !== 'Inactive',
         };
         if (payload.id) {
@@ -1309,6 +1327,9 @@ export function DataProvider({ children }) {
 
         if (payload.classId || payload.sessionId) {
           const targetClassId = payload.classId || payload.id;
+          const existingSession = state.classes.find(
+            (c) => c.id === payload.id || (payload.sessionId && c.sessionId === payload.sessionId)
+          );
           await classesApi.updateClass(targetClassId, {
             className: payload.name?.trim(),
             defaultCapacity: Number(payload.capacity || 20),
@@ -1319,8 +1340,26 @@ export function DataProvider({ children }) {
               capacity: Number(payload.capacity || 20),
               location,
             });
+            const scheduleChanged =
+              !existingSession ||
+              payload.dayOfWeek !== existingSession.dayOfWeek ||
+              payload.startTime !== existingSession.startTime ||
+              payload.endTime !== existingSession.endTime;
+            if (scheduleChanged) {
+              await classesApi.rescheduleSession(payload.sessionId, {
+                startAt,
+                endAt,
+                reason: `Cập nhật lịch học bởi ${actorName || 'Quản lý'}`,
+              });
+            }
             if (payload.coachId && payload.coachId !== payload.raw?.coaches?.[0]?.coachId) {
               await classesApi.assignCoachToSession(payload.sessionId, payload.coachId);
+            }
+            if (payload.status === 'Closed' && existingSession?.status !== 'Closed') {
+              await classesApi.cancelSession(
+                payload.sessionId,
+                `Tạm đóng bởi ${actorName || 'Quản lý'}`
+              );
             }
           }
         } else {
@@ -1331,14 +1370,23 @@ export function DataProvider({ children }) {
             defaultDurationMinutes: durationMinutes,
           });
           await classesApi.publishClass(createdClass.classId);
-          await classesApi.createClassSession({
-            classId: createdClass.classId,
-            startAt,
-            endAt,
-            capacity: Number(payload.capacity || 20),
-            location,
-            coachId: payload.coachId || null,
-          });
+          const dayTokens = String(payload.dayOfWeek || '2')
+            .replace(/Thứ\s*/gi, '')
+            .split(',')
+            .map((d) => d.trim())
+            .filter(Boolean);
+          const uniqueDays = dayTokens.length > 0 ? [...new Set(dayTokens)] : ['2'];
+          for (const dayToken of uniqueDays) {
+            const win = computeNextSessionWindow(dayToken, payload.startTime, payload.endTime);
+            await classesApi.createClassSession({
+              classId: createdClass.classId,
+              startAt: win.startAt,
+              endAt: win.endAt,
+              capacity: Number(payload.capacity || 20),
+              location,
+              coachId: payload.coachId || null,
+            });
+          }
         }
 
         await refreshFromApi();
@@ -1845,18 +1893,47 @@ export function DataProvider({ children }) {
 
   const saveAttendanceSession = async (payload, actorName) => {
     if (!ENV.USE_MOCK) {
+      const targetSessionId = payload.sessionId || payload.classId;
+      if (!targetSessionId) {
+        return { ok: false, message: 'Không xác định được buổi học cần điểm danh.' };
+      }
+      const rows = payload.records || [];
+      const newEntries = rows
+        .filter((r) => r.bookingId && !r.attendanceId)
+        .map((r) => ({
+          bookingId: r.bookingId,
+          status: r.status || 'Present',
+          notes: r.note || null,
+        }));
+      const updatedRows = rows.filter(
+        (r) =>
+          r.attendanceId &&
+          !r.isLocked &&
+          (r.status !== r.originalStatus || (r.note || '') !== (r.originalNote || ''))
+      );
+
+      if (newEntries.length === 0 && updatedRows.length === 0) {
+        const hasAnySaved = rows.some((r) => r.attendanceId);
+        return {
+          ok: false,
+          message: hasAnySaved
+            ? 'Chưa có thay đổi trạng thái hoặc ghi chú nào để cập nhật.'
+            : 'Không tìm thấy mã lượt đặt hợp lệ (bookingId) để gửi điểm danh lên máy chủ.',
+        };
+      }
+
       try {
-        const entries = (payload.records || [])
-          .filter((r) => r.bookingId)
-          .map((r) => ({
-            bookingId: r.bookingId,
-            status: r.status || 'Present',
-            notes: r.note || null,
-          }));
-        if (entries.length > 0 && payload.classId) {
-          await coachApi.recordSessionAttendance(payload.classId, entries);
-          await refreshFromApi();
+        if (newEntries.length > 0) {
+          await coachApi.recordSessionAttendance(targetSessionId, newEntries);
         }
+        for (const row of updatedRows) {
+          await coachApi.updateAttendance(row.attendanceId, {
+            status: row.status || 'Present',
+            notes: row.note || null,
+            reason: `Cập nhật điểm danh bởi ${actorName || 'Huấn luyện viên'}`,
+          });
+        }
+        await refreshFromApi();
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu điểm danh thất bại.' };

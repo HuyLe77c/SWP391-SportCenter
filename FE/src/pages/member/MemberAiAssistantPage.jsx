@@ -94,20 +94,24 @@ export default function MemberAiAssistantPage() {
           ...prev,
           { id: Date.now() + 1, role: 'assistant', time: dayjs().format('HH:mm'), content: replyText },
         ]);
-      } catch (err) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now() + 1,
-            role: 'assistant',
-            time: dayjs().format('HH:mm'),
-            content: `Xin lỗi, hiện không thể kết nối máy chủ AI: ${err.message}`,
-          },
-        ]);
-      } finally {
         setThinking(false);
+        return;
+      } catch (err) {
+        if (err?.status && err.status !== 404) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: Date.now() + 1,
+              role: 'assistant',
+              time: dayjs().format('HH:mm'),
+              content: `Xin lỗi, hiện không thể kết nối máy chủ AI: ${err.message}`,
+            },
+          ]);
+          setThinking(false);
+          return;
+        }
+        // Fallback sang bộ trợ lý ngữ cảnh đọc trực tiếp dữ liệu live khi BE chưa mở /api/v1/ai/assistant (404)
       }
-      return;
     }
 
     setTimeout(() => {

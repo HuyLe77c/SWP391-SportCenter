@@ -36,6 +36,24 @@ export const ROLE_META = {
   },
 };
 
+export const ROUTE_PERMISSION_MAP = {
+  '/payment/transactions': 'payments',
+  '/receptionist/members': 'users',
+  '/receptionist/checkin': 'operations',
+  '/receptionist/booking': 'classes',
+  '/receptionist/support': 'operations',
+  '/member/packages': 'packages',
+  '/member/classes': 'classes',
+  '/member/schedule': 'classes',
+  '/member/training': 'coach',
+  '/member/notices': 'operations',
+  '/coach/schedule': 'classes',
+  '/coach/students': 'users',
+  '/coach/plans': 'coach',
+  '/coach/attendance': 'coach',
+  '/coach/results': 'coach',
+};
+
 /**
  * Menu sidebar theo từng vai trò — khớp đủ 32 đầu việc của đề bài SWP391.
  * Mỗi item có owner ('FE1' | 'FE2') để team dễ theo dõi phân công.

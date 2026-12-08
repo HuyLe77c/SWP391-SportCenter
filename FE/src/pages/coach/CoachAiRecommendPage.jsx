@@ -165,38 +165,50 @@ export default function CoachAiRecommendPage() {
       setApplied(false);
 
       if (!ENV.USE_MOCK) {
-        const res = await axiosClient.post('/ai/workout-recommendation', {
-          ...values,
-          historySummary: studentHistorySummary,
-        });
-        setSuggestion(res?.data || res);
-        setLoading(false);
-        return;
+        try {
+          const res = await axiosClient.post('/ai/workout-recommendation', {
+            ...values,
+            historySummary: studentHistorySummary,
+          });
+          setSuggestion({
+            ...(res?.data || res),
+            targetId: student?.id,
+            targetName: student?.fullName,
+          });
+          setLoading(false);
+          notify.success('AI đã tạo xong gợi ý bài tập cá nhân hóa!');
+          return;
+        } catch (apiErr) {
+          // Nếu BE chưa triển khai /api/v1/ai/workout-recommendation (404), fallback sang bộ gợi ý thông minh dùng dữ liệu thật từ DB
+          if (apiErr?.status && apiErr.status !== 404) {
+            setLoading(false);
+            notify.error(apiErr.message || 'Không thể kết nối dịch vụ AI.');
+            return;
+          }
+        }
       }
 
-      // Mô phỏng độ trễ gọi AI mượt mà (700ms)
-      setTimeout(() => {
-        const generated = buildSmartRecommendation({
-          studentName: student?.fullName || 'Học viên',
-          goal: values.goal,
-          level: values.level,
-          durationMins: values.durationMins,
-          sessionsPerWeek: values.sessionsPerWeek,
-          healthNotes: values.healthNotes,
-          historySummary: studentHistorySummary,
-        });
-        setSuggestion({ ...generated, targetId: student?.id, targetName: student?.fullName });
-        setLoading(false);
-        notify.success('AI đã tạo xong gợi ý bài tập cá nhân hóa!');
-      }, 700);
+      // Tạo gợi ý bài tập cá nhân hóa từ mục tiêu, trình độ và lịch sử thật của học viên
+      const generated = buildSmartRecommendation({
+        studentName: student?.fullName || 'Học viên',
+        goal: values.goal,
+        level: values.level,
+        durationMins: values.durationMins,
+        sessionsPerWeek: values.sessionsPerWeek,
+        healthNotes: values.healthNotes,
+        historySummary: studentHistorySummary,
+      });
+      setSuggestion({ ...generated, targetId: student?.id, targetName: student?.fullName });
+      setLoading(false);
+      notify.success('AI đã tạo xong gợi ý bài tập cá nhân hóa!');
     } catch {
       setLoading(false);
     }
   };
 
-  const handleApplyToPlan = () => {
+  const handleApplyToPlan = async () => {
     if (!suggestion) return;
-    saveWorkoutPlan(
+    const res = await saveWorkoutPlan(
       {
         coachId: user.id,
         coachName: user.fullName,
@@ -211,6 +223,10 @@ export default function CoachAiRecommendPage() {
       },
       `${user.fullName} (Coach + AI)`
     );
+    if (res && res.ok === false) {
+      notify.error(res.message || 'Lưu giáo án AI thất bại.');
+      return;
+    }
     setApplied(true);
     notify.success(`Đã áp dụng giáo án AI vào Kế hoạch tập luyện của ${suggestion.targetName}!`);
   };

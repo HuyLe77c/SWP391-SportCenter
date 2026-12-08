@@ -76,11 +76,14 @@ export function mapPlanDto(p) {
   const groupBenefit = Array.isArray(p.benefits)
     ? p.benefits.find((b) => String(b.type || '').toLowerCase() === 'groupclass')
     : null;
+  const weeks = Math.max(1, Math.round(durationDays / 7));
   const maxClassesPerWeek = groupBenefit
     ? groupBenefit.isUnlimited
       ? 99
-      : Number(groupBenefit.value || 99)
-    : 99;
+      : groupBenefit.value != null
+        ? Math.max(1, Math.round(Number(groupBenefit.value) / weeks))
+        : 99
+    : 0;
 
   return {
     id: p.planId,
@@ -187,16 +190,57 @@ export function mapPaymentDto(p) {
   };
 }
 
+function mapAuditRecordTypeToModule(recordType) {
+  const key = String(recordType || '').trim().toLowerCase();
+  if (['user', 'users', 'member', 'employee', 'account', 'profile'].includes(key)) return 'Users';
+  if (['plan', 'membership', 'memberships'].includes(key)) return 'Membership';
+  if (['sport', 'room', 'class', 'classsession', 'booking', 'ptsession', 'schedule'].includes(key)) return 'Schedule';
+  if (['order', 'payment', 'receipt', 'sepay'].includes(key)) return 'Payment';
+  if (['rolepermissions', 'role', 'permission'].includes(key)) return 'Permission';
+  if (['workoutplan', 'workoutresult', 'attendance', 'exercise', 'training'].includes(key)) return 'Training';
+  if (['supportrequest', 'support', 'message'].includes(key)) return 'Support';
+  return recordType || 'System';
+}
+
 export function mapAuditLogDto(a) {
   return {
     id: a.changeId,
     actor: a.actorEmail || a.actorUserId || 'Hệ thống',
     action: `${a.action} ${a.recordType || ''}`.trim(),
-    module: a.recordType || 'System',
+    module: mapAuditRecordTypeToModule(a.recordType),
+    recordType: a.recordType || '',
+    ipAddress: a.ipAddress || '',
     timestamp: a.createdAt ? dayjs(a.createdAt).format('YYYY-MM-DD HH:mm') : '',
     detail: a.reason || '',
     raw: a,
   };
+}
+
+const NOTI_TYPE_TO_GROUP = {
+  'noti-001': 'system',
+  'noti-002': 'membership',
+  'noti-003': 'membership',
+  'noti-004': 'membership',
+  'noti-005': 'schedule',
+  'noti-006': 'schedule',
+  'noti-007': 'schedule',
+  'noti-008': 'schedule',
+  'noti-009': 'coach',
+  'noti-010': 'coach',
+  'noti-011': 'membership',
+  'noti-012': 'system',
+  'noti-013': 'coach',
+};
+
+function mapNotificationType(rawType, rawCategory) {
+  const code = String(rawType || '').trim().toLowerCase();
+  if (NOTI_TYPE_TO_GROUP[code]) return NOTI_TYPE_TO_GROUP[code];
+  if (['schedule', 'coach', 'membership', 'system'].includes(code)) return code;
+  const text = `${code} ${String(rawCategory || '').toLowerCase()}`;
+  if (/booking|session|class|schedule/.test(text)) return 'schedule';
+  if (/workout|coach|pt|train/.test(text)) return 'coach';
+  if (/member|plan|payment|order|renew/.test(text)) return 'membership';
+  return 'system';
 }
 
 export function mapNotificationDto(n) {
@@ -206,7 +250,8 @@ export function mapNotificationDto(n) {
     content: n.message,
     time: n.createdAt ? dayjs(n.createdAt).format('DD/MM HH:mm') : '',
     read: Boolean(n.isRead),
-    type: (n.type || 'general').toLowerCase(),
+    type: mapNotificationType(n.type, n.category),
+    rawType: n.type || '',
     raw: n,
   };
 }
@@ -276,7 +321,8 @@ export function mapRevenueReportToSeries(report) {
   return rows.map((row) => ({
     month: row.date ? dayjs(row.date).format('DD/MM') : row.period || '',
     revenue: Number(row.collectedAmount ?? row.amount ?? 0),
-    members: Number(row.paymentCount ?? row.count ?? 0),
+    members: Number(row.succeededCount ?? row.paymentCount ?? row.count ?? 0),
+    bookings: Number(row.salesCount ?? row.succeededCount ?? 0),
   }));
 }
 

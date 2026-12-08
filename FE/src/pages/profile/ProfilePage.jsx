@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Input } from 'antd';
 import dayjs from 'dayjs';
-import { Camera, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { Camera, KeyRound, Lock, RotateCcw, Save, Trash2 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
+import { authApi } from '@/api/authApi';
+import { ENV } from '@/config/env';
 import { ROLES, ROLE_META } from '@/constants/roles';
 import { notify } from '@/utils/notify';
 
@@ -124,9 +126,11 @@ export default function ProfilePage() {
   }, [currentRecord.id, role]);
 
   const accountCode = useMemo(() => {
+    if (currentRecord.memberNumber) return currentRecord.memberNumber;
+    if (currentRecord.employeeNumber) return currentRecord.employeeNumber;
     const num = String(currentRecord.id || 1).padStart(3, '0');
     return `${roleCfg.prefix}-${num}`;
-  }, [currentRecord.id, roleCfg.prefix]);
+  }, [currentRecord.memberNumber, currentRecord.employeeNumber, currentRecord.id, roleCfg.prefix]);
 
   // Thống kê tóm tắt thích ứng theo 4 vai trò từ dữ liệu live
   const highlights = useMemo(() => {
@@ -170,7 +174,9 @@ export default function ProfilePage() {
 
     // Receptionist
     const todayStr = dayjs().format('YYYY-MM-DD');
-    const todayCheckins = (checkins || []).filter((c) => (c.time || '').startsWith(todayStr)).length;
+    const todayCheckins = (checkins || []).filter((c) =>
+      (c.checkedInAt || c.time || '').startsWith(todayStr)
+    ).length;
     const openTickets = (supportTickets || []).filter((t) => t.status !== 'Resolved').length;
     return [
       ['Khu vực trực', 'Quầy Lễ tân Flagship'],
@@ -288,6 +294,43 @@ export default function ProfilePage() {
     }
 
     notify.success(`Đã cập nhật hồ sơ cá nhân cho ${cleanName}!`);
+  };
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [changingPassword, setChangingPassword] = useState(false);
+
+  const handleChangePassword = async () => {
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+      notify.warning('Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới.');
+      return;
+    }
+    if (newPassword.length < 8) {
+      notify.warning('Mật khẩu mới phải có ít nhất 8 ký tự.');
+      return;
+    }
+    if (newPassword !== confirmNewPassword) {
+      notify.warning('Mật khẩu xác nhận không khớp.');
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      if (ENV.USE_MOCK) {
+        await new Promise((r) => setTimeout(r, 300));
+        notify.success('Đổi mật khẩu thành công (chế độ Sandbox)!');
+      } else {
+        await authApi.changePassword({ currentPassword, newPassword });
+        notify.success('Đổi mật khẩu thành công!');
+      }
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+    } catch (err) {
+      notify.error(err?.message || 'Đổi mật khẩu thất bại. Vui lòng kiểm tra lại mật khẩu hiện tại.');
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   const displayName = fullName.trim() || currentRecord.fullName || 'Người dùng';
@@ -505,6 +548,68 @@ export default function ProfilePage() {
                   Lưu thông tin hồ sơ
                 </Button>
               </div>
+            </div>
+          </div>
+
+          {/* Đổi mật khẩu tài khoản */}
+          <div className="mt-5 rounded-xl border border-[#E5E7EB] bg-white p-5 dark:border-[#1E2330] dark:bg-[#11141B]">
+            <div className="mb-4 flex items-center gap-2.5 border-b border-[#E5E7EB] pb-3.5 dark:border-[#1E2330]">
+              <KeyRound className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+              <div>
+                <h3 className="text-sm font-bold text-[#111827] dark:text-white">
+                  Đổi mật khẩu đăng nhập
+                </h3>
+                <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                  Cập nhật mật khẩu định kỳ để bảo vệ tài khoản của bạn (tối thiểu 8 ký tự)
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#111827] dark:text-[#E5E7EB]">
+                  Mật khẩu hiện tại
+                </label>
+                <Input.Password
+                  prefix={<Lock className="h-3.5 w-3.5 text-[#9CA3AF]" />}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="Nhập mật khẩu hiện tại"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#111827] dark:text-[#E5E7EB]">
+                  Mật khẩu mới
+                </label>
+                <Input.Password
+                  prefix={<Lock className="h-3.5 w-3.5 text-[#9CA3AF]" />}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Tối thiểu 8 ký tự"
+                />
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#111827] dark:text-[#E5E7EB]">
+                  Xác nhận mật khẩu mới
+                </label>
+                <Input.Password
+                  prefix={<Lock className="h-3.5 w-3.5 text-[#9CA3AF]" />}
+                  value={confirmNewPassword}
+                  onChange={(e) => setConfirmNewPassword(e.target.value)}
+                  placeholder="Nhập lại mật khẩu mới"
+                />
+              </div>
+            </div>
+
+            <div className="mt-4 flex justify-end">
+              <Button
+                type="primary"
+                loading={changingPassword}
+                icon={<KeyRound className="h-3.5 w-3.5" />}
+                onClick={handleChangePassword}
+              >
+                Đổi mật khẩu
+              </Button>
             </div>
           </div>
         </div>

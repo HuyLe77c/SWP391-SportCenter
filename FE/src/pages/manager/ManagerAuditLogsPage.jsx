@@ -15,6 +15,7 @@ const MODULE_COLORS = {
   Payment: 'gold',
   Permission: 'volcano',
   Training: 'cyan',
+  Support: 'geekblue',
 };
 
 export default function ManagerAuditLogsPage() {
@@ -84,7 +85,13 @@ export default function ManagerAuditLogsPage() {
       render: (action, record) => (
         <div>
           <p className="font-semibold text-slate-900">{action}</p>
-          {record.detail && <p className="mt-0.5 text-xs text-slate-500">{record.detail}</p>}
+          {(record.detail || record.ipAddress) && (
+            <p className="mt-0.5 text-xs text-slate-500">
+              {record.detail}
+              {record.detail && record.ipAddress ? ' · ' : ''}
+              {record.ipAddress ? `IP: ${record.ipAddress}` : ''}
+            </p>
+          )}
         </div>
       ),
     },
@@ -125,6 +132,7 @@ export default function ManagerAuditLogsPage() {
               { value: 'Payment', label: 'Payment (Thanh toán)' },
               { value: 'Permission', label: 'Permission (Phân quyền)' },
               { value: 'Training', label: 'Training (Huấn luyện)' },
+              { value: 'Support', label: 'Support (Hỗ trợ)' },
             ]}
           />
         </div>

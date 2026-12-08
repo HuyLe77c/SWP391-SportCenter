@@ -104,6 +104,15 @@ export const classesApi = {
     return unwrapData(res);
   },
 
+  rescheduleSession: async (sessionId, { startAt, endAt, reason = 'Cập nhật lịch học từ Quản lý' }) => {
+    const res = await axiosClient.post(`/class-sessions/${sessionId}/reschedule`, {
+      startAt,
+      endAt,
+      reason,
+    });
+    return unwrapData(res);
+  },
+
   assignCoachToSession: async (sessionId, coachId, reason = 'Phân công từ Quản lý') => {
     const res = await axiosClient.post(`/class-sessions/${sessionId}/assign-coach`, {
       coachId,

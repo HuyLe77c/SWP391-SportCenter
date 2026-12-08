@@ -64,8 +64,15 @@ function normalizeBackendUser(meData, fallbackRoles = []) {
   const primaryRole = mapBackendRoleToFe(roles[0]);
   const fullName = meData?.fullName || meData?.userName || meData?.email || 'Người dùng';
   const email = meData?.email || '';
+  const isStaffRole =
+    primaryRole === ROLES.COACH ||
+    primaryRole === ROLES.RECEPTIONIST ||
+    primaryRole === ROLES.MANAGER;
+  const resolvedId = isStaffRole
+    ? meData?.employeeId || meData?.userId || meData?.memberId
+    : meData?.memberId || meData?.userId || meData?.employeeId;
   return {
-    id: meData?.memberId || meData?.employeeId || meData?.userId,
+    id: resolvedId,
     userId: meData?.userId,
     memberId: meData?.memberId || null,
     employeeId: meData?.employeeId || null,

@@ -9,6 +9,7 @@ import { ForbiddenPage, NotFoundPage } from '@/pages/public/ErrorPages';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage';
+import ResetPasswordPage from '@/pages/auth/ResetPasswordPage';
 
 // Main Flow 1, 2, 3 (FE1 - Đã hoàn thiện)
 import ManagerDashboardPage from '@/pages/manager/ManagerDashboardPage';
@@ -49,6 +50,7 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+      <Route path="/reset-password" element={<ResetPasswordPage />} />
       <Route path="/403" element={<ForbiddenPage />} />
 
       {/* Authenticated Area */}

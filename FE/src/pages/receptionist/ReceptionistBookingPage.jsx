@@ -232,7 +232,7 @@ export default function ReceptionistBookingPage() {
               placeholder="Chọn hội viên..."
               options={members.map((m) => ({
                 value: m.id,
-                label: `${m.fullName} (HV-${String(m.id).padStart(3, '0')}) — ${
+                label: `${m.fullName} (${m.memberNumber || `HV-${String(m.id).padStart(3, '0')}`}) — ${
                   membershipLabels[m.membership.status]
                 }`,
               }))}

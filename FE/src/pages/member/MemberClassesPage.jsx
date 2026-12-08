@@ -22,7 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utils/format';
 
 export default function MemberClassesPage() {
-  const { classes, sports, users, bookings, bookClass, cancelBooking } = useData();
+  const { classes, sports, users, bookings, bookClass, cancelBooking, getMemberMembership } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -37,8 +37,23 @@ export default function MemberClassesPage() {
     [users, user]
   );
 
+  const membership = getMemberMembership(currentMember);
+  const activeRecord = membership.selected;
+  const isSuspended = membership.status === 'Suspended';
+  const isCancelled = membership.status === 'Cancelled';
   const isExpired =
-    currentMember?.membershipExpiry && dayjs(currentMember.membershipExpiry).isBefore(dayjs(), 'day');
+    membership.status === 'Expired' ||
+    (membership.status !== 'Active' &&
+      !isSuspended &&
+      !isCancelled &&
+      Boolean(currentMember?.membershipExpiry) &&
+      dayjs(currentMember.membershipExpiry).isBefore(dayjs(), 'day'));
+  const activePlanName =
+    activeRecord?.planNameAtPurchase ||
+    activeRecord?.planName ||
+    currentMember?.membershipPackage ||
+    null;
+  const activeExpiry = activeRecord?.endAt || currentMember?.membershipExpiry || null;
 
   const myBookedClassIds = useMemo(
     () =>
@@ -66,14 +81,20 @@ export default function MemberClassesPage() {
     });
   }, [classes, sportFilter, availabilityFilter, myBookedClassIds, keyword]);
 
-  const hasActivePackage = Boolean(currentMember?.membershipPackage) && !isExpired;
+  const hasActivePackage =
+    membership.status === 'Active' ||
+    (membership.status === 'Loading' && Boolean(currentMember?.membershipPackage) && !isExpired);
 
   const handleBook = async (classId) => {
     if (!hasActivePackage) {
       notify.error(
-        isExpired
-          ? 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn gói trước khi đăng ký lớp!'
-          : 'Bạn chưa đăng ký gói thành viên nào. Vui lòng đăng ký gói tập trước khi đặt lớp!'
+        isSuspended
+          ? 'Gói thành viên của bạn đang bị tạm ngưng. Vui lòng liên hệ lễ tân để khôi phục trước khi đặt lớp!'
+          : isCancelled
+            ? 'Gói thành viên của bạn đã bị hủy. Vui lòng đăng ký gói mới trước khi đặt lớp!'
+            : isExpired
+              ? 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn gói trước khi đăng ký lớp!'
+              : 'Bạn chưa đăng ký gói thành viên nào. Vui lòng đăng ký gói tập trước khi đặt lớp!'
       );
       return;
     }
@@ -123,27 +144,33 @@ export default function MemberClassesPage() {
 
       {/* Membership Banner */}
       <Alert
-        type={isExpired ? 'error' : currentMember?.membershipPackage ? 'success' : 'warning'}
+        type={isExpired || isCancelled ? 'error' : isSuspended ? 'warning' : hasActivePackage ? 'success' : 'warning'}
         showIcon
         className="mb-5 rounded-2xl"
         action={
           !hasActivePackage ? (
             <Button type="primary" size="small" onClick={() => navigate('/member/packages')}>
-              Đăng ký gói tập ngay
+              Xem gói thành viên
             </Button>
           ) : undefined
         }
         message={
-          isExpired
-            ? 'Gói thành viên của bạn đã hết hạn!'
-            : currentMember?.membershipPackage
-              ? `Gói hiện tại: ${currentMember.membershipPackage} — Còn hiệu lực đến ${formatDate(currentMember.membershipExpiry)}`
-              : 'Bạn chưa đăng ký gói thành viên nào'
+          isSuspended
+            ? `Gói "${activePlanName || 'Thành viên'}" đang tạm ngưng`
+            : isCancelled
+              ? 'Gói thành viên của bạn đã bị hủy'
+              : isExpired
+                ? 'Gói thành viên của bạn đã hết hạn!'
+                : hasActivePackage && activePlanName
+                  ? `Gói hiện tại: ${activePlanName} — Còn hiệu lực đến ${formatDate(activeExpiry)}`
+                  : 'Bạn chưa đăng ký gói thành viên nào'
         }
         description={
-          isExpired
-            ? 'Vui lòng gia hạn gói tập tại mục Gói thành viên hoặc quầy lễ tân để tiếp tục đặt lớp.'
-            : `Bạn đã đăng ký ${myBookedClassIds.length} lớp học trong tuần này. Hệ thống sẽ tự động kiểm tra trùng giờ khi bạn đăng ký lớp mới.`
+          isSuspended
+            ? 'Bạn tạm thời không thể đăng ký lớp mới khi gói đang tạm ngưng. Vui lòng liên hệ lễ tân để mở lại.'
+            : isExpired || isCancelled
+              ? 'Vui lòng gia hạn hoặc đăng ký gói mới tại mục Gói thành viên để tiếp tục đặt lớp.'
+              : `Bạn đã đăng ký ${myBookedClassIds.length} lớp học trong tuần này. Hệ thống sẽ tự động kiểm tra trùng giờ khi bạn đăng ký lớp mới.`
         }
       />
 

@@ -1,23 +1,28 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Alert,
   Avatar,
   Button,
   Card,
   DatePicker,
   Empty,
   Input,
+  Popconfirm,
   Radio,
   Select,
   Space,
+  Spin,
   Table,
   Tabs,
   Tag,
 } from 'antd';
 import dayjs from 'dayjs';
-import { CheckCheck, CheckSquare, History, Save } from 'lucide-react';
+import { CheckCheck, CheckSquare, History, Lock, Save } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { coachApi } from '@/api';
+import { ENV } from '@/config/env';
 import { formatDate } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
@@ -31,80 +36,209 @@ export default function CoachAttendancePage() {
   const [selectedDate, setSelectedDate] = useState(dayjs());
   const [draftRows, setDraftRows] = useState([]);
   const [activeTab, setActiveTab] = useState('take');
+  const [sessionLocked, setSessionLocked] = useState(false);
+  const [loadingSession, setLoadingSession] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [locking, setLocking] = useState(false);
+  const [sessionError, setSessionError] = useState('');
+
+  // Tự động chọn lớp đầu tiên khi danh sách lớp load xong từ API
+  useEffect(() => {
+    if (!selectedClassId && myClasses.length > 0) {
+      setSelectedClassId(myClasses[0].id);
+    }
+  }, [myClasses, selectedClassId]);
 
   const selectedClass = useMemo(
     () => myClasses.find((c) => c.id === selectedClassId) || null,
     [myClasses, selectedClassId]
   );
 
-  const enrolledStudents = useMemo(() => {
+  const enrolledBookingRows = useMemo(() => {
     if (!selectedClassId) return [];
-    const memberIds = bookings
-      .filter((b) => b.classId === selectedClassId && b.status === 'Confirmed')
-      .map((b) => b.memberId);
-    return users.filter((u) => memberIds.includes(u.id));
+    const matchedBookings = bookings.filter(
+      (b) => b.classId === selectedClassId && b.status === 'Confirmed'
+    );
+    return matchedBookings.map((b) => {
+      const st = users.find((u) => u.id === b.memberId || u.memberId === b.memberId);
+      const name = st?.fullName || b.memberName || 'Học viên';
+      return {
+        bookingId: b.bookingId || b.id,
+        memberId: st?.id || b.memberId,
+        memberName: name,
+        avatar:
+          st?.avatar ||
+          name
+            .trim()
+            .split(/\s+/)
+            .slice(-2)
+            .map((w) => w[0]?.toUpperCase() || '')
+            .join(''),
+        phone: st?.phone || '',
+      };
+    });
   }, [bookings, users, selectedClassId]);
 
   const dateKey = selectedDate ? selectedDate.format('YYYY-MM-DD') : dayjs().format('YYYY-MM-DD');
 
-  // Nạp dữ liệu điểm danh cũ nếu buổi này đã từng lưu, ngược lại tạo nháp mặc định Present
+  const loadLiveAttendance = useCallback(async (sessionId) => {
+    if (ENV.USE_MOCK || !sessionId) return;
+    setLoadingSession(true);
+    setSessionError('');
+    try {
+      const data = await coachApi.getSessionAttendance(sessionId);
+      setSessionLocked(Boolean(data?.isLocked));
+      const records = Array.isArray(data?.records) ? data.records : [];
+      setDraftRows(
+        records.map((rec) => {
+          const st = users.find((u) => u.id === rec.memberId || u.memberId === rec.memberId);
+          const name = rec.memberName || st?.fullName || 'Học viên';
+          const resolvedStatus = rec.status || 'Present';
+          const resolvedNote = rec.notes || '';
+          return {
+            bookingId: rec.bookingId,
+            attendanceId: rec.attendanceId || null,
+            memberId: rec.memberId,
+            memberName: name,
+            avatar:
+              st?.avatar ||
+              name
+                .trim()
+                .split(/\s+/)
+                .slice(-2)
+                .map((w) => w[0]?.toUpperCase() || '')
+                .join(''),
+            phone: st?.phone || '',
+            status: resolvedStatus,
+            note: resolvedNote,
+            originalStatus: rec.status || null,
+            originalNote: resolvedNote,
+            isLocked: Boolean(rec.isLocked || data?.isLocked),
+          };
+        })
+      );
+    } catch (err) {
+      setSessionError(err?.message || 'Không tải được dữ liệu điểm danh của buổi học.');
+      setDraftRows([]);
+    } finally {
+      setLoadingSession(false);
+    }
+  }, [users]);
+
+  // Nạp dữ liệu điểm danh thật từ BE (Live mode) hoặc từ store (Mock mode)
   useEffect(() => {
     if (!selectedClassId) {
       setDraftRows([]);
+      setSessionLocked(false);
       return;
     }
+
+    if (!ENV.USE_MOCK) {
+      const sid = selectedClass?.sessionId || selectedClassId;
+      loadLiveAttendance(sid);
+      return;
+    }
+
+    setSessionLocked(false);
     const existing = attendanceRecords.find(
       (s) => s.classId === selectedClassId && s.date === dateKey
     );
 
-    const rows = enrolledStudents.map((st) => {
-      const prevRec = existing?.records?.find((r) => r.memberId === st.id);
+    const rows = enrolledBookingRows.map((st) => {
+      const prevRec = existing?.records?.find((r) => r.memberId === st.memberId);
       return {
-        memberId: st.id,
-        memberName: st.fullName,
+        bookingId: st.bookingId,
+        attendanceId: prevRec?.attendanceId || null,
+        memberId: st.memberId,
+        memberName: st.memberName,
         avatar: st.avatar,
         phone: st.phone,
         status: prevRec?.status || 'Present',
         note: prevRec?.note || '',
+        originalStatus: prevRec?.status || null,
+        originalNote: prevRec?.note || '',
+        isLocked: false,
       };
     });
     setDraftRows(rows);
-  }, [selectedClassId, dateKey, enrolledStudents, attendanceRecords]);
+  }, [selectedClassId, selectedClass?.sessionId, dateKey, enrolledBookingRows, attendanceRecords, loadLiveAttendance]);
 
   const updateRow = (memberId, field, value) => {
     setDraftRows((prev) =>
-      prev.map((row) => (row.memberId === memberId ? { ...row, [field]: value } : row))
+      prev.map((row) => (row.memberId === memberId && !row.isLocked ? { ...row, [field]: value } : row))
     );
   };
 
   const markAllPresent = () => {
-    setDraftRows((prev) => prev.map((r) => ({ ...r, status: 'Present' })));
+    setDraftRows((prev) => prev.map((r) => (r.isLocked ? r : { ...r, status: 'Present' })));
     notify.info('Đã đánh dấu toàn bộ học viên Có mặt.');
   };
 
   const handleSaveAttendance = async () => {
     if (!selectedClass) return;
-    const res = await saveAttendanceSession(
-      {
-        classId: selectedClass.id,
-        className: selectedClass.name,
-        coachId: user.id,
-        date: dateKey,
-        records: draftRows.map(({ memberId, memberName, status, note, bookingId }) => ({
-          memberId,
-          memberName,
-          bookingId,
-          status,
-          note,
-        })),
-      },
-      `${user.fullName} (Coach)`
-    );
-    if (res && !res.ok) {
-      notify.error(res.message || 'Lưu điểm danh thất bại.');
-      return;
+    setSaving(true);
+    try {
+      const res = await saveAttendanceSession(
+        {
+          classId: selectedClass.id,
+          sessionId: selectedClass.sessionId || selectedClass.id,
+          className: selectedClass.name,
+          coachId: user.id,
+          date: dateKey,
+          records: draftRows.map(
+            ({
+              memberId,
+              memberName,
+              bookingId,
+              attendanceId,
+              status,
+              note,
+              originalStatus,
+              originalNote,
+              isLocked,
+            }) => ({
+              memberId,
+              memberName,
+              bookingId,
+              attendanceId,
+              status,
+              note,
+              originalStatus,
+              originalNote,
+              isLocked,
+            })
+          ),
+        },
+        `${user.fullName} (Coach)`
+      );
+      if (res && !res.ok) {
+        notify.error(res.message || 'Lưu điểm danh thất bại.');
+        return;
+      }
+      if (!ENV.USE_MOCK) {
+        await loadLiveAttendance(selectedClass.sessionId || selectedClass.id);
+      }
+      notify.success(`Đã lưu điểm danh lớp "${selectedClass.name}" thành công!`);
+    } finally {
+      setSaving(false);
     }
-    notify.success(`Đã lưu điểm danh lớp "${selectedClass.name}" ngày ${formatDate(dateKey)}!`);
+  };
+
+  const handleLockAttendance = async () => {
+    if (!selectedClass || ENV.USE_MOCK) return;
+    setLocking(true);
+    try {
+      await coachApi.lockSessionAttendance(
+        selectedClass.sessionId || selectedClass.id,
+        `Chốt điểm danh bởi ${user?.fullName || 'HLV'}`
+      );
+      await loadLiveAttendance(selectedClass.sessionId || selectedClass.id);
+      notify.success('Đã khóa sổ điểm danh buổi học!');
+    } catch (err) {
+      notify.error(err?.message || 'Khóa điểm danh thất bại.');
+    } finally {
+      setLocking(false);
+    }
   };
 
   const summary = useMemo(() => {
@@ -142,6 +276,7 @@ export default function CoachAttendancePage() {
       render: (status, r) => (
         <Radio.Group
           value={status}
+          disabled={Boolean(r.isLocked || sessionLocked)}
           onChange={(e) => updateRow(r.memberId, 'status', e.target.value)}
           optionType="button"
           buttonStyle="solid"
@@ -160,6 +295,7 @@ export default function CoachAttendancePage() {
       render: (note, r) => (
         <Input
           size="small"
+          disabled={Boolean(r.isLocked || sessionLocked)}
           value={note}
           onChange={(e) => updateRow(r.memberId, 'note', e.target.value)}
           placeholder="Nhập ghi chú nhanh (nếu có)..."
@@ -255,19 +391,56 @@ export default function CoachAttendancePage() {
                     </Space>
 
                     <Space wrap>
-                      <Button icon={<CheckCheck className="h-4 w-4" />} onClick={markAllPresent} disabled={draftRows.length === 0}>
+                      <Button
+                        icon={<CheckCheck className="h-4 w-4" />}
+                        onClick={markAllPresent}
+                        disabled={draftRows.length === 0 || sessionLocked}
+                      >
                         Tất cả Có mặt
                       </Button>
                       <Button
                         type="primary"
+                        loading={saving}
                         icon={<Save className="h-4 w-4" />}
                         onClick={handleSaveAttendance}
-                        disabled={draftRows.length === 0}
+                        disabled={draftRows.length === 0 || sessionLocked}
                       >
                         Lưu điểm danh
                       </Button>
+                      {!ENV.USE_MOCK && selectedClass && !sessionLocked && draftRows.some((r) => r.attendanceId) && (
+                        <Popconfirm
+                          title="Chốt & khóa sổ điểm danh buổi này?"
+                          description="Sau khi khóa, trạng thái điểm danh sẽ không thể chỉnh sửa từ HLV."
+                          onConfirm={handleLockAttendance}
+                          okText="Khóa sổ"
+                          cancelText="Hủy"
+                        >
+                          <Button loading={locking} icon={<Lock className="h-4 w-4" />}>
+                            Khóa sổ điểm danh
+                          </Button>
+                        </Popconfirm>
+                      )}
                     </Space>
                   </div>
+
+                  {sessionLocked && (
+                    <Alert
+                      type="warning"
+                      showIcon
+                      className="mb-4 rounded-xl"
+                      message="Buổi học này đã được khóa điểm danh"
+                      description="Trạng thái điểm danh đã chốt và không thể chỉnh sửa thêm."
+                    />
+                  )}
+
+                  {sessionError && (
+                    <Alert
+                      type="error"
+                      showIcon
+                      className="mb-4 rounded-xl"
+                      message={sessionError}
+                    />
+                  )}
 
                   {/* Quick summary tags */}
                   <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -275,13 +448,18 @@ export default function CoachAttendancePage() {
                     <Tag color="green">Có mặt: {summary.present}</Tag>
                     <Tag color="gold">Đi muộn: {summary.late}</Tag>
                     <Tag color="red">Vắng mặt: {summary.absent}</Tag>
+                    {sessionLocked && <Tag color="orange">Đã khóa sổ</Tag>}
                   </div>
 
-                  {draftRows.length === 0 ? (
+                  {loadingSession ? (
+                    <div className="flex justify-center py-10">
+                      <Spin />
+                    </div>
+                  ) : draftRows.length === 0 ? (
                     <Empty description="Lớp này chưa có học viên đăng ký để điểm danh." />
                   ) : (
                     <Table
-                      rowKey="memberId"
+                      rowKey="bookingId"
                       columns={columns}
                       dataSource={draftRows}
                       pagination={false}

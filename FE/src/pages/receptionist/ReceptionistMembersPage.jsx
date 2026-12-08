@@ -322,7 +322,7 @@ export default function ReceptionistMembersPage() {
           <div>
             <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
             <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-              HV-{String(r.id).padStart(3, '0')} · {r.email}
+              {r.memberNumber || `HV-${String(r.id).padStart(3, '0')}`} · {r.email}
             </p>
           </div>
         </div>
@@ -521,7 +521,7 @@ export default function ReceptionistMembersPage() {
             <Descriptions bordered column={1} size="small">
               <Descriptions.Item label="Mã thẻ">
                 <span className="font-mono font-bold">
-                  HV-{String(detailMember.id).padStart(3, '0')}
+                  {detailMember.memberNumber || `HV-${String(detailMember.id).padStart(3, '0')}`}
                 </span>
               </Descriptions.Item>
               <Descriptions.Item label="Họ và tên">{detailMember.fullName}</Descriptions.Item>

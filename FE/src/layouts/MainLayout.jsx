@@ -35,20 +35,9 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { useTheme } from '@/contexts/ThemeContext';
 import { usePermission } from '@/hooks/usePermission';
-import { ROLES, ROLE_MENUS, ROLE_META } from '@/constants/roles';
+import { ROLES, ROLE_MENUS, ROLE_META, ROUTE_PERMISSION_MAP } from '@/constants/roles';
 import { ENV } from '@/config/env';
 import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
-
-const ROUTE_PERMISSION_MAP = {
-  '/payment/transactions': 'payments',
-  '/receptionist/members': 'users',
-  '/receptionist/booking': 'classes',
-  '/member/packages': 'packages',
-  '/member/classes': 'classes',
-  '/member/schedule': 'classes',
-  '/coach/schedule': 'classes',
-  '/coach/students': 'users',
-};
 
 const ROLE_SECTION_TITLES = {
   [ROLES.MANAGER]: 'Điều hành trung tâm',

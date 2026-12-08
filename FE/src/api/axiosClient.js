@@ -189,7 +189,11 @@ axiosClient.interceptors.response.use(
     const originalConfig = error?.config;
     const url = originalConfig?.url || '';
     const isAuthEndpoint =
-      url.includes('/auth/login') || url.includes('/auth/refresh') || url.includes('/auth/register');
+      url.includes('/auth/login') ||
+      url.includes('/auth/refresh') ||
+      url.includes('/auth/register') ||
+      url.includes('/auth/change-password') ||
+      url.includes('/auth/reset-password');
 
     if (status === 401 && !ENV.USE_MOCK && originalConfig && !originalConfig._retry && !isAuthEndpoint) {
       originalConfig._retry = true;

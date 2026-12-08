@@ -419,9 +419,9 @@ export default function ManagerClassesPage() {
           <Popconfirm
             title="Xóa lớp học này?"
             description="Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy."
-            onConfirm={() => {
-              deleteClass(r.id, actorName);
-              notify.success(`Đã xóa lớp "${r.name}"`);
+            onConfirm={async () => {
+              const res = await deleteClass(r.id, actorName);
+              if (res?.ok !== false) notify.success(`Đã xóa lớp "${r.name}"`);
             }}
             okText="Xóa"
             cancelText="Hủy"
@@ -464,9 +464,9 @@ export default function ManagerClassesPage() {
           </Button>
           <Popconfirm
             title="Xóa bộ môn này?"
-            onConfirm={() => {
-              deleteSport(r.id, actorName);
-              notify.success(`Đã xóa bộ môn "${r.name}"`);
+            onConfirm={async () => {
+              const res = await deleteSport(r.id, actorName);
+              if (res?.ok !== false) notify.success(`Đã xóa bộ môn "${r.name}"`);
             }}
           >
             <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />

@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Button, Card, Col, Row, Segmented, Table, Tag } from 'antd';
+import { useEffect, useMemo, useState } from 'react';
+import { Button, Card, Col, Row, Segmented, Spin, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import {
   Area,
@@ -24,6 +24,9 @@ import StatCard from '@/components/common/StatCard';
 import DateRangeFilter from '@/components/common/DateRangeFilter';
 import { useData } from '@/contexts/DataContext';
 import { useTheme } from '@/contexts/ThemeContext';
+import { reportsApi } from '@/api';
+import { mapRevenueReportToSeries } from '@/api/mappers';
+import { ENV } from '@/config/env';
 import { ROLES } from '@/constants/roles';
 import { exportToCsv, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
@@ -33,6 +36,55 @@ export default function ManagerDashboardPage() {
   const { isDark } = useTheme();
   const [period, setPeriod] = useState('6M');
   const [dateRange, setDateRange] = useState(null);
+  const [liveReports, setLiveReports] = useState(null);
+  const [reportsLoading, setReportsLoading] = useState(false);
+
+  const reportWindow = useMemo(() => {
+    if (dateRange?.[0] && dateRange?.[1]) {
+      return {
+        from: dateRange[0].format('YYYY-MM-DD'),
+        to: dateRange[1].format('YYYY-MM-DD'),
+      };
+    }
+    const today = dayjs();
+    const start =
+      period === '1M'
+        ? today.startOf('month')
+        : period === '3M'
+          ? today.subtract(3, 'month').startOf('day')
+          : today.subtract(6, 'month').startOf('day');
+    return {
+      from: start.format('YYYY-MM-DD'),
+      to: today.format('YYYY-MM-DD'),
+    };
+  }, [dateRange, period]);
+
+  useEffect(() => {
+    if (ENV.USE_MOCK) return undefined;
+    let cancelled = false;
+    setReportsLoading(true);
+    Promise.allSettled([
+      reportsApi.getDashboard(reportWindow),
+      reportsApi.getRevenueReport(reportWindow),
+      reportsApi.getClassesReport(reportWindow),
+      reportsApi.getMembersReport(reportWindow),
+    ])
+      .then(([dashRes, revRes, clsRes, memRes]) => {
+        if (cancelled) return;
+        setLiveReports({
+          dashboard: dashRes.status === 'fulfilled' ? dashRes.value : null,
+          revenue: revRes.status === 'fulfilled' ? revRes.value : null,
+          classes: clsRes.status === 'fulfilled' ? clsRes.value : null,
+          members: memRes.status === 'fulfilled' ? memRes.value : null,
+        });
+      })
+      .finally(() => {
+        if (!cancelled) setReportsLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [reportWindow]);
 
   const chartPalette = isDark
     ? {
@@ -73,9 +125,13 @@ export default function ManagerDashboardPage() {
       };
 
   const chartSeries = useMemo(() => {
+    if (!ENV.USE_MOCK && liveReports?.revenue) {
+      return mapRevenueReportToSeries(liveReports.revenue);
+    }
+    if (period === '1M') return revenueSeries.slice(-1);
     if (period === '3M') return revenueSeries.slice(-3);
     return revenueSeries;
-  }, [revenueSeries, period]);
+  }, [liveReports, revenueSeries, period]);
 
   const filteredTransactions = useMemo(() => {
     const start = dateRange?.[0];
@@ -90,22 +146,62 @@ export default function ManagerDashboardPage() {
     });
   }, [transactions, dateRange]);
 
-  const totalRevenueLatest = revenueSeries[revenueSeries.length - 1]?.revenue || 0;
-  const memberCount = users.filter((u) => u.role === ROLES.MEMBER).length;
-  const activeMembersByPackages = packages.reduce((s, p) => s + (p.activeMembers || 0), 0);
-  const totalCapacity = classes.reduce((s, c) => s + (c.capacity || 0), 0);
-  const totalEnrolled = classes.reduce((s, c) => s + (c.enrolled || 0), 0);
-  const occupancyRate = totalCapacity > 0 ? Math.round((totalEnrolled / totalCapacity) * 100) : 0;
+  const totalRevenueInPeriod =
+    !ENV.USE_MOCK && liveReports?.revenue
+      ? Number(liveReports.revenue.collectedAmount || 0)
+      : !ENV.USE_MOCK && liveReports?.dashboard?.revenue
+        ? Number(liveReports.dashboard.revenue.collectedAmount || 0)
+        : chartSeries.reduce((sum, item) => sum + Number(item.revenue || 0), 0);
 
-  const classOccupancyData = useMemo(
-    () =>
-      classes.map((c) => ({
-        name: c.name.length > 18 ? `${c.name.slice(0, 18)}…` : c.name,
-        enrolled: c.enrolled,
-        remaining: Math.max(0, c.capacity - c.enrolled),
-      })),
-    [classes]
-  );
+  const succeededPaymentCount =
+    !ENV.USE_MOCK && liveReports?.revenue
+      ? Number(liveReports.revenue.succeededCount || 0)
+      : filteredTransactions.filter((t) => t.status === 'Paid').length;
+
+  const memberCount =
+    !ENV.USE_MOCK && liveReports?.members
+      ? Number(liveReports.members.totalMembers || 0)
+      : users.filter((u) => u.role === ROLES.MEMBER).length;
+  const newMembersInPeriod =
+    !ENV.USE_MOCK && liveReports?.members ? Number(liveReports.members.newMembers || 0) : null;
+  const activeMembersByPackages =
+    !ENV.USE_MOCK && liveReports?.dashboard?.memberships
+      ? Number(liveReports.dashboard.memberships.active || 0)
+      : packages.reduce((s, p) => s + (p.activeMembers || 0), 0);
+
+  const totalCapacity =
+    !ENV.USE_MOCK && liveReports?.classes
+      ? Number(liveReports.classes.capacity || 0)
+      : classes.reduce((s, c) => s + (c.capacity || 0), 0);
+  const totalEnrolled =
+    !ENV.USE_MOCK && liveReports?.classes
+      ? Number(liveReports.classes.confirmedBookings || 0)
+      : classes.reduce((s, c) => s + (c.enrolled || 0), 0);
+  const totalSessionsCount =
+    !ENV.USE_MOCK && liveReports?.classes
+      ? Number(liveReports.classes.totalSessions || 0)
+      : classes.length;
+  const occupancyRate =
+    !ENV.USE_MOCK && liveReports?.classes
+      ? Math.round(Number(liveReports.classes.occupancyRate || 0))
+      : totalCapacity > 0
+        ? Math.round((totalEnrolled / totalCapacity) * 100)
+        : 0;
+
+  const classOccupancyData = useMemo(() => {
+    if (!ENV.USE_MOCK && Array.isArray(liveReports?.classes?.byClass) && liveReports.classes.byClass.length > 0) {
+      return liveReports.classes.byClass.map((c) => ({
+        name: c.className.length > 18 ? `${c.className.slice(0, 18)}…` : c.className,
+        enrolled: Number(c.confirmedBookings || 0),
+        remaining: Math.max(0, Number(c.capacity || 0) - Number(c.confirmedBookings || 0)),
+      }));
+    }
+    return classes.map((c) => ({
+      name: c.name.length > 18 ? `${c.name.slice(0, 18)}…` : c.name,
+      enrolled: c.enrolled,
+      remaining: Math.max(0, c.capacity - c.enrolled),
+    }));
+  }, [liveReports, classes]);
 
   const packageShareData = useMemo(
     () =>
@@ -120,11 +216,13 @@ export default function ManagerDashboardPage() {
 
   const handleExportReport = () => {
     exportToCsv(
-      `sporthub-report-${period}.csv`,
-      ['Tháng', 'Doanh thu (VNĐ)', 'Số hội viên', 'Lượt đăng ký lớp'],
-      chartSeries.map((item) => [item.month, item.revenue, item.members, item.bookings])
+      `sporthub-report-${reportWindow.from}_${reportWindow.to}.csv`,
+      ENV.USE_MOCK
+        ? ['Tháng', 'Doanh thu (VNĐ)', 'Số hội viên', 'Lượt đăng ký lớp']
+        : ['Ngày', 'Doanh thu thực thu (VNĐ)', 'Giao dịch thành công', 'Đơn phát sinh'],
+      chartSeries.map((item) => [item.month, item.revenue ?? 0, item.members ?? 0, item.bookings ?? 0])
     );
-    notify.success(`Đã xuất file báo cáo sporthub-report-${period}.csv thành công!`);
+    notify.success(`Đã xuất file báo cáo sporthub-report-${reportWindow.from}_${reportWindow.to}.csv thành công!`);
   };
 
   const txColumns = [
@@ -173,35 +271,44 @@ export default function ManagerDashboardPage() {
           <span className="text-xs font-medium text-[#6B7280] dark:text-[#9CA3AF]">Kỳ biểu đồ:</span>
           <Segmented
             value={period}
-            onChange={setPeriod}
+            onChange={(val) => {
+              setDateRange(null);
+              setPeriod(val);
+            }}
             options={[
+              { value: '1M', label: 'Tháng này' },
               { value: '3M', label: '3 tháng' },
               { value: '6M', label: '6 tháng' },
             ]}
           />
+          {reportsLoading && <Spin size="small" />}
         </div>
       </div>
 
       {/* KPI Row */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Doanh thu tháng hiện tại"
-          value={formatVND(totalRevenueLatest)}
-          subtitle="Tự động cộng khi phát sinh hóa đơn Paid"
+          title="Tổng doanh thu trong kỳ"
+          value={formatVND(totalRevenueInPeriod)}
+          subtitle={`${succeededPaymentCount} giao dịch đã thanh toán (${reportWindow.from} → ${reportWindow.to})`}
           icon={TrendingUp}
           accent="emerald"
         />
         <StatCard
           title="Tổng hội viên hoạt động"
           value={activeMembersByPackages}
-          subtitle={`${memberCount} tài khoản chi tiết trong danh sách`}
+          subtitle={
+            newMembersInPeriod !== null
+              ? `${memberCount} hội viên tổng · +${newMembersInPeriod} mới trong kỳ`
+              : `${memberCount} tài khoản chi tiết trong danh sách`
+          }
           icon={Users}
           accent="blue"
         />
         <StatCard
           title="Tỷ lệ lấp đầy lớp học"
           value={`${occupancyRate}%`}
-          subtitle={`${totalEnrolled}/${totalCapacity} chỗ trên ${classes.length} lớp`}
+          subtitle={`${totalEnrolled}/${totalCapacity} chỗ trên ${totalSessionsCount} buổi học`}
           icon={CalendarDays}
           accent="indigo"
         />
@@ -286,7 +393,7 @@ export default function ManagerDashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="members"
-                    name="Số lượng thành viên"
+                    name={ENV.USE_MOCK ? 'Số lượng thành viên' : 'Giao dịch thành công'}
                     stroke={chartPalette.primary}
                     strokeWidth={2.25}
                     dot={{ r: 3.5, fill: chartPalette.primary }}
@@ -294,7 +401,7 @@ export default function ManagerDashboardPage() {
                   <Line
                     type="monotone"
                     dataKey="bookings"
-                    name="Lượt đăng ký lớp"
+                    name={ENV.USE_MOCK ? 'Lượt đăng ký lớp' : 'Đơn hàng phát sinh'}
                     stroke={chartPalette.accent}
                     strokeWidth={2.25}
                     dot={{ r: 3.5, fill: chartPalette.accent }}

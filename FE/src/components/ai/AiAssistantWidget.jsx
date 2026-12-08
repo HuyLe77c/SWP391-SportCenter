@@ -110,20 +110,23 @@ export default function AiAssistantWidget() {
           ...prev,
           { id: Date.now() + 1, role: 'assistant', time: dayjs().format('HH:mm'), content: replyText },
         ]);
-      } catch (err) {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: Date.now() + 1,
-            role: 'assistant',
-            time: dayjs().format('HH:mm'),
-            content: `Không thể kết nối máy chủ AI: ${err.message}`,
-          },
-        ]);
-      } finally {
         setThinking(false);
+        return;
+      } catch (err) {
+        if (err?.status && err.status !== 404) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: Date.now() + 1,
+              role: 'assistant',
+              time: dayjs().format('HH:mm'),
+              content: `Không thể kết nối máy chủ AI: ${err.message}`,
+            },
+          ]);
+          setThinking(false);
+          return;
+        }
       }
-      return;
     }
 
     setTimeout(() => {

@@ -118,7 +118,7 @@ export default function ReceptionistCheckinPage() {
         <div>
           <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
           <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-            HV-{String(r.memberId).padStart(3, '0')} · {r.phone}
+            {r.memberNumber || `HV-${String(r.memberId).padStart(3, '0')}`} · {r.phone}
           </p>
         </div>
       ),
