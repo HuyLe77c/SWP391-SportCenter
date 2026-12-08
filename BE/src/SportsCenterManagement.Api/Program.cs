@@ -507,6 +507,7 @@ builder.Services.AddScoped<IMembershipPurchaseService, MembershipPurchaseService
 
 
 builder.Services.AddScoped<ISportService, SportService>();
+builder.Services.AddScoped<IRoomService, RoomService>();
 
 
 builder.Services.AddScoped<IClassService, ClassService>();
