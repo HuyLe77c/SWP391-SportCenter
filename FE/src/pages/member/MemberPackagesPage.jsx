@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Alert, Button, Card, Progress, Tag } from 'antd';
+import { Alert, Button, Card, Progress, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
 import {
   CalendarDays,
   Check,
+  CheckCircle2,
   CreditCard,
+  Lock,
   Receipt,
   Sparkles,
 } from 'lucide-react';
@@ -37,6 +39,23 @@ export default function MemberPackagesPage() {
   const membership = getMemberMembership(currentMember);
   const current = membership.selected;
 
+  const subscribedRecord = useMemo(() => {
+    const activeOrHeld = (membership.records || []).find((r) =>
+      ['Active', 'Suspended', 'Scheduled'].includes(r.status)
+    );
+    if (activeOrHeld) return activeOrHeld;
+    if (current && ['Active', 'Suspended', 'Scheduled'].includes(current.status)) {
+      return current;
+    }
+    return null;
+  }, [membership.records, current]);
+
+  const hasSubscribedPlan = Boolean(subscribedRecord);
+  const subscribedPlanName =
+    subscribedRecord?.planNameAtPurchase ||
+    subscribedRecord?.planName ||
+    membershipName(membership);
+
   const baseMonthlyPrice = useMemo(() => {
     const monthly = activePackages.find((p) => p.durationDays <= 35);
     return monthly ? monthly.price : 550000;
@@ -54,6 +73,7 @@ export default function MemberPackagesPage() {
   const isExpired = membership.status === 'Expired';
 
   const openCheckout = (pkgId = null) => {
+    if (hasSubscribedPlan) return;
     setSelectedPkgId(pkgId);
     setCheckoutOpen(true);
   };
@@ -71,14 +91,31 @@ export default function MemberPackagesPage() {
             >
               Lịch sử thanh toán
             </Button>
-            <Button
-              type="primary"
-              icon={<CreditCard className="h-4 w-4" />}
-              onClick={() => openCheckout()}
-              disabled={activePackages.length === 0}
-            >
-              Đăng ký gói mới
-            </Button>
+            {hasSubscribedPlan ? (
+              <Tooltip
+                title={`Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ sử dụng 1 gói hoạt động tại một thời điểm.`}
+              >
+                <span>
+                  <Button
+                    disabled
+                    icon={<CheckCircle2 className="h-4 w-4" />}
+                    className="!cursor-default !border-[#0F766E]/45 !bg-[#0F766E]/12 !font-semibold !text-[#0F766E] !opacity-100 dark:!border-[#2DD4BF]/50 dark:!bg-[#14B8A6]/15 dark:!text-[#2DD4BF]"
+                  >
+                    Đã đăng ký gói
+                  </Button>
+                </span>
+              </Tooltip>
+            ) : (
+              <Button
+                type="primary"
+                icon={<CreditCard className="h-4 w-4" />}
+                onClick={() => openCheckout()}
+                disabled={activePackages.length === 0}
+                className="!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white !shadow-sm !shadow-teal-700/20 hover:!from-[#115E59] hover:!to-[#0F766E] dark:!from-[#14B8A6] dark:!to-[#2DD4BF] dark:!text-[#042F2E] dark:hover:!from-[#2DD4BF] dark:hover:!to-[#5EEAD4]"
+              >
+                Đăng ký gói mới
+              </Button>
+            )}
           </div>
         }
       />
@@ -97,8 +134,14 @@ export default function MemberPackagesPage() {
         <Alert className="mb-5" type="error" showIcon message="Không tải được gói tập"
           description={membershipSnapshot?.error} />
       )}
-      {membership.records.length > 0 && !isExpired && (
-        <Alert className="mb-5" type="info" showIcon message="Liên hệ lễ tân để gia hạn gói hiện có." />
+      {hasSubscribedPlan && (
+        <Alert
+          className="mb-5"
+          type="info"
+          showIcon
+          message={`Bạn đang sở hữu gói "${subscribedPlanName}".`}
+          description="Mỗi hội viên chỉ đăng ký 1 gói hoạt động tại một thời điểm. Liên hệ lễ tân nếu bạn muốn gia hạn gói hiện có."
+        />
       )}
 
       {/* Current Membership Hero Banner */}
@@ -176,7 +219,13 @@ export default function MemberPackagesPage() {
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {activePackages.map((pkg) => {
-          const isCurrent = current?.status === 'Active' && pkg.id === current.planId;
+          const isCurrent =
+            hasSubscribedPlan &&
+            (subscribedRecord.planId === pkg.id ||
+              (subscribedRecord.planName && subscribedRecord.planName === pkg.name) ||
+              (subscribedRecord.planNameAtPurchase &&
+                subscribedRecord.planNameAtPurchase === pkg.name));
+          const isLockedByOther = hasSubscribedPlan && !isCurrent;
           const months = Math.max(1, Math.round((pkg.durationDays || 30) / 30));
           const perMonth = Math.round(pkg.price / months);
           const savingPct =
@@ -187,8 +236,12 @@ export default function MemberPackagesPage() {
           return (
             <Card
               key={pkg.id}
-              className={`rounded-xl transition hover:-translate-y-0.5 hover:shadow-md ${
-                isCurrent ? 'ring-2 ring-[#0F766E] dark:ring-[#2DD4BF]' : ''
+              className={`rounded-xl transition ${
+                isCurrent
+                  ? 'ring-2 ring-[#0F766E] shadow-md dark:ring-[#2DD4BF]'
+                  : isLockedByOther
+                    ? 'opacity-80'
+                    : 'hover:-translate-y-0.5 hover:shadow-md'
               }`}
               styles={{
                 body: {
@@ -253,15 +306,44 @@ export default function MemberPackagesPage() {
               </div>
 
               <div className="mt-6">
-                <Button
-                  type={isCurrent ? 'primary' : 'default'}
-                  block
-                  size="large"
-                  className="font-semibold"
-                  onClick={() => openCheckout(pkg.id)}
-                >
-                  Đăng ký gói
-                </Button>
+                {isCurrent ? (
+                  <Button
+                    block
+                    size="large"
+                    disabled
+                    icon={<CheckCircle2 className="h-4 w-4" />}
+                    className="!h-11 !cursor-default !border-[#0F766E]/45 !bg-[#0F766E]/12 !font-bold !text-[#0F766E] !opacity-100 dark:!border-[#2DD4BF]/50 dark:!bg-[#14B8A6]/15 dark:!text-[#2DD4BF]"
+                  >
+                    Đã đăng ký
+                  </Button>
+                ) : isLockedByOther ? (
+                  <Tooltip
+                    title={`Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ được đăng ký 1 gói hoạt động tại một thời điểm.`}
+                  >
+                    <span className="block w-full">
+                      <Button
+                        block
+                        size="large"
+                        disabled
+                        icon={<Lock className="h-4 w-4" />}
+                        className="!h-11 !font-semibold"
+                      >
+                        Đã khóa (đang dùng gói khác)
+                      </Button>
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <Button
+                    type="primary"
+                    block
+                    size="large"
+                    icon={<CreditCard className="h-4 w-4" />}
+                    className="!h-11 !border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white !shadow-md !shadow-teal-700/20 hover:!from-[#115E59] hover:!to-[#0F766E] dark:!from-[#14B8A6] dark:!to-[#2DD4BF] dark:!text-[#042F2E] dark:hover:!from-[#2DD4BF] dark:hover:!to-[#5EEAD4]"
+                    onClick={() => openCheckout(pkg.id)}
+                  >
+                    Đăng ký gói ngay
+                  </Button>
+                )}
               </div>
             </Card>
           );

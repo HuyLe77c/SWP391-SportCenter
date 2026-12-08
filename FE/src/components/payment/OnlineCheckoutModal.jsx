@@ -46,7 +46,7 @@ export default function OnlineCheckoutModal({
   onSuccess,
   purchaseOnly = false,
 }) {
-  const { packages, users, createTransaction } = useData();
+  const { packages, users, createTransaction, getMemberMembership } = useData();
   const { user } = useAuth();
 
   const activePackages = useMemo(
@@ -58,6 +58,24 @@ export default function OnlineCheckoutModal({
     () => users.find((u) => u.id === user?.id) || user,
     [users, user]
   );
+
+  const membership = getMemberMembership(currentMember);
+  const subscribedRecord = useMemo(() => {
+    const activeOrHeld = (membership.records || []).find((r) =>
+      ['Active', 'Suspended', 'Scheduled'].includes(r.status)
+    );
+    if (activeOrHeld) return activeOrHeld;
+    if (membership.selected && ['Active', 'Suspended', 'Scheduled'].includes(membership.selected.status)) {
+      return membership.selected;
+    }
+    return null;
+  }, [membership.records, membership.selected]);
+  const hasSubscribedPlan = Boolean(subscribedRecord);
+  const subscribedPlanName =
+    subscribedRecord?.planNameAtPurchase ||
+    subscribedRecord?.planName ||
+    currentMember?.membershipPackage ||
+    'gói hiện tại';
 
   const [step, setStep] = useState(0);
   const [selectedPkgId, setSelectedPkgId] = useState(null);
@@ -90,6 +108,12 @@ export default function OnlineCheckoutModal({
   }, [selectedPkg, currentMember]);
 
   const handlePayNow = async () => {
+    if (hasSubscribedPlan) {
+      notify.error(
+        `Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ được sử dụng 1 gói hoạt động tại một thời điểm.`
+      );
+      return;
+    }
     if (!selectedPkg) {
       notify.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
       return;
@@ -162,31 +186,55 @@ export default function OnlineCheckoutModal({
         {/* BƯỚC 1: CHỌN GÓI */}
         {step === 0 && (
           <div className="space-y-4">
-            <Alert
-              type="info"
-              showIcon
-              className="rounded-xl"
-              message={purchaseOnly ? 'Chọn gói tập muốn đăng ký.' : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentMember?.membershipExpiry)})`}
-              description={purchaseOnly ? undefined : "Khi gia hạn trực tuyến, thời hạn gói mới sẽ được cộng dồn tự động vào ngày hết hạn hiện tại."}
-            />
+            {hasSubscribedPlan ? (
+              <Alert
+                type="warning"
+                showIcon
+                className="rounded-xl"
+                message={`Bạn đang đăng ký gói "${subscribedPlanName}".`}
+                description="Mỗi hội viên chỉ được đăng ký 1 gói hoạt động tại một thời điểm. Vui lòng liên hệ lễ tân nếu cần gia hạn."
+              />
+            ) : (
+              <Alert
+                type="info"
+                showIcon
+                className="rounded-xl"
+                message={purchaseOnly ? 'Chọn gói tập muốn đăng ký.' : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentMember?.membershipExpiry)})`}
+                description={purchaseOnly ? undefined : "Khi gia hạn trực tuyến, thời hạn gói mới sẽ được cộng dồn tự động vào ngày hết hạn hiện tại."}
+              />
+            )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {activePackages.map((pkg) => {
                 const isSelected = pkg.id === selectedPkgId;
+                const isCurrent =
+                  hasSubscribedPlan &&
+                  (subscribedRecord?.planId === pkg.id ||
+                    subscribedRecord?.planName === pkg.name ||
+                    subscribedRecord?.planNameAtPurchase === pkg.name);
                 return (
                   <button
                     type="button"
                     key={pkg.id}
-                    onClick={() => setSelectedPkgId(pkg.id)}
+                    disabled={hasSubscribedPlan}
+                    onClick={() => !hasSubscribedPlan && setSelectedPkgId(pkg.id)}
                     className={`rounded-2xl border-2 p-4 text-left transition ${
-                      isSelected
-                        ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
-                        : 'border-slate-200 bg-white hover:border-slate-300'
+                      isCurrent
+                        ? 'border-teal-600 bg-teal-50/70 shadow-sm cursor-default'
+                        : hasSubscribedPlan
+                          ? 'border-slate-200 bg-slate-50 opacity-60 cursor-not-allowed'
+                          : isSelected
+                            ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
+                            : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <h4 className="font-bold text-slate-900">{pkg.name}</h4>
-                      {isSelected && <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />}
+                      {isCurrent ? (
+                        <Tag color="cyan" className="m-0 font-semibold">Đã đăng ký</Tag>
+                      ) : isSelected && !hasSubscribedPlan ? (
+                        <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-500" />
+                      ) : null}
                     </div>
                     <p className="mt-1.5 text-xl font-extrabold text-emerald-600">{formatVND(pkg.price)}</p>
                     <Tag color="blue" className="mt-1.5 text-xs">
@@ -204,8 +252,13 @@ export default function OnlineCheckoutModal({
               <Button
                 type="primary"
                 size="large"
-                disabled={!selectedPkg}
+                disabled={!selectedPkg || hasSubscribedPlan}
                 onClick={() => setStep(1)}
+                className={
+                  !selectedPkg || hasSubscribedPlan
+                    ? ''
+                    : '!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]'
+                }
               >
                 Tiếp tục thanh toán
               </Button>
@@ -323,8 +376,9 @@ export default function OnlineCheckoutModal({
                 type="primary"
                 size="large"
                 loading={processing}
+                disabled={hasSubscribedPlan}
                 onClick={handlePayNow}
-                className="px-6 font-semibold"
+                className="!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] px-6 !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]"
               >
                 {processing ? 'Đang xác nhận giao dịch...' : `Thanh toán ${formatVND(selectedPkg.price)}`}
               </Button>
