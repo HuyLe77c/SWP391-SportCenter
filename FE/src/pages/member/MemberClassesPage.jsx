@@ -5,27 +5,16 @@ import {
   Avatar,
   Button,
   Card,
-  Descriptions,
   Empty,
   Input,
   Modal,
+  Popconfirm,
   Progress,
   Select,
   Tag,
 } from 'antd';
 import { notify } from '@/utils/notify';
-import {
-  CalendarDays,
-  CheckCircle2,
-  Clock,
-  Headphones,
-  Info,
-  MapPin,
-  Search,
-  Send,
-  UserCheck,
-  Users,
-} from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users } from 'lucide-react';
 import dayjs from 'dayjs';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
@@ -33,7 +22,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utils/format';
 
 export default function MemberClassesPage() {
-  const { classes, sports, users, bookings, supportTickets, createSupportTicket } = useData();
+  const { classes, sports, users, bookings, bookClass, cancelBooking } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -41,12 +30,6 @@ export default function MemberClassesPage() {
   const [sportFilter, setSportFilter] = useState('ALL');
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
   const [coachModal, setCoachModal] = useState(null);
-  const [detailClass, setDetailClass] = useState(null);
-  const [registerNote, setRegisterNote] = useState('');
-  const [submittingRegister, setSubmittingRegister] = useState(false);
-  const [cancelTarget, setCancelTarget] = useState(null);
-  const [cancelReason, setCancelReason] = useState('');
-  const [submittingCancel, setSubmittingCancel] = useState(false);
 
   // Lấy thông tin mới nhất của member từ store
   const currentMember = useMemo(
@@ -57,45 +40,13 @@ export default function MemberClassesPage() {
   const isExpired =
     currentMember?.membershipExpiry && dayjs(currentMember.membershipExpiry).isBefore(dayjs(), 'day');
 
-  const myConfirmedBookings = useMemo(
-    () => bookings.filter((b) => b.memberId === currentMember?.id && b.status === 'Confirmed'),
+  const myBookedClassIds = useMemo(
+    () =>
+      bookings
+        .filter((b) => b.memberId === currentMember?.id && b.status === 'Confirmed')
+        .map((b) => b.classId),
     [bookings, currentMember]
   );
-
-  const myBookedClassIds = useMemo(
-    () => myConfirmedBookings.map((b) => b.classId),
-    [myConfirmedBookings]
-  );
-
-  const openMemberTickets = useMemo(
-    () =>
-      (supportTickets || []).filter(
-        (t) =>
-          (t.status === 'New' || t.status === 'In Progress') &&
-          (!t.memberId || t.memberId === currentMember?.id || t.memberId === currentMember?.memberId)
-      ),
-    [supportTickets, currentMember]
-  );
-
-  const pendingRegisterSessionIds = useMemo(() => {
-    const ids = new Set();
-    openMemberTickets.forEach((t) => {
-      if (t.relatedType === 'ClassSession' && t.relatedId) {
-        ids.add(t.relatedId);
-      }
-    });
-    return ids;
-  }, [openMemberTickets]);
-
-  const pendingCancelBookingIds = useMemo(() => {
-    const ids = new Set();
-    openMemberTickets.forEach((t) => {
-      if (t.relatedType === 'Booking' && t.relatedId) {
-        ids.add(t.relatedId);
-      }
-    });
-    return ids;
-  }, [openMemberTickets]);
 
   const filteredClasses = useMemo(() => {
     return classes.filter((c) => {
@@ -117,7 +68,7 @@ export default function MemberClassesPage() {
 
   const hasActivePackage = Boolean(currentMember?.membershipPackage) && !isExpired;
 
-  const openClassDetail = (cls) => {
+  const handleBook = async (classId) => {
     if (!hasActivePackage) {
       notify.error(
         isExpired
@@ -126,80 +77,15 @@ export default function MemberClassesPage() {
       );
       return;
     }
-    setRegisterNote('');
-    setDetailClass(cls);
+    const res = await bookClass(currentMember.id, classId);
+    if (res?.ok) notify.success(res.message);
+    else notify.error(res?.message || 'Đăng ký lớp thất bại.');
   };
 
-  const handleSubmitRegisterRequest = async () => {
-    if (!detailClass) return;
-    setSubmittingRegister(true);
-    try {
-      const cleanNote = registerNote.trim();
-      const res = await createSupportTicket(
-        {
-          memberId: currentMember?.memberId || currentMember?.id,
-          memberName: currentMember?.fullName,
-          category: 'Booking',
-          title: `Yêu cầu đăng ký lớp: ${detailClass.name}`,
-          description: `Hội viên ${currentMember?.fullName || ''} gửi yêu cầu đăng ký lớp "${detailClass.name}" (${detailClass.dayOfWeek}${detailClass.sessionDate ? ` · ${detailClass.sessionDate}` : ''}, ${detailClass.startTime}–${detailClass.endTime}, phòng ${detailClass.roomName}, HLV ${detailClass.coachName}).${cleanNote ? ` Ghi chú: ${cleanNote}` : ''}`,
-          relatedType: detailClass.sessionId ? 'ClassSession' : undefined,
-          relatedId: detailClass.sessionId || detailClass.id,
-        },
-        currentMember?.fullName
-      );
-      if (res?.ok) {
-        notify.success(
-          `Đã gửi yêu cầu đăng ký lớp "${detailClass.name}" tới Lễ tân. Lịch học sẽ hiển thị sau khi được duyệt!`
-        );
-        setDetailClass(null);
-      } else {
-        notify.error(res?.message || 'Gửi yêu cầu đăng ký lớp thất bại.');
-      }
-    } finally {
-      setSubmittingRegister(false);
-    }
-  };
-
-  const openCancelModal = (cls) => {
-    const booking = myConfirmedBookings.find((b) => b.classId === cls.id);
-    setCancelReason('');
-    setCancelTarget({ cls, booking });
-  };
-
-  const handleSubmitCancelRequest = async () => {
-    if (!cancelTarget) return;
-    const reason = cancelReason.trim();
-    if (reason.length < 5) {
-      notify.warning('Vui lòng nhập lý do hủy lớp (tối thiểu 5 ký tự) để lễ tân hỗ trợ.');
-      return;
-    }
-    setSubmittingCancel(true);
-    try {
-      const { cls, booking } = cancelTarget;
-      const bookingId = booking?.bookingId || booking?.id;
-      const res = await createSupportTicket(
-        {
-          memberId: currentMember?.memberId || currentMember?.id,
-          memberName: currentMember?.fullName,
-          category: 'Booking',
-          title: `Yêu cầu hủy lớp: ${cls.name}`,
-          description: `Hội viên ${currentMember?.fullName || ''} gửi yêu cầu hủy lớp "${cls.name}" (${cls.dayOfWeek}${cls.sessionDate ? ` · ${cls.sessionDate}` : ''}, ${cls.startTime}–${cls.endTime}, phòng ${cls.roomName}). Lý do hủy: ${reason}`,
-          relatedType: bookingId ? 'Booking' : undefined,
-          relatedId: bookingId || undefined,
-        },
-        currentMember?.fullName
-      );
-      if (res?.ok) {
-        notify.success(
-          `Đã gửi yêu cầu hủy lớp "${cls.name}" tới bộ phận Lễ tân để xem xét và xử lý.`
-        );
-        setCancelTarget(null);
-      } else {
-        notify.error(res?.message || 'Gửi yêu cầu hủy lớp thất bại.');
-      }
-    } finally {
-      setSubmittingCancel(false);
-    }
+  const handleCancel = async (classId) => {
+    const res = await cancelBooking(currentMember.id, classId);
+    if (res?.ok) notify.info(res.message);
+    else notify.error(res?.message || 'Hủy đăng ký lớp thất bại.');
   };
 
   const openCoachInfo = (cls) => {
@@ -308,20 +194,7 @@ export default function MemberClassesPage() {
       ) : (
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
           {filteredClasses.map((cls) => {
-            const myBooking = myConfirmedBookings.find((b) => b.classId === cls.id);
-            const isBooked = Boolean(myBooking);
-            const isPendingRegister =
-              !isBooked &&
-              (pendingRegisterSessionIds.has(cls.sessionId || cls.id) ||
-                openMemberTickets.some(
-                  (t) => t.title === `Yêu cầu đăng ký lớp: ${cls.name}`
-                ));
-            const isPendingCancel =
-              isBooked &&
-              (pendingCancelBookingIds.has(myBooking?.bookingId || myBooking?.id) ||
-                openMemberTickets.some(
-                  (t) => t.title === `Yêu cầu hủy lớp: ${cls.name}`
-                ));
+            const isBooked = myBookedClassIds.includes(cls.id);
             const isFull = cls.enrolled >= cls.capacity || cls.status === 'Full';
             const pct = Math.round((cls.enrolled / (cls.capacity || 1)) * 100);
             const sport = sports.find((s) => s.id === cls.sportId);
@@ -342,10 +215,6 @@ export default function MemberClassesPage() {
                     {isBooked ? (
                       <Tag color="green" className="m-0 flex items-center gap-1 font-semibold">
                         <CheckCircle2 className="h-3.5 w-3.5" /> Đã đăng ký
-                      </Tag>
-                    ) : isPendingRegister ? (
-                      <Tag color="gold" className="m-0 flex items-center gap-1 font-semibold">
-                        <Clock className="h-3.5 w-3.5" /> Chờ lễ tân duyệt
                       </Tag>
                     ) : isFull ? (
                       <Tag color="red" className="m-0 font-semibold">
@@ -409,52 +278,27 @@ export default function MemberClassesPage() {
 
                 <div className="mt-5">
                   {isBooked ? (
-                    isPendingCancel ? (
-                      <Button
-                        block
-                        size="large"
-                        disabled
-                        icon={<Clock className="h-4 w-4" />}
-                        className="!border-amber-400 !bg-amber-50 !font-semibold !text-amber-700 !opacity-100"
-                      >
-                        Đang chờ lễ tân duyệt hủy lớp
-                      </Button>
-                    ) : (
-                      <Button
-                        danger
-                        block
-                        size="large"
-                        icon={<Headphones className="h-4 w-4" />}
-                        onClick={() => openCancelModal(cls)}
-                        className="font-semibold"
-                      >
-                        Gửi yêu cầu hủy lớp
-                      </Button>
-                    )
-                  ) : isPendingRegister ? (
-                    <Button
-                      block
-                      size="large"
-                      disabled
-                      icon={<Clock className="h-4 w-4" />}
-                      className="!border-amber-400 !bg-amber-50 !font-semibold !text-amber-700 !opacity-100"
+                    <Popconfirm
+                      title="Hủy đăng ký lớp học này?"
+                      description="Chỗ của bạn sẽ được mở lại cho hội viên khác."
+                      onConfirm={() => handleCancel(cls.id)}
+                      okText="Xác nhận hủy"
+                      cancelText="Giữ lại"
                     >
-                      Đang chờ lễ tân duyệt đăng ký
-                    </Button>
+                      <Button danger block size="large" className="font-semibold">
+                        Hủy đăng ký lớp
+                      </Button>
+                    </Popconfirm>
                   ) : (
                     <Button
                       type="primary"
                       block
                       size="large"
                       disabled={isFull || isExpired}
-                      onClick={() => openClassDetail(cls)}
-                      className={
-                        isFull || isExpired
-                          ? 'font-semibold'
-                          : '!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]'
-                      }
+                      onClick={() => handleBook(cls.id)}
+                      className="font-semibold"
                     >
-                      {isFull ? 'Lớp đã đầy' : 'Xem chi tiết & Đăng ký lớp'}
+                      {isFull ? 'Lớp đã đầy' : 'Đăng ký lớp ngay'}
                     </Button>
                   )}
                 </div>
@@ -463,141 +307,6 @@ export default function MemberClassesPage() {
           })}
         </div>
       )}
-
-      {/* Modal Chi tiết lớp học & Xác nhận gửi yêu cầu đăng ký */}
-      <Modal
-        open={Boolean(detailClass)}
-        onCancel={() => !submittingRegister && setDetailClass(null)}
-        width={580}
-        title={
-          <div className="flex items-center gap-2">
-            <Info className="h-5 w-5 text-[#0F766E]" />
-            <span className="font-bold">Chi tiết lớp học & Xác nhận đăng ký</span>
-          </div>
-        }
-        footer={[
-          <Button key="cancel" disabled={submittingRegister} onClick={() => setDetailClass(null)}>
-            Đóng
-          </Button>,
-          <Button
-            key="confirm"
-            type="primary"
-            loading={submittingRegister}
-            icon={<Send className="h-4 w-4" />}
-            onClick={handleSubmitRegisterRequest}
-            className="!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]"
-          >
-            Xác nhận gửi yêu cầu đăng ký
-          </Button>,
-        ]}
-      >
-        {detailClass && (
-          <div className="space-y-4 pt-2">
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50/50 p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-lg font-extrabold text-slate-900">{detailClass.name}</h3>
-                <Tag color="cyan" className="m-0 font-semibold">
-                  {detailClass.sportName}
-                </Tag>
-              </div>
-              {detailClass.raw?.notes && (
-                <p className="mt-1.5 text-xs text-slate-600">{detailClass.raw.notes}</p>
-              )}
-            </div>
-
-            <Descriptions bordered size="small" column={1}>
-              <Descriptions.Item label="Lịch học">
-                <strong>
-                  {detailClass.dayOfWeek}
-                  {detailClass.sessionDate ? ` · ${detailClass.sessionDate}` : ''}
-                </strong>
-              </Descriptions.Item>
-              <Descriptions.Item label="Khung giờ">
-                {detailClass.startTime} – {detailClass.endTime}
-              </Descriptions.Item>
-              <Descriptions.Item label="Phòng / Khu vực tập">
-                {detailClass.roomName}
-              </Descriptions.Item>
-              <Descriptions.Item label="Huấn luyện viên phụ trách">
-                <strong>{detailClass.coachName}</strong>
-              </Descriptions.Item>
-              <Descriptions.Item label="Sĩ số lớp">
-                {detailClass.enrolled} / {detailClass.capacity} học viên (còn{' '}
-                <strong>{Math.max(0, detailClass.capacity - detailClass.enrolled)}</strong> chỗ trống)
-              </Descriptions.Item>
-            </Descriptions>
-
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Ghi chú gửi Lễ tân (không bắt buộc)
-              </label>
-              <Input.TextArea
-                rows={2}
-                value={registerNote}
-                onChange={(e) => setRegisterNote(e.target.value)}
-                placeholder="VD: Mình muốn tập thử buổi sáng, nhờ lễ tân duyệt sớm giúp..."
-              />
-            </div>
-
-            <Alert
-              type="info"
-              showIcon
-              message="Yêu cầu sẽ được gửi tới Lễ tân duyệt"
-              description="Sau khi Lễ tân (hoặc Quản lý) duyệt yêu cầu đăng ký, lớp học sẽ tự động xuất hiện trong mục Lịch tập cá nhân của bạn."
-            />
-          </div>
-        )}
-      </Modal>
-
-      {/* Modal Gửi yêu cầu hủy lớp (Hỗ trợ) */}
-      <Modal
-        open={Boolean(cancelTarget)}
-        onCancel={() => !submittingCancel && setCancelTarget(null)}
-        width={520}
-        title={
-          <div className="flex items-center gap-2">
-            <Headphones className="h-5 w-5 text-red-500" />
-            <span className="font-bold">Gửi yêu cầu hủy lớp tới Lễ tân</span>
-          </div>
-        }
-        footer={[
-          <Button key="back" disabled={submittingCancel} onClick={() => setCancelTarget(null)}>
-            Giữ lại lớp
-          </Button>,
-          <Button
-            key="submit"
-            danger
-            type="primary"
-            loading={submittingCancel}
-            icon={<Send className="h-4 w-4" />}
-            onClick={handleSubmitCancelRequest}
-          >
-            Gửi yêu cầu hủy lớp
-          </Button>,
-        ]}
-      >
-        {cancelTarget && (
-          <div className="space-y-4 pt-2">
-            <Alert
-              type="warning"
-              showIcon
-              message="Hủy lớp cần qua bước xác nhận hỗ trợ"
-              description={`Bạn đang yêu cầu hủy lớp "${cancelTarget.cls.name}" (${cancelTarget.cls.dayOfWeek}${cancelTarget.cls.sessionDate ? ` · ${cancelTarget.cls.sessionDate}` : ''}, ${cancelTarget.cls.startTime}–${cancelTarget.cls.endTime}). Lễ tân sẽ tiếp nhận và xử lý hủy chỗ cho bạn.`}
-            />
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
-                Lý do muốn hủy lớp <span className="text-red-500">*</span>
-              </label>
-              <Input.TextArea
-                rows={3}
-                value={cancelReason}
-                onChange={(e) => setCancelReason(e.target.value)}
-                placeholder="VD: Có lịch công tác đột xuất / Bị chấn thương nhẹ nên không tham gia được..."
-              />
-            </div>
-          </div>
-        )}
-      </Modal>
 
       {/* Modal Thông tin Huấn luyện viên */}
       <Modal

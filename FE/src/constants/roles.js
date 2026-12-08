@@ -46,7 +46,6 @@ export const ROLE_MENUS = {
     { key: '/manager/users', label: 'Thành viên & Nhân sự', icon: 'Users', owner: 'FE1' },
     { key: '/manager/packages', label: 'Gói thành viên & Học phí', icon: 'CreditCard', owner: 'FE1' },
     { key: '/manager/classes', label: 'Lớp học, Bộ môn & Phòng', icon: 'CalendarDays', owner: 'FE1' },
-    { key: '/receptionist/support', label: 'Yêu cầu & Duyệt lớp', icon: 'Headphones', owner: 'FE2' },
     { key: '/payment/transactions', label: 'Thanh toán & Hóa đơn', icon: 'Receipt', owner: 'FE1' },
     { key: '/manager/roles', label: 'Phân quyền hệ thống', icon: 'ShieldCheck', owner: 'FE1' },
     { key: '/manager/audit-logs', label: 'Lịch sử thao tác', icon: 'History', owner: 'FE1' },

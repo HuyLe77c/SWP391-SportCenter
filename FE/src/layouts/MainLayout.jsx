@@ -104,7 +104,7 @@ export default function MainLayout() {
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
   const [notifFilter, setNotifFilter] = useState('ALL');
 
-  const isSupportStaff = role === ROLES.RECEPTIONIST || role === ROLES.MANAGER;
+  const isSupportStaff = role === ROLES.RECEPTIONIST;
   const seenStorageKey = `sporthub_seen_support_ids_${user?.userId || user?.id || role || 'staff'}`;
 
   const [seenSupportIds, setSeenSupportIds] = useState(() => {

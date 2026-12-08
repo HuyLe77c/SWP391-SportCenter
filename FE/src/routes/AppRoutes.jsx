@@ -250,7 +250,7 @@ export default function AppRoutes() {
         <Route
           path="/receptionist/support"
           element={
-            <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST, ROLES.MANAGER]}>
+            <ProtectedRoute allowedRoles={[ROLES.RECEPTIONIST]}>
               <ReceptionistSupportPage />
             </ProtectedRoute>
           }
