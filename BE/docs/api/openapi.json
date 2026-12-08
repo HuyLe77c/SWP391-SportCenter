@@ -8821,6 +8821,152 @@
         }
       }
     },
+    "/api/v1/memberships/{id}/renew-online": {
+      "post": {
+        "tags": [
+          "MembershipPurchases"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMembershipRenewalRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMembershipRenewalRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartMembershipRenewalRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/members/{memberId}/memberships": {
       "post": {
         "tags": [
@@ -10446,6 +10592,139 @@
                       "items": {
                         "$ref": "#/components/schemas/NotificationResponse"
                       }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCoachNotificationRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCoachNotificationRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendCoachNotificationRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationActionResult"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationActionResult"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/NotificationActionResult"
                     },
                     "meta": {
                       "type": "object",
@@ -16152,6 +16431,27 @@
             }
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "Rooms"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/api/v1/rooms/{id}/activate": {
@@ -19862,6 +20162,10 @@
             "type": "string",
             "nullable": true
           },
+          "sessionStatus": {
+            "type": "string",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -21317,6 +21621,11 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -21350,6 +21659,11 @@
       "CreateSupportRequestRequest": {
         "type": "object",
         "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "category": {
             "type": "string",
             "nullable": true
@@ -23932,6 +24246,29 @@
         },
         "additionalProperties": false
       },
+      "SendCoachNotificationRequest": {
+        "type": "object",
+        "properties": {
+          "memberId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "workoutPlanId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "SessionAttendanceResponse": {
         "type": "object",
         "properties": {
@@ -24116,6 +24453,19 @@
             "type": "string",
             "nullable": true
           },
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "roomCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "roomName": {
+            "type": "string",
+            "nullable": true
+          },
           "status": {
             "type": "string",
             "nullable": true
@@ -24211,6 +24561,21 @@
           "planId": {
             "type": "string",
             "format": "uuid"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "StartMembershipRenewalRequest": {
+        "type": "object",
+        "properties": {
+          "planId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
           },
           "paymentMethod": {
             "type": "string",
@@ -24705,6 +25070,11 @@
             "maxLength": 1000,
             "minLength": 0,
             "type": "string",
+            "nullable": true
+          },
+          "roomId": {
+            "type": "string",
+            "format": "uuid",
             "nullable": true
           }
         },

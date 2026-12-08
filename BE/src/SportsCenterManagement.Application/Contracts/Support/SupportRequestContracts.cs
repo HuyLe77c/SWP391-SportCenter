@@ -10,6 +10,7 @@ public sealed class SupportActor
 
 public sealed class CreateSupportRequestRequest
 {
+    public Guid? MemberId { get; init; }
     public string? Category { get; init; }
     public string? Subject { get; init; }
     public string? Description { get; init; }

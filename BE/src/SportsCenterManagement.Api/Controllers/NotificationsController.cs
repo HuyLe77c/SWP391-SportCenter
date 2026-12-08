@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SportsCenterManagement.Api.Configurations;
 using SportsCenterManagement.Application.Contracts.Notifications;
+using SportsCenterManagement.Application.Contracts.Workout;
 using SportsCenterManagement.Application.Interfaces;
 
 namespace SportsCenterManagement.Api.Controllers;
@@ -12,7 +14,9 @@ namespace SportsCenterManagement.Api.Controllers;
 [ApiController]
 [Route("api/v1/notifications")]
 [Authorize]
-public sealed class NotificationsController(INotificationService notificationService) : ApiControllerBase
+public sealed class NotificationsController(
+    INotificationService notificationService,
+    IEmployeeService employeeService) : ApiControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<NotificationPageResponse>> List(
@@ -45,6 +49,28 @@ public sealed class NotificationsController(INotificationService notificationSer
         return result.Succeeded ? Ok(result) : ToProblem(result);
     }
 
+    [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.WorkoutPlanAdministration)]
+    public async Task<ActionResult<NotificationActionResult>> SendFromCoach(
+        [FromBody] SendCoachNotificationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var coachId = await employeeService.GetEmployeeIdFromUserIdAsync(CurrentUserId!, cancellationToken);
+        if (coachId is null)
+        {
+            return Failure(
+                StatusCodes.Status404NotFound,
+                "Coach profile not found",
+                "The current user is not an employee.",
+                WorkoutPlanErrorCodes.CoachNotAnEmployee);
+        }
+
+        var result = await notificationService.SendFromCoachAsync(request, coachId.Value, cancellationToken);
+        return result.Succeeded
+            ? Ok(result)
+            : ToProblem(result);
+    }
+
     [HttpPost("read-all")]
     public async Task<ActionResult<NotificationActionResult>> MarkAllRead(CancellationToken cancellationToken)
     {
@@ -56,7 +82,9 @@ public sealed class NotificationsController(INotificationService notificationSer
         => Failure(
             result.ErrorCode == NotificationErrorCodes.NotFound
                 ? StatusCodes.Status404NotFound
-                : StatusCodes.Status403Forbidden,
+                : result.ErrorCode == NotificationErrorCodes.Forbidden
+                    ? StatusCodes.Status403Forbidden
+                    : StatusCodes.Status400BadRequest,
             result.ErrorCode == NotificationErrorCodes.NotFound
                 ? "Notification not found"
                 : "Notification access denied",

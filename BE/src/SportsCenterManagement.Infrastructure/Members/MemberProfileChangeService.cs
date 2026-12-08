@@ -38,7 +38,7 @@ public sealed class MemberProfileChangeService(SportsCenterDbContext db,UserMana
         {
             var member=await db.Members.SingleOrDefaultAsync(x=>x.UserId==userId,cancellationToken);
             if(member is null||member.Status!="Active")return OperationResult.Failure(MemberErrorCodes.Forbidden,"An active own member profile is required.");
-            var validation=await ValidateChangesAsync(member.MemberId,request,cancellationToken);
+            var validation=await ValidateChangesAsync(member.MemberId,userId,request,cancellationToken);
             if(validation is not null)return validation;
             code=RandomNumberGenerator.GetInt32(0,1000000).ToString("D6",CultureInfo.InvariantCulture);
             var nonce=Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
@@ -73,7 +73,7 @@ public sealed class MemberProfileChangeService(SportsCenterDbContext db,UserMana
         }
         var member=await db.Members.SingleOrDefaultAsync(x=>x.MemberId==pending.MemberId&&x.UserId==userId,cancellationToken);
         if(member is null||member.Status!="Active")return Rejected();
-        var validation=await ValidateChangesAsync(member.MemberId,pending.Changes,cancellationToken);if(validation is not null)return validation;
+        var validation=await ValidateChangesAsync(member.MemberId,userId,pending.Changes,cancellationToken);if(validation is not null)return validation;
         var before=JsonSerializer.Serialize(new{member.FullName,member.DateOfBirth,member.Email,member.PhoneNumber});
         var changes=pending.Changes;
         if(changes.FullName is not null)member.FullName=changes.FullName.Trim();
@@ -84,11 +84,30 @@ public sealed class MemberProfileChangeService(SportsCenterDbContext db,UserMana
         db.Settings.Remove(setting);
         db.ChangeHistory.Add(new ChangeRecord{ChangeId=Guid.NewGuid(),UserId=userId,Action="VerifyMemberProfileChange",RecordType="Member",RecordId=member.MemberId,
             BeforeJson=before,AfterJson=JsonSerializer.Serialize(new{member.FullName,member.DateOfBirth,member.Email,member.PhoneNumber}),Reason="Profile change authorized by single-use code sent to the verified account email.",CreatedAt=DateTime.UtcNow});
+        if(changes.Email is not null)
+        {
+            var newEmail=member.Email!;
+            user.Email=newEmail;
+            user.NormalizedEmail=users.NormalizeEmail(newEmail);
+            user.UserName=newEmail;
+            user.NormalizedUserName=users.NormalizeName(newEmail);
+            user.EmailConfirmed=true;
+        }
+        if(changes.PhoneNumber is not null)
+        {
+            user.PhoneNumber=member.PhoneNumber;
+        }
+        if(changes.Email is not null||changes.PhoneNumber is not null)
+        {
+            var userUpdate=await users.UpdateAsync(user);
+            if(!userUpdate.Succeeded)
+                return OperationResult.Failure(MemberErrorCodes.AlreadyExists,"Could not update the linked login account with the new email or phone number.");
+        }
         try{await db.SaveChangesAsync(cancellationToken);}
         catch(DbUpdateConcurrencyException){return OperationResult.Failure(MemberErrorCodes.ConcurrencyConflict,"The profile changed. Request a new verification code.");}
         return OperationResult.Success();
     }
-    private async Task<OperationResult?> ValidateChangesAsync(Guid memberId,RequestProfileChange changes,CancellationToken token)
+    private async Task<OperationResult?> ValidateChangesAsync(Guid memberId,string userId,RequestProfileChange changes,CancellationToken token)
     {
         if(changes.FullName is not null&&string.IsNullOrWhiteSpace(changes.FullName))return OperationResult.Failure(MemberErrorCodes.ValidationError,"FullName must not be blank.");
         if(changes.PhoneNumber is not null)
@@ -104,6 +123,8 @@ public sealed class MemberProfileChangeService(SportsCenterDbContext db,UserMana
                 ?await others.AnyAsync(x=>EF.Functions.Collate(x.Email!,"Latin1_General_100_CI_AS")==email,token)
                 :await others.AnyAsync(x=>string.Equals(x.Email,email,StringComparison.OrdinalIgnoreCase),token);
             if(duplicate)return OperationResult.Failure(MemberErrorCodes.AlreadyExists,"Email already belongs to a member.");
+            var existingUser=await users.FindByEmailAsync(changes.Email.Trim());
+            if(existingUser is not null&&existingUser.Id!=userId)return OperationResult.Failure(MemberErrorCodes.AlreadyExists,"Email already belongs to another account.");
         }
         return null;
     }

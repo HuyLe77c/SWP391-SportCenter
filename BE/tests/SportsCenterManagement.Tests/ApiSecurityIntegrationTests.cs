@@ -18,7 +18,7 @@ public sealed class ApiSecurityIntegrationTests
 {
     private const string Audience = "sports-center-client";
     private const string Issuer = "sports-center-api";
-    private const string SigningKey = "integration-test-signing-key-must-have-thirty-two-bytes";
+    private const string SigningKey = "integration-test-signing-key-must-have-at-least-thirty-two-bytes";
 
     [Fact]
     public async Task ProtectedEndpointWithoutTokenReturnsUnauthorized()
@@ -54,7 +54,7 @@ public sealed class ApiSecurityIntegrationTests
     {
         using var factory = CreateFactory();
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("Member"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(factory, "test-member@example.test"));
 
         var response = await client.GetAsync("/api/diagnostics/manager");
 
@@ -66,7 +66,7 @@ public sealed class ApiSecurityIntegrationTests
     {
         using var factory = CreateFactory();
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("CenterManager"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(factory, "test-manager@example.test"));
 
         var response = await client.GetAsync("/api/diagnostics/manager");
 
@@ -132,7 +132,7 @@ public sealed class ApiSecurityIntegrationTests
     {
         using var factory = CreateFactory("Production");
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("CenterManager"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(factory, "test-manager@example.test"));
 
         var response = await client.GetAsync("/api/diagnostics/manager");
 
@@ -144,7 +144,7 @@ public sealed class ApiSecurityIntegrationTests
     {
         using var factory = CreateFactory();
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("Member"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(factory, "test-member@example.test"));
 
         var response = await client.GetAsync("/api/unknown-route");
 
@@ -156,7 +156,7 @@ public sealed class ApiSecurityIntegrationTests
     {
         using var factory = CreateFactory();
         using var client = factory.CreateClient();
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", CreateToken("CenterManager"));
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", await LoginAsync(factory, "test-manager@example.test"));
 
         var response = await client.GetAsync("/api/diagnostics/throw");
         var content = await response.Content.ReadAsStringAsync();
@@ -186,15 +186,48 @@ public sealed class ApiSecurityIntegrationTests
         var factory = TestApiFactory.Create().WithWebHostBuilder(builder => builder
             .UseEnvironment(environmentName).UseSetting("Jwt:SigningKey",SigningKey));
         using var scope = factory.Services.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
-        db.Users.Add(new ApplicationUser { Id = "test-user", UserName = "diagnostics@example.test", Email = "diagnostics@example.test", EmailConfirmed = true, AccountStatus = "Active" });
-        foreach (var role in new[] { "Member", "CenterManager" })
+        var users = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+        foreach (var roleName in new[] { "Member", "CenterManager" })
         {
-            db.Roles.Add(new IdentityRole { Id = role, Name = role, NormalizedName = role.ToUpperInvariant() });
-            db.UserRoles.Add(new IdentityUserRole<string> { UserId = "test-user", RoleId = role });
+            if (!roles.RoleExistsAsync(roleName).GetAwaiter().GetResult())
+            {
+                Assert.True(roles.CreateAsync(new IdentityRole(roleName)).GetAwaiter().GetResult().Succeeded);
+            }
         }
-        db.SaveChanges();
+
+        foreach (var (email, role) in new[]
+        {
+            ("test-member@example.test", "Member"),
+            ("test-manager@example.test", "CenterManager"),
+        })
+        {
+            var user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                EmailConfirmed = true,
+                AccountStatus = "Active",
+            };
+            Assert.True(users.CreateAsync(user, "AccountPassword123!").GetAwaiter().GetResult().Succeeded);
+            Assert.True(users.AddToRoleAsync(user, role).GetAwaiter().GetResult().Succeeded);
+        }
+
         return factory;
+    }
+
+    private static async Task<string> LoginAsync(WebApplicationFactory<Program> factory, string email)
+    {
+        using var client = factory.CreateClient();
+        var response = await client.PostAsJsonAsync("/api/v1/auth/login", new
+        {
+            login = email,
+            password = "AccountPassword123!",
+        });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        using var document = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return document.RootElement.GetProperty("accessToken").GetString()!;
     }
 
     private static string CreateToken(
@@ -211,6 +244,8 @@ public sealed class ApiSecurityIntegrationTests
             audience: audience ?? Audience,
             claims: [
                 new Claim(JwtRegisteredClaimNames.Sub, "test-user"),
+                new Claim(ClaimTypes.NameIdentifier, "test-user"),
+                new Claim("security_stamp", string.Empty),
                 new Claim(ClaimTypes.Role, role),
             ],
             notBefore: notBefore,

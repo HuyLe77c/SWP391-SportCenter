@@ -260,6 +260,17 @@ public sealed class RoomService(SportsCenterDbContext db, AuditWriter auditWrite
             return OperationResult.Failure(RoomErrorCodes.NotFound, "The room was not found.");
         }
 
+        if (await db.ClassSessions.AnyAsync(
+                session => session.RoomId == roomId
+                    && session.Status != ScheduleRules.Cancelled
+                    && session.EndAt > DateTime.UtcNow,
+                cancellationToken))
+        {
+            return OperationResult.Failure(
+                RoomErrorCodes.AlreadyExists,
+                "Cannot delete a room that has upcoming scheduled sessions.");
+        }
+
         if (room.IsActive == isActive)
         {
             return OperationResult.Success();
@@ -305,6 +316,17 @@ public sealed class RoomService(SportsCenterDbContext db, AuditWriter auditWrite
         if (room is null)
         {
             return OperationResult.Failure(RoomErrorCodes.NotFound, "The room was not found.");
+        }
+
+        if (await db.ClassSessions.AnyAsync(
+                session => session.RoomId == roomId
+                    && session.Status != ScheduleRules.Cancelled
+                    && session.EndAt > DateTime.UtcNow,
+                cancellationToken))
+        {
+            return OperationResult.Failure(
+                RoomErrorCodes.AlreadyExists,
+                "Cannot delete a room that has upcoming scheduled sessions.");
         }
 
         var before = JsonSerializer.Serialize(ToResponse(room));

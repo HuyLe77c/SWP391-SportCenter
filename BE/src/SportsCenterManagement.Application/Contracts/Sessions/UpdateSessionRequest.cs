@@ -12,4 +12,6 @@ public sealed class UpdateSessionRequest
 
     [StringLength(1000)]
     public string? Notes { get; init; }
+
+    public Guid? RoomId { get; init; }
 }

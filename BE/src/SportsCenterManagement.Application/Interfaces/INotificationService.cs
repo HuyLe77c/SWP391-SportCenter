@@ -20,4 +20,9 @@ public interface INotificationService
     Task<NotificationActionResult> MarkAllReadAsync(
         string? actorUserId,
         CancellationToken cancellationToken = default);
+
+    Task<NotificationActionResult> SendFromCoachAsync(
+        SendCoachNotificationRequest request,
+        Guid coachId,
+        CancellationToken cancellationToken = default);
 }

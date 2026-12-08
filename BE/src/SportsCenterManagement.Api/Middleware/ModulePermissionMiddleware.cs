@@ -56,7 +56,7 @@ public sealed partial class ModulePermissionMiddleware(
             return;
         }
 
-        var module = ResolveModule(descriptor, context.Request.Path);
+        var module = ResolveModule(descriptor, context);
         if (module is null)
         {
             await next(context);
@@ -113,12 +113,21 @@ public sealed partial class ModulePermissionMiddleware(
         Message = "Module permission denied: role count {RoleCount} may not {Action} module {Module}.")]
     private static partial void LogDenied(ILogger logger, int roleCount, string action, string module);
 
-    private static string? ResolveModule(ControllerActionDescriptor descriptor, PathString path)
+    private static string? ResolveModule(ControllerActionDescriptor descriptor, HttpContext context)
     {
         var controller = descriptor.ControllerName;
+        var path = context.Request.Path;
 
         // Everyone signed in keeps reading their own permissions and notifications.
         if (controller is "Auth" or "Notifications" or "Diagnostics" or "SupportRequests")
+        {
+            return null;
+        }
+
+        if (context.User.IsInRole(BusinessRoles.Member)
+            && context.Request.Method is "GET" or "HEAD"
+            && (controller is "WorkoutPlans" or "WorkoutResults"
+                || (controller == "Members" && path.Value?.Contains("/history", StringComparison.OrdinalIgnoreCase) == true)))
         {
             return null;
         }

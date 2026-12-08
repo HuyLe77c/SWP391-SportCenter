@@ -15,6 +15,10 @@ public static class SessionErrorCodes
     public const string CoachNotAvailable = "COACH_NOT_AVAILABLE";
     public const string CoachTimeConflict = "COACH_TIME_CONFLICT";
     public const string CoachAlreadyAssigned = "COACH_ALREADY_ASSIGNED";
+    public const string RoomNotFound = "ROOM_NOT_FOUND";
+    public const string RoomInactive = "ROOM_INACTIVE";
+    public const string RoomTimeConflict = "ROOM_TIME_CONFLICT";
+    public const string RoomCapacityExceeded = "ROOM_CAPACITY_EXCEEDED";
     public const string Forbidden = "AUTH_FORBIDDEN";
     public const string ValidationError = "VALIDATION_ERROR";
     public const string ConcurrencyConflict = "CONCURRENCY_CONFLICT";

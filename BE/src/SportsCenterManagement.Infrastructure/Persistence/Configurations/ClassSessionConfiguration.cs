@@ -18,6 +18,7 @@ public sealed class ClassSessionConfiguration : IEntityTypeConfiguration<ClassSe
         builder.HasKey(x => x.SessionId);
         builder.Property(x => x.SessionId).HasColumnType("uniqueidentifier").HasDefaultValueSql("NEWSEQUENTIALID()");
         builder.Property(x => x.ClassId).HasColumnType("uniqueidentifier");
+        builder.Property(x => x.RoomId).HasColumnType("uniqueidentifier");
         builder.Property(x => x.StartAt).HasColumnType("datetime2(3)");
         builder.Property(x => x.EndAt).HasColumnType("datetime2(3)");
         builder.Property(x => x.Capacity).HasColumnType("int");
@@ -30,9 +31,14 @@ public sealed class ClassSessionConfiguration : IEntityTypeConfiguration<ClassSe
         builder.Property(x => x.Version).IsRowVersion();
         builder.HasIndex(x => new { x.StartAt, x.Status }, "IX_Sessions_Start").IncludeProperties(x => new { x.ClassId, x.Capacity });
         builder.HasIndex(x => new { x.ClassId, x.StartAt }, "IX_Sessions_Class");
+        builder.HasIndex(x => new { x.RoomId, x.StartAt, x.EndAt }, "IX_Sessions_Room");
         builder.HasOne<SportClass>().WithMany()
             .HasForeignKey(x => x.ClassId)
             .OnDelete(DeleteBehavior.NoAction)
             .HasConstraintName("FK_Sessions_Class");
+        builder.HasOne<Room>().WithMany()
+            .HasForeignKey(x => x.RoomId)
+            .OnDelete(DeleteBehavior.NoAction)
+            .HasConstraintName("FK_Sessions_Room");
     }
 }

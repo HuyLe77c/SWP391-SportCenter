@@ -104,6 +104,7 @@ public sealed class BookingService(
             request.MembershipId,
             sportClass!.SportId,
             now,
+            session.StartAt,
             cancellationToken);
 
         if (membership.Failure is not null)
@@ -287,6 +288,15 @@ public sealed class BookingService(
         var now = DateTime.UtcNow;
         var reason = ScheduleRules.Trim(request.Reason);
 
+        if (session is not null
+            && session.Status != ScheduleRules.Cancelled
+            && (ScheduleRules.HasStarted(session.StartAt, now) || ScheduleRules.IsFinished(session.Status)))
+        {
+            return BookingResult.Failure(
+                BookingErrorCodes.CancellationExpired,
+                "The session already started; the booking can no longer be cancelled.");
+        }
+
         if (actor.IsStaff)
         {
             reason ??= "Cancelled by staff.";
@@ -297,13 +307,6 @@ public sealed class BookingService(
 
             if (session is not null && session.Status != ScheduleRules.Cancelled)
             {
-                if (ScheduleRules.HasStarted(session.StartAt, now))
-                {
-                    return BookingResult.Failure(
-                        BookingErrorCodes.CancellationExpired,
-                        "The session already started; the booking can no longer be cancelled.");
-                }
-
                 var deadline = await PolicySettings.IntAsync(
                     db,
                     "classCancelBeforeHours",
@@ -498,6 +501,7 @@ public sealed class BookingService(
         Guid? requestedMembershipId,
         Guid sportId,
         DateTime now,
+        DateTime sessionStartAt,
         CancellationToken cancellationToken)
     {
         var access = await MembershipAccess.ResolveAsync(
@@ -505,7 +509,8 @@ public sealed class BookingService(
             member.MemberId,
             requestedMembershipId,
             now,
-            cancellationToken);
+            cancellationToken,
+            sessionStartAt);
 
         var membership = access.Membership;
         if (membership is null)
@@ -653,6 +658,7 @@ public sealed class BookingService(
                StartAt = session.StartAt,
                EndAt = session.EndAt,
                Location = session.Location,
+               SessionStatus = session.Status,
                Status = booking.Status,
                BookedAt = booking.BookedAt,
                CancelledAt = booking.CancelledAt,

@@ -50,6 +50,7 @@ public sealed class IdentityAccountService(
             }
         }
 
+        await userManager.UpdateSecurityStampAsync(user);
         await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
         await auditWriter.TryWriteAsync(
             actorUserId,
@@ -172,6 +173,7 @@ public sealed class IdentityAccountService(
             }
         }
 
+        await userManager.UpdateSecurityStampAsync(user);
         await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
         await auditWriter.TryWriteAsync(
             actorUserId,
@@ -199,6 +201,7 @@ public sealed class IdentityAccountService(
             return AccountNotFound();
         }
 
+        await userManager.UpdateSecurityStampAsync(user);
         await refreshTokens.RevokeAllAsync(user.Id, cancellationToken);
         await auditWriter.TryWriteAsync(
             actorUserId,

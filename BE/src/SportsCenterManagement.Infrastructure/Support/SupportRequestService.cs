@@ -48,13 +48,51 @@ public sealed class SupportRequestService(
         string? ipAddress,
         CancellationToken cancellationToken = default)
     {
-        var member = await db.Members
-            .FirstOrDefaultAsync(item => item.UserId == actor.UserId, cancellationToken);
-        if (member is null)
+        Member? member;
+        if (actor.IsStaff)
         {
-            return SupportRequestResults.Failure<SupportRequestResponse>(
-                SupportErrorCodes.Forbidden,
-                "Only a member can send a support request.");
+            if (request.MemberId is { } targetMemberId && targetMemberId != Guid.Empty)
+            {
+                member = await db.Members
+                    .FirstOrDefaultAsync(item => item.MemberId == targetMemberId, cancellationToken);
+                if (member is null)
+                {
+                    return SupportRequestResults.Failure<SupportRequestResponse>(
+                        SupportErrorCodes.NotFound,
+                        "The member was not found.");
+                }
+            }
+            else
+            {
+                member = await db.Members
+                    .FirstOrDefaultAsync(item => item.UserId == actor.UserId, cancellationToken);
+                if (member is null)
+                {
+                    return SupportRequestResults.Failure<SupportRequestResponse>(
+                        SupportErrorCodes.ValidationError,
+                        "MemberId is required when staff creates a support request.");
+                }
+            }
+        }
+        else
+        {
+            member = await db.Members
+                .FirstOrDefaultAsync(item => item.UserId == actor.UserId, cancellationToken);
+            if (member is null)
+            {
+                return SupportRequestResults.Failure<SupportRequestResponse>(
+                    SupportErrorCodes.Forbidden,
+                    "Only a member can send a support request.");
+            }
+
+            if (request.MemberId is { } requestedMemberId
+                && requestedMemberId != Guid.Empty
+                && requestedMemberId != member.MemberId)
+            {
+                return SupportRequestResults.Failure<SupportRequestResponse>(
+                    SupportErrorCodes.Forbidden,
+                    "You can only create a support request for your own member profile.");
+            }
         }
 
         var category = NormalizeCategory(request.Category);

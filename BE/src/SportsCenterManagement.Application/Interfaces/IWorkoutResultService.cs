@@ -9,6 +9,11 @@ public interface IWorkoutResultService
         Guid coachId,
         CancellationToken cancellationToken = default);
 
+    Task<WorkoutResultPageResponse> ListForMemberAsync(
+        WorkoutResultQuery query,
+        string userId,
+        CancellationToken cancellationToken = default);
+
     Task<WorkoutResultResult> RecordAsync(
         CreateWorkoutResultRequest request,
         Guid coachId,

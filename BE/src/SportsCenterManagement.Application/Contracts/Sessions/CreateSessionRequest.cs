@@ -22,4 +22,6 @@ public sealed class CreateSessionRequest
     public string? Notes { get; init; }
 
     public Guid? CoachId { get; init; }
+
+    public Guid? RoomId { get; init; }
 }

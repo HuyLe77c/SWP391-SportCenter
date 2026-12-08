@@ -74,6 +74,62 @@ public sealed class WorkoutPlanService(
         };
     }
 
+    public async Task<WorkoutPlanPageResponse> ListForMemberAsync(
+        WorkoutPlanQuery query,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        var safePage = query.Page < 1 ? 1 : query.Page;
+        var safePageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
+        var memberId = await db.Members
+            .AsNoTracking()
+            .Where(member => member.UserId == userId)
+            .Select(member => (Guid?)member.MemberId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (memberId is null)
+        {
+            return new WorkoutPlanPageResponse
+            {
+                Items = [], Page = safePage, PageSize = safePageSize, TotalCount = 0, TotalPages = 0,
+            };
+        }
+
+        var plans = db.WorkoutPlans
+            .AsNoTracking()
+            .Where(plan => plan.MemberId == memberId.Value && plan.VisibleToMember);
+
+        if (!string.IsNullOrWhiteSpace(query.Status))
+        {
+            plans = plans.Where(plan => plan.Status == query.Status.Trim());
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.Search))
+        {
+            var term = query.Search.Trim();
+            plans = plans.Where(plan => plan.Name.Contains(term) || (plan.Goal != null && plan.Goal.Contains(term)));
+        }
+
+        var totalCount = await plans.CountAsync(cancellationToken);
+        var items = await (
+            from plan in plans
+            join member in db.Members.AsNoTracking() on plan.MemberId equals member.MemberId
+            orderby plan.CreatedAt descending
+            select new { Plan = plan, member.FullName })
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(cancellationToken);
+
+        return new WorkoutPlanPageResponse
+        {
+            Items = items.Select(item => ToListItem(item.Plan, item.FullName)).ToList(),
+            Page = safePage,
+            PageSize = safePageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)safePageSize),
+        };
+    }
+
     private static WorkoutPlanListItem ToListItem(WorkoutPlan plan, string memberName) => new()
     {
         WorkoutPlanId = plan.WorkoutPlanId,
@@ -237,6 +293,34 @@ public sealed class WorkoutPlanService(
             cancellationToken);
 
         return WorkoutPlanResult.Success(response);
+    }
+
+    public async Task<WorkoutPlanResult> GetForMemberAsync(
+        Guid workoutPlanId,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        var memberId = await db.Members
+            .AsNoTracking()
+            .Where(member => member.UserId == userId)
+            .Select(member => (Guid?)member.MemberId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        var plan = await db.WorkoutPlans
+            .FirstOrDefaultAsync(item => item.WorkoutPlanId == workoutPlanId
+                && item.VisibleToMember
+                && memberId != null
+                && item.MemberId == memberId.Value,
+                cancellationToken);
+
+        if (plan is null)
+        {
+            return WorkoutPlanResult.Failure(
+                WorkoutPlanErrorCodes.Forbidden,
+                "The workout plan is not visible to this member.");
+        }
+
+        return WorkoutPlanResult.Success(ToResponse(plan, await LatestEvaluationAsync(plan.WorkoutPlanId, cancellationToken)));
     }
 
     public async Task<WorkoutPlanResult> GetAsync(

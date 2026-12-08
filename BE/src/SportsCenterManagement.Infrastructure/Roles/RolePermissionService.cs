@@ -322,7 +322,7 @@ public sealed class RolePermissionService(
         {
             return new Dictionary<string, RolePermissionEntry>
             {
-                [RolePermissionModules.Members] = new() { View = true },
+                [RolePermissionModules.Members] = new() { View = true, Edit = true },
                 [RolePermissionModules.Packages] = new() { View = true },
                 [RolePermissionModules.Classes] = new() { View = true },
                 [RolePermissionModules.Operations] = new() { View = true, Create = true, Edit = true },

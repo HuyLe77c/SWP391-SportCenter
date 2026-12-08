@@ -78,6 +78,78 @@ public sealed class WorkoutResultService(SportsCenterDbContext db, AuditWriter a
         };
     }
 
+    public async Task<WorkoutResultPageResponse> ListForMemberAsync(
+        WorkoutResultQuery query,
+        string userId,
+        CancellationToken cancellationToken = default)
+    {
+        var safePage = query.Page < 1 ? 1 : query.Page;
+        var safePageSize = query.PageSize is < 1 or > 100 ? 20 : query.PageSize;
+        var memberId = await db.Members
+            .AsNoTracking()
+            .Where(member => member.UserId == userId)
+            .Select(member => (Guid?)member.MemberId)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (memberId is null)
+        {
+            return new WorkoutResultPageResponse
+            {
+                Items = [], Page = safePage, PageSize = safePageSize, TotalCount = 0, TotalPages = 0,
+            };
+        }
+
+        var results = db.Set<WorkoutResult>()
+            .AsNoTracking()
+            .Where(result => result.MemberId == memberId.Value
+                && result.WorkoutPlanId != null
+                && db.WorkoutPlans.Any(plan => plan.WorkoutPlanId == result.WorkoutPlanId
+                    && plan.VisibleToMember));
+
+        if (query.WorkoutPlanId is { } planId)
+        {
+            results = results.Where(result => result.WorkoutPlanId == planId);
+        }
+
+        var totalCount = await results.CountAsync(cancellationToken);
+        var items = await (
+            from result in results
+            join member in db.Members.AsNoTracking() on result.MemberId equals member.MemberId
+            join plan in db.WorkoutPlans.AsNoTracking() on result.WorkoutPlanId equals plan.WorkoutPlanId into planJoin
+            from plan in planJoin.DefaultIfEmpty()
+            orderby result.PerformedAt descending
+            select new { Result = result, MemberName = member.FullName, PlanName = plan == null ? null : plan.Name })
+            .Skip((safePage - 1) * safePageSize)
+            .Take(safePageSize)
+            .ToListAsync(cancellationToken);
+
+        return new WorkoutResultPageResponse
+        {
+            Items = items.Select(item => new WorkoutResultListItem
+            {
+                WorkoutResultId = item.Result.WorkoutResultId,
+                MemberId = item.Result.MemberId,
+                MemberName = item.MemberName,
+                WorkoutPlanId = item.Result.WorkoutPlanId,
+                PlanName = item.PlanName,
+                WorkoutPlanItemId = item.Result.WorkoutPlanItemId,
+                PerformedAt = item.Result.PerformedAt,
+                Status = item.Result.Status,
+                ActualSets = item.Result.ActualSets,
+                ActualRepetitions = item.Result.ActualRepetitions,
+                ActualWeight = item.Result.ActualWeight,
+                ActualDurationSeconds = item.Result.ActualDurationSeconds,
+                Rating = item.Result.Rating,
+                Notes = item.Result.Notes,
+                CreatedAt = item.Result.CreatedAt,
+            }).ToList(),
+            Page = safePage,
+            PageSize = safePageSize,
+            TotalCount = totalCount,
+            TotalPages = (int)Math.Ceiling(totalCount / (double)safePageSize),
+        };
+    }
+
     public async Task<WorkoutResultResult> RecordAsync(
         CreateWorkoutResultRequest request,
         Guid coachId,

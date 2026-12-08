@@ -609,6 +609,13 @@ public sealed class AttendanceService(SportsCenterDbContext db, AuditWriter audi
 
         if (isLocked)
         {
+            if (!ScheduleRules.HasStarted(session.StartAt, DateTime.UtcNow))
+            {
+                return AttendanceSessionResult.Failure(
+                    AttendanceErrorCodes.SessionClosed,
+                    "Attendance cannot be locked before the session starts.");
+            }
+
             if (!await CanRecordAsync(sessionId, actor, cancellationToken))
             {
                 return AttendanceSessionResult.Failure(

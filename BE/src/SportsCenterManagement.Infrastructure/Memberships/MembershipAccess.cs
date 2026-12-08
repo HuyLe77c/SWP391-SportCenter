@@ -24,7 +24,8 @@ internal sealed record MembershipAccess(Membership? Membership, string? ErrorCod
         Guid memberId,
         Guid? requestedMembershipId,
         DateTime now,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        DateTime? sessionStartAt = null)
     {
         Membership? membership;
 
@@ -69,6 +70,11 @@ internal sealed record MembershipAccess(Membership? Membership, string? ErrorCod
         if (membership.Status != "Active" || now < membership.StartAt || now > membership.EndAt)
         {
             return Deny(Expired, "The membership is not valid at this time.");
+        }
+
+        if (sessionStartAt is { } startAt && (startAt < membership.StartAt || startAt > membership.EndAt))
+        {
+            return Deny(Expired, "The membership expires before the session starts.");
         }
 
         return new MembershipAccess(membership, null, null);

@@ -21,6 +21,19 @@ internal static class CoachAvailability
             return $"The coach is {coach.Status.ToLowerInvariant()} and cannot take new sessions.";
         }
 
+        var account = await db.Users
+            .AsNoTracking()
+            .Where(user => user.Id == coach.UserId)
+            .Select(user => new { user.AccountStatus, user.LockoutEnd })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (account is null
+            || account.AccountStatus != "Active"
+            || (account.LockoutEnd is { } until && until > DateTimeOffset.UtcNow))
+        {
+            return "The coach account is locked or inactive and cannot take new sessions.";
+        }
+
         var hasCoachRole = await db.UserRoles
             .Where(link => link.UserId == coach.UserId)
             .Join(db.Roles, link => link.RoleId, role => role.Id, (link, role) => role.Name)

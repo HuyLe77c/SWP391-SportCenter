@@ -25,6 +25,7 @@ public sealed class JwtTokenIssuer(IOptions<JwtOptions> options)
             new(JwtRegisteredClaimNames.Iat,
                 DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture),
                 ClaimValueTypes.Integer64),
+            new("security_stamp", user.SecurityStamp ?? string.Empty),
         };
         claims.AddRange(roles.Select(role => new Claim(ClaimTypes.Role, role)));
 

@@ -174,12 +174,12 @@ public sealed partial class MemberService(
 
         if (Matches(group, MemberHistoryGroups.WorkoutPlans))
         {
-            items.AddRange(await WorkoutPlanHistoryAsync(memberId, cancellationToken));
+            items.AddRange(await WorkoutPlanHistoryAsync(memberId, actor.IsStaff, cancellationToken));
         }
 
         if (Matches(group, MemberHistoryGroups.WorkoutResults))
         {
-            items.AddRange(await WorkoutResultHistoryAsync(memberId, cancellationToken));
+            items.AddRange(await WorkoutResultHistoryAsync(memberId, actor.IsStaff, cancellationToken));
         }
 
         if (Matches(group, MemberHistoryGroups.SupportRequests))
@@ -298,10 +298,12 @@ public sealed partial class MemberService(
 
     private async Task<List<MemberHistoryItem>> WorkoutPlanHistoryAsync(
         Guid memberId,
+        bool includeHiddenPlans,
         CancellationToken cancellationToken)
         => (await db.WorkoutPlans
                 .AsNoTracking()
-                .Where(item => item.MemberId == memberId)
+                .Where(item => item.MemberId == memberId
+                    && (includeHiddenPlans || item.VisibleToMember))
                 .ToListAsync(cancellationToken))
             .Select(item => new MemberHistoryItem
             {
@@ -315,10 +317,15 @@ public sealed partial class MemberService(
 
     private async Task<List<MemberHistoryItem>> WorkoutResultHistoryAsync(
         Guid memberId,
+        bool includeHiddenResults,
         CancellationToken cancellationToken)
         => (await db.WorkoutResults
                 .AsNoTracking()
-                .Where(item => item.MemberId == memberId)
+                .Where(item => item.MemberId == memberId
+                    && (includeHiddenResults
+                        || (item.WorkoutPlanId != null
+                            && db.WorkoutPlans.Any(plan => plan.WorkoutPlanId == item.WorkoutPlanId
+                                && plan.VisibleToMember))))
                 .ToListAsync(cancellationToken))
             .Select(item => new MemberHistoryItem
             {

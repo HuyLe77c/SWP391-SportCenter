@@ -38,6 +38,14 @@ public sealed class NotificationPageResponse
     public int UnreadCount { get; init; }
 }
 
+public sealed class SendCoachNotificationRequest
+{
+    public Guid MemberId { get; init; }
+    public Guid? WorkoutPlanId { get; init; }
+    public string? Title { get; init; }
+    public string Message { get; init; } = string.Empty;
+}
+
 public sealed class NotificationActionResult
 {
     private NotificationActionResult(string? errorCode, string? detail, int unreadCount)

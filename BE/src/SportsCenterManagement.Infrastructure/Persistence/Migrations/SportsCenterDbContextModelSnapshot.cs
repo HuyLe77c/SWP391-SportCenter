@@ -483,6 +483,9 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("nvarchar(1000)");
 
+                    b.Property<Guid?>("RoomId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime>("StartAt")
                         .HasColumnType("datetime2(3)");
 
@@ -501,6 +504,8 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.HasKey("SessionId");
 
                     b.HasIndex(new[] { "ClassId", "StartAt" }, "IX_Sessions_Class");
+
+                    b.HasIndex(new[] { "RoomId", "StartAt", "EndAt" }, "IX_Sessions_Room");
 
                     b.HasIndex(new[] { "StartAt", "Status" }, "IX_Sessions_Start");
 
@@ -2052,6 +2057,12 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired()
                         .HasConstraintName("FK_Sessions_Class");
+
+                    b.HasOne("SportsCenterManagement.Domain.Entities.Room", null)
+                        .WithMany()
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .HasConstraintName("FK_Sessions_Room");
                 });
 
             modelBuilder.Entity("SportsCenterManagement.Domain.Entities.CreditChange", b =>

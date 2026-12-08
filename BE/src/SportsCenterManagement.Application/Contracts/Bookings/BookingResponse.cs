@@ -15,6 +15,7 @@ public sealed class BookingResponse
     public DateTime StartAt { get; init; }
     public DateTime EndAt { get; init; }
     public string? Location { get; init; }
+    public string SessionStatus { get; init; } = string.Empty;
     public string Status { get; init; } = string.Empty;
     public DateTime BookedAt { get; init; }
     public DateTime? CancelledAt { get; init; }

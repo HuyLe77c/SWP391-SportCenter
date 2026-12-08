@@ -3,12 +3,13 @@ using Microsoft.AspNetCore.Mvc;
 using SportsCenterManagement.Api.Configurations;
 using SportsCenterManagement.Application.Contracts.Workout;
 using SportsCenterManagement.Application.Interfaces;
+using SportsCenterManagement.Domain.Authorization;
 
 namespace SportsCenterManagement.Api.Controllers;
 
 [ApiController]
 [Route("api/v1/workout-results")]
-[Authorize(Policy = AuthorizationPolicies.WorkoutPlanAdministration)]
+[Authorize]
 public sealed class WorkoutResultsController(IWorkoutResultService workoutResultService, IEmployeeService employeeService) : ApiControllerBase
 {
     private string? RemoteIp => HttpContext.Connection.RemoteIpAddress?.ToString();
@@ -18,6 +19,11 @@ public sealed class WorkoutResultsController(IWorkoutResultService workoutResult
         [FromQuery] WorkoutResultQuery query,
         CancellationToken cancellationToken)
     {
+        if (User.IsInRole(BusinessRoles.Member))
+        {
+            return Ok(await workoutResultService.ListForMemberAsync(query, CurrentUserId!, cancellationToken));
+        }
+
         var coachId = await employeeService.GetEmployeeIdFromUserIdAsync(CurrentUserId!, cancellationToken);
         if (coachId is null)
         {
@@ -28,6 +34,7 @@ public sealed class WorkoutResultsController(IWorkoutResultService workoutResult
     }
 
     [HttpPost]
+    [Authorize(Policy = AuthorizationPolicies.WorkoutPlanAdministration)]
     public async Task<ActionResult<WorkoutResultResponse>> Record(
         [FromBody] CreateWorkoutResultRequest request,
         CancellationToken cancellationToken)

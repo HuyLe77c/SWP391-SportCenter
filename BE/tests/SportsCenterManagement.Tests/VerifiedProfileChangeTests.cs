@@ -53,6 +53,11 @@ public sealed class VerifiedProfileChangeTests
                 Assert.Equal(new DateOnly(2000,1,2),member.DateOfBirth);
                 Assert.Single(await db.ChangeHistory.Where(x=>x.RecordId==id&&x.Action=="VerifyMemberProfileChange").ToListAsync());
                 Assert.Empty(await db.Settings.Where(x=>x.Name.StartsWith("profile-change:")).ToListAsync());
+                var updatedUser=await db.Users.SingleAsync(x=>x.Id==user.Id);
+                Assert.Equal("contact.changed@example.test",updatedUser.Email);
+                Assert.Equal("contact.changed@example.test",updatedUser.UserName);
+                Assert.Equal("0901234568",updatedUser.PhoneNumber);
+                Assert.True(updatedUser.EmailConfirmed);
             }
         }
         Assert.Equal(HttpStatusCode.UnprocessableEntity,(await client.PostAsJsonAsync("/api/v1/members/me/profile-change/confirm",new{code})).StatusCode);

@@ -125,6 +125,13 @@ public sealed class ClassSessionService(
                 BookedCount = db.Bookings.Count(booking =>
                     booking.SessionId == session.SessionId && booking.Status == ScheduleRules.Confirmed),
                 Location = session.Location,
+                RoomId = session.RoomId,
+                RoomCode = session.RoomId == null
+                    ? null
+                    : db.Rooms.Where(room => room.RoomId == session.RoomId).Select(room => room.Code).FirstOrDefault(),
+                RoomName = session.RoomId == null
+                    ? null
+                    : db.Rooms.Where(room => room.RoomId == session.RoomId).Select(room => room.Name).FirstOrDefault(),
                 Status = session.Status,
                 Notes = session.Notes,
                 AttendanceLockedAt = session.AttendanceLockedAt,
@@ -291,14 +298,33 @@ public sealed class ClassSessionService(
             }
         }
 
+        Room? room = null;
+        if (request.RoomId is { } roomId)
+        {
+            var roomValidation = await ValidateRoomWindowAsync(
+                roomId,
+                startAt,
+                endAt,
+                capacity,
+                null,
+                cancellationToken);
+            if (roomValidation.Error is { } roomError)
+            {
+                return roomError;
+            }
+
+            room = roomValidation.Room;
+        }
+
         var session = new ClassSession
         {
             SessionId = Guid.NewGuid(),
             ClassId = sportClass.ClassId,
+            RoomId = room?.RoomId,
             StartAt = startAt,
             EndAt = endAt,
             Capacity = capacity,
-            Location = ScheduleRules.Trim(request.Location),
+            Location = ScheduleRules.Trim(request.Location) ?? room?.Name,
             Status = sportClass.Status == ScheduleRules.Published
                 ? ScheduleRules.Open
                 : ScheduleRules.Scheduled,
@@ -387,6 +413,26 @@ public sealed class ClassSessionService(
         var before = JsonSerializer.Serialize(await ToResponseAsync(session, cancellationToken));
         var changed = false;
 
+        var effectiveCapacity = request.Capacity ?? session.Capacity;
+        var effectiveRoomId = request.RoomId ?? session.RoomId;
+        Room? selectedRoom = null;
+        if (effectiveRoomId is { } roomId && (request.RoomId is not null || request.Capacity is not null))
+        {
+            var roomValidation = await ValidateRoomWindowAsync(
+                roomId,
+                session.StartAt,
+                session.EndAt,
+                effectiveCapacity,
+                sessionId,
+                cancellationToken);
+            if (roomValidation.Error is { } roomError)
+            {
+                return roomError;
+            }
+
+            selectedRoom = roomValidation.Room;
+        }
+
         if (request.Capacity is { } capacity)
         {
             if (capacity <= 0 || capacity > sportClass.MaxMembers)
@@ -408,6 +454,20 @@ public sealed class ClassSessionService(
             }
 
             session.Capacity = capacity;
+            if (session.Status == ScheduleRules.Full && capacity > confirmedBookings)
+            {
+                session.Status = ScheduleRules.Open;
+            }
+            changed = true;
+        }
+
+        if (request.RoomId is not null && selectedRoom is not null && session.RoomId != selectedRoom.RoomId)
+        {
+            session.RoomId = selectedRoom.RoomId;
+            if (request.Location is null && string.IsNullOrWhiteSpace(session.Location))
+            {
+                session.Location = selectedRoom.Name;
+            }
             changed = true;
         }
 
@@ -501,6 +561,21 @@ public sealed class ClassSessionService(
             return SessionResult.Failure(
                 SessionErrorCodes.InvalidTime,
                 "EndAt must be after StartAt.");
+        }
+
+        if (session.RoomId is { } currentRoomId)
+        {
+            var roomValidation = await ValidateRoomWindowAsync(
+                currentRoomId,
+                startAt,
+                endAt,
+                session.Capacity,
+                sessionId,
+                cancellationToken);
+            if (roomValidation.Error is { } roomError)
+            {
+                return roomError;
+            }
         }
 
         var coachIds = await db.ClassCoaches
@@ -597,8 +672,21 @@ public sealed class ClassSessionService(
         }
 
         var before = JsonSerializer.Serialize(await ToResponseAsync(session, cancellationToken));
+        var recipientUserIds = await ConfirmedMemberUserIdsAsync(session.SessionId, cancellationToken);
         var now = DateTime.UtcNow;
         session.Status = ScheduleRules.Cancelled;
+
+        var activeBookings = await db.Bookings
+            .Where(booking => booking.SessionId == sessionId && booking.Status == ScheduleRules.Confirmed)
+            .ToListAsync(cancellationToken);
+
+        foreach (var booking in activeBookings)
+        {
+            booking.Status = ScheduleRules.Cancelled;
+            booking.CancelledAt = now;
+            booking.CancelledBy = actorUserId;
+            booking.CancellationReason = $"Session cancelled: {reason}";
+        }
 
         var assignments = await db.ClassCoaches
             .Where(assignment => assignment.SessionId == sessionId && assignment.EndedAt == null)
@@ -633,7 +721,6 @@ public sealed class ClassSessionService(
             JsonSerializer.Serialize(response),
             cancellationToken);
 
-        var recipientUserIds = await ConfirmedMemberUserIdsAsync(session.SessionId, cancellationToken);
         foreach (var coachId in assignments.Select(assignment => assignment.CoachId).Distinct())
         {
             var coachUserId = await db.Employees
@@ -873,6 +960,10 @@ public sealed class ClassSessionService(
                     item => item.ActivityId == sportClass.SportId && item.ActivityType == SportType,
                     cancellationToken);
 
+        var room = session.RoomId is { } roomId
+            ? await db.Rooms.AsNoTracking().FirstOrDefaultAsync(item => item.RoomId == roomId, cancellationToken)
+            : null;
+
         var coaches = await db.ClassCoaches
             .AsNoTracking()
             .Where(assignment => assignment.SessionId == session.SessionId && assignment.EndedAt == null)
@@ -906,12 +997,68 @@ public sealed class ClassSessionService(
                     && booking.Status == ScheduleRules.Confirmed,
                 cancellationToken),
             Location = session.Location,
+            RoomId = session.RoomId,
+            RoomCode = room?.Code,
+            RoomName = room?.Name,
             Status = session.Status,
             Notes = session.Notes,
             AttendanceLockedAt = session.AttendanceLockedAt,
             Coaches = coaches,
             CreatedAt = session.CreatedAt,
         };
+    }
+
+    private async Task<(Room? Room, SessionResult? Error)> ValidateRoomWindowAsync(
+        Guid roomId,
+        DateTime startAt,
+        DateTime endAt,
+        int capacity,
+        Guid? excludedSessionId,
+        CancellationToken cancellationToken)
+    {
+        if (!CentreTime.IsWithinWindow(startAt, endAt))
+        {
+            return (null, SessionResult.Failure(
+                SessionErrorCodes.InvalidTime,
+                $"Class sessions with a room must run between {CentreTime.OperatingStartHour:D2}:00 and {CentreTime.OperatingEndHour:D2}:00 Asia/Ho_Chi_Minh."));
+        }
+
+        var room = await db.Rooms
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.RoomId == roomId, cancellationToken);
+        if (room is null)
+        {
+            return (null, SessionResult.Failure(SessionErrorCodes.RoomNotFound, "The room was not found."));
+        }
+
+        if (!room.IsActive)
+        {
+            return (null, SessionResult.Failure(SessionErrorCodes.RoomInactive, "The room is inactive and cannot be scheduled."));
+        }
+
+        if (capacity > room.Capacity)
+        {
+            return (null, SessionResult.Failure(
+                SessionErrorCodes.RoomCapacityExceeded,
+                $"Session capacity ({capacity}) cannot exceed the room capacity ({room.Capacity})."));
+        }
+
+        var hasRoomConflict = await db.ClassSessions.AnyAsync(
+            other => other.RoomId == roomId
+                && other.Status != ScheduleRules.Cancelled
+                && (excludedSessionId == null || other.SessionId != excludedSessionId)
+                && other.StartAt < endAt
+                && other.EndAt > startAt,
+            cancellationToken);
+
+        if (hasRoomConflict)
+        {
+            return (null, SessionResult.Failure(
+                SessionErrorCodes.RoomTimeConflict,
+                "The room is already booked for another session in this time range."));
+        }
+
+        return (room, null);
     }
 
     private static SessionPageResponse EmptyPage(SessionQuery query) => new()

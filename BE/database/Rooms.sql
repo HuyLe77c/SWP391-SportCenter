@@ -18,3 +18,11 @@ BEGIN
     CREATE UNIQUE INDEX UX_Rooms_Code ON dbo.Rooms (Code);
 END
 GO
+
+IF OBJECT_ID(N'dbo.ClassSessions', N'U') IS NOT NULL AND COL_LENGTH(N'dbo.ClassSessions', N'RoomId') IS NULL
+BEGIN
+    ALTER TABLE dbo.ClassSessions ADD RoomId uniqueidentifier NULL;
+    ALTER TABLE dbo.ClassSessions ADD CONSTRAINT FK_Sessions_Room FOREIGN KEY (RoomId) REFERENCES dbo.Rooms (RoomId);
+    CREATE INDEX IX_Sessions_Room ON dbo.ClassSessions (RoomId, StartAt, EndAt);
+END
+GO

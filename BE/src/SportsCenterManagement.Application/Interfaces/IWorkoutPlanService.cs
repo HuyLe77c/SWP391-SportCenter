@@ -16,9 +16,19 @@ public interface IWorkoutPlanService
         Guid coachId,
         CancellationToken cancellationToken = default);
 
+    Task<WorkoutPlanPageResponse> ListForMemberAsync(
+        WorkoutPlanQuery query,
+        string userId,
+        CancellationToken cancellationToken = default);
+
     Task<WorkoutPlanResult> GetAsync(
         Guid workoutPlanId,
         Guid coachId,
+        CancellationToken cancellationToken = default);
+
+    Task<WorkoutPlanResult> GetForMemberAsync(
+        Guid workoutPlanId,
+        string userId,
         CancellationToken cancellationToken = default);
 
     Task<WorkoutPlanResult> UpdateAsync(

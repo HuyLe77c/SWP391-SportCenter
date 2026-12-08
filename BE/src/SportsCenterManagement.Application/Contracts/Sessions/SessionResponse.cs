@@ -13,6 +13,9 @@ public sealed class SessionResponse
     public int Capacity { get; init; }
     public int BookedCount { get; init; }
     public string? Location { get; init; }
+    public Guid? RoomId { get; init; }
+    public string? RoomCode { get; init; }
+    public string? RoomName { get; init; }
     public string Status { get; init; } = string.Empty;
     public string? Notes { get; init; }
     public DateTime? AttendanceLockedAt { get; init; }

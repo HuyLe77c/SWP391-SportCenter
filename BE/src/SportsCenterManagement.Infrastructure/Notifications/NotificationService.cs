@@ -10,7 +10,9 @@ namespace SportsCenterManagement.Infrastructure.Notifications;
 /// Marking a notification read only touches the notification, never the business record it
 /// points at.
 /// </summary>
-public sealed class NotificationService(SportsCenterDbContext db) : INotificationService
+public sealed class NotificationService(
+    SportsCenterDbContext db,
+    NotificationPublisher publisher) : INotificationService
 {
     public async Task<NotificationPageResponse> ListAsync(
         NotificationQuery query,
@@ -143,6 +145,92 @@ public sealed class NotificationService(SportsCenterDbContext db) : INotificatio
         }
 
         return NotificationActionResult.Success(await UnreadCountAsync(actorUserId, cancellationToken));
+    }
+
+    public async Task<NotificationActionResult> SendFromCoachAsync(
+        SendCoachNotificationRequest request,
+        Guid coachId,
+        CancellationToken cancellationToken = default)
+    {
+        var message = request.Message?.Trim();
+        if (string.IsNullOrWhiteSpace(message))
+        {
+            return NotificationActionResult.Failure(
+                NotificationErrorCodes.ValidationError,
+                "Message is required.");
+        }
+
+        var member = await db.Members
+            .AsNoTracking()
+            .FirstOrDefaultAsync(item => item.MemberId == request.MemberId, cancellationToken);
+        if (member is null)
+        {
+            return NotificationActionResult.Failure(
+                NotificationErrorCodes.NotFound,
+                "The member was not found.");
+        }
+
+        Guid relatedId;
+        if (request.WorkoutPlanId is { } planId)
+        {
+            var plan = await db.WorkoutPlans
+                .AsNoTracking()
+                .FirstOrDefaultAsync(item => item.WorkoutPlanId == planId, cancellationToken);
+            if (plan is null)
+            {
+                return NotificationActionResult.Failure(
+                    NotificationErrorCodes.NotFound,
+                    "The workout plan was not found.");
+            }
+
+            if (plan.CoachId != coachId || plan.MemberId != member.MemberId)
+            {
+                return NotificationActionResult.Failure(
+                    NotificationErrorCodes.Forbidden,
+                    "The workout plan is not assigned to this coach and member.");
+            }
+
+            relatedId = plan.WorkoutPlanId;
+        }
+        else
+        {
+            var assigned = await db.PTSessions.AnyAsync(session =>
+                    session.CoachId == coachId
+                    && session.MemberId == member.MemberId
+                    && session.Status != "Cancelled",
+                cancellationToken)
+                || await db.WorkoutPlans.AnyAsync(plan =>
+                    plan.CoachId == coachId
+                    && plan.MemberId == member.MemberId
+                    && plan.Status != "Archived",
+                    cancellationToken);
+
+            if (!assigned)
+            {
+                return NotificationActionResult.Failure(
+                    NotificationErrorCodes.Forbidden,
+                    "The member is not assigned to this coach.");
+            }
+
+            relatedId = member.MemberId;
+        }
+
+        var title = string.IsNullOrWhiteSpace(request.Title)
+            ? "Coach workout assignment"
+            : request.Title.Trim();
+
+        var published = await publisher.PublishAsync(
+            member.UserId,
+            NotificationTypes.WorkoutPlanShared,
+            title,
+            message,
+            request.WorkoutPlanId is { } ? "WorkoutPlan" : "Member",
+            relatedId,
+            cancellationToken);
+
+        return published
+            ? NotificationActionResult.Success(await UnreadCountAsync(member.UserId, cancellationToken))
+            : NotificationActionResult.Success(await UnreadCountAsync(member.UserId, cancellationToken));
     }
 
     public async Task<NotificationActionResult> MarkAllReadAsync(

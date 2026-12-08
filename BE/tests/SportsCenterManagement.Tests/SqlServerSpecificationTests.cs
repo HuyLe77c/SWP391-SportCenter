@@ -49,6 +49,28 @@ public sealed partial class SqlServerSpecificationTests : IAsyncLifetime
         await ExecuteBatchesAsync(connectionString, patch);
         await ExecuteBatchesAsync(connectionString, patch);
         await ExecuteBatchesAsync(connectionString, await File.ReadAllTextAsync(Path.Combine(root, "database/SePayPayments.sql")));
+        await ExecuteBatchesAsync(connectionString, @"
+IF OBJECT_ID('dbo.Rooms', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.Rooms
+    (
+        RoomId uniqueidentifier NOT NULL CONSTRAINT DF_Rooms_RoomId DEFAULT NEWSEQUENTIALID() CONSTRAINT PK_Rooms PRIMARY KEY,
+        Code nvarchar(30) NOT NULL,
+        Name nvarchar(150) NOT NULL,
+        Capacity int NOT NULL CONSTRAINT CK_Rooms_Capacity CHECK (Capacity > 0),
+        Description nvarchar(2000) NULL,
+        IsActive bit NOT NULL CONSTRAINT DF_Rooms_IsActive DEFAULT (1),
+        CreatedAt datetime2(3) NOT NULL CONSTRAINT DF_Rooms_CreatedAt DEFAULT SYSUTCDATETIME(),
+        CONSTRAINT UX_Rooms_Code UNIQUE (Code)
+    );
+END;
+IF COL_LENGTH('dbo.ClassSessions', 'RoomId') IS NULL
+BEGIN
+    ALTER TABLE dbo.ClassSessions ADD RoomId uniqueidentifier NULL;
+    ALTER TABLE dbo.ClassSessions ADD CONSTRAINT FK_Sessions_Room FOREIGN KEY (RoomId) REFERENCES dbo.Rooms(RoomId);
+    CREATE INDEX IX_Sessions_Room ON dbo.ClassSessions(RoomId, StartAt, EndAt);
+END;
+");
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .ConfigureLogging(logging => logging.AddProvider(new AuditLogProvider(output)))
             .UseEnvironment("Development")

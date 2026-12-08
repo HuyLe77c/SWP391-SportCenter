@@ -94,7 +94,8 @@ public sealed class PtSessionService(
             member.MemberId,
             request.MembershipId,
             now,
-            cancellationToken);
+            cancellationToken,
+            startAt);
 
         var membership = access.Membership;
         if (membership is null)

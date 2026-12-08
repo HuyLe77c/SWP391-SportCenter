@@ -1,12 +1,16 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Identity;
 using DomainRoles = SportsCenterManagement.Domain.Authorization.BusinessRoles;
 
 namespace SportsCenterManagement.Infrastructure.Persistence.Seed;
 
 public sealed partial class DatabaseSeeder(
+    SportsCenterDbContext db,
     RoleManager<IdentityRole> roleManager,
     UserManager<ApplicationUser> userManager,
     IOptions<SeedOptions> options,
@@ -55,6 +59,7 @@ public sealed partial class DatabaseSeeder(
         if (existing is not null)
         {
             await EnsureRoleAsync(existing, email);
+            await EnsureEmployeeAsync(existing, email, cancellationToken);
             LogExistingAccountSkipped(logger, email);
             return;
         }
@@ -75,7 +80,47 @@ public sealed partial class DatabaseSeeder(
         }
 
         await EnsureRoleAsync(admin, email);
+        await EnsureEmployeeAsync(admin, email, cancellationToken);
         LogAdminSeeded(logger, email);
+    }
+
+    private async Task EnsureEmployeeAsync(ApplicationUser user, string email, CancellationToken cancellationToken)
+    {
+        if (await db.Employees.AnyAsync(employee => employee.UserId == user.Id, cancellationToken))
+        {
+            return;
+        }
+
+        var employeeNumber = await db.Employees.AnyAsync(employee => employee.EmployeeNumber == "EMP-ADMIN", cancellationToken)
+            ? $"EMP-{RandomNumberGenerator.GetHexString(6).ToUpperInvariant()}"
+            : "EMP-ADMIN";
+
+        var phone = string.IsNullOrWhiteSpace(user.PhoneNumber)
+            ? "0900000000"
+            : user.PhoneNumber.Trim();
+        if (phone.Length > 20)
+        {
+            phone = phone[..20];
+        }
+
+        var now = DateTime.UtcNow;
+        db.Employees.Add(new Employee
+        {
+            EmployeeId = Guid.NewGuid(),
+            EmployeeNumber = employeeNumber,
+            UserId = user.Id,
+            FullName = "Center Manager",
+            PhoneNumber = phone,
+            Email = email,
+            Position = "Center Manager",
+            HireDate = DateOnly.FromDateTime(now),
+            Status = "Active",
+            IsPublic = false,
+            CreatedAt = now,
+            CreatedBy = user.Id,
+        });
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private async Task EnsureRoleAsync(ApplicationUser user, string email)
