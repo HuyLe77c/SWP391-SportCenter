@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Select, Tag, Tooltip } from 'antd';
+import { notify } from '@/utils/notify';
 import {
   BarChart3,
   Bell,
@@ -79,7 +80,16 @@ const ICON_MAP = {
 
 export default function MainLayout() {
   const { user, role, logout, switchDemoRole } = useAuth();
-  const { users, notifications, markNotificationRead, markAllNotificationsRead, resetMockStore } = useData();
+  const {
+    users,
+    notifications,
+    supportTickets,
+    apiLoading,
+    refreshFromApi,
+    markNotificationRead,
+    markAllNotificationsRead,
+    resetMockStore,
+  } = useData();
   const liveUser =
     users?.find((u) => (user?.id && u.id === user.id) || (user?.email && u.email === user.email)) || null;
   const displayUser = liveUser
@@ -93,6 +103,109 @@ export default function MainLayout() {
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
   const [notifFilter, setNotifFilter] = useState('ALL');
+
+  const isSupportStaff = role === ROLES.RECEPTIONIST || role === ROLES.MANAGER;
+  const seenStorageKey = `sporthub_seen_support_ids_${user?.userId || user?.id || role || 'staff'}`;
+
+  const [seenSupportIds, setSeenSupportIds] = useState(() => {
+    try {
+      const raw = localStorage.getItem(seenStorageKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(String) : []);
+    } catch {
+      return new Set();
+    }
+  });
+
+  // Đọc lại danh sách phiếu đã xem khi đổi tài khoản / vai trò
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(seenStorageKey);
+      const arr = raw ? JSON.parse(raw) : [];
+      setSeenSupportIds(new Set(Array.isArray(arr) ? arr.map(String) : []));
+    } catch {
+      setSeenSupportIds(new Set());
+    }
+  }, [seenStorageKey]);
+
+  // Khi Lễ tân / Manager mở tab Yêu cầu hỗ trợ & Đơn yêu cầu -> reset bộ đếm về 0
+  useEffect(() => {
+    if (!isSupportStaff || location.pathname !== '/receptionist/support') return;
+    const currentIds = (supportTickets || []).map((t) => String(t.supportRequestId || t.id));
+    if (currentIds.length === 0) return;
+    setSeenSupportIds((prev) => {
+      let changed = false;
+      const next = new Set(prev);
+      currentIds.forEach((id) => {
+        if (!next.has(id)) {
+          next.add(id);
+          changed = true;
+        }
+      });
+      if (changed) {
+        try {
+          localStorage.setItem(seenStorageKey, JSON.stringify([...next]));
+        } catch {
+          // ignore storage quota errors
+        }
+        return next;
+      }
+      return prev;
+    });
+  }, [isSupportStaff, location.pathname, supportTickets, seenStorageKey]);
+
+  // Tự động đồng bộ ngầm định kỳ + khi quay lại cửa sổ để Lễ tân nhận thông báo & badge ngay khi Member gửi đơn mới
+  useEffect(() => {
+    if (ENV.USE_MOCK || !isSupportStaff) return undefined;
+    const poll = () => {
+      if (document.visibilityState === 'visible') {
+        refreshFromApi({ silent: true });
+      }
+    };
+    const timer = window.setInterval(poll, 15000);
+    window.addEventListener('focus', poll);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', poll);
+    };
+  }, [isSupportStaff, refreshFromApi]);
+
+  // Thông báo nổi khi có yêu cầu mới phát sinh trong phiên làm việc của Lễ tân / Manager
+  const knownNewTicketIdsRef = useRef(null);
+  useEffect(() => {
+    if (!isSupportStaff) {
+      knownNewTicketIdsRef.current = null;
+      return;
+    }
+    if (apiLoading && knownNewTicketIdsRef.current === null) return;
+    const newTickets = (supportTickets || []).filter((t) => t.status === 'New');
+    const currentNewIds = new Set(newTickets.map((t) => String(t.supportRequestId || t.id)));
+    if (knownNewTicketIdsRef.current === null) {
+      knownNewTicketIdsRef.current = currentNewIds;
+      return;
+    }
+    const arrived = newTickets.filter(
+      (t) =>
+        !knownNewTicketIdsRef.current.has(String(t.supportRequestId || t.id)) &&
+        !seenSupportIds.has(String(t.supportRequestId || t.id))
+    );
+    knownNewTicketIdsRef.current = currentNewIds;
+    if (arrived.length > 0 && location.pathname !== '/receptionist/support') {
+      const latest = arrived[0];
+      notify.info(
+        arrived.length === 1
+          ? `Có yêu cầu mới từ ${latest.memberName}: ${latest.title || latest.subject}`
+          : `Bạn có ${arrived.length} yêu cầu mới từ hội viên!`
+      );
+    }
+  }, [isSupportStaff, apiLoading, supportTickets, seenSupportIds, location.pathname]);
+
+  const unseenSupportCount = useMemo(() => {
+    if (!isSupportStaff || location.pathname === '/receptionist/support') return 0;
+    return (supportTickets || []).filter(
+      (t) => t.status === 'New' && !seenSupportIds.has(String(t.supportRequestId || t.id))
+    ).length;
+  }, [isSupportStaff, location.pathname, supportTickets, seenSupportIds]);
 
   const menuItems = (ROLE_MENUS[role] || []).filter((item) => {
     const mod = ROUTE_PERMISSION_MAP[item.key];
@@ -162,7 +275,16 @@ export default function MainLayout() {
           <button
             type="button"
             key={item.id}
-            onClick={() => markNotificationRead(item.id)}
+            onClick={() => {
+              markNotificationRead(item.id);
+              if (
+                isSupportStaff &&
+                /support|yêu cầu|đăng ký lớp|hủy lớp|hỗ trợ/i.test(`${item.type || ''} ${item.title || ''} ${item.content || ''}`)
+              ) {
+                setNotifPopoverOpen(false);
+                navigate('/receptionist/support');
+              }
+            }}
             className={`w-full rounded-lg border p-2.5 text-left text-xs transition ${
               item.read
                 ? 'border-transparent bg-gray-50/70 dark:bg-[#181C26]'
@@ -251,7 +373,12 @@ export default function MainLayout() {
                   }`}
                   strokeWidth={isActive ? 2.1 : 1.75}
                 />
-                <span className="truncate">{item.label}</span>
+                <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                {item.key === '/receptionist/support' && unseenSupportCount > 0 && (
+                  <span className="ml-auto inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white shadow-sm">
+                    {unseenSupportCount > 99 ? '99+' : unseenSupportCount}
+                  </span>
+                )}
               </button>
             );
           })}

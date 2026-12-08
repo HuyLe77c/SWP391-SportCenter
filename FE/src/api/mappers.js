@@ -30,24 +30,36 @@ export function mapMemberDto(m) {
 }
 
 export function mapEmployeeDto(e) {
+  const isCoachDto = Boolean(e.coachId && !e.employeeId);
+  const resolvedId = e.employeeId || e.coachId;
   const pos = String(e.position || '').toLowerCase();
   const isManagerPos =
     pos.includes('manager') || pos.includes('quản lý') || pos.includes('giám đốc');
-  const role = e.isCoach
-    ? ROLES.COACH
-    : isManagerPos
-      ? ROLES.MANAGER
-      : ROLES.RECEPTIONIST;
+  const role =
+    e.isCoach || isCoachDto
+      ? ROLES.COACH
+      : isManagerPos
+        ? ROLES.MANAGER
+        : ROLES.RECEPTIONIST;
   return {
-    id: e.employeeId,
-    employeeId: e.employeeId,
+    id: resolvedId,
+    employeeId: resolvedId,
+    coachId: e.coachId || (role === ROLES.COACH ? resolvedId : null),
     userId: e.userId,
     employeeNumber: e.employeeNumber,
     fullName: e.fullName,
     email: e.email || '',
     phone: e.phoneNumber || '',
     role,
-    specialty: e.coachProfile?.specialization || e.coachProfile?.specialties || e.position || '',
+    specialty:
+      e.coachProfile?.specialization ||
+      e.coachProfile?.specialties ||
+      e.specialization ||
+      e.position ||
+      '',
+    biography: e.coachProfile?.biography || e.biography || '',
+    yearsOfExperience: e.coachProfile?.yearsOfExperience ?? e.yearsOfExperience ?? null,
+    certification: e.coachProfile?.certification || e.certification || '',
     status: e.status === 'Terminated' || e.status === 'Inactive' ? 'Locked' : 'Active',
     avatar: initials(e.fullName),
     raw: e,
@@ -120,6 +132,8 @@ export function mapSessionOrClassDto(session, fallbackClass = null) {
     coachId: primaryCoach?.coachId || primaryCoach?.employeeId || null,
     coachName: primaryCoach?.coachName || primaryCoach?.fullName || 'Chưa phân công',
     dayOfWeek,
+    sessionDate: start && start.isValid() ? start.format('DD/MM/YYYY') : '',
+    isPast: Boolean(start && start.isValid() && start.isBefore(dayjs())),
     startTime: start && start.isValid() ? start.format('HH:mm') : '08:00',
     endTime: end && end.isValid() ? end.format('HH:mm') : '09:00',
     capacity,
@@ -327,6 +341,8 @@ export function mapSupportRequestDto(sr) {
     rawStatus: sr.status,
     handledBy: sr.assignedToName || 'Chưa phân công',
     assignedToUserId: sr.assignedToUserId || null,
+    relatedType: sr.relatedType || null,
+    relatedId: sr.relatedId || null,
     createdAt: sr.createdAt ? dayjs(sr.createdAt).format('YYYY-MM-DD HH:mm') : '',
     resolvedAt: sr.resolvedAt ? dayjs(sr.resolvedAt).format('YYYY-MM-DD HH:mm') : null,
     replyCount: Number(sr.replyCount || 0),

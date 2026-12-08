@@ -9,6 +9,7 @@ import {
   CreditCard,
   Lock,
   Receipt,
+  RefreshCw,
   Sparkles,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
@@ -24,6 +25,7 @@ export default function MemberPackagesPage() {
   const navigate = useNavigate();
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [checkoutMode, setCheckoutMode] = useState('register');
   const [selectedPkgId, setSelectedPkgId] = useState(null);
 
   const currentMember = useMemo(
@@ -56,6 +58,19 @@ export default function MemberPackagesPage() {
     subscribedRecord?.planName ||
     membershipName(membership);
 
+  const subscribedPackage = useMemo(() => {
+    if (!subscribedRecord) return null;
+    return (
+      activePackages.find(
+        (pkg) =>
+          subscribedRecord.planId === pkg.id ||
+          (subscribedRecord.planName && subscribedRecord.planName === pkg.name) ||
+          (subscribedRecord.planNameAtPurchase &&
+            subscribedRecord.planNameAtPurchase === pkg.name)
+      ) || null
+    );
+  }, [activePackages, subscribedRecord]);
+
   const baseMonthlyPrice = useMemo(() => {
     const monthly = activePackages.find((p) => p.durationDays <= 35);
     return monthly ? monthly.price : 550000;
@@ -74,7 +89,15 @@ export default function MemberPackagesPage() {
 
   const openCheckout = (pkgId = null) => {
     if (hasSubscribedPlan) return;
+    setCheckoutMode('register');
     setSelectedPkgId(pkgId);
+    setCheckoutOpen(true);
+  };
+
+  const openRenew = (pkgId = null) => {
+    if (!hasSubscribedPlan) return;
+    setCheckoutMode('renew');
+    setSelectedPkgId(pkgId || subscribedPackage?.id || null);
     setCheckoutOpen(true);
   };
 
@@ -82,7 +105,7 @@ export default function MemberPackagesPage() {
     <div>
       <PageHeader
         title="Gói thành viên & Gia hạn gói tập"
-        subtitle="Xem trạng thái gói, so sánh quyền lợi và đăng ký gói tập"
+        subtitle="Xem trạng thái gói, so sánh quyền lợi và đăng ký hoặc gia hạn gói tập"
         extra={
           <div className="flex flex-wrap items-center gap-2">
             <Button
@@ -92,19 +115,15 @@ export default function MemberPackagesPage() {
               Lịch sử thanh toán
             </Button>
             {hasSubscribedPlan ? (
-              <Tooltip
-                title={`Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ sử dụng 1 gói hoạt động tại một thời điểm.`}
+              <Button
+                type="primary"
+                icon={<RefreshCw className="h-4 w-4" />}
+                onClick={() => openRenew(subscribedPackage?.id)}
+                disabled={activePackages.length === 0}
+                className="!border-0 !bg-gradient-to-r !from-[#D97706] !to-[#F59E0B] !font-bold !text-white !shadow-sm !shadow-amber-600/25 hover:!from-[#B45309] hover:!to-[#D97706]"
               >
-                <span>
-                  <Button
-                    disabled
-                    icon={<CheckCircle2 className="h-4 w-4" />}
-                    className="!cursor-default !border-[#0F766E]/45 !bg-[#0F766E]/12 !font-semibold !text-[#0F766E] !opacity-100 dark:!border-[#2DD4BF]/50 dark:!bg-[#14B8A6]/15 dark:!text-[#2DD4BF]"
-                  >
-                    Đã đăng ký gói
-                  </Button>
-                </span>
-              </Tooltip>
+                Gia hạn gói
+              </Button>
             ) : (
               <Button
                 type="primary"
@@ -133,15 +152,6 @@ export default function MemberPackagesPage() {
       {membership.status === 'Error' && (
         <Alert className="mb-5" type="error" showIcon message="Không tải được gói tập"
           description={membershipSnapshot?.error} />
-      )}
-      {hasSubscribedPlan && (
-        <Alert
-          className="mb-5"
-          type="info"
-          showIcon
-          message={`Bạn đang sở hữu gói "${subscribedPlanName}".`}
-          description="Mỗi hội viên chỉ đăng ký 1 gói hoạt động tại một thời điểm. Liên hệ lễ tân nếu bạn muốn gia hạn gói hiện có."
-        />
       )}
 
       {/* Current Membership Hero Banner */}
@@ -307,15 +317,26 @@ export default function MemberPackagesPage() {
 
               <div className="mt-6">
                 {isCurrent ? (
-                  <Button
-                    block
-                    size="large"
-                    disabled
-                    icon={<CheckCircle2 className="h-4 w-4" />}
-                    className="!h-11 !cursor-default !border-[#0F766E]/45 !bg-[#0F766E]/12 !font-bold !text-[#0F766E] !opacity-100 dark:!border-[#2DD4BF]/50 dark:!bg-[#14B8A6]/15 dark:!text-[#2DD4BF]"
-                  >
-                    Đã đăng ký
-                  </Button>
+                  <div className="space-y-2.5">
+                    <Button
+                      block
+                      size="large"
+                      disabled
+                      icon={<CheckCircle2 className="h-4 w-4" />}
+                      className="!h-11 !cursor-default !border-0 !bg-gradient-to-r !from-[#059669] !to-[#10B981] !font-extrabold !text-white !opacity-100 !shadow-md !shadow-emerald-600/30 dark:!from-[#10B981] dark:!to-[#34D399] dark:!text-[#022C22]"
+                    >
+                      Đã đăng ký
+                    </Button>
+                    <Button
+                      block
+                      size="large"
+                      icon={<RefreshCw className="h-4 w-4" />}
+                      className="!h-10 !border-amber-500/70 !bg-amber-50 !font-bold !text-amber-700 hover:!border-amber-600 hover:!bg-amber-100 dark:!border-amber-400/60 dark:!bg-amber-500/15 dark:!text-amber-300 dark:hover:!bg-amber-500/25"
+                      onClick={() => openRenew(pkg.id)}
+                    >
+                      Gia hạn gói này
+                    </Button>
+                  </div>
                 ) : isLockedByOther ? (
                   <Tooltip
                     title={`Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ được đăng ký 1 gói hoạt động tại một thời điểm.`}
@@ -350,9 +371,10 @@ export default function MemberPackagesPage() {
         })}
       </div>
 
-      {/* Reusable Online Checkout Modal (VietQR / VNPay / MoMo / Card) */}
+      {/* Reusable Online Checkout Modal (VietQR / Thẻ quốc tế / Thẻ nội địa) */}
       <OnlineCheckoutModal
-        purchaseOnly
+        purchaseOnly={checkoutMode === 'register'}
+        mode={checkoutMode}
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
         preselectedPackageId={selectedPkgId}

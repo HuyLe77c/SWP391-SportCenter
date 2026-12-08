@@ -154,7 +154,7 @@ export default function MemberNoticesPage() {
   return (
     <div>
       <PageHeader
-        title="Trung tâm thông báo & Hỗ trợ"
+        title="Thông Báo & Hỗ Trợ"
         subtitle={`Cập nhật lịch học, bài tập từ HLV và gửi yêu cầu hỗ trợ trực tiếp tới Lễ tân (${unreadCount} thông báo chưa đọc)`}
         extra={
           <div className="flex flex-wrap items-center gap-2">

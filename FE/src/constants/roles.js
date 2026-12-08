@@ -46,6 +46,7 @@ export const ROLE_MENUS = {
     { key: '/manager/users', label: 'Thành viên & Nhân sự', icon: 'Users', owner: 'FE1' },
     { key: '/manager/packages', label: 'Gói thành viên & Học phí', icon: 'CreditCard', owner: 'FE1' },
     { key: '/manager/classes', label: 'Lớp học, Bộ môn & Phòng', icon: 'CalendarDays', owner: 'FE1' },
+    { key: '/receptionist/support', label: 'Yêu cầu & Duyệt lớp', icon: 'Headphones', owner: 'FE2' },
     { key: '/payment/transactions', label: 'Thanh toán & Hóa đơn', icon: 'Receipt', owner: 'FE1' },
     { key: '/manager/roles', label: 'Phân quyền hệ thống', icon: 'ShieldCheck', owner: 'FE1' },
     { key: '/manager/audit-logs', label: 'Lịch sử thao tác', icon: 'History', owner: 'FE1' },
@@ -64,7 +65,7 @@ export const ROLE_MENUS = {
     { key: '/member/packages', label: 'Gói thành viên', icon: 'CreditCard', owner: 'FE2' },
     { key: '/member/training', label: 'Kế hoạch & Kết quả tập', icon: 'TrendingUp', owner: 'FE2' },
     { key: '/payment/transactions', label: 'Lịch sử thanh toán', icon: 'Receipt', owner: 'FE1' },
-    { key: '/member/notices', label: 'Thông báo', icon: 'Bell', owner: 'FE2' },
+    { key: '/member/notices', label: 'Thông Báo & Hỗ Trợ', icon: 'Bell', owner: 'FE2' },
     { key: '/member/ai-assistant', label: 'Trợ lý AI SportHub', icon: 'Bot', owner: 'FE1' },
   ],
   [ROLES.RECEPTIONIST]: [
@@ -72,6 +73,6 @@ export const ROLE_MENUS = {
     { key: '/receptionist/checkin', label: 'Điểm danh tại quầy', icon: 'ScanLine', owner: 'FE2' },
     { key: '/receptionist/booking', label: 'Đặt / Hủy lớp hộ HV', icon: 'CalendarCheck', owner: 'FE2' },
     { key: '/payment/transactions', label: 'Thu phí & In hóa đơn', icon: 'Receipt', owner: 'FE1' },
-    { key: '/receptionist/support', label: 'Yêu cầu hỗ trợ', icon: 'Headphones', owner: 'FE2' },
+    { key: '/receptionist/support', label: 'Đơn Yêu Cầu Hỗ Trợ', icon: 'Headphones', owner: 'FE2' },
   ],
 };

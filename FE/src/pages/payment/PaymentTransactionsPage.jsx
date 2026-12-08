@@ -48,7 +48,7 @@ export default function PaymentTransactionsPage() {
   const [onlineCheckoutOpen, setOnlineCheckoutOpen] = useState(false);
   const [invoiceTx, setInvoiceTx] = useState(null);
   const [payTx, setPayTx] = useState(null);
-  const [payMethod, setPayMethod] = useState('Chuyển khoản QR');
+  const [payMethod, setPayMethod] = useState('Quét mã VietQR');
   const [form] = Form.useForm();
 
   // Member chỉ xem giao dịch của mình; Staff xem tất cả
@@ -461,9 +461,9 @@ export default function PaymentTransactionsPage() {
                 onChange={setPayMethod}
                 className="w-full"
                 options={[
-                  { value: 'Chuyển khoản QR', label: 'Quét mã VietQR / VNPay' },
-                  { value: 'Thẻ tín dụng', label: 'Thẻ Visa / Mastercard' },
-                  { value: 'Chuyển khoản', label: 'Chuyển khoản Internet Banking' },
+                  { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
+                  { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
+                  { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
                 ]}
               />
             </div>
@@ -482,7 +482,9 @@ export default function PaymentTransactionsPage() {
       <OnlineCheckoutModal
         open={onlineCheckoutOpen}
         onClose={() => setOnlineCheckoutOpen(false)}
-        onSuccess={(createdTx) => setInvoiceTx(createdTx)}
+        onSuccess={(createdTx) => {
+          if (createdTx?.amount !== undefined) setInvoiceTx(createdTx);
+        }}
       />
 
       {/* Modal Xem & In Hóa Đơn */}

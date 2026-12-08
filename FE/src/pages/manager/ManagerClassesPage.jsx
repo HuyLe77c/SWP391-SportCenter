@@ -306,10 +306,18 @@ export default function ManagerClassesPage() {
       width: 145,
       render: (_, r) => (
         <div>
-          <p className="text-sm font-medium text-slate-800">{r.dayOfWeek}</p>
+          <p className="text-sm font-medium text-slate-800">
+            {r.dayOfWeek}
+            {r.sessionDate ? ` · ${r.sessionDate}` : ''}
+          </p>
           <p className="text-xs text-slate-500">
             {r.startTime} – {r.endTime}
           </p>
+          {r.isPast && (
+            <Tag color="orange" className="mt-1 m-0 text-[11px]">
+              Đã qua giờ
+            </Tag>
+          )}
         </div>
       ),
     },

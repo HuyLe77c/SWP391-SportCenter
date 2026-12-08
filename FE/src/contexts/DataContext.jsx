@@ -356,10 +356,10 @@ export function DataProvider({ children }) {
   }, [state]);
 
   // Đồng bộ 100% dữ liệu thật từ Backend .NET khi VITE_USE_MOCK=false
-  const refreshFromApi = useCallback(async () => {
+  const refreshFromApi = useCallback(async ({ silent = false } = {}) => {
     if (ENV.USE_MOCK || !isAuthenticated) return;
     const sequence = ++refreshSequence.current;
-    setApiLoading(true);
+    if (!silent) setApiLoading(true);
     try {
       const [
         plansRes,
@@ -495,6 +495,10 @@ export function DataProvider({ children }) {
         if (rawSessions.length > 0) {
           const classById = new Map(rawClasses.map((c) => [c.classId, c]));
           next.classes = rawSessions.map((s) => mapSessionOrClassDto(s, classById.get(s.classId) || null));
+        } else if (role === ROLES.MEMBER) {
+          // Hội viên chỉ hiển thị các buổi học (ClassSessions) sắp diễn ra có sessionId & HLV thật,
+          // tuyệt đối không fallback sang Class template (thiếu sessionId và coach)
+          next.classes = [];
         } else {
           next.classes = rawClasses.map((c) => mapSessionOrClassDto(null, c));
         }
@@ -1359,22 +1363,23 @@ export function DataProvider({ children }) {
   // ===================== FLOW 2: MEMBER CLASS BOOKING =====================
   const bookClass = async (memberId, classId) => {
     if (!ENV.USE_MOCK) {
-      const targetClass = state.classes.find((c) => c.id === classId);
-      const sessionId = targetClass?.sessionId;
-      const member = state.users.find((u) => u.id === memberId);
-      const resolvedMemberId = member?.memberId;
-      if (!sessionId || (role === ROLES.RECEPTIONIST && !resolvedMemberId)) {
+      const targetClass = state.classes.find((c) => c.id === classId || c.sessionId === classId);
+      const isStaffCaller = role === ROLES.RECEPTIONIST || role === ROLES.MANAGER;
+      const sessionId = targetClass?.sessionId || (isStaffCaller ? classId : null);
+      const member = state.users.find((u) => u.id === memberId || u.memberId === memberId);
+      const resolvedMemberId = member?.memberId || (isStaffCaller ? memberId : null);
+      if (!sessionId || (isStaffCaller && !resolvedMemberId)) {
         return { ok: false, message: 'Không xác định được buổi học hoặc hội viên cần đặt lớp.' };
       }
       try {
         await classesApi.createBooking({
           sessionId,
-          ...(resolvedMemberId ? { memberId: resolvedMemberId } : {}),
+          ...(isStaffCaller && resolvedMemberId ? { memberId: resolvedMemberId } : {}),
         });
         await refreshFromApi();
         return { ok: true, message: `Đăng ký lớp "${targetClass?.name || ''}" thành công!` };
       } catch (err) {
-        if (role === ROLES.RECEPTIONIST) await refreshFromApi();
+        if (isStaffCaller) await refreshFromApi();
         return { ok: false, message: err.message || 'Đăng ký lớp thất bại.' };
       }
     }
@@ -1486,6 +1491,29 @@ export function DataProvider({ children }) {
       bookingId: ENV.USE_MOCK ? matches[0].id : matches[0].bookingId,
       memberId,
       sessionId,
+    });
+  };
+
+  const cancelBookingFromSupport = async (bookingId, reason = 'Hủy lớp theo yêu cầu hỗ trợ của hội viên') => {
+    if (!bookingId) {
+      return { ok: false, message: 'Không xác định được mã lượt đặt lớp cần hủy.' };
+    }
+    if (!ENV.USE_MOCK) {
+      try {
+        await classesApi.cancelBooking(bookingId, reason);
+        await refreshFromApi();
+        return { ok: true, message: 'Đã hủy đăng ký lớp học thành công.' };
+      } catch (err) {
+        return { ok: false, message: err.message || 'Hủy đăng ký lớp thất bại.' };
+      }
+    }
+
+    const target = state.bookings.find((b) => b.id === bookingId || b.bookingId === bookingId);
+    if (!target) return { ok: false, message: 'Không tìm thấy lượt đặt lớp.' };
+    return cancelBookingById({
+      bookingId: target.id,
+      memberId: target.memberId,
+      sessionId: target.classId,
     });
   };
 
@@ -1947,6 +1975,17 @@ export function DataProvider({ children }) {
     setState((prev) => ({
       ...prev,
       supportTickets: [newTicket, ...(prev.supportTickets || [])],
+      notifications: [
+        {
+          id: Date.now() + 1,
+          title: rawSubject || 'Yêu cầu mới từ hội viên',
+          content: `${payload.memberName || 'Hội viên'}: ${rawDesc || rawSubject}`,
+          time: dayjs().format('DD/MM HH:mm'),
+          read: false,
+          type: 'support',
+        },
+        ...(prev.notifications || []),
+      ],
       auditLogs: appendAudit(
         prev,
         staffName,
@@ -1966,7 +2005,19 @@ export function DataProvider({ children }) {
       );
       const beId = target?.supportRequestId || ticketId;
       try {
-        await frontDeskApi.changeSupportRequestStatus(beId, mapFeSupportStatusToBe(nextStatus));
+        // BE yêu cầu Lễ tân phải tự nhận phiếu (assign) trước khi đổi trạng thái sang InProgress/Resolved
+        if (
+          role === ROLES.RECEPTIONIST &&
+          user?.employeeId &&
+          target?.assignedToUserId !== user?.userId
+        ) {
+          await frontDeskApi.assignSupportRequest(beId, user.employeeId);
+        }
+        const beStatus = mapFeSupportStatusToBe(nextStatus);
+        // Nếu vừa assign tự chuyển sang InProgress mà mục tiêu cũng là InProgress -> không cần gọi thừa
+        if (!(role === ROLES.RECEPTIONIST && target?.status === 'New' && beStatus === 'InProgress')) {
+          await frontDeskApi.changeSupportRequestStatus(beId, beStatus);
+        }
         await refreshFromApi();
         return { ok: true };
       } catch (err) {
@@ -2004,6 +2055,13 @@ export function DataProvider({ children }) {
       );
       const beId = target?.supportRequestId || ticketId;
       try {
+        if (
+          role === ROLES.RECEPTIONIST &&
+          user?.employeeId &&
+          target?.assignedToUserId !== user?.userId
+        ) {
+          await frontDeskApi.assignSupportRequest(beId, user.employeeId);
+        }
         const updated = await frontDeskApi.replySupportRequest(beId, cleanBody);
         await refreshFromApi();
         return { ok: true, data: mapSupportRequestDto(updated) };
@@ -2073,6 +2131,7 @@ export function DataProvider({ children }) {
         bookClass,
         cancelBooking,
         cancelBookingById,
+        cancelBookingFromSupport,
         createTransaction,
         confirmTransactionPaid,
         saveWorkoutPlan,

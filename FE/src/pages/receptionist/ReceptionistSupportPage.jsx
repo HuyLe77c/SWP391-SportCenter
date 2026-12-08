@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Button, Card, Drawer, Empty, Form, Input, Modal, Select, Tag } from 'antd';
 import {
+  CalendarCheck,
   CheckCircle2,
   Clock,
   Headphones,
@@ -8,6 +9,7 @@ import {
   Plus,
   Search,
   Send,
+  XCircle,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
@@ -31,6 +33,24 @@ const CATEGORIES = [
   'Phản hồi dịch vụ',
 ];
 
+const isClassRegisterTicket = (t) =>
+  Boolean(
+    (t?.relatedType === 'ClassSession' && t?.relatedId) ||
+      t?.title?.startsWith('Yêu cầu đăng ký lớp')
+  );
+
+const isClassCancelTicket = (t) =>
+  Boolean(
+    (t?.relatedType === 'Booking' && t?.relatedId) ||
+      t?.title?.startsWith('Yêu cầu hủy lớp')
+  );
+
+const getTicketType = (t) => {
+  if (isClassRegisterTicket(t)) return 'CLASS_REGISTER';
+  if (isClassCancelTicket(t)) return 'CLASS_CANCEL';
+  return 'SUPPORT';
+};
+
 export default function ReceptionistSupportPage() {
   const {
     users,
@@ -39,16 +59,22 @@ export default function ReceptionistSupportPage() {
     updateSupportTicketStatus,
     replySupportTicket,
     getSupportTicketDetail,
+    bookClass,
+    cancelBookingFromSupport,
   } = useData();
   const { user: staff } = useAuth();
   const actorName = `${staff?.fullName || 'Lễ tân'} (${staff?.role || 'Receptionist'})`;
 
+  const [typeFilter, setTypeFilter] = useState('ALL');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
   const [activeTicket, setActiveTicket] = useState(null);
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
+  const [actionBusyId, setActionBusyId] = useState(null);
+  const [rejectModalTicket, setRejectModalTicket] = useState(null);
+  const [rejectReason, setRejectReason] = useState('');
   const [form] = Form.useForm();
 
   const members = useMemo(
@@ -58,17 +84,34 @@ export default function ReceptionistSupportPage() {
 
   const tickets = useMemo(() => supportTickets || [], [supportTickets]);
 
+  const typeCounts = useMemo(() => {
+    const reg = tickets.filter((t) => getTicketType(t) === 'CLASS_REGISTER');
+    const cancel = tickets.filter((t) => getTicketType(t) === 'CLASS_CANCEL');
+    const support = tickets.filter((t) => getTicketType(t) === 'SUPPORT');
+    return {
+      ALL: { total: tickets.length, newCount: tickets.filter((t) => t.status === 'New').length },
+      CLASS_REGISTER: { total: reg.length, newCount: reg.filter((t) => t.status === 'New').length },
+      CLASS_CANCEL: { total: cancel.length, newCount: cancel.filter((t) => t.status === 'New').length },
+      SUPPORT: { total: support.length, newCount: support.filter((t) => t.status === 'New').length },
+    };
+  }, [tickets]);
+
+  const scopedByType = useMemo(() => {
+    if (typeFilter === 'ALL') return tickets;
+    return tickets.filter((t) => getTicketType(t) === typeFilter);
+  }, [tickets, typeFilter]);
+
   const counts = useMemo(
     () => ({
-      new: tickets.filter((t) => t.status === 'New').length,
-      inProgress: tickets.filter((t) => t.status === 'In Progress').length,
-      resolved: tickets.filter((t) => t.status === 'Resolved').length,
+      new: scopedByType.filter((t) => t.status === 'New').length,
+      inProgress: scopedByType.filter((t) => t.status === 'In Progress').length,
+      resolved: scopedByType.filter((t) => t.status === 'Resolved').length,
     }),
-    [tickets]
+    [scopedByType]
   );
 
   const filteredTickets = useMemo(() => {
-    return tickets.filter((t) => {
+    return scopedByType.filter((t) => {
       if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
@@ -81,7 +124,7 @@ export default function ReceptionistSupportPage() {
       }
       return true;
     });
-  }, [tickets, statusFilter, keyword]);
+  }, [scopedByType, statusFilter, keyword]);
 
   const openCreateModal = () => {
     form.resetFields();
@@ -132,6 +175,84 @@ export default function ReceptionistSupportPage() {
     );
   };
 
+  const handleApproveClassRegister = async (ticket) => {
+    if (!ticket.relatedId || !ticket.memberId) {
+      notify.error('Phiếu không có đủ mã buổi học hoặc hội viên để tự động xếp lớp.');
+      return;
+    }
+    setActionBusyId(ticket.id);
+    try {
+      const bookRes = await bookClass(ticket.memberId, ticket.relatedId);
+      if (!bookRes?.ok) {
+        notify.error(bookRes?.message || 'Không thể xếp lớp cho hội viên.');
+        return;
+      }
+      await replySupportTicket(
+        ticket.supportRequestId || ticket.id,
+        `Đã duyệt yêu cầu và xếp lớp thành công cho hội viên (${actorName}).`,
+        actorName
+      );
+      await updateSupportTicketStatus(ticket.supportRequestId || ticket.id, 'Resolved', actorName);
+      notify.success(`Đã duyệt và xếp lớp thành công cho ${ticket.memberName}!`);
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleApproveClassCancel = async (ticket) => {
+    if (!ticket.relatedId) {
+      notify.error('Phiếu không có mã lượt đặt lớp để tự động hủy.');
+      return;
+    }
+    setActionBusyId(ticket.id);
+    try {
+      const cancelRes = await cancelBookingFromSupport(
+        ticket.relatedId,
+        `Hủy theo yêu cầu phiếu ${ticket.id} (${actorName})`
+      );
+      if (!cancelRes?.ok) {
+        notify.error(cancelRes?.message || 'Không thể hủy lớp cho hội viên.');
+        return;
+      }
+      await replySupportTicket(
+        ticket.supportRequestId || ticket.id,
+        `Đã duyệt yêu cầu và hủy đăng ký lớp thành công cho hội viên (${actorName}).`,
+        actorName
+      );
+      await updateSupportTicketStatus(ticket.supportRequestId || ticket.id, 'Resolved', actorName);
+      notify.success(`Đã duyệt hủy lớp thành công cho ${ticket.memberName}!`);
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
+  const handleConfirmReject = async () => {
+    if (!rejectModalTicket) return;
+    const reason = rejectReason.trim() || 'Không đáp ứng điều kiện tại thời điểm xử lý.';
+    setActionBusyId(rejectModalTicket.id);
+    try {
+      await replySupportTicket(
+        rejectModalTicket.supportRequestId || rejectModalTicket.id,
+        `Yêu cầu chưa được duyệt. Lý do: ${reason}`,
+        actorName
+      );
+      const statusRes = await updateSupportTicketStatus(
+        rejectModalTicket.supportRequestId || rejectModalTicket.id,
+        'Resolved',
+        actorName
+      );
+      if (statusRes && statusRes.ok === false) {
+        notify.error(statusRes.message || 'Cập nhật trạng thái phiếu thất bại.');
+        return;
+      }
+      notify.info(`Đã từ chối yêu cầu và phản hồi lại phiếu ${rejectModalTicket.id}.`);
+      setRejectModalTicket(null);
+      setRejectReason('');
+    } finally {
+      setActionBusyId(null);
+    }
+  };
+
   const handleOpenThread = async (ticket) => {
     setActiveTicket(ticket);
     setReplyText('');
@@ -168,8 +289,8 @@ export default function ReceptionistSupportPage() {
   return (
     <div>
       <PageHeader
-        title="Tiếp nhận yêu cầu hỗ trợ thành viên"
-        subtitle="Ghi nhận phản hồi, phân loại mức ưu tiên và cập nhật tiến độ xử lý (Mới → Đang xử lý → Đã xong)"
+        title="Đơn Yêu Cầu Hỗ Trợ"
+        subtitle="Tiếp nhận yêu cầu hỗ trợ, duyệt đơn đăng ký/hủy lớp và gia hạn gói của hội viên"
         extra={
           <Button
             type="primary"
@@ -206,6 +327,47 @@ export default function ReceptionistSupportPage() {
         />
       </div>
 
+      {/* Phân loại theo loại đơn: Yêu cầu hỗ trợ / Duyệt đăng ký lớp / Duyệt hủy lớp */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        {[
+          { key: 'ALL', label: 'Tất cả đơn', activeCls: 'border-[#0F766E] bg-[#0F766E] text-white dark:border-[#2DD4BF] dark:bg-[#2DD4BF] dark:text-[#080B12]' },
+          { key: 'CLASS_REGISTER', label: 'Đơn duyệt đăng ký lớp', activeCls: 'border-purple-600 bg-purple-600 text-white' },
+          { key: 'CLASS_CANCEL', label: 'Đơn duyệt hủy lớp', activeCls: 'border-orange-600 bg-orange-600 text-white' },
+          { key: 'SUPPORT', label: 'Yêu cầu hỗ trợ khác', activeCls: 'border-sky-600 bg-sky-600 text-white' },
+        ].map((tab) => {
+          const stat = typeCounts[tab.key];
+          const isActive = typeFilter === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setTypeFilter(tab.key)}
+              className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs font-bold transition ${
+                isActive
+                  ? `${tab.activeCls} shadow-sm`
+                  : 'border-[#E5E7EB] bg-white text-[#374151] hover:border-[#0F766E] dark:border-[#242938] dark:bg-[#141822] dark:text-[#D1D5DB]'
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[11px] leading-none ${
+                  isActive
+                    ? 'bg-white/20 text-current'
+                    : 'bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                }`}
+              >
+                {stat.total}
+              </span>
+              {stat.newCount > 0 && (
+                <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold leading-none text-white">
+                  {stat.newCount} mới
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
       <Card className="mb-5 rounded-xl">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <Input
@@ -218,7 +380,7 @@ export default function ReceptionistSupportPage() {
           />
           <div className="flex flex-wrap gap-2">
             {[
-              { k: 'ALL', label: `Tất cả (${tickets.length})` },
+              { k: 'ALL', label: `Tất cả (${scopedByType.length})` },
               { k: 'New', label: `Mới (${counts.new})` },
               { k: 'In Progress', label: `Đang xử lý (${counts.inProgress})` },
               { k: 'Resolved', label: `Đã xong (${counts.resolved})` },
@@ -248,6 +410,10 @@ export default function ReceptionistSupportPage() {
         <div className="space-y-3">
           {filteredTickets.map((ticket) => {
             const meta = STATUS_META[ticket.status] || STATUS_META.New;
+            const isOpenTicket = ticket.status === 'New' || ticket.status === 'In Progress';
+            const isRegReq = isClassRegisterTicket(ticket);
+            const isCancelReq = isClassCancelTicket(ticket);
+            const isBusy = actionBusyId === ticket.id;
             return (
               <Card key={ticket.id} className="rounded-xl">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
@@ -259,6 +425,19 @@ export default function ReceptionistSupportPage() {
                       <Tag color={meta.color} className="m-0 font-semibold">
                         {meta.label}
                       </Tag>
+                      {isRegReq ? (
+                        <Tag color="purple" className="m-0 font-semibold">
+                          Đơn duyệt đăng ký lớp
+                        </Tag>
+                      ) : isCancelReq ? (
+                        <Tag color="volcano" className="m-0 font-semibold">
+                          Đơn duyệt hủy lớp
+                        </Tag>
+                      ) : (
+                        <Tag color="geekblue" className="m-0 font-semibold">
+                          Yêu cầu hỗ trợ
+                        </Tag>
+                      )}
                       <Tag className="m-0">{ticket.category}</Tag>
                       <Tag
                         color={
@@ -299,7 +478,58 @@ export default function ReceptionistSupportPage() {
                     >
                       Phản hồi ({ticket.replyCount || ticket.replies?.length || 0})
                     </Button>
-                    {ticket.status === 'New' && (
+                    {isOpenTicket && isRegReq && ticket.relatedId && (
+                      <>
+                        <Button
+                          size="small"
+                          type="primary"
+                          loading={isBusy}
+                          icon={<CalendarCheck className="h-3.5 w-3.5" />}
+                          onClick={() => handleApproveClassRegister(ticket)}
+                          className="!border-0 !bg-emerald-600 !font-semibold !text-white hover:!bg-emerald-700"
+                        >
+                          Duyệt & Xếp lớp
+                        </Button>
+                        <Button
+                          size="small"
+                          danger
+                          disabled={isBusy}
+                          icon={<XCircle className="h-3.5 w-3.5" />}
+                          onClick={() => {
+                            setRejectReason('');
+                            setRejectModalTicket(ticket);
+                          }}
+                        >
+                          Từ chối
+                        </Button>
+                      </>
+                    )}
+                    {isOpenTicket && isCancelReq && ticket.relatedId && (
+                      <>
+                        <Button
+                          size="small"
+                          danger
+                          type="primary"
+                          loading={isBusy}
+                          icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                          onClick={() => handleApproveClassCancel(ticket)}
+                        >
+                          Duyệt hủy lớp
+                        </Button>
+                        <Button
+                          size="small"
+                          disabled={isBusy}
+                          icon={<XCircle className="h-3.5 w-3.5" />}
+                          onClick={() => {
+                            setRejectReason('');
+                            setRejectModalTicket(ticket);
+                          }}
+                        >
+                          Từ chối
+                        </Button>
+                      </>
+                    )}
+                    {ticket.status === 'New' && !isRegReq && !isCancelReq && (
                       <Button
                         size="small"
                         type="primary"
@@ -309,7 +539,7 @@ export default function ReceptionistSupportPage() {
                         Tiếp nhận xử lý
                       </Button>
                     )}
-                    {ticket.status !== 'Resolved' && ticket.status !== 'Closed' ? (
+                    {ticket.status !== 'Resolved' && ticket.status !== 'Closed' && !isRegReq && !isCancelReq ? (
                       <Button
                         size="small"
                         type="primary"
@@ -412,6 +642,31 @@ export default function ReceptionistSupportPage() {
           </div>
         )}
       </Drawer>
+
+      {/* Reject Class Request Modal */}
+      <Modal
+        open={Boolean(rejectModalTicket)}
+        onCancel={() => !actionBusyId && setRejectModalTicket(null)}
+        onOk={handleConfirmReject}
+        confirmLoading={Boolean(actionBusyId)}
+        title={`Từ chối yêu cầu ${rejectModalTicket?.id || ''}`}
+        okText="Xác nhận từ chối"
+        okButtonProps={{ danger: true }}
+        cancelText="Hủy"
+      >
+        <div className="space-y-3 pt-2">
+          <p className="text-xs text-slate-600">
+            Hội viên: <strong>{rejectModalTicket?.memberName}</strong> —{' '}
+            {rejectModalTicket?.title}
+          </p>
+          <Input.TextArea
+            rows={3}
+            value={rejectReason}
+            onChange={(e) => setRejectReason(e.target.value)}
+            placeholder="Nhập lý do từ chối gửi lại cho hội viên (VD: Lớp đã đủ sĩ số, khung giờ bị trùng...)"
+          />
+        </div>
+      </Modal>
 
       {/* Create Support Ticket Modal */}
       <Modal
