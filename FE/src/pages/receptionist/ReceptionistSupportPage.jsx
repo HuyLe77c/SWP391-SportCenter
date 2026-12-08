@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Button, Card, Drawer, Empty, Form, Input, Modal, Select, Tag } from 'antd';
 import {
   CalendarCheck,
@@ -16,6 +16,8 @@ import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
+import { classesApi } from '@/api/classesApi';
+import { ENV } from '@/config/env';
 import { notify } from '@/utils/notify';
 
 const STATUS_META = {
@@ -73,6 +75,7 @@ export default function ReceptionistSupportPage() {
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
   const [actionBusyId, setActionBusyId] = useState(null);
+  const decisionBusy = useRef(false);
   const [rejectModalTicket, setRejectModalTicket] = useState(null);
   const [rejectReason, setRejectReason] = useState('');
   const [form] = Form.useForm();
@@ -175,83 +178,92 @@ export default function ReceptionistSupportPage() {
     );
   };
 
-  const handleApproveClassRegister = async (ticket) => {
-    if (!ticket.relatedId || !ticket.memberId) {
-      notify.error('Phiếu không có đủ mã buổi học hoặc hội viên để tự động xếp lớp.');
-      return;
-    }
+  const processClassDecision = async (ticket, decision, reason) => {
+    if (!ticket || decisionBusy.current) return;
+    decisionBusy.current = true;
     setActionBusyId(ticket.id);
+    const id = ticket.supportRequestId || ticket.id;
+    let progress = '';
     try {
-      const bookRes = await bookClass(ticket.memberId, ticket.relatedId);
-      if (!bookRes?.ok) {
-        notify.error(bookRes?.message || 'Không thể xếp lớp cho hội viên.');
-        return;
+      const detail = await getSupportTicketDetail(id);
+      if (!detail?.ok || !detail.data) {
+        throw new Error(detail?.message || 'Không xác minh được phiếu hỗ trợ.');
       }
-      await replySupportTicket(
-        ticket.supportRequestId || ticket.id,
-        `Đã duyệt yêu cầu và xếp lớp thành công cho hội viên (${actorName}).`,
-        actorName
-      );
-      await updateSupportTicketStatus(ticket.supportRequestId || ticket.id, 'Resolved', actorName);
-      notify.success(`Đã duyệt và xếp lớp thành công cho ${ticket.memberName}!`);
-    } finally {
-      setActionBusyId(null);
-    }
-  };
+      const current = detail.data;
+      if ((!ENV.USE_MOCK && current.supportRequestId !== id) ||
+          (current.status !== 'New' && current.status !== 'In Progress')) {
+        throw new Error('Phiếu đã đổi trạng thái. Hãy kiểm tra lại phiếu.');
+      }
+      const register = isClassRegisterTicket(current);
+      const expectedType = register ? 'ClassSession' : 'Booking';
+      if (!current.memberId || !current.relatedId || (!ENV.USE_MOCK && current.relatedType !== expectedType)) {
+        throw new Error('Phiếu thiếu liên kết hợp lệ với hội viên và lượt đặt lớp hoặc buổi học.');
+      }
 
-  const handleApproveClassCancel = async (ticket) => {
-    if (!ticket.relatedId) {
-      notify.error('Phiếu không có mã lượt đặt lớp để tự động hủy.');
-      return;
-    }
-    setActionBusyId(ticket.id);
-    try {
-      const cancelRes = await cancelBookingFromSupport(
-        ticket.relatedId,
-        `Hủy theo yêu cầu phiếu ${ticket.id} (${actorName})`
+      const approval = register
+        ? 'Đã duyệt yêu cầu và xếp lớp thành công cho hội viên'
+        : 'Đã duyệt yêu cầu và hủy đăng ký lớp thành công cho hội viên';
+      const rejection = 'Yêu cầu chưa được duyệt. Lý do: ';
+      const previousDecision = current.replies?.find((reply) =>
+        reply.senderKind === 'Staff' &&
+        (reply.body.startsWith(approval) || reply.body.startsWith(rejection))
       );
-      if (!cancelRes?.ok) {
-        notify.error(cancelRes?.message || 'Không thể hủy lớp cho hội viên.');
-        return;
+      if (previousDecision && previousDecision.body.startsWith(approval) !== (decision === 'approve')) {
+        throw new Error('Phiếu đã có phản hồi với quyết định khác. Hãy kiểm tra lịch sử trước khi tiếp tục.');
       }
-      await replySupportTicket(
-        ticket.supportRequestId || ticket.id,
-        `Đã duyệt yêu cầu và hủy đăng ký lớp thành công cho hội viên (${actorName}).`,
-        actorName
-      );
-      await updateSupportTicketStatus(ticket.supportRequestId || ticket.id, 'Resolved', actorName);
-      notify.success(`Đã duyệt hủy lớp thành công cho ${ticket.memberName}!`);
-    } finally {
-      setActionBusyId(null);
-    }
-  };
 
-  const handleConfirmReject = async () => {
-    if (!rejectModalTicket) return;
-    const reason = rejectReason.trim() || 'Không đáp ứng điều kiện tại thời điểm xử lý.';
-    setActionBusyId(rejectModalTicket.id);
-    try {
-      await replySupportTicket(
-        rejectModalTicket.supportRequestId || rejectModalTicket.id,
-        `Yêu cầu chưa được duyệt. Lý do: ${reason}`,
-        actorName
-      );
-      const statusRes = await updateSupportTicketStatus(
-        rejectModalTicket.supportRequestId || rejectModalTicket.id,
-        'Resolved',
-        actorName
-      );
-      if (statusRes && statusRes.ok === false) {
-        notify.error(statusRes.message || 'Cập nhật trạng thái phiếu thất bại.');
-        return;
+      if (decision === 'approve') {
+        let alreadyApplied = false;
+        if (!ENV.USE_MOCK && register) {
+          const bookings = await classesApi.getMemberBookings(current.memberId);
+          alreadyApplied = bookings.some((row) => row.sessionId === current.relatedId);
+        } else if (!ENV.USE_MOCK) {
+          const booking = await classesApi.getBooking(current.relatedId);
+          if (booking?.bookingId !== current.relatedId || booking.memberId !== current.memberId || !booking.sessionId) {
+            throw new Error('Lượt đặt lớp không khớp với hội viên hoặc buổi học của phiếu.');
+          }
+          alreadyApplied = booking.status === 'Cancelled';
+        }
+
+        if (!alreadyApplied && previousDecision && !ENV.USE_MOCK) {
+          throw new Error('Phiếu đã có phản hồi duyệt nhưng trạng thái đặt lớp hiện tại không khớp. Hãy kiểm tra lại.');
+        }
+        if (!alreadyApplied) {
+          const bookingResult = register
+            ? await bookClass(current.memberId, current.relatedId)
+            : await cancelBookingFromSupport(current.relatedId, `Hủy theo yêu cầu phiếu ${ticket.id} (${actorName})`);
+          if (!bookingResult?.ok) {
+            throw new Error(bookingResult?.message || 'Chưa xác nhận được kết quả cập nhật lượt đặt lớp.');
+          }
+        }
+        progress = register ? 'Lượt đặt lớp đã được xác nhận. ' : 'Lượt đặt lớp đã được hủy. ';
       }
-      notify.info(`Đã từ chối yêu cầu và phản hồi lại phiếu ${rejectModalTicket.id}.`);
+
+      if (!previousDecision) {
+        const message = decision === 'approve' ? `${approval} (${actorName}).` : `${rejection}${reason}`;
+        const reply = await replySupportTicket(id, message, actorName);
+        if (!reply?.ok) throw new Error(reply?.message || 'Chưa xác nhận được phản hồi trên phiếu.');
+      }
+      progress += 'Phiếu đã có phản hồi. ';
+      const result = await updateSupportTicketStatus(id, 'Resolved', actorName);
+      if (!result?.ok) throw new Error(result?.message || 'Chưa xác nhận được trạng thái phiếu.');
+
+      notify.success(decision === 'approve' ? 'Đã duyệt và hoàn tất phiếu.' : 'Đã từ chối và hoàn tất phiếu.');
       setRejectModalTicket(null);
       setRejectReason('');
+    } catch (error) {
+      notify.error(`${progress}${error.message || 'Chưa hoàn tất xử lý phiếu.'}`);
     } finally {
+      decisionBusy.current = false;
       setActionBusyId(null);
     }
   };
+
+  const handleConfirmReject = () => processClassDecision(
+    rejectModalTicket,
+    'reject',
+    rejectReason.trim() || 'Không đáp ứng điều kiện tại thời điểm xử lý.',
+  );
 
   const handleOpenThread = async (ticket) => {
     setActiveTicket(ticket);
@@ -485,7 +497,7 @@ export default function ReceptionistSupportPage() {
                           type="primary"
                           loading={isBusy}
                           icon={<CalendarCheck className="h-3.5 w-3.5" />}
-                          onClick={() => handleApproveClassRegister(ticket)}
+                          onClick={() => processClassDecision(ticket, 'approve')}
                           className="!border-0 !bg-emerald-600 !font-semibold !text-white hover:!bg-emerald-700"
                         >
                           Duyệt & Xếp lớp
@@ -512,7 +524,7 @@ export default function ReceptionistSupportPage() {
                           type="primary"
                           loading={isBusy}
                           icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-                          onClick={() => handleApproveClassCancel(ticket)}
+                          onClick={() => processClassDecision(ticket, 'approve')}
                         >
                           Duyệt hủy lớp
                         </Button>
@@ -547,13 +559,6 @@ export default function ReceptionistSupportPage() {
                         onClick={() => handleAdvanceStatus(ticket.id, 'Resolved')}
                       >
                         Đánh dấu Đã xong
-                      </Button>
-                    ) : ticket.status === 'Resolved' ? (
-                      <Button
-                        size="small"
-                        onClick={() => handleAdvanceStatus(ticket.id, 'Closed')}
-                      >
-                        Đóng phiếu
                       </Button>
                     ) : null}
                   </div>

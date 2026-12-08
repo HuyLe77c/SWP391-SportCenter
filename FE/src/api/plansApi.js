@@ -53,11 +53,11 @@ export const plansApi = {
     return unwrapData(res);
   },
 
-  renewMembership: async (membershipId, payload) => {
+  renewMembership: async (membershipId, payload, key = createIdempotencyKey('renew')) => {
     const res = await axiosClient.post(
       `/memberships/${membershipId}/renew`,
       payload,
-      { headers: { 'Idempotency-Key': createIdempotencyKey('renew') } }
+      { headers: { 'Idempotency-Key': key } }
     );
     return unwrapData(res);
   },

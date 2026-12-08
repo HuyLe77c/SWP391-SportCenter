@@ -603,6 +603,11 @@ export function DataProvider({ children }) {
         if (workoutResultsRes.status === 'fulfilled' && Array.isArray(workoutResultsRes.value)) {
           next.trainingResults = workoutResultsRes.value.map(mapWorkoutResultDto);
         }
+        if (role === ROLES.RECEPTIONIST) {
+          next.checkinDayState = checkInsDayRes.status === 'rejected'
+            ? 'error'
+            : Array.isArray(checkInsDayRes.value?.sessions) ? 'loaded' : 'unknown';
+        }
         if (checkInsDayRes.status === 'fulfilled' && checkInsDayRes.value) {
           const mappedDay = mapCheckInDayDto(checkInsDayRes.value);
           next.todayCheckinBookings = mappedDay.todayCheckinBookings;
@@ -1613,17 +1618,18 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 3: PAYMENTS & INVOICES =====================
-  const saveMembershipAtCounter = async ({ memberId, membershipId, planId }) => {
+  const saveMembershipAtCounter = async ({ memberId, membershipId, planId, receivedAmount, key }) => {
+    let data;
     try {
-      const payload = { planId };
-      const data = membershipId
-        ? await plansApi.renewMembership(membershipId, payload)
-        : await paymentsApi.purchaseMemberMembershipAtCounter(memberId, payload);
-      await refreshFromApi();
-      return { ok: true, data };
+      const payload = { planId, receivedAmount };
+      data = membershipId
+        ? await plansApi.renewMembership(membershipId, payload, key)
+        : await paymentsApi.purchaseMemberMembershipAtCounter(memberId, payload, key);
     } catch (error) {
-      return { ok: false, message: error.message };
+      return { ok: false, message: error.message, status: error.status, code: error.code };
     }
+    await refreshFromApi();
+    return { ok: true, data };
   };
 
   const createTransaction = async (payload, actorName) => {
@@ -1987,25 +1993,10 @@ export function DataProvider({ children }) {
   const recordCheckin = async (target, staffName) => {
     if (!ENV.USE_MOCK) {
       try {
-        let bookingId = null;
-        let bookingNumber = null;
-
-        if (target && typeof target === 'object') {
-          bookingId = target.bookingId || null;
-          bookingNumber = target.bookingNumber?.trim() || null;
-        } else {
-          const matched = (state.todayCheckinBookings || []).find(
-            (b) => (b.memberId === target || b.bookingId === target) && !b.checkedIn
-          );
-          if (!matched) {
-            return {
-              ok: false,
-              message:
-                'Hội viên chưa có lịch đặt lớp nào trong hôm nay (hoặc đã check-in rồi). Vui lòng đặt lớp hộ hoặc nhập mã Booking.',
-            };
-          }
-          bookingId = matched.bookingId;
-          bookingNumber = matched.bookingNumber;
+        const bookingId = target?.bookingId;
+        const bookingNumber = target?.bookingNumber?.trim();
+        if (!bookingId && !bookingNumber) {
+          return { ok: false, message: 'Vui lòng chọn lượt đặt lớp hoặc nhập mã booking.' };
         }
 
         const res = await frontDeskApi.checkIn({ bookingId, bookingNumber });

@@ -29,11 +29,11 @@ export const paymentsApi = {
     return unwrapData(res);
   },
 
-  purchaseMemberMembershipAtCounter: async (memberId, payload) => {
+  purchaseMemberMembershipAtCounter: async (memberId, payload, key = createIdempotencyKey('counter-membership')) => {
     const res = await axiosClient.post(
       `/members/${memberId}/memberships`,
       payload,
-      { headers: { 'Idempotency-Key': createIdempotencyKey('counter-membership') } }
+      { headers: { 'Idempotency-Key': key } }
     );
     return unwrapData(res);
   },

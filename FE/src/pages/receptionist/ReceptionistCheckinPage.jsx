@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { Alert, Button, Card, Input, Table, Tag } from 'antd';
+import { useMemo, useRef, useState } from 'react';
+import { Alert, Button, Card, Input, Select, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import {
   AlertTriangle,
@@ -15,12 +15,11 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ENV } from '@/config/env';
 import { ROLES } from '@/constants/roles';
 import { formatDate } from '@/utils/format';
-import { useMemberEntitlement } from '@/hooks/useMemberEntitlement';
 import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
 import { notify } from '@/utils/notify';
 
 export default function ReceptionistCheckinPage() {
-  const { users, checkins, todayCheckinBookings, recordCheckin, getMemberMembership, membershipSnapshot } = useData();
+  const { users, checkins, todayCheckinBookings, checkinDayState, recordCheckin, getMemberMembership } = useData();
   const { user: staff } = useAuth();
   const actorName = `${staff?.fullName || 'Lễ tân'} (${staff?.role || 'Receptionist'})`;
 
@@ -48,15 +47,15 @@ export default function ReceptionistCheckinPage() {
     );
   }, [members, query]);
 
-  const selectedMember = useMemo(() => {
-    const byId = members.find((m) => m.id === selectedId);
-    return byId || matchedMembers[0] || members[0] || null;
-  }, [members, matchedMembers, selectedId]);
-
-  const entitlement = useMemberEntitlement(selectedMember?.memberId, undefined, membershipSnapshot);
-  const selectedBooking = todayCheckinBookings?.find(
-    (booking) => booking.memberId === selectedMember?.memberId && !booking.checkedIn,
+  const busy = useRef(false);
+  const [bookingId, setBookingId] = useState(null);
+  const selectedMember = members.find((member) => member.id === selectedId);
+  const bookingsAvailable = ENV.USE_MOCK || checkinDayState === 'loaded';
+  const memberBookings = (bookingsAvailable ? todayCheckinBookings || [] : []).filter(
+    (booking) => selectedMember?.memberId && booking.memberId === selectedMember.memberId &&
+      booking.bookingId && !booking.checkedIn,
   );
+  const selectedBooking = memberBookings.find((booking) => booking.bookingId === bookingId);
 
   const todayStr = dayjs().format('YYYY-MM-DD');
   const todayCheckins = useMemo(
@@ -67,64 +66,37 @@ export default function ReceptionistCheckinPage() {
     [checkins, todayStr]
   );
 
-  const getCheckinBlockReason = () => {
-    if (!selectedMember) return 'Vui lòng chọn hội viên để Check-in.';
-    if (selectedMember.status !== 'Active') {
-      return `Hội viên "${selectedMember.fullName}" đang bị khóa, không thể Check-in.`;
-    }
-    if (!ENV.USE_MOCK && entitlement.error) {
-      return `Không kiểm tra được gói thành viên: ${entitlement.error}`;
-    }
-    if (selectedMember.membership?.status === 'Expired') {
-      return `Gói thành viên của "${selectedMember.fullName}" đã hết hạn. Vui lòng gia hạn gói trước khi Check-in!`;
-    }
-    if (selectedMember.membership?.status === 'None' || (!ENV.USE_MOCK && entitlement.data && !entitlement.data.allowed)) {
-      return `Hội viên "${selectedMember.fullName}" chưa có gói thành viên đang hoạt động!`;
-    }
-    if (!ENV.USE_MOCK && !selectedBooking) {
-      return `Hội viên "${selectedMember.fullName}" chưa có lịch đặt lớp (Booking) nào diễn ra trong ngày hôm nay (${dayjs().format('DD/MM/YYYY')}) để Check-in.`;
-    }
-    return null;
-  };
+  const checkinBlockReason = !selectedMember
+    ? 'Vui lòng chọn hội viên để check-in.'
+    : !ENV.USE_MOCK && !selectedBooking
+      ? 'Vui lòng chọn lượt đặt lớp hoặc nhập mã booking.'
+      : null;
 
-  const checkinBlockReason = getCheckinBlockReason();
-
-  const handleCheckin = async () => {
-    if (checkinBlockReason) {
-      notify.error(checkinBlockReason);
-      return;
-    }
-    if (!selectedMember) return;
+  const submitCheckin = async (target, clearCode = false) => {
+    if (busy.current) return;
+    busy.current = true;
     setCheckingIn(true);
     try {
-      const res = await recordCheckin(
-        selectedBooking ? { bookingId: selectedBooking.bookingId } : selectedMember.id,
-        actorName,
-      );
+      const res = await recordCheckin(target, actorName);
       if (!res?.ok) {
         notify.error(res?.message || 'Check-in thất bại.');
         return;
       }
       notify.success(res.message);
+      if (clearCode) setBookingCodeInput('');
+      setBookingId(null);
     } finally {
+      busy.current = false;
       setCheckingIn(false);
     }
   };
 
-  const handleBookingCheckin = async (bookingPayload) => {
-    setCheckingIn(true);
-    try {
-      const res = await recordCheckin(bookingPayload, actorName);
-      if (!res?.ok) {
-        notify.error(res?.message || 'Check-in theo mã booking thất bại.');
-        return;
-      }
-      notify.success(res.message);
-      setBookingCodeInput('');
-    } finally {
-      setCheckingIn(false);
-    }
+  const handleCheckin = () => {
+    if (checkinBlockReason) return;
+    return submitCheckin(ENV.USE_MOCK ? selectedMember.id : { bookingId: selectedBooking.bookingId });
   };
+
+  const handleBookingCheckin = (target) => submitCheckin(target, true);
 
   const checkinColumns = [
     {
@@ -220,7 +192,7 @@ export default function ReceptionistCheckinPage() {
           title={
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-bold">
-                Lịch đặt lớp hôm nay — Check-in trực tiếp ({(todayCheckinBookings || []).length} lượt)
+                Lịch đặt lớp hôm nay — Check-in trực tiếp {bookingsAvailable && `(${(todayCheckinBookings || []).length} lượt)`}
               </span>
               <div className="flex flex-wrap items-center gap-2">
                 <Input
@@ -228,6 +200,7 @@ export default function ReceptionistCheckinPage() {
                   allowClear
                   placeholder="Nhập mã Booking (VD: BK-...)"
                   value={bookingCodeInput}
+                  disabled={checkingIn}
                   onChange={(e) => setBookingCodeInput(e.target.value)}
                   onPressEnter={() =>
                     bookingCodeInput.trim() &&
@@ -249,7 +222,13 @@ export default function ReceptionistCheckinPage() {
             </div>
           }
         >
-          {(todayCheckinBookings || []).length === 0 ? (
+          {!bookingsAvailable ? (
+            checkinDayState === 'error'
+              ? <Alert type="error" message="Không tải được lịch đặt lớp hôm nay." />
+              : checkinDayState === 'unknown'
+                ? <Alert type="warning" message="Phản hồi thiếu dữ liệu lịch đặt lớp hôm nay." />
+                : <p>Đang tải lịch đặt lớp hôm nay…</p>
+          ) : (todayCheckinBookings || []).length === 0 ? (
             <p className="py-2 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               Chưa có lịch đặt lớp nào trong ngày hôm nay trên hệ thống BE. Bạn vẫn có thể nhập mã Booking trực tiếp ở góc trên bên phải hoặc tìm hội viên bên dưới.
             </p>
@@ -322,7 +301,11 @@ export default function ReceptionistCheckinPage() {
           prefix={<Search className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />}
           placeholder="Nhập tên, số điện thoại hoặc mã thẻ hội viên (VD: 0987, HV-008, Tùng)..."
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setSelectedId(null);
+            setBookingId(null);
+          }}
           className="mb-4"
         />
 
@@ -333,7 +316,10 @@ export default function ReceptionistCheckinPage() {
               <button
                 key={m.id}
                 type="button"
-                onClick={() => setSelectedId(m.id)}
+                onClick={() => {
+                  setSelectedId(m.id);
+                  setBookingId(null);
+                }}
                 className={`rounded-xl border p-3.5 text-left transition ${
                   active
                     ? m.membership.status === 'Expired'
@@ -373,18 +359,20 @@ export default function ReceptionistCheckinPage() {
               <p className="mt-1 text-xs text-[#374151] dark:text-[#E5E7EB]">
                 {membershipName(selectedMember.membership)} · Hạn: {formatDate(selectedMember.membership.selected?.endAt)}
               </p>
-              {entitlement.loading && <p>Đang kiểm tra quyền sử dụng gói…</p>}
-              {checkinBlockReason ? (
-                <p role="alert" className="mt-1.5 text-xs font-semibold text-[#BE123C] dark:text-[#FB7185]">
-                  ⚠ {checkinBlockReason}
-                </p>
-              ) : (
-                entitlement.data?.reason && (
-                  <p className="mt-1 text-xs font-medium text-[#0F766E] dark:text-[#2DD4BF]">
-                    ✓ Sẵn sàng Check-in ({selectedBooking?.className || 'Hợp lệ'})
-                  </p>
-                )
+              {!ENV.USE_MOCK && (
+                <Select
+                  className="mt-2 w-full"
+                  placeholder="Chọn lượt đặt lớp"
+                  value={selectedBooking?.bookingId}
+                  onChange={setBookingId}
+                  disabled={checkingIn}
+                  options={memberBookings.map((booking) => ({
+                    value: booking.bookingId,
+                    label: [booking.className, booking.timeWindow, booking.bookingNumber].filter(Boolean).join(' ? '),
+                  }))}
+                />
               )}
+              {checkinBlockReason && <p role="status" className="mt-1 text-xs">{checkinBlockReason}</p>}
             </div>
             <Button
               type={checkinBlockReason ? 'default' : 'primary'}
@@ -392,6 +380,7 @@ export default function ReceptionistCheckinPage() {
               size="large"
               icon={<CheckCircle2 className="h-4 w-4" />}
               onClick={handleCheckin}
+              disabled={Boolean(checkinBlockReason)}
               loading={checkingIn}
               className="font-bold"
             >

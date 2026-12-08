@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Avatar,
@@ -8,6 +8,7 @@ import {
   Drawer,
   Form,
   Input,
+  InputNumber,
   Modal,
   Select,
   Space,
@@ -31,7 +32,15 @@ import { ROLES } from '@/constants/roles';
 import { formatDate, formatVND } from '@/utils/format';
 import { ENV } from '@/config/env';
 import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
+import { classesApi } from '@/api/classesApi';
+import { createIdempotencyKey } from '@/api/axiosClient';
 import { notify } from '@/utils/notify';
+
+const cashAmountRules = [{ required: true, message: 'Nhập số tiền thực nhận.' }, {
+  validator: (_, value) => value == null || /^\d{1,16}(\.\d{1,2})?$/.test(value)
+    ? Promise.resolve()
+    : Promise.reject(new Error('Số tiền phải hợp lệ và có tối đa hai chữ số thập phân.')),
+}];
 
 export default function ReceptionistMembersPage() {
   const { users, packages, bookings, classes, transactions, saveUser, createTransaction, saveMembershipAtCounter, getMemberMembership, membershipSnapshot } = useData();
@@ -47,6 +56,21 @@ export default function ReceptionistMembersPage() {
   const [createForm] = Form.useForm();
   const [savingMembership, setSavingMembership] = useState(false);
   const [renewForm] = Form.useForm();
+  const [creating, setCreating] = useState(false);
+  const [pendingCash, setPendingCash] = useState(null);
+  const [drawerBookings, setDrawerBookings] = useState(null);
+  const cashBusy = useRef(false);
+  const selectedCreatePlan = Form.useWatch('packageId', createForm);
+  const cashStorageKey = staff?.userId && `sportcenter:receptionist:cash:${staff.userId}`;
+
+  useEffect(() => {
+    if (!cashStorageKey || ENV.USE_MOCK) return;
+    try {
+      setPendingCash(JSON.parse(localStorage.getItem(cashStorageKey) || 'null'));
+    } catch {
+      notify.error('Không đọc được giao dịch thu tiền đang chờ xác minh.');
+    }
+  }, [cashStorageKey]);
 
   const activePackages = useMemo(
     () => packages.filter((p) => p.status === 'Active'),
@@ -59,6 +83,23 @@ export default function ReceptionistMembersPage() {
     [users, getMemberMembership],
   );
   const detailMember = members.find((member) => member.id === detailId);
+  const detailMemberId = detailMember?.memberId;
+
+  useEffect(() => {
+    if (ENV.USE_MOCK || !detailMemberId) return;
+    const controller = new AbortController();
+    setDrawerBookings(null);
+    classesApi.getMemberBookings(detailMemberId, controller.signal).then(
+      (rows) => {
+        if (!controller.signal.aborted) setDrawerBookings({ memberId: detailMemberId, rows });
+      },
+      (error) => {
+        if (!controller.signal.aborted) setDrawerBookings({ memberId: detailMemberId, error: error.message });
+      },
+    );
+    return () => controller.abort();
+  }, [detailMemberId]);
+
   const purchase = renewMember?.membership.status === 'None';
 
   const searchedMembers = useMemo(() => {
@@ -87,10 +128,65 @@ export default function ReceptionistMembersPage() {
     setCreateOpen(true);
   };
 
+  const collectCash = async (operation) => {
+    if (!cashStorageKey) return { ok: false, message: 'Không xác định được tài khoản thu tiền.' };
+    let retry = false;
+    try {
+      const stored = JSON.parse(localStorage.getItem(cashStorageKey) || 'null');
+      if (stored && stored.key !== operation.key) {
+        setPendingCash(stored);
+        return { ok: false, message: 'Vui lòng xác minh giao dịch thu tiền đang chờ.' };
+      }
+      retry = Boolean(stored);
+      localStorage.setItem(cashStorageKey, JSON.stringify(operation));
+    } catch {
+      return { ok: false, message: 'Không lưu được thông tin để khôi phục giao dịch thu tiền.' };
+    }
+    setPendingCash(operation);
+    const result = await saveMembershipAtCounter(operation);
+    const rejected = result.status >= 400 && result.status < 500 &&
+      ![408, 429].includes(result.status) && !(retry && [401, 403].includes(result.status)) &&
+      !['IDEMPOTENCY_KEY_REUSED', 'IDEMPOTENCY_IN_PROGRESS'].includes(result.code);
+    if (result.ok || rejected) {
+      localStorage.removeItem(cashStorageKey);
+      setPendingCash(null);
+    }
+    return result;
+  };
+
+  const resumeCash = async () => {
+    if (!pendingCash || cashBusy.current) return;
+    cashBusy.current = true;
+    setSavingMembership(true);
+    try {
+      const result = await collectCash(pendingCash);
+      if (result.ok) {
+        notify.success('Đã xác minh giao dịch thu tiền.');
+        setRenewMember(null);
+      } else {
+        notify.error(result.message);
+      }
+    } finally {
+      cashBusy.current = false;
+      setSavingMembership(false);
+    }
+  };
+
   const handleCreateMember = async () => {
+    if (cashBusy.current) return;
+    cashBusy.current = true;
+    setCreating(true);
     try {
       const values = await createForm.validateFields();
+      if (!ENV.USE_MOCK && values.packageId && pendingCash) {
+        notify.error('Vui lòng xác minh giao dịch thu tiền đang chờ.');
+        return;
+      }
       const pkg = activePackages.find((p) => p.id === values.packageId);
+      if (values.packageId && !pkg) {
+        notify.error('Gói đã chọn hiện không còn khả dụng.');
+        return;
+      }
       const savedRes = await saveUser(
         {
           fullName: values.fullName.trim(),
@@ -111,14 +207,26 @@ export default function ReceptionistMembersPage() {
       const created = savedRes?.data || savedRes;
       const createdMemberId = ENV.USE_MOCK ? created?.id : created?.memberId;
 
+      if (pkg && !createdMemberId) {
+        notify.warning('Đã tạo hồ sơ nhưng chưa xác định được mã hội viên để thu tiền.');
+        setCreateOpen(false);
+        return;
+      }
+
       if (pkg && createdMemberId) {
         const txRes = ENV.USE_MOCK
           ? await createTransaction({
               memberId: createdMemberId, packageId: pkg.id, amount: pkg.price, status: 'Paid',
             }, actorName)
-          : await saveMembershipAtCounter({ memberId: createdMemberId, planId: pkg.id });
+          : await collectCash({
+            memberId: createdMemberId,
+            memberName: values.fullName.trim(),
+            planId: pkg.id,
+            receivedAmount: values.receivedAmount,
+            key: createIdempotencyKey('counter-membership'),
+          });
         if (txRes && txRes.ok === false) {
-          notify.warning(txRes.message || 'Đã tạo hội viên nhưng xuất hóa đơn gói chưa thành công.');
+          notify.warning(`Đã tạo hội viên. Thu tiền: ${txRes.message || 'chưa xác nhận được kết quả.'}`);
           setCreateOpen(false);
           return;
         }
@@ -127,7 +235,10 @@ export default function ReceptionistMembersPage() {
       notify.success(`Đã đăng ký hội viên "${values.fullName}"${pkg && createdMemberId ? ' và đăng ký gói tập' : ''} thành công!`);
       setCreateOpen(false);
     } catch {
-      // form validation
+      // Form validation displays field errors.
+    } finally {
+      cashBusy.current = false;
+      setCreating(false);
     }
   };
 
@@ -142,7 +253,16 @@ export default function ReceptionistMembersPage() {
 
   const handleRenewSubmit = async () => {
     const values = await renewForm.validateFields().catch(() => null);
-    if (!values || !renewMember || savingMembership) return;
+    if (!values || !renewMember || cashBusy.current) return;
+    if (!ENV.USE_MOCK && (!renewMember.memberId || (!purchase && !values.membershipId))) {
+      notify.error('Chưa xác định được hội viên hoặc gói cần gia hạn.');
+      return;
+    }
+    if (!ENV.USE_MOCK && pendingCash) {
+      notify.error('Vui lòng xác minh giao dịch thu tiền đang chờ.');
+      return;
+    }
+    cashBusy.current = true;
 
     setSavingMembership(true);
     try {
@@ -153,19 +273,23 @@ export default function ReceptionistMembersPage() {
             amount: activePackages.find((pkg) => pkg.id === values.packageId)?.price,
             status: 'Paid',
           }, actorName)
-        : await saveMembershipAtCounter({
+        : await collectCash({
             memberId: renewMember.memberId,
+            memberName: renewMember.fullName,
             membershipId: purchase ? undefined : values.membershipId,
             planId: values.packageId,
+            receivedAmount: values.receivedAmount,
+            key: createIdempotencyKey('counter-membership'),
           });
-      if (result?.ok === false) {
-        notify.error(result.message || 'Không lưu được gói tập.');
+      if (!result?.ok) {
+        notify.error(result?.message || 'Không lưu được gói tập.');
         return;
       }
 
       notify.success(purchase ? 'Đã đăng ký gói tập.' : 'Đã gia hạn gói tập.');
       setRenewMember(null);
     } finally {
+      cashBusy.current = false;
       setSavingMembership(false);
     }
   };
@@ -177,6 +301,8 @@ export default function ReceptionistMembersPage() {
       .map((b) => b.classId);
     return classes.filter((c) => bookedIds.includes(c.id));
   }, [detailMember, bookings, classes]);
+
+  const drawerResult = drawerBookings?.memberId === detailMemberId ? drawerBookings : null;
 
   const drawerTxs = useMemo(() => {
     if (!detailMember) return [];
@@ -427,9 +553,19 @@ export default function ReceptionistMembersPage() {
 
             <div>
               <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[#6B7280]">
-                Lớp đang theo học ({drawerClasses.length})
+                Lớp đang theo học
               </h4>
-              {drawerClasses.length === 0 ? (
+              {!ENV.USE_MOCK ? (
+                !detailMemberId ? <Alert type="warning" message="Chưa xác định được mã hội viên." />
+                  : !drawerResult ? <p>Đang tải lượt đặt lớp…</p>
+                    : drawerResult.error ? <Alert type="error" message={drawerResult.error} />
+                      : drawerResult.rows.length === 0 ? <p>Chưa đăng ký lớp học nào.</p>
+                        : <ul>{drawerResult.rows.map((row) => (
+                          <li key={row.bookingId}>
+                            {row.className || 'Chưa có tên lớp'} · {row.startAt ? formatDate(row.startAt) : 'Chưa có ngày học'}
+                          </li>
+                        ))}</ul>
+              ) : drawerClasses.length === 0 ? (
                 <p className="text-xs text-[#9CA3AF]">Chưa đăng ký lớp học nào.</p>
               ) : (
                 <div className="space-y-2">
@@ -479,16 +615,33 @@ export default function ReceptionistMembersPage() {
         )}
       </Drawer>
 
+      {pendingCash && (
+        <Alert
+          showIcon
+          type="warning"
+          message={`Chưa xác minh thu tiền của ${pendingCash.memberName} · ${pendingCash.receivedAmount} VND`}
+          action={<Button loading={savingMembership} onClick={resumeCash}>Xác minh giao dịch</Button>}
+        />
+      )}
+
       {/* Register New Member Modal */}
       <Modal
         open={createOpen}
-        onCancel={() => setCreateOpen(false)}
+        onCancel={creating ? undefined : () => setCreateOpen(false)}
+        confirmLoading={creating}
         onOk={handleCreateMember}
         title="Đăng ký hội viên mới tại quầy"
         okText="Tạo hội viên"
         cancelText="Hủy"
       >
-        <Form form={createForm} layout="vertical" requiredMark={false}>
+        <Form
+          form={createForm}
+          layout="vertical"
+          requiredMark={false}
+          onValuesChange={(changed) => {
+            if ('packageId' in changed) createForm.setFieldValue('receivedAmount', undefined);
+          }}
+        >
           <Form.Item
             name="fullName"
             label="Họ và tên hội viên"
@@ -529,7 +682,12 @@ export default function ReceptionistMembersPage() {
               }))}
             />
           </Form.Item>
-          <Form.Item label="Hình thức thanh toán nếu chọn gói">
+          {!ENV.USE_MOCK && selectedCreatePlan && (
+              <Form.Item name="receivedAmount" label="Số tiền thực nhận (VND)" rules={cashAmountRules} preserve={false}>
+                <InputNumber className="w-full" min={0} stringMode />
+              </Form.Item>
+            )}
+            <Form.Item label="Hình thức thanh toán nếu chọn gói">
             <span>Tiền mặt tại quầy</span>
           </Form.Item>
         </Form>
@@ -546,7 +704,16 @@ export default function ReceptionistMembersPage() {
         cancelText="Hủy"
       >
         {renewMember && (
-          <Form form={renewForm} layout="vertical" requiredMark={false}>
+          <Form
+            form={renewForm}
+            layout="vertical"
+            requiredMark={false}
+            onValuesChange={(changed) => {
+              if ('packageId' in changed || 'membershipId' in changed) {
+                renewForm.setFieldValue('receivedAmount', undefined);
+              }
+            }}
+          >
             <div className="mb-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs dark:border-[#242938] dark:bg-[#141822]">
               <p>
                 <strong>Gói hiện tại:</strong> {membershipName(renewMember.membership)}
@@ -579,6 +746,11 @@ export default function ReceptionistMembersPage() {
                 }))}
               />
             </Form.Item>
+            {!ENV.USE_MOCK && (
+              <Form.Item name="receivedAmount" label="Số tiền thực nhận (VND)" rules={cashAmountRules} preserve={false}>
+                <InputNumber className="w-full" min={0} stringMode />
+              </Form.Item>
+            )}
             <Form.Item label="Phương thức thanh toán">
               <span>Tiền mặt tại quầy</span>
             </Form.Item>
