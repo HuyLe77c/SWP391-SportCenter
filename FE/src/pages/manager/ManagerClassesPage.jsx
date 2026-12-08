@@ -425,9 +425,10 @@ export default function ManagerClassesPage() {
             }}
             okText="Xóa"
             cancelText="Hủy"
+            okButtonProps={{ danger: true }}
           >
             <Tooltip title="Xóa lớp học">
-              <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+              <Button size="small" type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
             </Tooltip>
           </Popconfirm>
         </Space>
@@ -468,8 +469,11 @@ export default function ManagerClassesPage() {
               const res = await deleteSport(r.id, actorName);
               if (res?.ok !== false) notify.success(`Đã xóa bộ môn "${r.name}"`);
             }}
+            okText="Xóa"
+            cancelText="Hủy"
+            okButtonProps={{ danger: true }}
           >
-            <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+            <Button size="small" type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
           </Popconfirm>
         </Space>
       ),
@@ -534,8 +538,9 @@ export default function ManagerClassesPage() {
             onConfirm={() => handleDeleteRoom(r)}
             okText="Xóa"
             cancelText="Hủy"
+            okButtonProps={{ danger: true }}
           >
-            <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+            <Button size="small" type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
           </Popconfirm>
         </Space>
       ),
@@ -580,7 +585,7 @@ export default function ManagerClassesPage() {
             rowKey="id"
             columns={classColumns}
             dataSource={filteredClasses}
-            pagination={{ pageSize: 8 }}
+            pagination={{ pageSize: 8, showSizeChanger: false }}
             scroll={{ x: 'max-content' }}
           />
         </>
@@ -624,7 +629,37 @@ export default function ManagerClassesPage() {
           <WeeklyTimetable
             classes={filteredTimetableClasses}
             sports={sports}
-            onClassClick={openEditClass}
+            showStudentsInDetail
+            renderDetailActions={(cls, closeDetail) => (
+              <>
+                <Popconfirm
+                  title="Xóa lớp học này?"
+                  description="Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy."
+                  onConfirm={async () => {
+                    const res = await deleteClass(cls.id, actorName);
+                    if (res?.ok !== false) notify.success(`Đã xóa lớp "${cls.name}"`);
+                    closeDetail();
+                  }}
+                  okText="Xóa"
+                  cancelText="Hủy"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />}>
+                    Xóa lớp
+                  </Button>
+                </Popconfirm>
+                <Button
+                  type="primary"
+                  icon={<Pencil className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    closeDetail();
+                    openEditClass(cls);
+                  }}
+                >
+                  Chỉnh sửa lớp
+                </Button>
+              </>
+            )}
           />
         </>
       ),
@@ -643,7 +678,12 @@ export default function ManagerClassesPage() {
               Thêm bộ môn
             </Button>
           </div>
-          <Table rowKey="id" columns={sportColumns} dataSource={sports} pagination={false} />
+          <Table
+            rowKey="id"
+            columns={sportColumns}
+            dataSource={sports}
+            pagination={{ pageSize: 8, showSizeChanger: false }}
+          />
         </>
       ),
     },
@@ -661,7 +701,12 @@ export default function ManagerClassesPage() {
               Thêm phòng tập
             </Button>
           </div>
-          <Table rowKey="id" columns={roomColumns} dataSource={rooms} pagination={false} />
+          <Table
+            rowKey="id"
+            columns={roomColumns}
+            dataSource={rooms}
+            pagination={{ pageSize: 8, showSizeChanger: false }}
+          />
         </>
       ),
     },

@@ -253,7 +253,7 @@ export default function CoachResultsPage() {
           rowKey="id"
           columns={columns}
           dataSource={myResults}
-          pagination={{ pageSize: 8 }}
+          pagination={{ pageSize: 8, showSizeChanger: false }}
           scroll={{ x: 'max-content' }}
         />
       </Card>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Drawer, Empty, Form, Input, Modal, Select, Tabs, Tag } from 'antd';
+import { Button, Card, Drawer, Empty, Form, Input, Modal, Pagination, Select, Tabs, Tag } from 'antd';
 import { Bell, CheckCheck, Headphones, MessageSquare, Plus, Search, Send } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
@@ -52,6 +52,8 @@ export default function MemberNoticesPage() {
 
   const [filterType, setFilterType] = useState('ALL');
   const [keyword, setKeyword] = useState('');
+  const [noticePage, setNoticePage] = useState(1);
+  const [ticketPage, setTicketPage] = useState(1);
   const [supportModalOpen, setSupportModalOpen] = useState(false);
   const [submittingSupport, setSubmittingSupport] = useState(false);
   const [activeTicket, setActiveTicket] = useState(null);
@@ -229,8 +231,14 @@ export default function MemberNoticesPage() {
                     <Empty description="Không có thông báo nào phù hợp bộ lọc." />
                   </Card>
                 ) : (
-                  <div className="space-y-3">
-                    {filteredNotices.map((item) => {
+                  <>
+                    <div className="space-y-3">
+                      {filteredNotices
+                        .slice(
+                          (Math.min(noticePage, Math.max(1, Math.ceil(filteredNotices.length / 6))) - 1) * 6,
+                          Math.min(noticePage, Math.max(1, Math.ceil(filteredNotices.length / 6))) * 6
+                        )
+                        .map((item) => {
                       const meta = TYPE_META[item.type] || TYPE_META.system;
                       return (
                         <div
@@ -292,7 +300,15 @@ export default function MemberNoticesPage() {
                         </div>
                       );
                     })}
-                  </div>
+                    </div>
+                    <Pagination
+                      current={Math.min(noticePage, Math.max(1, Math.ceil(filteredNotices.length / 6)))}
+                      pageSize={6}
+                      total={filteredNotices.length}
+                      showSizeChanger={false}
+                      onChange={setNoticePage}
+                    />
+                  </>
                 )}
               </>
             ),
@@ -322,8 +338,14 @@ export default function MemberNoticesPage() {
                   </Empty>
                 </Card>
               ) : (
-                <div className="space-y-3">
-                  {myTickets.map((ticket) => {
+                <>
+                  <div className="space-y-3">
+                    {myTickets
+                      .slice(
+                        (Math.min(ticketPage, Math.max(1, Math.ceil(myTickets.length / 6))) - 1) * 6,
+                        Math.min(ticketPage, Math.max(1, Math.ceil(myTickets.length / 6))) * 6
+                      )
+                      .map((ticket) => {
                     const meta = SUPPORT_STATUS_META[ticket.status] || SUPPORT_STATUS_META.New;
                     return (
                       <Card key={ticket.id} className="rounded-xl">
@@ -359,7 +381,15 @@ export default function MemberNoticesPage() {
                       </Card>
                     );
                   })}
-                </div>
+                  </div>
+                  <Pagination
+                    current={Math.min(ticketPage, Math.max(1, Math.ceil(myTickets.length / 6)))}
+                    pageSize={6}
+                    total={myTickets.length}
+                    showSizeChanger={false}
+                    onChange={setTicketPage}
+                  />
+                </>
               ),
           },
         ]}

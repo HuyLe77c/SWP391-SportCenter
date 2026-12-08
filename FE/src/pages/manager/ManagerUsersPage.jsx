@@ -261,6 +261,7 @@ export default function ManagerUsersPage() {
               onConfirm={() => handleToggleLock(record)}
               okText="Xác nhận"
               cancelText="Hủy"
+              okButtonProps={{ danger: record.status === 'Active' }}
             >
               <Button
                 size="small"
@@ -337,7 +338,7 @@ export default function ManagerUsersPage() {
           rowKey="id"
           columns={columns}
           dataSource={filteredUsers}
-          pagination={{ pageSize: 8, showTotal: (t) => `Tổng ${t} tài khoản` }}
+          pagination={{ pageSize: 8, showSizeChanger: false }}
           scroll={{ x: 860 }}
         />
       </Card>

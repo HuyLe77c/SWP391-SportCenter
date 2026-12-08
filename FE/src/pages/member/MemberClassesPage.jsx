@@ -8,6 +8,7 @@ import {
   Empty,
   Input,
   Modal,
+  Pagination,
   Popconfirm,
   Progress,
   Select,
@@ -29,6 +30,7 @@ export default function MemberClassesPage() {
   const [keyword, setKeyword] = useState('');
   const [sportFilter, setSportFilter] = useState('ALL');
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
   const [coachModal, setCoachModal] = useState(null);
 
   // Lấy thông tin mới nhất của member từ store
@@ -219,8 +221,14 @@ export default function MemberClassesPage() {
           />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {filteredClasses.map((cls) => {
+        <>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {filteredClasses
+              .slice(
+                (Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / 6))) - 1) * 6,
+                Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / 6))) * 6
+              )
+              .map((cls) => {
             const isBooked = myBookedClassIds.includes(cls.id);
             const isFull = cls.enrolled >= cls.capacity || cls.status === 'Full';
             const pct = Math.round((cls.enrolled / (cls.capacity || 1)) * 100);
@@ -311,6 +319,7 @@ export default function MemberClassesPage() {
                       onConfirm={() => handleCancel(cls.id)}
                       okText="Xác nhận hủy"
                       cancelText="Giữ lại"
+                      okButtonProps={{ danger: true }}
                     >
                       <Button danger block size="large" className="font-semibold">
                         Hủy đăng ký lớp
@@ -332,7 +341,15 @@ export default function MemberClassesPage() {
               </Card>
             );
           })}
-        </div>
+          </div>
+          <Pagination
+            current={Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / 6)))}
+            pageSize={6}
+            total={filteredClasses.length}
+            showSizeChanger={false}
+            onChange={setPage}
+          />
+        </>
       )}
 
       {/* Modal Thông tin Huấn luyện viên */}

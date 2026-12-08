@@ -88,6 +88,22 @@ export default function MemberSchedulePage() {
               classes={myClasses}
               sports={sports}
               onCoachClick={openCoach}
+              renderDetailActions={(cls, closeDetail) => (
+                <Popconfirm
+                  title="Hủy đăng ký lớp học này?"
+                  onConfirm={async () => {
+                    await handleCancel(cls.id);
+                    closeDetail();
+                  }}
+                  okText="Hủy lớp"
+                  cancelText="Giữ lại"
+                  okButtonProps={{ danger: true }}
+                >
+                  <Button type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />}>
+                    Hủy lớp
+                  </Button>
+                </Popconfirm>
+              )}
             />
           </Card>
 
@@ -128,8 +144,9 @@ export default function MemberSchedulePage() {
                     onConfirm={() => handleCancel(cls.id)}
                     okText="Hủy lớp"
                     cancelText="Giữ lại"
+                    okButtonProps={{ danger: true }}
                   >
-                    <Button danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
+                    <Button type="primary" danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
                       Hủy lớp
                     </Button>
                   </Popconfirm>

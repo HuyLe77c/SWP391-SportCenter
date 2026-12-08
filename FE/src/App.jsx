@@ -19,7 +19,7 @@ function ThemedApp() {
       colorLinkHover: isDark ? '#5EEAD4' : '#115E59',
       colorSuccess: isDark ? '#14B8A6' : '#0F766E',
       colorWarning: isDark ? '#F59E0B' : '#B45309',
-      colorError: isDark ? '#FB7185' : '#BE123C',
+      colorError: isDark ? '#EF4444' : '#DC2626',
       colorTextBase: isDark ? '#F3F4F6' : '#111827',
       colorBgBase: isDark ? '#11141B' : '#FFFFFF',
       colorBgContainer: isDark ? '#11141B' : '#FFFFFF',

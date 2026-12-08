@@ -414,7 +414,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={handleRemoveAvatar}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-600 transition hover:bg-rose-100 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300 dark:hover:bg-rose-500/25"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-600 bg-red-600 px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-red-700"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   Gỡ ảnh

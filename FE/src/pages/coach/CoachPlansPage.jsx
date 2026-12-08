@@ -8,6 +8,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Pagination,
   Popconfirm,
   Radio,
   Segmented,
@@ -42,6 +43,7 @@ export default function CoachPlansPage() {
 
   const [scopeFilter, setScopeFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
   const [detailPlan, setDetailPlan] = useState(null);
@@ -179,8 +181,11 @@ export default function CoachPlansPage() {
           </Empty>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-          {myPlans.map((plan) => (
+        <>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            {myPlans
+              .slice((Math.min(page, Math.max(1, Math.ceil(myPlans.length / 6))) - 1) * 6, Math.min(page, Math.max(1, Math.ceil(myPlans.length / 6))) * 6)
+              .map((plan) => (
             <Card
               key={plan.id}
               className="flex flex-col justify-between rounded-2xl border-slate-200/90 shadow-sm transition hover:shadow-md"
@@ -255,14 +260,23 @@ export default function CoachPlansPage() {
                     }}
                     okText="Xóa"
                     cancelText="Hủy"
+                    okButtonProps={{ danger: true }}
                   >
-                    <Button size="small" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
+                    <Button size="small" type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
                   </Popconfirm>
                 </Space>
               </div>
             </Card>
           ))}
-        </div>
+          </div>
+          <Pagination
+            current={Math.min(page, Math.max(1, Math.ceil(myPlans.length / 6)))}
+            pageSize={6}
+            total={myPlans.length}
+            showSizeChanger={false}
+            onChange={setPage}
+          />
+        </>
       )}
 
       {/* Modal Tạo / Sửa kế hoạch */}

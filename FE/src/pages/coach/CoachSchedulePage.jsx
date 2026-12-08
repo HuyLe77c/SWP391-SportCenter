@@ -155,8 +155,30 @@ export default function CoachSchedulePage() {
           <WeeklyTimetable
             classes={myClasses}
             sports={sports}
-            onClassClick={setSelectedClass}
             showEnrolledCount
+            renderDetailActions={(cls, closeDetail) => (
+              <>
+                <Button
+                  icon={<Users className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    closeDetail();
+                    setSelectedClass(cls);
+                  }}
+                >
+                  Hồ sơ & mục tiêu HV
+                </Button>
+                <Button
+                  type="primary"
+                  icon={<CheckSquare className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    closeDetail();
+                    navigate('/coach/attendance');
+                  }}
+                >
+                  Điểm danh buổi tập
+                </Button>
+              </>
+            )}
           />
         )}
       </Card>

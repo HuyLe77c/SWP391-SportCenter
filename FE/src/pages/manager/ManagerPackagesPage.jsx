@@ -6,6 +6,7 @@ import {
   Input,
   InputNumber,
   Modal,
+  Pagination,
   Segmented,
   Select,
   Space,
@@ -25,6 +26,7 @@ export default function ManagerPackagesPage() {
   const { user } = useAuth();
 
   const [viewMode, setViewMode] = useState('cards');
+  const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPkg, setEditingPkg] = useState(null);
   const [form] = Form.useForm();
@@ -153,8 +155,14 @@ export default function ManagerPackagesPage() {
       />
 
       {viewMode === 'cards' ? (
-        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {packages.map((pkg) => {
+        <>
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {packages
+              .slice(
+                (Math.min(page, Math.max(1, Math.ceil(packages.length / 6))) - 1) * 6,
+                Math.min(page, Math.max(1, Math.ceil(packages.length / 6))) * 6
+              )
+              .map((pkg) => {
             const isActive = pkg.status === 'Active';
             return (
               <Card
@@ -212,10 +220,26 @@ export default function ManagerPackagesPage() {
               </Card>
             );
           })}
-        </div>
+          </div>
+          {packages.length > 0 && (
+            <Pagination
+              current={Math.min(page, Math.max(1, Math.ceil(packages.length / 6)))}
+              pageSize={6}
+              total={packages.length}
+              showSizeChanger={false}
+              onChange={setPage}
+            />
+          )}
+        </>
       ) : (
         <Card className="rounded-2xl border-slate-200/80 shadow-sm">
-          <Table rowKey="id" columns={columns} dataSource={packages} pagination={false} scroll={{ x: 'max-content' }} />
+          <Table
+            rowKey="id"
+            columns={columns}
+            dataSource={packages}
+            pagination={{ pageSize: 8, showSizeChanger: false }}
+            scroll={{ x: 'max-content' }}
+          />
         </Card>
       )}
 

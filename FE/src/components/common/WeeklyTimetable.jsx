@@ -1,15 +1,46 @@
-import { useMemo } from 'react';
-import { Clock, Moon, Sun } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
+import { Avatar, Button, Descriptions, Modal, Progress, Tag } from 'antd';
+import {
+  Building2,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Info,
+  Mail,
+  Moon,
+  Phone,
+  Sun,
+  UserCheck,
+  Users,
+} from 'lucide-react';
+import { useData } from '@/contexts/DataContext';
 
 const DAYS_COLUMNS = [
-  { key: '2', label: 'Thứ 2' },
-  { key: '3', label: 'Thứ 3' },
-  { key: '4', label: 'Thứ 4' },
-  { key: '5', label: 'Thứ 5' },
-  { key: '6', label: 'Thứ 6' },
-  { key: '7', label: 'Thứ 7' },
-  { key: 'CN', label: 'Chủ Nhật' },
+  { key: '2', label: 'Thứ 2', offset: 0 },
+  { key: '3', label: 'Thứ 3', offset: 1 },
+  { key: '4', label: 'Thứ 4', offset: 2 },
+  { key: '5', label: 'Thứ 5', offset: 3 },
+  { key: '6', label: 'Thứ 6', offset: 4 },
+  { key: '7', label: 'Thứ 7', offset: 5 },
+  { key: 'CN', label: 'Chủ Nhật', offset: 6 },
 ];
+
+function getMondayOfWeek(baseDate = dayjs()) {
+  const dow = baseDate.day(); // 0 = CN, 1 = Thứ 2, ..., 6 = Thứ 7
+  const diffToMonday = dow === 0 ? -6 : 1 - dow;
+  return baseDate.startOf('day').add(diffToMonday, 'day');
+}
+
+function calcDurationMinutes(startTime, endTime) {
+  if (!startTime || !endTime) return null;
+  const [sh, sm] = String(startTime).split(':').map(Number);
+  const [eh, em] = String(endTime).split(':').map(Number);
+  if ([sh, sm, eh, em].some((n) => Number.isNaN(n))) return null;
+  const diff = eh * 60 + em - (sh * 60 + sm);
+  return diff > 0 ? diff : null;
+}
 
 const SESSIONS = [
   {
@@ -40,7 +71,8 @@ const parseDays = (str) =>
     .filter(Boolean);
 
 /**
- * Bảng Thời khóa biểu tuần chia 2 khung giờ: Buổi Sáng & Chiều/Tối.
+ * Bảng Thời khóa biểu tuần chia 2 khung giờ: Buổi Sáng & Chiều/Tối,
+ * kèm đầy đủ Ngày/Tháng/Năm (DD/MM/YYYY), điều hướng tuần và Modal Chi tiết buổi học khi bấm vào.
  * Dùng chung cho Member (/member/schedule), Coach (/coach/schedule) và Manager (/manager/classes).
  */
 export default function WeeklyTimetable({
@@ -49,12 +81,45 @@ export default function WeeklyTimetable({
   onClassClick,
   onCoachClick,
   showEnrolledCount = false,
+  showStudentsInDetail = false,
+  renderDetailActions,
 }) {
+  const dataCtx = useData();
+  const rooms = dataCtx?.rooms || [];
+  const users = dataCtx?.users || [];
+  const bookings = dataCtx?.bookings || [];
+
+  const [weekOffset, setWeekOffset] = useState(0);
+  const [detailEntry, setDetailEntry] = useState(null);
+
+  const todayStr = dayjs().format('DD/MM/YYYY');
+
+  const weekStart = useMemo(
+    () => getMondayOfWeek(dayjs()).add(weekOffset * 7, 'day'),
+    [weekOffset]
+  );
+  const weekEnd = useMemo(() => weekStart.add(6, 'day'), [weekStart]);
+
+  const columnsWithDates = useMemo(
+    () =>
+      DAYS_COLUMNS.map((col) => {
+        const dateObj = weekStart.add(col.offset, 'day');
+        const fullDate = dateObj.format('DD/MM/YYYY');
+        return {
+          ...col,
+          dateObj,
+          fullDate,
+          isToday: fullDate === todayStr,
+        };
+      }),
+    [weekStart, todayStr]
+  );
+
   const matrix = useMemo(() => {
     const result = {};
     SESSIONS.forEach((s) => {
       result[s.key] = {};
-      DAYS_COLUMNS.forEach((d) => {
+      columnsWithDates.forEach((d) => {
         result[s.key][d.key] = [];
       });
     });
@@ -65,6 +130,15 @@ export default function WeeklyTimetable({
 
     sorted.forEach((cls) => {
       const sessionKey = SESSIONS[0].match(cls.startTime) ? 'morning' : 'afternoon';
+
+      if (cls.sessionDate) {
+        const matchedCol = columnsWithDates.find((c) => c.fullDate === cls.sessionDate);
+        if (matchedCol && result[sessionKey][matchedCol.key]) {
+          result[sessionKey][matchedCol.key].push(cls);
+        }
+        return;
+      }
+
       parseDays(cls.dayOfWeek).forEach((dayKey) => {
         if (result[sessionKey][dayKey]) {
           result[sessionKey][dayKey].push(cls);
@@ -73,152 +147,535 @@ export default function WeeklyTimetable({
     });
 
     return result;
-  }, [classes]);
+  }, [classes, columnsWithDates]);
 
   const countByDay = useMemo(() => {
     const counts = {};
-    DAYS_COLUMNS.forEach((d) => {
+    columnsWithDates.forEach((d) => {
       counts[d.key] =
         (matrix.morning[d.key]?.length || 0) + (matrix.afternoon[d.key]?.length || 0);
     });
     return counts;
-  }, [matrix]);
+  }, [matrix, columnsWithDates]);
+
+  const weekStatusLabel =
+    weekOffset === 0
+      ? 'Tuần hiện tại'
+      : weekOffset > 0
+        ? `+${weekOffset} tuần sau`
+        : `${Math.abs(weekOffset)} tuần trước`;
+
+  const handleCardClick = (cls, day, session) => {
+    setDetailEntry({ cls, day, session });
+    if (onClassClick) {
+      onClassClick(cls, day, session);
+    }
+  };
+
+  const closeDetail = () => setDetailEntry(null);
+
+  const activeCls = detailEntry?.cls || null;
+  const activeDay = detailEntry?.day || null;
+  const activeSession = detailEntry?.session || null;
+
+  const activeSport = useMemo(() => {
+    if (!activeCls) return null;
+    return (
+      sports.find((s) => s.id === activeCls.sportId) ||
+      sports.find((s) => s.name === activeCls.sportName) ||
+      null
+    );
+  }, [activeCls, sports]);
+
+  const activeRoom = useMemo(() => {
+    if (!activeCls) return null;
+    return (
+      rooms.find((r) => r.id === activeCls.roomId) ||
+      rooms.find((r) => r.name === activeCls.roomName) ||
+      null
+    );
+  }, [activeCls, rooms]);
+
+  const activeCoach = useMemo(() => {
+    if (!activeCls) return null;
+    return (
+      users.find(
+        (u) =>
+          (activeCls.coachId &&
+            (u.id === activeCls.coachId ||
+              u.coachId === activeCls.coachId ||
+              u.employeeId === activeCls.coachId)) ||
+          (activeCls.coachName && u.fullName === activeCls.coachName)
+      ) || null
+    );
+  }, [activeCls, users]);
+
+  const enrolledStudents = useMemo(() => {
+    if (!activeCls || !(showEnrolledCount || showStudentsInDetail)) return [];
+    const memberIds = bookings
+      .filter((b) => b.classId === activeCls.id && b.status === 'Confirmed')
+      .map((b) => b.memberId);
+    return users.filter((u) => memberIds.includes(u.id));
+  }, [activeCls, bookings, users, showEnrolledCount, showStudentsInDetail]);
+
+  const durationMins = activeCls
+    ? calcDurationMinutes(activeCls.startTime, activeCls.endTime)
+    : null;
+  const capacityNum = Number(activeCls?.capacity || 0);
+  const enrolledNum = Number(activeCls?.enrolled || 0);
+  const remainingSeats = Math.max(0, capacityNum - enrolledNum);
+  const occupancyPct = capacityNum > 0 ? Math.min(100, Math.round((enrolledNum / capacityNum) * 100)) : 0;
+  const isFull = activeCls?.status === 'Full' || (capacityNum > 0 && enrolledNum >= capacityNum);
+  const isClosed = activeCls?.status === 'Closed' || activeCls?.raw?.status === 'Cancelled';
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] dark:border-[#242938]">
-      <table className="w-full min-w-[920px] table-fixed border-collapse text-left">
-        <thead>
-          <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] dark:border-[#242938] dark:bg-[#161A24]">
-            <th className="w-[128px] border-r border-[#E5E7EB] px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:border-[#242938] dark:text-[#9CA3AF]">
-              Ca tập
-            </th>
-            {DAYS_COLUMNS.map((day) => {
-              const total = countByDay[day.key];
+    <div className="space-y-3">
+      {/* Thanh hiển thị khoảng Ngày/Tháng/Năm của tuần & điều hướng tuần */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-3.5 py-2.5 dark:border-[#242938] dark:bg-[#161A24]">
+        <div className="flex flex-wrap items-center gap-2">
+          <CalendarDays className="h-4 w-4 text-[#0F766E] dark:text-[#2DD4BF]" />
+          <span className="text-xs font-semibold text-[#374151] dark:text-[#D1D5DB]">
+            Tuần từ{' '}
+            <strong className="font-mono text-[#111827] dark:text-white">
+              {weekStart.format('DD/MM/YYYY')}
+            </strong>{' '}
+            đến{' '}
+            <strong className="font-mono text-[#111827] dark:text-white">
+              {weekEnd.format('DD/MM/YYYY')}
+            </strong>
+          </span>
+          <span
+            className={`rounded-md px-2 py-0.5 text-[11px] font-semibold ${
+              weekOffset === 0
+                ? 'bg-[#CCFBF1] text-[#0F766E] dark:bg-[#0F766E]/30 dark:text-[#2DD4BF]'
+                : 'bg-[#E5E7EB]/70 text-[#4B5563] dark:bg-[#242938] dark:text-[#9CA3AF]'
+            }`}
+          >
+            {weekStatusLabel}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            onClick={() => setWeekOffset((w) => w - 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#374151] transition hover:border-[#9CA3AF] hover:text-[#111827] dark:border-[#242938] dark:bg-[#11141B] dark:text-[#D1D5DB] dark:hover:border-[#4B5563]"
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+            Tuần trước
+          </button>
+          <button
+            type="button"
+            disabled={weekOffset === 0}
+            onClick={() => setWeekOffset(0)}
+            className="rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#0F766E] transition hover:border-[#0F766E] disabled:cursor-default disabled:opacity-50 dark:border-[#242938] dark:bg-[#11141B] dark:text-[#2DD4BF]"
+          >
+            Hôm nay ({todayStr})
+          </button>
+          <button
+            type="button"
+            onClick={() => setWeekOffset((w) => w + 1)}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1 text-xs font-semibold text-[#374151] transition hover:border-[#9CA3AF] hover:text-[#111827] dark:border-[#242938] dark:bg-[#11141B] dark:text-[#D1D5DB] dark:hover:border-[#4B5563]"
+          >
+            Tuần sau
+            <ChevronRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] dark:border-[#242938]">
+        <table className="w-full min-w-[960px] table-fixed border-collapse text-left">
+          <thead>
+            <tr className="border-b border-[#E5E7EB] bg-[#F9FAFB] dark:border-[#242938] dark:bg-[#161A24]">
+              <th className="w-[128px] border-r border-[#E5E7EB] px-3 py-3 text-[11px] font-semibold uppercase tracking-wider text-[#6B7280] dark:border-[#242938] dark:text-[#9CA3AF]">
+                Ca tập
+              </th>
+              {columnsWithDates.map((day) => {
+                const total = countByDay[day.key];
+                return (
+                  <th
+                    key={day.key}
+                    className={`border-r border-[#E5E7EB] px-2.5 py-2.5 last:border-r-0 dark:border-[#242938] ${
+                      day.isToday
+                        ? 'bg-[#F0FDFA] dark:bg-[#0F766E]/15'
+                        : ''
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-1">
+                      <span
+                        className={`text-[11.5px] font-bold uppercase tracking-wide ${
+                          day.isToday
+                            ? 'text-[#0F766E] dark:text-[#2DD4BF]'
+                            : 'text-[#374151] dark:text-[#E5E7EB]'
+                        }`}
+                      >
+                        {day.label}
+                      </span>
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
+                          total > 0
+                            ? 'bg-[#CCFBF1] text-[#0F766E] dark:bg-[#0F766E]/30 dark:text-[#2DD4BF]'
+                            : 'bg-[#F3F4F6] text-[#9CA3AF] dark:bg-[#1E2330] dark:text-[#6B7280]'
+                        }`}
+                      >
+                        {total}
+                      </span>
+                    </div>
+                    <div className="mt-1 flex items-center justify-between gap-1">
+                      <span
+                        className={`font-mono text-[11px] font-medium tabular-nums ${
+                          day.isToday
+                            ? 'font-bold text-[#0F766E] dark:text-[#5EEAD4]'
+                            : 'text-[#6B7280] dark:text-[#9CA3AF]'
+                        }`}
+                      >
+                        {day.fullDate}
+                      </span>
+                      {day.isToday && (
+                        <span className="rounded bg-[#0F766E] px-1.5 py-0.5 text-[9.5px] font-bold uppercase tracking-tight text-white dark:bg-[#14B8A6] dark:text-[#080B12]">
+                          Hôm nay
+                        </span>
+                      )}
+                    </div>
+                  </th>
+                );
+              })}
+            </tr>
+          </thead>
+
+          <tbody>
+            {SESSIONS.map((session, sIdx) => {
+              const SessionIcon = session.icon;
               return (
-                <th
-                  key={day.key}
-                  className="border-r border-[#E5E7EB] px-2.5 py-3 last:border-r-0 dark:border-[#242938]"
+                <tr
+                  key={session.key}
+                  className={
+                    sIdx === 0
+                      ? 'border-b border-[#E5E7EB] dark:border-[#242938]'
+                      : ''
+                  }
                 >
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[11.5px] font-bold uppercase tracking-wide text-[#374151] dark:text-[#E5E7EB]">
-                      {day.label}
-                    </span>
-                    <span
-                      className={`rounded-md px-1.5 py-0.5 text-[10.5px] font-semibold tabular-nums ${
-                        total > 0
-                          ? 'bg-[#CCFBF1] text-[#0F766E] dark:bg-[#0F766E]/30 dark:text-[#2DD4BF]'
-                          : 'bg-[#F3F4F6] text-[#9CA3AF] dark:bg-[#1E2330] dark:text-[#6B7280]'
-                      }`}
-                    >
-                      {total}
-                    </span>
-                  </div>
-                </th>
+                  {/* Cột tiêu đề Ca Sáng / Chiều & Tối */}
+                  <td
+                    className={`border-r border-[#E5E7EB] px-3 py-4 align-top dark:border-[#242938] ${session.bgHint}`}
+                  >
+                    <div className="flex items-center gap-1.5">
+                      <SessionIcon className={`h-4 w-4 shrink-0 ${session.iconColor}`} />
+                      <span className="text-[12.5px] font-bold text-[#111827] dark:text-[#F3F4F6]">
+                        {session.label}
+                      </span>
+                    </div>
+                    <p className="mt-1 font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                      {session.range}
+                    </p>
+                  </td>
+
+                  {/* 7 ô tương ứng Thứ 2 -> Chủ Nhật */}
+                  {columnsWithDates.map((day) => {
+                    const items = matrix[session.key][day.key] || [];
+                    return (
+                      <td
+                        key={`${session.key}-${day.key}`}
+                        className={`h-[132px] border-r border-[#E5E7EB] p-2 align-top last:border-r-0 dark:border-[#242938] ${
+                          day.isToday
+                            ? 'bg-[#F0FDFA]/50 dark:bg-[#0F766E]/[0.06]'
+                            : 'bg-white/50 dark:bg-[#11141B]'
+                        }`}
+                      >
+                        {items.length === 0 ? (
+                          <div className="flex h-full min-h-[96px] items-center justify-center">
+                            <span className="text-xs text-[#D1D5DB] dark:text-[#32394C]">—</span>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            {items.map((cls) => {
+                              const sport = sports.find((s) => s.id === cls.sportId);
+                              const displayDate = cls.sessionDate || day.fullDate;
+                              return (
+                                <div
+                                  key={`${session.key}-${day.key}-${cls.id}`}
+                                  onClick={() => handleCardClick(cls, day, session)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === 'Enter' || e.key === ' ') {
+                                      e.preventDefault();
+                                      handleCardClick(cls, day, session);
+                                    }
+                                  }}
+                                  role="button"
+                                  tabIndex={0}
+                                  title="Bấm để xem đầy đủ chi tiết buổi học"
+                                  className="cursor-pointer rounded-lg border border-[#E5E7EB] border-l-[3.5px] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#0F766E] hover:shadow-sm dark:border-[#242938] dark:bg-[#161A24] dark:hover:border-[#2DD4BF]"
+                                  style={{ borderLeftColor: sport?.color || '#0F766E' }}
+                                >
+                                  <p className="text-[12px] font-bold leading-snug text-[#111827] dark:text-[#F3F4F6]">
+                                    {cls.name}
+                                  </p>
+                                  <p className="mt-1 font-mono text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
+                                    {displayDate}
+                                  </p>
+                                  <p className="tabular-nums mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                                    <Clock className="h-3 w-3 shrink-0" />
+                                    {cls.startTime}–{cls.endTime}
+                                  </p>
+                                  <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                                    {cls.roomName}
+                                  </p>
+                                  {showEnrolledCount ? (
+                                    <p className="tabular-nums mt-1 text-[11px] font-semibold text-[#0369A1] dark:text-[#38BDF8]">
+                                      {cls.enrolled}/{cls.capacity} học viên →
+                                    </p>
+                                  ) : onCoachClick ? (
+                                    <button
+                                      type="button"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        onCoachClick(cls);
+                                      }}
+                                      className="mt-1 block truncate text-[11px] font-medium text-[#0369A1] hover:underline dark:text-[#38BDF8]"
+                                    >
+                                      HLV: {cls.coachName}
+                                    </button>
+                                  ) : (
+                                    <p className="mt-1 truncate text-[11px] font-medium text-[#4B5563] dark:text-[#D1D5DB]">
+                                      HLV: {cls.coachName}
+                                    </p>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </td>
+                    );
+                  })}
+                </tr>
               );
             })}
-          </tr>
-        </thead>
+          </tbody>
+        </table>
+      </div>
 
-        <tbody>
-          {SESSIONS.map((session, sIdx) => {
-            const SessionIcon = session.icon;
-            return (
-              <tr
-                key={session.key}
-                className={
-                  sIdx === 0
-                    ? 'border-b border-[#E5E7EB] dark:border-[#242938]'
-                    : ''
-                }
-              >
-                {/* Cột tiêu đề Ca Sáng / Chiều & Tối */}
-                <td
-                  className={`border-r border-[#E5E7EB] px-3 py-4 align-top dark:border-[#242938] ${session.bgHint}`}
-                >
-                  <div className="flex items-center gap-1.5">
-                    <SessionIcon className={`h-4 w-4 shrink-0 ${session.iconColor}`} />
-                    <span className="text-[12.5px] font-bold text-[#111827] dark:text-[#F3F4F6]">
-                      {session.label}
-                    </span>
-                  </div>
-                  <p className="mt-1 font-mono text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                    {session.range}
+      {/* Modal Chi tiết đầy đủ của buổi học khi bấm vào ô trên Thời khóa biểu */}
+      <Modal
+        open={Boolean(detailEntry)}
+        onCancel={closeDetail}
+        width={600}
+        title={
+          <div className="flex items-center gap-2">
+            <Info className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+            <span className="font-bold">Chi tiết buổi học</span>
+          </div>
+        }
+        footer={
+          <div className="flex flex-wrap items-center justify-end gap-2">
+            {activeCls && renderDetailActions ? renderDetailActions(activeCls, closeDetail) : null}
+            <Button onClick={closeDetail}>Đóng</Button>
+          </div>
+        }
+      >
+        {activeCls && activeDay && (
+          <div className="space-y-4 pt-2">
+            {/* Banner thông tin tên lớp & bộ môn */}
+            <div
+              className="rounded-xl border border-slate-200 border-l-4 bg-emerald-50/40 p-4 dark:border-[#242938]"
+              style={{ borderLeftColor: activeSport?.color || '#0F766E' }}
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 className="text-lg font-extrabold text-slate-900">{activeCls.name}</h3>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    Mã lớp: <span className="font-mono font-semibold">#{activeCls.code || activeCls.id}</span>
                   </p>
-                </td>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <Tag color="cyan" className="m-0 font-semibold">
+                    {activeCls.sportName || activeSport?.name || 'Bộ môn'}
+                  </Tag>
+                  <Tag
+                    color={isClosed ? 'default' : isFull ? 'red' : 'green'}
+                    className="m-0 font-semibold"
+                  >
+                    {isClosed ? 'Đã đóng / Hủy' : isFull ? 'Đã đầy chỗ' : 'Đang mở lớp'}
+                  </Tag>
+                </div>
+              </div>
+              {(activeCls.raw?.notes || activeCls.notes || activeCls.description) && (
+                <p className="mt-2 rounded-lg bg-white/80 px-3 py-2 text-xs text-slate-600">
+                  <strong>Ghi chú buổi tập:</strong>{' '}
+                  {activeCls.raw?.notes || activeCls.notes || activeCls.description}
+                </p>
+              )}
+            </div>
 
-                {/* 7 ô tương ứng Thứ 2 -> Chủ Nhật */}
-                {DAYS_COLUMNS.map((day) => {
-                  const items = matrix[session.key][day.key] || [];
-                  return (
-                    <td
-                      key={`${session.key}-${day.key}`}
-                      className="h-[132px] border-r border-[#E5E7EB] bg-white/50 p-2 align-top last:border-r-0 dark:border-[#242938] dark:bg-[#11141B]"
-                    >
-                      {items.length === 0 ? (
-                        <div className="flex h-full min-h-[96px] items-center justify-center">
-                          <span className="text-xs text-[#D1D5DB] dark:text-[#32394C]">—</span>
-                        </div>
-                      ) : (
-                        <div className="space-y-2">
-                          {items.map((cls) => {
-                            const sport = sports.find((s) => s.id === cls.sportId);
-                            const isClickableCard = Boolean(onClassClick);
-                            return (
-                              <div
-                                key={`${session.key}-${day.key}-${cls.id}`}
-                                onClick={isClickableCard ? () => onClassClick(cls) : undefined}
-                                role={isClickableCard ? 'button' : undefined}
-                                tabIndex={isClickableCard ? 0 : undefined}
-                                className={`rounded-lg border border-[#E5E7EB] border-l-[3.5px] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition dark:border-[#242938] dark:bg-[#161A24] ${
-                                  isClickableCard
-                                    ? 'cursor-pointer hover:border-[#9CA3AF] hover:shadow-sm dark:hover:border-[#4B5563]'
-                                    : ''
-                                }`}
-                                style={{ borderLeftColor: sport?.color || '#0F766E' }}
-                              >
-                                <p className="text-[12px] font-bold leading-snug text-[#111827] dark:text-[#F3F4F6]">
-                                  {cls.name}
-                                </p>
-                                <p className="tabular-nums mt-1 flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                                  <Clock className="h-3 w-3 shrink-0" />
-                                  {cls.startTime}–{cls.endTime}
-                                </p>
-                                <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
-                                  {cls.roomName}
-                                </p>
-                                {showEnrolledCount ? (
-                                  <p className="tabular-nums mt-1 text-[11px] font-semibold text-[#0369A1] dark:text-[#38BDF8]">
-                                    {cls.enrolled}/{cls.capacity} học viên →
-                                  </p>
-                                ) : onCoachClick ? (
-                                  <button
-                                    type="button"
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      onCoachClick(cls.coachId);
-                                    }}
-                                    className="mt-1 block truncate text-[11px] font-medium text-[#0369A1] hover:underline dark:text-[#38BDF8]"
-                                  >
-                                    HLV: {cls.coachName}
-                                  </button>
-                                ) : (
-                                  <p className="mt-1 truncate text-[11px] font-medium text-[#4B5563] dark:text-[#D1D5DB]">
-                                    HLV: {cls.coachName}
-                                  </p>
-                                )}
-                              </div>
-                            );
-                          })}
+            {/* Bảng thông số chi tiết đầy đủ của buổi học */}
+            <Descriptions bordered size="small" column={1}>
+              <Descriptions.Item label="Ngày diễn ra buổi học">
+                <div className="flex flex-wrap items-center gap-2">
+                  <strong className="text-slate-900">
+                    {activeDay.label}, ngày {activeCls.sessionDate || activeDay.fullDate}
+                  </strong>
+                  {activeDay.isToday && (
+                    <Tag color="teal" className="m-0 text-[11px] font-semibold">
+                      Hôm nay
+                    </Tag>
+                  )}
+                </div>
+              </Descriptions.Item>
+
+              <Descriptions.Item label="Ca & Khung giờ tập">
+                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                  {activeSession?.label ? `${activeSession.label} · ` : ''}
+                  {activeCls.startTime} – {activeCls.endTime}
+                </span>
+                {durationMins && (
+                  <span className="ml-2 text-xs text-slate-500">({durationMins} phút)</span>
+                )}
+              </Descriptions.Item>
+
+              <Descriptions.Item label="Lịch học định kỳ tuần">
+                <span>{activeCls.dayOfWeek || activeDay.label}</span>
+              </Descriptions.Item>
+
+              <Descriptions.Item label="Phòng tập / Khu vực">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                    <Building2 className="h-3.5 w-3.5 text-amber-500" />
+                    {activeCls.roomName || 'Phòng tập chính'}
+                  </span>
+                  {activeRoom?.capacity && (
+                    <span className="text-xs text-slate-500">
+                      (Sức chứa tối đa: {activeRoom.capacity} người)
+                    </span>
+                  )}
+                  {activeRoom?.status === 'Maintenance' && (
+                    <Tag color="orange" className="m-0 text-[11px]">
+                      Đang bảo trì
+                    </Tag>
+                  )}
+                </div>
+              </Descriptions.Item>
+
+              <Descriptions.Item label="Huấn luyện viên phụ trách">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <Avatar size={32} style={{ backgroundColor: '#0F766E' }}>
+                      {activeCoach?.avatar ||
+                        (activeCls.coachName || 'HLV')
+                          .trim()
+                          .split(/\s+/)
+                          .slice(-2)
+                          .map((w) => w[0]?.toUpperCase() || '')
+                          .join('')}
+                    </Avatar>
+                    <div>
+                      <p className="text-sm font-bold text-slate-900">
+                        {activeCls.coachName || 'Chưa phân công'}
+                      </p>
+                      {activeCoach?.specialty && (
+                        <p className="text-xs text-slate-500">
+                          Chuyên môn: {activeCoach.specialty}
+                        </p>
+                      )}
+                      {(activeCoach?.phone || activeCoach?.email) && (
+                        <div className="mt-0.5 flex flex-wrap items-center gap-3 text-[11px] text-slate-500">
+                          {activeCoach?.phone && (
+                            <span className="inline-flex items-center gap-1">
+                              <Phone className="h-3 w-3" /> {activeCoach.phone}
+                            </span>
+                          )}
+                          {activeCoach?.email && (
+                            <span className="inline-flex items-center gap-1">
+                              <Mail className="h-3 w-3" /> {activeCoach.email}
+                            </span>
+                          )}
                         </div>
                       )}
-                    </td>
-                  );
-                })}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                    </div>
+                  </div>
+                  {onCoachClick && activeCls.coachName && activeCls.coachName !== 'Chưa phân công' && (
+                    <Button
+                      size="small"
+                      icon={<UserCheck className="h-3.5 w-3.5" />}
+                      onClick={() => {
+                        closeDetail();
+                        onCoachClick(activeCls);
+                      }}
+                    >
+                      Hồ sơ HLV
+                    </Button>
+                  )}
+                </div>
+              </Descriptions.Item>
+
+              <Descriptions.Item label="Sĩ số & Chỗ trống">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-slate-800">
+                      <Users className="h-3.5 w-3.5 text-sky-600" />
+                      Đã đăng ký: {enrolledNum} / {capacityNum} học viên
+                    </span>
+                    <span
+                      className={`font-semibold ${
+                        remainingSeats === 0 ? 'text-red-600' : 'text-emerald-600'
+                      }`}
+                    >
+                      {remainingSeats === 0
+                        ? 'Hết chỗ trống'
+                        : `Còn ${remainingSeats} chỗ trống`}
+                    </span>
+                  </div>
+                  <Progress
+                    percent={occupancyPct}
+                    size="small"
+                    strokeColor={isFull ? '#dc2626' : '#0f766e'}
+                  />
+                </div>
+              </Descriptions.Item>
+            </Descriptions>
+
+            {/* Danh sách học viên đã ghi danh (hiển thị cho Coach & Manager) */}
+            {(showEnrolledCount || showStudentsInDetail) && (
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                  <Users className="h-3.5 w-3.5 text-[#0F766E]" />
+                  Học viên ghi danh trong hệ thống ({enrolledStudents.length})
+                </p>
+                {enrolledStudents.length === 0 ? (
+                  <p className="text-xs text-slate-500">
+                    Chưa có hồ sơ học viên ghi danh trực tiếp trong danh sách hiện tại.
+                  </p>
+                ) : (
+                  <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1">
+                    {enrolledStudents.map((st) => (
+                      <div
+                        key={st.id}
+                        className="flex items-center justify-between rounded-lg border border-slate-200/80 bg-white px-3 py-1.5 text-xs"
+                      >
+                        <div className="flex items-center gap-2">
+                          <Avatar size={24} style={{ backgroundColor: '#0284c7' }}>
+                            {st.avatar}
+                          </Avatar>
+                          <div>
+                            <span className="font-semibold text-slate-900">{st.fullName}</span>
+                            {st.phone && (
+                              <span className="ml-2 text-slate-500">{st.phone}</span>
+                            )}
+                          </div>
+                        </div>
+                        {st.membershipPackage && (
+                          <Tag color="blue" className="m-0 text-[10.5px]">
+                            {st.membershipPackage}
+                          </Tag>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -141,7 +141,7 @@ export default function ManagerAuditLogsPage() {
           rowKey="id"
           columns={columns}
           dataSource={filtered}
-          pagination={{ pageSize: 10, showTotal: (t) => `Tổng ${t} bản ghi` }}
+          pagination={{ pageSize: 10, showSizeChanger: false }}
           scroll={{ x: 'max-content' }}
         />
       </Card>

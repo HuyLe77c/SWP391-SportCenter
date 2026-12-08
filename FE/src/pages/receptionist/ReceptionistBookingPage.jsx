@@ -278,6 +278,7 @@ export default function ReceptionistBookingPage() {
                     </p>
                   </div>
                   <Button
+                    type="primary"
                     danger
                     size="small"
                     icon={<Trash2 className="h-3.5 w-3.5" />}
@@ -433,9 +434,8 @@ export default function ReceptionistBookingPage() {
                 })}
               </div>
             )}
-            {filteredClasses.length > PAGE_SIZE && (
+            {filteredClasses.length > 0 && (
               <Pagination
-                className="mt-4"
                 current={visiblePage}
                 pageSize={PAGE_SIZE}
                 total={filteredClasses.length}

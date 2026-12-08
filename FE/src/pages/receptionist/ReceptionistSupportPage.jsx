@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Drawer, Empty, Form, Input, Modal, Select, Tag } from 'antd';
+import { Button, Card, Drawer, Empty, Form, Input, Modal, Pagination, Select, Tag } from 'antd';
 import {
   CheckCircle2,
   Clock,
@@ -45,6 +45,7 @@ export default function ReceptionistSupportPage() {
 
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
+  const [page, setPage] = useState(1);
   const [createOpen, setCreateOpen] = useState(false);
   const [activeTicket, setActiveTicket] = useState(null);
   const [replyText, setReplyText] = useState('');
@@ -245,8 +246,14 @@ export default function ReceptionistSupportPage() {
           <Empty description="Không có phiếu yêu cầu hỗ trợ nào phù hợp." />
         </Card>
       ) : (
-        <div className="space-y-3">
-          {filteredTickets.map((ticket) => {
+        <>
+          <div className="space-y-3">
+            {filteredTickets
+              .slice(
+                (Math.min(page, Math.max(1, Math.ceil(filteredTickets.length / 6))) - 1) * 6,
+                Math.min(page, Math.max(1, Math.ceil(filteredTickets.length / 6))) * 6
+              )
+              .map((ticket) => {
             const meta = STATUS_META[ticket.status] || STATUS_META.New;
             return (
               <Card key={ticket.id} className="rounded-xl">
@@ -324,7 +331,15 @@ export default function ReceptionistSupportPage() {
               </Card>
             );
           })}
-        </div>
+          </div>
+          <Pagination
+            current={Math.min(page, Math.max(1, Math.ceil(filteredTickets.length / 6)))}
+            pageSize={6}
+            total={filteredTickets.length}
+            showSizeChanger={false}
+            onChange={setPage}
+          />
+        </>
       )}
 
       {/* Reply / Conversation Thread Drawer */}

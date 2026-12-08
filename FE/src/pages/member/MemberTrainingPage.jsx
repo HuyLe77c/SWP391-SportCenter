@@ -290,7 +290,7 @@ export default function MemberTrainingPage() {
                   columns={attendanceColumns}
                   dataSource={myAttendance}
                   scroll={{ x: 'max-content' }}
-                  pagination={{ pageSize: 8 }}
+                  pagination={{ pageSize: 8, showSizeChanger: false }}
                   locale={{ emptyText: 'Chưa có lịch sử điểm danh nào.' }}
                 />
               ),
