@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Divider, Input, Modal, Radio, Steps, Tag } from 'antd';
 import { notify } from '@/utils/notify';
 import dayjs from 'dayjs';
@@ -99,6 +99,7 @@ export default function OnlineCheckoutModal({
   const [processing, setProcessing] = useState(false);
   const [bankPayment, setBankPayment] = useState(null);
   const [bankLoading, setBankLoading] = useState(false);
+  const bankCreateAttemptedRef = useRef(false);
 
   useEffect(() => {
     if (open) {
@@ -116,11 +117,13 @@ export default function OnlineCheckoutModal({
       setProcessing(false);
       setBankPayment(null);
       setBankLoading(false);
+      bankCreateAttemptedRef.current = false;
     }
   }, [open, preselectedPackageId, activePackages, isRenew, subscribedPkg]);
 
   useEffect(() => {
     setBankPayment(null);
+    bankCreateAttemptedRef.current = false;
   }, [selectedPkgId, method]);
 
   // Tạo đơn thanh toán BankTransfer (SePay) ngay khi hiển thị mã QR để có đúng
@@ -128,6 +131,8 @@ export default function OnlineCheckoutModal({
   useEffect(() => {
     if (!open || step !== 2 || method !== 'Quét mã VietQR') return;
     if (ENV.USE_MOCK || isRenew || !selectedPkg || bankPayment || bankLoading) return;
+    if (bankCreateAttemptedRef.current) return;
+    bankCreateAttemptedRef.current = true;
     let cancelled = false;
     setBankLoading(true);
     (async () => {
@@ -147,11 +152,15 @@ export default function OnlineCheckoutModal({
         if (cancelled) return;
         if (created && created.ok === false) {
           notify.error(created.message || 'Tạo đơn thanh toán thất bại.');
+          bankCreateAttemptedRef.current = false;
           return;
         }
         setBankPayment(created);
       } catch (err) {
-        if (!cancelled) notify.error(err?.message || 'Tạo đơn thanh toán thất bại.');
+        if (!cancelled) {
+          notify.error(err?.message || 'Tạo đơn thanh toán thất bại.');
+          bankCreateAttemptedRef.current = false;
+        }
       } finally {
         if (!cancelled) setBankLoading(false);
       }
