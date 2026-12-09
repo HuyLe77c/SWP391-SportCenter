@@ -598,9 +598,6 @@ GO
 SELECT COUNT(*) AS TableCount FROM sys.tables WHERE is_ms_shipped = 0;
 SELECT name AS TableName FROM sys.tables WHERE is_ms_shipped = 0 ORDER BY name;
 GO
-
-GO
-
 /* ---------------------------------------------------------------------------
    dbo.WorkoutResults
    ---------------------------------------------------------------------------
@@ -650,10 +647,6 @@ BEGIN
     CREATE INDEX IX_WorkoutResults_WorkoutPlanId ON dbo.WorkoutResults (WorkoutPlanId);
 END
 GO
-
-
-GO
-
 -- Additive migration: never deletes existing notification history.
 -- Resolve any pre-existing duplicates explicitly before applying this index.
 SET XACT_ABORT ON;
@@ -698,9 +691,6 @@ BEGIN
     CREATE INDEX IX_Sessions_Room ON dbo.ClassSessions (RoomId, StartAt, EndAt);
 END
 GO
-
-GO
-
 -- Additive SQL-only upgrade for the current database. Use this OR EF migration, not both.
 -- Does not mark EF migrations as applied. Backup/review before applying to business databases.
 SET XACT_ABORT ON;

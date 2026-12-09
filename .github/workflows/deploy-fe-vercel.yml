@@ -1,0 +1,44 @@
+name: Deploy Frontend to Vercel
+
+on:
+  push:
+    branches:
+      - dev
+    paths:
+      - 'FE/**'
+      - '.github/workflows/deploy-fe-vercel.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: vercel-production-fe
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build & Deploy FE to Vercel Production
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: 'FE/package-lock.json'
+
+      - name: Pull Vercel Project Settings & Deploy Production
+        run: |
+          if [ -z "$VERCEL_TOKEN" ] || [ -z "$VERCEL_ORG_ID" ] || [ -z "$VERCEL_PROJECT_ID" ]; then
+            echo "::notice::Chưa cấu hình đủ 3 GitHub Secrets (VERCEL_TOKEN, VERCEL_ORG_ID, VERCEL_PROJECT_ID). Bỏ qua bước tự động deploy Vercel."
+            exit 0
+          fi
+          npm install --global vercel@latest
+          vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+          vercel build --prod --token="$VERCEL_TOKEN"
+          vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
