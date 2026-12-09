@@ -582,9 +582,17 @@ export default function PaymentTransactionsPage() {
 
             <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
               <p className="font-bold text-slate-800">Thông tin thụ hưởng SportHub Center:</p>
-              <p>Ngân hàng: <strong>Vietcombank — CN TP.HCM</strong></p>
-              <p>Số tài khoản: <strong>1029 8888 9999</strong></p>
-              <p>Nội dung CK: <strong>{payTx.id}</strong></p>
+              {(() => {
+                const instr = payTx?.raw?.paymentInstructions;
+                return (
+                  <>
+                    <p>Ngân hàng: <strong>{instr?.bankCode || 'MB'}</strong></p>
+                    <p>Số tài khoản: <strong>{instr?.accountNumber || '0967145402'}</strong></p>
+                    <p>Chủ tài khoản: <strong>{instr?.accountHolder || 'SportHub Pay'}</strong></p>
+                    <p>Nội dung CK: <strong>{instr?.transferContent || payTx.id}</strong></p>
+                  </>
+                );
+              })()}
             </div>
           </div>
         )}

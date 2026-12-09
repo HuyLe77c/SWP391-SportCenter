@@ -97,6 +97,8 @@ export default function OnlineCheckoutModal({
   const [cardCvv, setCardCvv] = useState('');
   const [bankName, setBankName] = useState('');
   const [processing, setProcessing] = useState(false);
+  const [bankPayment, setBankPayment] = useState(null);
+  const [bankLoading, setBankLoading] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -112,8 +114,52 @@ export default function OnlineCheckoutModal({
       setCardCvv('');
       setBankName('');
       setProcessing(false);
+      setBankPayment(null);
+      setBankLoading(false);
     }
   }, [open, preselectedPackageId, activePackages, isRenew, subscribedPkg]);
+
+  useEffect(() => {
+    setBankPayment(null);
+  }, [selectedPkgId, method]);
+
+  // Tạo đơn thanh toán BankTransfer (SePay) ngay khi hiển thị mã QR để có đúng
+  // thông tin thụ hưởng + mã tham chiếu do backend sinh ra.
+  useEffect(() => {
+    if (!open || step !== 2 || method !== 'Quét mã VietQR') return;
+    if (ENV.USE_MOCK || isRenew || !selectedPkg || bankPayment || bankLoading) return;
+    let cancelled = false;
+    setBankLoading(true);
+    (async () => {
+      try {
+        const created = await createTransaction(
+          {
+            memberId: currentMember?.id,
+            memberName: currentMember?.fullName,
+            packageId: selectedPkg.id,
+            itemName: `Đăng ký gói online: ${selectedPkg.name}`,
+            amount: selectedPkg.price,
+            method: 'Quét mã VietQR',
+            status: 'Pending',
+          },
+          `${currentMember?.fullName} (Online Checkout)`
+        );
+        if (cancelled) return;
+        if (created && created.ok === false) {
+          notify.error(created.message || 'Tạo đơn thanh toán thất bại.');
+          return;
+        }
+        setBankPayment(created);
+      } catch (err) {
+        if (!cancelled) notify.error(err?.message || 'Tạo đơn thanh toán thất bại.');
+      } finally {
+        if (!cancelled) setBankLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, step, method, selectedPkg, bankPayment, bankLoading, isRenew, currentMember, createTransaction]);
 
   const selectedPkg = useMemo(
     () => activePackages.find((p) => p.id === selectedPkgId) || null,
@@ -152,6 +198,15 @@ export default function OnlineCheckoutModal({
 
     setProcessing(true);
     try {
+      // BankTransfer đã được tạo khi hiển thị mã QR -> không tạo lại, chỉ xác nhận chờ webhook.
+      if (method === 'Quét mã VietQR' && !ENV.USE_MOCK && !isRenew && bankPayment) {
+        notify.success(
+          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ kích hoạt gói khi nhận được tiền chuyển khoản.`
+        );
+        onClose?.();
+        onSuccess?.(bankPayment);
+        return;
+      }
       // Luồng gia hạn gói cho Member:
       // - Chế độ live API: BE hiện chỉ cấp quyền POST /memberships/{id}/renew cho Staff (Receptionist/Manager)
       //   và chặn POST /orders khi đang có gói Active, nên gửi yêu cầu gia hạn chính thức qua /support-requests để Lễ tân duyệt & kích hoạt ngay.
@@ -580,21 +635,50 @@ export default function OnlineCheckoutModal({
               </div>
             ) : (
               <div className="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-5 sm:flex-row">
-                <div className="flex h-36 w-36 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                  <QrCode className="h-24 w-24 text-slate-900" />
-                  <span className="mt-1 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
-                </div>
+                {bankLoading ? (
+                  <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm text-xs text-slate-500">
+                    Đang tạo mã...
+                  </div>
+                ) : (
+                  <div className="flex h-36 w-36 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                    {(() => {
+                      const instr = !ENV.USE_MOCK ? bankPayment?.raw?.paymentInstructions : null;
+                      const qrUrl = instr?.qrUrl;
+                      return qrUrl ? (
+                        <img src={qrUrl} alt="VietQR" className="h-24 w-24" />
+                      ) : (
+                        <QrCode className="h-24 w-24 text-slate-900" />
+                      );
+                    })()}
+                    <span className="mt-1 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
+                  </div>
+                )}
                 <div className="space-y-1.5 text-sm text-slate-700">
                   <p className="text-base font-bold text-slate-900">Quét mã VietQR để chuyển khoản</p>
-                  <p>Đơn vị thụ hưởng: <strong>SPORTHUB SPORTS CENTER</strong></p>
-                  <p>Số tài khoản: <strong>1029 8888 9999</strong> (Vietcombank)</p>
-                  <p>Số tiền: <strong className="text-emerald-600">{formatVND(selectedPkg.price)}</strong></p>
-                  <p>
-                    Nội dung chuyển khoản:{' '}
-                    <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">
-                      {isRenew ? 'GIAHAN' : 'DANGKY'} {currentMember?.id} {selectedPkg.name}
-                    </strong>
-                  </p>
+                  {(() => {
+                    const instr = !ENV.USE_MOCK ? bankPayment?.raw?.paymentInstructions : null;
+                    const bankCode = instr?.bankCode || 'MB';
+                    const accountNumber = instr?.accountNumber || '0967145402';
+                    const accountHolder = instr?.accountHolder || 'SportHub Pay';
+                    const amount = instr?.amount ?? selectedPkg.price;
+                    const transferContent =
+                      instr?.transferContent ||
+                      `${isRenew ? 'GIAHAN' : 'DANGKY'} ${currentMember?.id} ${selectedPkg.name}`;
+                    return (
+                      <>
+                        <p>Ngân hàng: <strong>{bankCode}</strong></p>
+                        <p>Số tài khoản: <strong>{accountNumber}</strong></p>
+                        <p>Chủ tài khoản: <strong>{accountHolder}</strong></p>
+                        <p>Số tiền: <strong className="text-emerald-600">{formatVND(amount)}</strong></p>
+                        <p>
+                          Nội dung chuyển khoản:{' '}
+                          <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">
+                            {transferContent}
+                          </strong>
+                        </p>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             )}
