@@ -182,13 +182,13 @@ export default function OnlineCheckoutModal({
           bankCreateAttemptedRef.current = false;
         }
       } finally {
-        if (!cancelled) setBankLoading(false);
+        setBankLoading(false);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, step, method, bankPayment, bankLoading]);
+  }, [open, step, method, bankPayment]);
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
