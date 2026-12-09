@@ -121,7 +121,7 @@ export default function OnlineCheckoutModal({
       bankCreateAttemptedRef.current = false;
     }
     prevOpenRef.current = open;
-  }, [open, preselectedPackageId, activePackages, isRenew, subscribedPkg]);
+  }, [open]);
 
   useEffect(() => {
     setBankPayment(null);
