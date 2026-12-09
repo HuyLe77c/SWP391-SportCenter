@@ -19,7 +19,7 @@ import { membershipColors, membershipLabels, membershipName } from '@/utils/memb
 import { notify } from '@/utils/notify';
 
 export default function ReceptionistCheckinPage() {
-  const { users, checkins, todayCheckinBookings, checkinDayState, recordCheckin, getMemberMembership } = useData();
+  const { users, checkins, todayCheckinBookings, checkinDayState, recordCheckin, getMemberMembership, membershipSnapshot } = useData();
   const { user: staff } = useAuth();
   const actorName = `${staff?.fullName || 'Lễ tân'} (${staff?.role || 'Receptionist'})`;
 
