@@ -100,9 +100,10 @@ export default function OnlineCheckoutModal({
   const [bankPayment, setBankPayment] = useState(null);
   const [bankLoading, setBankLoading] = useState(false);
   const bankCreateAttemptedRef = useRef(false);
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       const initialPkgId = isRenew
         ? preselectedPackageId || subscribedPkg?.id || activePackages[0]?.id || null
         : preselectedPackageId || activePackages[0]?.id || null;
@@ -119,6 +120,7 @@ export default function OnlineCheckoutModal({
       setBankLoading(false);
       bankCreateAttemptedRef.current = false;
     }
+    prevOpenRef.current = open;
   }, [open, preselectedPackageId, activePackages, isRenew, subscribedPkg]);
 
   useEffect(() => {
