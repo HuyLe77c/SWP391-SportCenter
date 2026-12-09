@@ -288,13 +288,15 @@ export default function RegisterPage() {
                 </p>
               </div>
 
-              <Alert
-                type="info"
-                showIcon
-                className="mb-5"
-                message="Lưu ý môi trường Local Dev"
-                description="Email chứa mã 6 số được Backend lưu tại thư mục %TEMP%\sportscenter-emails trên máy bạn."
-              />
+              {import.meta.env.DEV && (
+                <Alert
+                  type="info"
+                  showIcon
+                  className="mb-5"
+                  message="Lưu ý môi trường Local Dev"
+                  description="Email chứa mã 6 số được Backend lưu tại thư mục %TEMP%\sportscenter-emails trên máy bạn."
+                />
+              )}
 
               <Form
                 name="verifyRegistration"

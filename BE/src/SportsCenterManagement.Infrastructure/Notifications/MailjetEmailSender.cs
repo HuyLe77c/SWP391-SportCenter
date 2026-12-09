@@ -8,8 +8,8 @@ namespace SportsCenterManagement.Infrastructure.Notifications;
 
 /// <summary>
 /// HTTPS delivery through the Mailjet API on port 443. Use this when the host blocks outbound
-/// SMTP and a Brevo account is not available. Configure "Email:MailjetApiKey" and
-/// "Email:MailjetSecretKey" plus a verified "Email:FromEmail" sender address.
+/// SMTP. Configure "Email:MailjetApiKey" and "Email:MailjetSecretKey" plus a verified
+/// "Email:FromEmail" sender address.
 /// </summary>
 public sealed partial class MailjetEmailSender(
     HttpClient httpClient,

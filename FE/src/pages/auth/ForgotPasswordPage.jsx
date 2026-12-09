@@ -31,8 +31,9 @@ export default function ForgotPasswordPage() {
         setStep('reset');
         setResult({
           type: 'success',
-          message:
-            'Nếu email tồn tại và đã kích hoạt, mã đặt lại 6 số đã được gửi (môi trường Local: kiểm tra %TEMP%\\sportscenter-emails).',
+          message: import.meta.env.DEV
+            ? 'Nếu email tồn tại và đã kích hoạt, mã đặt lại 6 số đã được gửi (Local: kiểm tra %TEMP%\\sportscenter-emails).'
+            : 'Nếu email tồn tại và đã kích hoạt, mã đặt lại 6 số đã được gửi tới hộp thư của bạn.',
         });
       }
     } catch (err) {
