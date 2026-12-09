@@ -131,28 +131,41 @@ export default function OnlineCheckoutModal({
     [activePackages, selectedPkgId]
   );
 
+  // Refs để effect không phụ thuộc vào biến khai báo sau (tránh TDZ khi build production)
+  const selectedPkgRef = useRef(selectedPkg);
+  const currentMemberRef = useRef(currentMember);
+  const createTransactionRef = useRef(createTransaction);
+  const isRenewRef = useRef(isRenew);
+  selectedPkgRef.current = selectedPkg;
+  currentMemberRef.current = currentMember;
+  createTransactionRef.current = createTransaction;
+  isRenewRef.current = isRenew;
+
   // Tạo đơn thanh toán BankTransfer (SePay) ngay khi hiển thị mã QR để có đúng
   // thông tin thụ hưởng + mã tham chiếu do backend sinh ra.
   useEffect(() => {
     if (!open || step !== 2 || method !== 'Quét mã VietQR') return;
-    if (ENV.USE_MOCK || isRenew || !selectedPkg || bankPayment || bankLoading) return;
+    const sp = selectedPkgRef.current;
+    const cm = currentMemberRef.current;
+    const renew = isRenewRef.current;
+    if (ENV.USE_MOCK || renew || !sp || bankPayment || bankLoading) return;
     if (bankCreateAttemptedRef.current) return;
     bankCreateAttemptedRef.current = true;
     let cancelled = false;
     setBankLoading(true);
     (async () => {
       try {
-        const created = await createTransaction(
+        const created = await createTransactionRef.current(
           {
-            memberId: currentMember?.id,
-            memberName: currentMember?.fullName,
-            packageId: selectedPkg.id,
-            itemName: `Đăng ký gói online: ${selectedPkg.name}`,
-            amount: selectedPkg.price,
+            memberId: cm?.id,
+            memberName: cm?.fullName,
+            packageId: sp.id,
+            itemName: `Đăng ký gói online: ${sp.name}`,
+            amount: sp.price,
             method: 'Quét mã VietQR',
             status: 'Pending',
           },
-          `${currentMember?.fullName} (Online Checkout)`
+          `${cm?.fullName} (Online Checkout)`
         );
         if (cancelled) return;
         if (created && created.ok === false) {
@@ -173,7 +186,7 @@ export default function OnlineCheckoutModal({
     return () => {
       cancelled = true;
     };
-  }, [open, step, method, selectedPkg, bankPayment, bankLoading, isRenew, currentMember, createTransaction]);
+  }, [open, step, method, bankPayment, bankLoading]);
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
