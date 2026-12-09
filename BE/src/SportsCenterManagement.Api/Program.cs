@@ -614,6 +614,14 @@ builder.Services.Configure<DataProtectionTokenProviderOptions>(options =>
 
 builder.Services.AddSingleton<LoggingEmailSender>();
 
+builder.Services.AddHttpClient();
+
+builder.Services
+
+    .AddOptions<EmailOptions>()
+
+    .Bind(builder.Configuration.GetSection(EmailOptions.SectionName));
+
 
 builder.Services
 
@@ -629,6 +637,24 @@ builder.Services.AddScoped<IEmailSender>(provider =>
 
 {
 
+
+    // HTTPS email works on hosts that block outbound SMTP, such as Render free web services.
+
+    var email = provider.GetRequiredService<IOptions<EmailOptions>>().Value;
+
+    if (!string.IsNullOrWhiteSpace(email.ApiKey))
+
+    {
+
+        return new BrevoEmailSender(
+
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(BrevoEmailSender)),
+
+            email,
+
+            provider.GetRequiredService<ILogger<BrevoEmailSender>>());
+
+    }
 
     var smtp = provider.GetRequiredService<IOptions<SmtpOptions>>().Value;
 

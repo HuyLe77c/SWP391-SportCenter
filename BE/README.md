@@ -54,7 +54,21 @@ Access tokens live 60 minutes (`Jwt:AccessTokenMinutes`). The refresh token live
 
 Rate limiting uses a fixed window per client address. `RateLimiting` sets `LoginPermitLimit` (10), `RefreshPermitLimit` (30), `RecoveryPermitLimit` (5) and `WindowSeconds` (60); exceeding a limit returns 429 with a ProblemDetails body.
 
-`IEmailSender` is implemented by `LoggingEmailSender` for development: messages are written to `%TEMP%\sportscenter-emails` and the log records only the recipient and file name, so reset tokens never reach the API log. Replace the registration with a real provider before deployment. Reset links use `PasswordReset:ResetUrl` and expire after `PasswordReset:TokenMinutes` (30).
+`IEmailSender` is implemented by `LoggingEmailSender` for development: messages are written to `%TEMP%\sportscenter-emails` and the log records only the recipient and file name, so reset tokens never reach the API log. Reset links use `PasswordReset:ResetUrl` and expire after `PasswordReset:TokenMinutes` (30).
+
+## Email delivery in deployed environments
+
+Render free web services block outbound traffic on ports 25, 465 and 587, so Gmail/SMTP delivery times out there. The API therefore sends mail over HTTPS when an API key is configured, and falls back to SMTP, then to the logging sender:
+
+| Setting | Meaning |
+|---|---|
+| `Email:ApiKey` (`Email__ApiKey`) | Brevo API key. When set, registration and reset codes are sent with `BrevoEmailSender` over HTTPS. |
+| `Email:FromEmail` (`Email__FromEmail`) | Sender address verified in the Brevo account. |
+| `Email:FromName` (`Email__FromName`) | Display name, `SportHub` by default. |
+| `Smtp:Host` (`Smtp__Host`) | SMTP fallback, used only when no `Email:ApiKey` is set. |
+| `PasswordReset:ResetUrl` (`PasswordReset__ResetUrl`) | Public reset page, for example `https://swp-391-sport-center.vercel.app/reset-password`. The 6-digit code works without the link. |
+
+Create a free Brevo account, verify one sender address, copy the API key, then set `Email__ApiKey`, `Email__FromEmail` and `PasswordReset__ResetUrl` in the Render service environment.
 
 A revoked or rotated refresh token cannot restore a session. Access tokens are stateless, so an already issued access token stays valid until it expires; this is the behaviour the specification accepts without a denylist.
 
