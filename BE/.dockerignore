@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.idea/
+.agents/
+docs/
+reports/
+scripts/
+tests/
+*.md
+*.png
+global.json
