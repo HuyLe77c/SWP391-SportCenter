@@ -126,6 +126,11 @@ export default function OnlineCheckoutModal({
     bankCreateAttemptedRef.current = false;
   }, [selectedPkgId, method]);
 
+  const selectedPkg = useMemo(
+    () => activePackages.find((p) => p.id === selectedPkgId) || null,
+    [activePackages, selectedPkgId]
+  );
+
   // Tạo đơn thanh toán BankTransfer (SePay) ngay khi hiển thị mã QR để có đúng
   // thông tin thụ hưởng + mã tham chiếu do backend sinh ra.
   useEffect(() => {
@@ -169,11 +174,6 @@ export default function OnlineCheckoutModal({
       cancelled = true;
     };
   }, [open, step, method, selectedPkg, bankPayment, bankLoading, isRenew, currentMember, createTransaction]);
-
-  const selectedPkg = useMemo(
-    () => activePackages.find((p) => p.id === selectedPkgId) || null,
-    [activePackages, selectedPkgId]
-  );
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
