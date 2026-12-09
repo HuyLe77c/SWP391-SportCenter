@@ -656,6 +656,20 @@ builder.Services.AddScoped<IEmailSender>(provider =>
 
     }
 
+    if (!string.IsNullOrWhiteSpace(email.MailjetApiKey) && !string.IsNullOrWhiteSpace(email.MailjetSecretKey))
+
+    {
+
+        return new MailjetEmailSender(
+
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(MailjetEmailSender)),
+
+            email,
+
+            provider.GetRequiredService<ILogger<MailjetEmailSender>>());
+
+    }
+
     var smtp = provider.GetRequiredService<IOptions<SmtpOptions>>().Value;
 
 

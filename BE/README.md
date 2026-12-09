@@ -63,12 +63,13 @@ Render free web services block outbound traffic on ports 25, 465 and 587, so Gma
 | Setting | Meaning |
 |---|---|
 | `Email:ApiKey` (`Email__ApiKey`) | Brevo API key. When set, registration and reset codes are sent with `BrevoEmailSender` over HTTPS. |
-| `Email:FromEmail` (`Email__FromEmail`) | Sender address verified in the Brevo account. |
+| `Email:MailjetApiKey` (`Email__MailjetApiKey`) and `Email:MailjetSecretKey` (`Email__MailjetSecretKey`) | Mailjet API key and secret. Used by `MailjetEmailSender` when `Email:ApiKey` is empty. |
+| `Email:FromEmail` (`Email__FromEmail`) | Sender address verified in the Brevo or Mailjet account. |
 | `Email:FromName` (`Email__FromName`) | Display name, `SportHub` by default. |
-| `Smtp:Host` (`Smtp__Host`) | SMTP fallback, used only when no `Email:ApiKey` is set. |
+| `Smtp:Host` (`Smtp__Host`) | SMTP fallback, used only when no HTTPS provider is set. |
 | `PasswordReset:ResetUrl` (`PasswordReset__ResetUrl`) | Public reset page, for example `https://swp-391-sport-center.vercel.app/reset-password`. The 6-digit code works without the link. |
 
-Create a free Brevo account, verify one sender address, copy the API key, then set `Email__ApiKey`, `Email__FromEmail` and `PasswordReset__ResetUrl` in the Render service environment.
+Create a free Brevo account, verify one sender address, copy the API key, then set `Email__ApiKey`, `Email__FromEmail` and `PasswordReset__ResetUrl` in the Render service environment. Brevo enables transactional sending by hand on new accounts; until support confirms the activation, every API call returns 403 `permission_denied`. A free Mailjet account (6,000 emails per month) is an alternative: verify the same sender address, then set `Email__MailjetApiKey` and `Email__MailjetSecretKey` instead.
 
 A revoked or rotated refresh token cannot restore a session. Access tokens are stateless, so an already issued access token stays valid until it expires; this is the behaviour the specification accepts without a denylist.
 

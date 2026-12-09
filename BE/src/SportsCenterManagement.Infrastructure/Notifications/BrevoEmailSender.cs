@@ -61,7 +61,13 @@ public sealed class EmailOptions
     /// <summary>Brevo (Sendinblue) API key. When set, email is sent over HTTPS instead of SMTP.</summary>
     public string ApiKey { get; init; } = string.Empty;
 
-    /// <summary>A sender address verified in the Brevo account.</summary>
+    /// <summary>Mailjet API key. Used only when "ApiKey" is empty.</summary>
+    public string MailjetApiKey { get; init; } = string.Empty;
+
+    /// <summary>Mailjet secret key, paired with "MailjetApiKey".</summary>
+    public string MailjetSecretKey { get; init; } = string.Empty;
+
+    /// <summary>A sender address verified in the Brevo or Mailjet account.</summary>
     public string FromEmail { get; init; } = string.Empty;
 
     public string FromName { get; init; } = "SportHub";
