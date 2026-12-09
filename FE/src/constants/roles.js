@@ -45,7 +45,7 @@ export const ROUTE_PERMISSION_MAP = {
   '/member/packages': 'packages',
   '/member/classes': 'classes',
   '/member/schedule': 'classes',
-  '/member/training': 'coach',
+  '/member/training': 'operations',
   '/member/notices': 'operations',
   '/coach/schedule': 'classes',
   '/coach/students': 'users',
