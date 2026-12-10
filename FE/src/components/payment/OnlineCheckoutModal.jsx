@@ -115,6 +115,7 @@ export default function OnlineCheckoutModal({
   const [bankError, setBankError] = useState('');
   const [bankRetryKey, setBankRetryKey] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState(null);
+  const [qrLoadError, setQrLoadError] = useState(false);
   const bankCreateAttemptedRef = useRef(false);
   const prevOpenRef = useRef(false);
   const onCloseRef = useRef(onClose);
@@ -140,6 +141,7 @@ export default function OnlineCheckoutModal({
       setBankLoading(false);
       setBankError('');
       setRemainingSeconds(null);
+      setQrLoadError(false);
       bankCreateAttemptedRef.current = false;
     }
     prevOpenRef.current = open;
@@ -149,6 +151,7 @@ export default function OnlineCheckoutModal({
     setBankPayment(null);
     setBankError('');
     setRemainingSeconds(null);
+    setQrLoadError(false);
     bankCreateAttemptedRef.current = false;
   }, [selectedPkgId, method]);
 
@@ -171,6 +174,7 @@ export default function OnlineCheckoutModal({
     setBankPayment(null);
     setBankError('');
     setRemainingSeconds(null);
+    setQrLoadError(false);
     bankCreateAttemptedRef.current = false;
     setBankRetryKey((k) => k + 1);
   }, []);
@@ -218,6 +222,8 @@ export default function OnlineCheckoutModal({
     })();
     return () => {
       cancelled = true;
+      bankCreateAttemptedRef.current = false;
+      setBankLoading(false);
     };
   }, [open, step, method, bankPayment, bankRetryKey]);
 
@@ -604,7 +610,14 @@ export default function OnlineCheckoutModal({
             <Divider className="my-2" />
 
             <div className="flex items-center justify-between">
-              <Button onClick={() => setStep(0)} disabled={processing}>
+              <Button
+                onClick={() => {
+                  bankCreateAttemptedRef.current = false;
+                  setBankLoading(false);
+                  setStep(0);
+                }}
+                disabled={processing}
+              >
                 {isRenew ? 'Xem lại gói' : 'Quay lại chọn gói'}
               </Button>
               <Button
@@ -795,17 +808,26 @@ export default function OnlineCheckoutModal({
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-5 sm:flex-row">
-                    <div className="flex h-40 w-40 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                      {!ENV.USE_MOCK && bankPayment?.raw?.paymentInstructions?.qrUrl ? (
+                    <div className="flex w-56 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                      {!ENV.USE_MOCK && bankPayment?.raw?.paymentInstructions?.qrUrl && !qrLoadError ? (
                         <img
                           src={bankPayment.raw.paymentInstructions.qrUrl}
                           alt="VietQR"
-                          className="h-28 w-28 object-contain"
+                          onError={() => setQrLoadError(true)}
+                          className="h-48 w-48 object-contain"
                         />
+                      ) : !ENV.USE_MOCK && qrLoadError ? (
+                        <div className="flex h-48 w-48 flex-col items-center justify-center rounded-xl bg-amber-50 p-3 text-center">
+                          <QrCode className="mb-2 h-10 w-10 text-amber-600" />
+                          <p className="text-xs font-bold text-amber-800">Không tải được ảnh mã QR</p>
+                          <p className="mt-1 text-[11px] leading-snug text-amber-700">
+                            Vui lòng chuyển khoản thủ công theo đúng STK và nội dung chuyển khoản bên cạnh.
+                          </p>
+                        </div>
                       ) : (
-                        <QrCode className="h-24 w-24 text-slate-900" />
+                        <QrCode className="h-36 w-36 text-slate-900" />
                       )}
-                      <span className="mt-1 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
+                      <span className="mt-2 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
                     </div>
                     <div className="space-y-1.5 text-sm text-slate-700">
                       <p className="text-base font-bold text-slate-900">Quét mã VietQR để chuyển khoản</p>
@@ -860,7 +882,14 @@ export default function OnlineCheckoutModal({
             <Divider className="my-2" />
 
             <div className="flex items-center justify-between">
-              <Button onClick={() => setStep(1)} disabled={processing || bankLoading}>
+              <Button
+                onClick={() => {
+                  bankCreateAttemptedRef.current = false;
+                  setBankLoading(false);
+                  setStep(1);
+                }}
+                disabled={processing || bankLoading}
+              >
                 Đổi phương thức
               </Button>
               <Button

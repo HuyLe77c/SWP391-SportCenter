@@ -64,8 +64,11 @@ export default function PaymentTransactionsPage() {
   const [invoiceTx, setInvoiceTx] = useState(null);
   const [payTx, setPayTx] = useState(null);
   const [payTxLoading, setPayTxLoading] = useState(false);
+  const [payTxQrError, setPayTxQrError] = useState(false);
   const [checkingPayTx, setCheckingPayTx] = useState(false);
   const [payMethod, setPayMethod] = useState('Quét mã VietQR');
+  const payTxRequestIdRef = useRef(0);
+  const payTxOpenRef = useRef(false);
   const [form] = Form.useForm();
   const [cashTarget, setCashTarget] = useState(null);
   const [receivedAmount, setReceivedAmount] = useState(null);
@@ -195,19 +198,33 @@ export default function PaymentTransactionsPage() {
     }
   };
 
+  const closePayTxModal = () => {
+    payTxOpenRef.current = false;
+    payTxRequestIdRef.current += 1;
+    setPayTx(null);
+    setPayTxLoading(false);
+    setPayTxQrError(false);
+  };
+
   const handleOpenPendingPayment = async (record) => {
+    payTxOpenRef.current = true;
+    const reqId = ++payTxRequestIdRef.current;
+    setPayTxQrError(false);
     setPayTx(record);
     if (ENV.USE_MOCK || !record?.paymentId) return;
     setPayTxLoading(true);
     try {
       const latest = await paymentsApi.getPaymentById(record.paymentId);
+      if (!payTxOpenRef.current || reqId !== payTxRequestIdRef.current) return;
       if (latest) {
         setPayTx(mapPaymentDto(latest));
       }
     } catch {
       // Giữ nguyên dữ liệu hiện có nếu không gọi lại được
     } finally {
-      setPayTxLoading(false);
+      if (reqId === payTxRequestIdRef.current) {
+        setPayTxLoading(false);
+      }
     }
   };
 
@@ -219,12 +236,12 @@ export default function PaymentTransactionsPage() {
       await refreshFromApi();
       if (latest?.status === 'Succeeded') {
         notify.success(`Giao dịch ${payTx.id} đã được xác nhận thanh toán thành công!`);
-        setPayTx(null);
+        closePayTxModal();
         return;
       }
       if (latest && ['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
         notify.warning(`Giao dịch ${payTx.id} đã chuyển trạng thái: ${PAYMENT_STATUSES[latest.status]?.label || latest.status}.`);
-        setPayTx(null);
+        closePayTxModal();
         return;
       }
       notify.info(`Giao dịch ${payTx.id} vẫn đang chờ xác nhận chuyển khoản từ ngân hàng.`);
@@ -251,7 +268,7 @@ export default function PaymentTransactionsPage() {
         return;
       }
       notify.success(`Đã xác nhận thanh toán giao dịch ${transaction.id}.`);
-      setPayTx(null);
+      closePayTxModal();
       setCashTarget(null);
     } finally {
       writeInProgress.current = false;
@@ -601,7 +618,7 @@ export default function PaymentTransactionsPage() {
       <Modal
         open={Boolean(payTx)}
         title={`Thanh toán hóa đơn ${payTx?.id || ''}`}
-        onCancel={() => setPayTx(null)}
+        onCancel={closePayTxModal}
         onOk={() => (ENV.USE_MOCK ? handleConfirmPaid(payTx, payMethod) : handleCheckPendingPaymentStatus())}
         confirmLoading={ENV.USE_MOCK ? writing : checkingPayTx}
         okText={ENV.USE_MOCK ? 'Xác nhận đã chuyển khoản' : 'Kiểm tra trạng thái thanh toán'}
@@ -646,8 +663,23 @@ export default function PaymentTransactionsPage() {
                 return (
                   <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-emerald-400 bg-emerald-50/40 p-4 sm:flex-row">
                     {instr.qrUrl && (
-                      <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2">
-                        <img src={instr.qrUrl} alt="VietQR" className="h-32 w-32 object-contain" />
+                      <div className="flex w-56 shrink-0 flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-3">
+                        {!payTxQrError ? (
+                          <img
+                            src={instr.qrUrl}
+                            alt="VietQR"
+                            onError={() => setPayTxQrError(true)}
+                            className="h-48 w-48 object-contain"
+                          />
+                        ) : (
+                          <div className="flex h-48 w-48 flex-col items-center justify-center rounded-lg bg-amber-50 p-3 text-center">
+                            <QrCode className="mb-2 h-10 w-10 text-amber-600" />
+                            <p className="text-xs font-bold text-amber-800">Không tải được ảnh mã QR</p>
+                            <p className="mt-1 text-[11px] leading-snug text-amber-700">
+                              Vui lòng chuyển khoản thủ công theo đúng STK và nội dung chuyển khoản bên dưới.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     )}
                     <div className="space-y-1 text-xs text-slate-700">

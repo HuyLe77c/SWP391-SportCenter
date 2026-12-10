@@ -94,6 +94,8 @@ export default function ProfilePage() {
   const { users, classes, bookings, checkins, supportTickets, saveUser, refreshFromApi } = useData();
   const fileInputRef = useRef(null);
   const isLiveMember = !ENV.USE_MOCK && role === ROLES.MEMBER;
+  const isLiveReadOnlyStaff =
+    !ENV.USE_MOCK && (role === ROLES.COACH || role === ROLES.RECEPTIONIST);
 
   const roleCfg = ROLE_CONFIG[role] || ROLE_CONFIG[ROLES.MEMBER];
   const roleMeta = ROLE_META[role] || { label: 'Thành viên', shortLabel: 'Member' };
@@ -242,7 +244,7 @@ export default function ProfilePage() {
 
   const persistAvatarPatch = (patch) => {
     updateProfile(patch);
-    if (isLiveMember) return;
+    if (isLiveMember || isLiveReadOnlyStaff) return;
     if (currentRecord.id && (currentRecord.memberId || currentRecord.employeeId || typeof currentRecord.id === 'number')) {
       Promise.resolve(
         saveUser(
@@ -388,6 +390,11 @@ export default function ProfilePage() {
       return;
     }
 
+    if (isLiveReadOnlyStaff) {
+      notify.info('Thông tin hồ sơ nhân sự do Quản lý Trung tâm quản lý. Vui lòng liên hệ Center Manager để cập nhật.');
+      return;
+    }
+
     if (!cleanName) {
       notify.warning('Vui lòng nhập họ và tên.');
       return;
@@ -405,10 +412,7 @@ export default function ProfilePage() {
       [roleCfg.extraKey]: cleanExtra || roleCfg.defaultExtra,
     };
 
-    // Cập nhật AuthContext (đồng bộ Header + localStorage)
-    updateProfile(patch);
-
-    // Đồng bộ sang DataContext.users (hoặc BE API nếu đang chạy Live Mode)
+    // Đồng bộ sang BE API trước (Live Mode) — chỉ cập nhật Header/AuthContext khi API trả về thành công
     if (currentRecord.id) {
       setSavingProfile(true);
       try {
@@ -421,9 +425,7 @@ export default function ProfilePage() {
           cleanName
         );
         if (res && res.ok === false) {
-          notify.warning(
-            `Đã lưu cục bộ hồ sơ cho ${cleanName} (API phản hồi: ${res.message || 'không hỗ trợ cập nhật trực tiếp'}).`
-          );
+          notify.error(res.message || 'Cập nhật hồ sơ thất bại. Vui lòng thử lại hoặc liên hệ Quản lý.');
           return;
         }
       } finally {
@@ -431,6 +433,8 @@ export default function ProfilePage() {
       }
     }
 
+    // Cập nhật AuthContext (đồng bộ Header + localStorage) sau khi lưu thành công
+    updateProfile(patch);
     notify.success(`Đã cập nhật hồ sơ cá nhân cho ${cleanName}!`);
   };
 
@@ -598,7 +602,9 @@ export default function ProfilePage() {
                 <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
                   {isLiveMember
                     ? 'Cập nhật địa chỉ trực tiếp; thay đổi Họ tên / Email / SĐT cần xác thực OTP qua email'
-                    : 'Chỉnh sửa thông tin liên hệ và chi tiết vai trò của bạn'}
+                    : isLiveReadOnlyStaff
+                      ? 'Thông tin nhân sự do Quản lý Trung tâm quản lý — bạn có thể đổi mật khẩu ở mục bên dưới'
+                      : 'Chỉnh sửa thông tin liên hệ và chi tiết vai trò của bạn'}
                 </p>
               </div>
               {isLiveMember ? (
@@ -610,12 +616,26 @@ export default function ProfilePage() {
                 >
                   Đổi Họ tên / Email / SĐT (OTP)
                 </Button>
+              ) : isLiveReadOnlyStaff ? (
+                <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+                  Liên hệ Center Manager để cập nhật
+                </span>
               ) : (
                 <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-semibold text-[#4B5563] dark:bg-white/5 dark:text-[#9CA3AF]">
                   Đồng bộ trực tiếp
                 </span>
               )}
             </div>
+
+            {isLiveReadOnlyStaff && (
+              <Alert
+                type="info"
+                showIcon
+                className="mb-4 rounded-xl"
+                message="Hồ sơ nhân sự chỉ xem trực tiếp"
+                description="Vui lòng liên hệ Quản lý Trung tâm (Center Manager) nếu bạn cần thay đổi Họ tên, Số điện thoại hoặc Email. Bạn vẫn có thể tự đổi mật khẩu đăng nhập ở khung bên dưới."
+              />
+            )}
 
             <div className="space-y-4">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -625,7 +645,7 @@ export default function ProfilePage() {
                   </label>
                   <Input
                     value={fullName}
-                    disabled={isLiveMember}
+                    disabled={isLiveMember || isLiveReadOnlyStaff}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nhập họ và tên..."
                   />
@@ -636,7 +656,7 @@ export default function ProfilePage() {
                   </label>
                   <Input
                     value={phone}
-                    disabled={isLiveMember}
+                    disabled={isLiveMember || isLiveReadOnlyStaff}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="VD: 0987654321"
                   />
@@ -677,6 +697,7 @@ export default function ProfilePage() {
                 </label>
                 <Input.TextArea
                   rows={3}
+                  disabled={isLiveReadOnlyStaff}
                   value={extraValue}
                   onChange={(e) => setExtraValue(e.target.value)}
                   placeholder={roleCfg.extraPlaceholder}
@@ -698,24 +719,26 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#1E2330] sm:flex-row sm:items-center">
-              <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                Thay đổi sẽ cập nhật ngay trên Header và danh sách hệ thống
-              </span>
-              <div className="flex items-center gap-2">
-                <Button icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={handleReset}>
-                  Hoàn tác
-                </Button>
-                <Button
-                  type="primary"
-                  loading={savingProfile}
-                  icon={<Save className="h-3.5 w-3.5" />}
-                  onClick={handleSave}
-                >
-                  {isLiveMember ? 'Lưu địa chỉ & hồ sơ' : 'Lưu thông tin hồ sơ'}
-                </Button>
+            {!isLiveReadOnlyStaff && (
+              <div className="mt-6 flex flex-col justify-between gap-3 border-t border-[#E5E7EB] pt-4 dark:border-[#1E2330] sm:flex-row sm:items-center">
+                <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                  Thay đổi sẽ cập nhật ngay trên Header và danh sách hệ thống
+                </span>
+                <div className="flex items-center gap-2">
+                  <Button icon={<RotateCcw className="h-3.5 w-3.5" />} onClick={handleReset}>
+                    Hoàn tác
+                  </Button>
+                  <Button
+                    type="primary"
+                    loading={savingProfile}
+                    icon={<Save className="h-3.5 w-3.5" />}
+                    onClick={handleSave}
+                  >
+                    {isLiveMember ? 'Lưu địa chỉ & hồ sơ' : 'Lưu thông tin hồ sơ'}
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
           </div>
 
           {/* Đổi mật khẩu tài khoản */}

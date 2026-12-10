@@ -189,15 +189,19 @@ export default function CoachResultsPage() {
         </div>
       ),
     },
-    {
-      title: 'Sửa',
-      key: 'actions',
-      align: 'right',
-      width: 75,
-      render: (_, r) => (
-        <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(r)} />
-      ),
-    },
+    ...(ENV.USE_MOCK
+      ? [
+          {
+            title: 'Sửa',
+            key: 'actions',
+            align: 'right',
+            width: 75,
+            render: (_, r) => (
+              <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEdit(r)} />
+            ),
+          },
+        ]
+      : []),
   ];
 
   return (

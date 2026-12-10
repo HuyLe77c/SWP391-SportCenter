@@ -126,9 +126,13 @@ export default function CoachPlansPage() {
         notify.error(res.message || 'Lưu kế hoạch tập luyện thất bại.');
         return;
       }
-      notify.success(
-        editingPlan ? 'Đã cập nhật kế hoạch tập luyện!' : `Đã tạo kế hoạch tập cho ${targetName}!`
-      );
+      if (res?.warning) {
+        notify.warning(res.warning);
+      } else {
+        notify.success(
+          editingPlan ? 'Đã cập nhật kế hoạch tập luyện!' : `Đã tạo kế hoạch tập cho ${targetName}!`
+        );
+      }
       setModalOpen(false);
     } catch {
       // form validation

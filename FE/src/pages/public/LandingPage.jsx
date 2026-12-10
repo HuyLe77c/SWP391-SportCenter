@@ -155,7 +155,7 @@ const FAQS = [
   },
   {
     q: 'Hệ thống hỗ trợ những hình thức thanh toán & gia hạn gói nào?',
-    a: 'Hỗ trợ thanh toán Online 2 bước qua VietQR, VNPay, MoMo, thẻ ngân hàng hoặc đóng tại quầy Lễ tân và tự động xuất hóa đơn PDF.',
+    a: 'Hỗ trợ thanh toán Online qua VietQR (SePay) hoặc đóng tiền mặt tại quầy Lễ tân và tự động xuất hóa đơn PDF.',
   },
   {
     q: 'Trợ lý AI SportHub có sẵn trong mọi gói thành viên không?',

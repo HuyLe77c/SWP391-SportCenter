@@ -49,6 +49,7 @@ export default function CoachAttendancePage() {
   const [sessionError, setSessionError] = useState('');
   const [liveHistory, setLiveHistory] = useState([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const attendanceReqIdRef = useRef(0);
 
   // Tự động chọn lớp đầu tiên khi danh sách lớp load xong từ API
   useEffect(() => {
@@ -91,10 +92,12 @@ export default function CoachAttendancePage() {
 
   const loadLiveAttendance = useCallback(async (sessionId) => {
     if (ENV.USE_MOCK || !sessionId) return;
+    const reqId = ++attendanceReqIdRef.current;
     setLoadingSession(true);
     setSessionError('');
     try {
       const data = await coachApi.getSessionAttendance(sessionId);
+      if (reqId !== attendanceReqIdRef.current) return;
       setSessionLocked(Boolean(data?.isLocked));
       const records = Array.isArray(data?.records) ? data.records : [];
       const currentUsers = usersRef.current || [];
@@ -127,10 +130,13 @@ export default function CoachAttendancePage() {
         })
       );
     } catch (err) {
+      if (reqId !== attendanceReqIdRef.current) return;
       setSessionError(err?.message || 'Không tải được dữ liệu điểm danh của buổi học.');
       setDraftRows([]);
     } finally {
-      setLoadingSession(false);
+      if (reqId === attendanceReqIdRef.current) {
+        setLoadingSession(false);
+      }
     }
   }, []);
 
@@ -175,17 +181,24 @@ export default function CoachAttendancePage() {
     }
   }, [activeTab, loadLiveHistory]);
 
-  // Nạp dữ liệu điểm danh thật từ BE (Live mode) hoặc từ store (Mock mode)
+  // Nạp dữ liệu điểm danh thật từ BE (Live mode — không phụ thuộc dateKey để tránh reset draft)
   useEffect(() => {
+    if (ENV.USE_MOCK) return;
     if (!selectedClassId) {
       setDraftRows([]);
       setSessionLocked(false);
       return;
     }
+    const sid = selectedClass?.sessionId || selectedClassId;
+    loadLiveAttendance(sid);
+  }, [selectedClassId, selectedClass?.sessionId, loadLiveAttendance]);
 
-    if (!ENV.USE_MOCK) {
-      const sid = selectedClass?.sessionId || selectedClassId;
-      loadLiveAttendance(sid);
+  // Nạp dữ liệu điểm danh ở chế độ Mock
+  useEffect(() => {
+    if (!ENV.USE_MOCK) return;
+    if (!selectedClassId) {
+      setDraftRows([]);
+      setSessionLocked(false);
       return;
     }
 
@@ -211,8 +224,7 @@ export default function CoachAttendancePage() {
       };
     });
     setDraftRows(rows);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedClassId, selectedClass?.sessionId, dateKey, ENV.USE_MOCK ? enrolledBookingRows : null, ENV.USE_MOCK ? attendanceRecords : null, loadLiveAttendance]);
+  }, [selectedClassId, dateKey, enrolledBookingRows, attendanceRecords]);
 
   const updateRow = (memberId, field, value) => {
     setDraftRows((prev) =>
@@ -443,19 +455,25 @@ export default function CoachAttendancePage() {
                       <Select
                         value={selectedClassId}
                         onChange={setSelectedClassId}
-                        style={{ width: 250 }}
-                        placeholder="Chọn lớp phụ trách"
+                        style={{ minWidth: 320 }}
+                        placeholder="Chọn buổi học phụ trách"
                         options={myClasses.map((c) => ({
                           value: c.id,
-                          label: `${c.name} (${c.startTime}–${c.endTime})`,
+                          label: `${c.name}${c.sessionDate ? ` — ${c.sessionDate}` : ''} (${c.startTime}–${c.endTime})`,
                         }))}
                       />
-                      <DatePicker
-                        value={selectedDate}
-                        onChange={(d) => setSelectedDate(d || dayjs())}
-                        format="DD/MM/YYYY"
-                        allowClear={false}
-                      />
+                      {ENV.USE_MOCK ? (
+                        <DatePicker
+                          value={selectedDate}
+                          onChange={(d) => setSelectedDate(d || dayjs())}
+                          format="DD/MM/YYYY"
+                          allowClear={false}
+                        />
+                      ) : selectedClass?.sessionDate ? (
+                        <Tag color="cyan" className="m-0 py-1 px-2.5 text-xs font-semibold">
+                          Ngày buổi học: {selectedClass.sessionDate}
+                        </Tag>
+                      ) : null}
                     </Space>
 
                     <Space wrap>

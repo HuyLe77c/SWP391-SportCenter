@@ -460,6 +460,7 @@ export default function ReceptionistSupportPage() {
             <Select
               showSearch
               optionFilterProp="label"
+              onChange={() => form.setFieldValue('relatedPaymentId', undefined)}
               options={members.map((m) => ({
                 value: m.id,
                 label: `${m.fullName} (${m.phone})`,

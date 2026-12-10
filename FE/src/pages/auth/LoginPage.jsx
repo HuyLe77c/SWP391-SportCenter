@@ -27,7 +27,7 @@ const LOGIN_SLIDES = [
   {
     id: 'aqua',
     tag: '03 / AQUA POOL 25M',
-    title: 'Trải nghiệm thanh toán VietQR, VNPay và xuất hóa đơn PDF chỉ trong vài giây.',
+    title: 'Trải nghiệm thanh toán VietQR (SePay) và xuất hóa đơn PDF chỉ trong vài giây.',
     desc: 'Tự động gia hạn gói thành viên, cập nhật doanh thu Dashboard và lưu vết thao tác minh bạch trên toàn hệ thống.',
     image: '/images/aqua-pool.jpg',
     alt: 'Hồ bơi 4 mùa 25m SportHub',

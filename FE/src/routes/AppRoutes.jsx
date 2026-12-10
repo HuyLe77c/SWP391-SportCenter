@@ -152,7 +152,7 @@ export default function AppRoutes() {
         <Route
           path="/coach/attendance"
           element={
-            <ProtectedRoute allowedRoles={[ROLES.COACH]}>
+            <ProtectedRoute allowedRoles={[ROLES.COACH, ROLES.MANAGER]}>
               <CoachAttendancePage />
             </ProtectedRoute>
           }

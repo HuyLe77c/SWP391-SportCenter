@@ -578,11 +578,21 @@ export function DataProvider({ children }) {
           next.bookings = bookingsRes.value.map((b) => ({
             id: b.bookingId,
             bookingId: b.bookingId,
+            bookingNumber: b.bookingNumber || '',
             memberId: b.memberId,
             classId: b.sessionId || b.classId,
             sessionId: b.sessionId,
+            classNumber: b.classNumber || '',
+            className: b.className || '',
+            sportName: b.sportName || '',
+            startAt: b.startAt || null,
+            endAt: b.endAt || null,
+            location: b.location || '',
+            sessionStatus: b.sessionStatus || '',
             bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
             status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
+            cancelledAt: b.cancelledAt || null,
+            cancellationReason: b.cancellationReason || '',
           }));
         } else if (Array.isArray(coachSessionBookings)) {
           next.bookings = coachSessionBookings.map((b) => ({
@@ -1605,7 +1615,11 @@ export function DataProvider({ children }) {
         await refreshFromApi();
         return { ok: true, message: 'Đã hủy đăng ký lớp học.' };
       } catch (err) {
-        return { ok: false, message: err.message || 'Hủy đăng ký lớp thất bại.' };
+        return {
+          ok: false,
+          code: err.code || err.response?.data?.code || null,
+          message: err.message || 'Hủy đăng ký lớp thất bại.',
+        };
       } finally {
         cancellationsInFlight.current.delete(bookingId);
       }
@@ -1842,11 +1856,11 @@ export function DataProvider({ children }) {
         const endDate = dayjs().add(Number(payload.durationWeeks || 4) * 7, 'day').format('YYYY-MM-DD');
         const catalog = await coachApi.getExercises().catch(() => []);
         const defaultExerciseId = catalog[0]?.exerciseId || catalog[0]?.activityId || null;
+        const enteredExercises = (payload.exercises || []).filter((ex) => ex?.name?.trim());
+        const missingExerciseCatalog = enteredExercises.length > 0 && !defaultExerciseId;
 
         const normalizedItems = defaultExerciseId
-          ? (payload.exercises || [])
-              .filter((ex) => ex?.name?.trim())
-              .map((ex) => {
+          ? enteredExercises.map((ex) => {
                 const matched = catalog.find(
                   (c) => c.name?.toLowerCase() === ex.name?.trim().toLowerCase()
                 );
@@ -1904,7 +1918,12 @@ export function DataProvider({ children }) {
           });
         }
         await refreshFromApi();
-        return { ok: true };
+        return {
+          ok: true,
+          warning: missingExerciseCatalog
+            ? 'Đã lưu kế hoạch tập, nhưng danh mục bài tập trên máy chủ đang trống (GET /exercises trả 0 bài) nên danh sách bài tập chi tiết chưa thể gắn mã bài tập. Vui lòng liên hệ Quản trị viên bổ sung danh mục bài tập.'
+            : null,
+        };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu kế hoạch tập luyện thất bại.' };
       }

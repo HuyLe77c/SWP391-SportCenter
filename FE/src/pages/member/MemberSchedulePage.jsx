@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Tag } from 'antd';
+import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Table, Tabs, Tag } from 'antd';
+import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, Headphones, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
+import { CalendarDays, Headphones, History, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
@@ -14,30 +15,58 @@ export default function MemberSchedulePage() {
   const navigate = useNavigate();
 
   const [selectedCoach, setSelectedCoach] = useState(null);
-  const [lateCancelHint, setLateCancelHint] = useState('');
+  const [lateCancelHint, setLateCancelHint] = useState(null); // { classId, message }
+
+  const myAllBookings = useMemo(() => {
+    const uid = user?.id;
+    const mid = user?.memberId;
+    return (bookings || []).filter(
+      (b) => (uid && b.memberId === uid) || (mid && b.memberId === mid)
+    );
+  }, [bookings, user]);
 
   const myClasses = useMemo(() => {
-    const bookedIds = bookings
-      .filter((b) => b.memberId === user?.id && b.status === 'Confirmed')
+    const bookedIds = myAllBookings
+      .filter((b) => b.status === 'Confirmed' && b.sessionStatus !== 'Cancelled')
       .map((b) => b.classId);
     return classes
       .filter((c) => bookedIds.includes(c.id))
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
-  }, [classes, bookings, user]);
+  }, [classes, myAllBookings]);
+
+  const historyBookings = useMemo(() => {
+    const now = dayjs();
+    const activeClassIdSet = new Set(myClasses.map((c) => c.id));
+    return myAllBookings
+      .filter((b) => {
+        const isCancelled = b.status === 'Cancelled' || b.sessionStatus === 'Cancelled';
+        const isPast = Boolean(b.startAt && dayjs(b.startAt).isBefore(now));
+        const isNotInUpcoming = !activeClassIdSet.has(b.classId);
+        return isCancelled || isPast || isNotInUpcoming;
+      })
+      .sort((a, b) => {
+        const ta = a.startAt ? dayjs(a.startAt).valueOf() : dayjs(a.bookedAt).valueOf();
+        const tb = b.startAt ? dayjs(b.startAt).valueOf() : dayjs(b.bookedAt).valueOf();
+        return tb - ta;
+      });
+  }, [myAllBookings, myClasses]);
 
   const handleCancel = async (classId) => {
     const res = await cancelBooking(user.id, classId);
     if (res?.ok) {
-      setLateCancelHint('');
+      setLateCancelHint(null);
       notify.info(res.message);
-      return true;
+      return { ok: true, isLateCancel: false };
     }
     const msg = res?.message || 'Hủy đăng ký lớp thất bại.';
     notify.error(msg);
-    if (/12|hạn|deadline|trước giờ|quá thời hạn/i.test(msg)) {
-      setLateCancelHint(msg);
+    const isLateCancel =
+      res?.code === 'BOOKING_CANCELLATION_EXPIRED' ||
+      /12|hạn|deadline|trước giờ|quá thời hạn|cancellation/i.test(msg);
+    if (isLateCancel) {
+      setLateCancelHint({ classId, message: msg });
     }
-    return false;
+    return { ok: false, isLateCancel };
   };
 
   const openCoach = (coachIdOrCls) => {
@@ -62,11 +91,90 @@ export default function MemberSchedulePage() {
     }
   };
 
+  const historyColumns = [
+    {
+      title: 'Lớp học & Mã đặt chỗ',
+      key: 'class',
+      render: (_, r) => {
+        const matchedClass = classes.find((c) => c.id === r.classId);
+        return (
+          <div>
+            <p className="font-semibold text-slate-900">
+              {r.className || matchedClass?.name || 'Buổi học'}
+            </p>
+            <div className="mt-1 flex flex-wrap items-center gap-1.5">
+              {r.bookingNumber && (
+                <span className="font-mono text-xs text-slate-500">{r.bookingNumber}</span>
+              )}
+              {(r.sportName || matchedClass?.sportName) && (
+                <Tag color="cyan" className="m-0 text-[11px]">
+                  {r.sportName || matchedClass?.sportName}
+                </Tag>
+              )}
+            </div>
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Thời gian & Phòng tập',
+      key: 'time',
+      render: (_, r) => {
+        const start = r.startAt ? dayjs(r.startAt) : null;
+        const end = r.endAt ? dayjs(r.endAt) : null;
+        return (
+          <div className="text-xs text-slate-700">
+            <p className="font-semibold">
+              {start && start.isValid()
+                ? `${start.format('DD/MM/YYYY')} · ${start.format('HH:mm')}${end && end.isValid() ? ` – ${end.format('HH:mm')}` : ''}`
+                : r.bookedAt || '—'}
+            </p>
+            {r.location && <p className="mt-0.5 text-slate-500">{r.location}</p>}
+          </div>
+        );
+      },
+    },
+    {
+      title: 'Trạng thái',
+      key: 'status',
+      width: 170,
+      render: (_, r) => {
+        if (r.sessionStatus === 'Cancelled') {
+          return <Tag color="volcano">Buổi học bị hủy</Tag>;
+        }
+        if (r.status === 'Cancelled') {
+          return <Tag color="red">Đã hủy đăng ký</Tag>;
+        }
+        return <Tag color="blue">Đã diễn ra</Tag>;
+      },
+    },
+    {
+      title: 'Ghi chú / Lý do hủy',
+      key: 'reason',
+      render: (_, r) => (
+        <div className="text-xs text-slate-600">
+          {r.cancellationReason ? (
+            <p>{r.cancellationReason}</p>
+          ) : r.status === 'Cancelled' ? (
+            <p>Hội viên hoặc trung tâm đã hủy lượt đặt</p>
+          ) : (
+            <p>—</p>
+          )}
+          {r.cancelledAt && (
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Hủy lúc: {dayjs(r.cancelledAt).format('DD/MM/YYYY HH:mm')}
+            </p>
+          )}
+        </div>
+      ),
+    },
+  ];
+
   return (
     <div>
       <PageHeader
         title="Lịch tập cá nhân & Thông tin HLV"
-        subtitle="Theo dõi các buổi tập đã đăng ký trong tuần và thông tin huấn luyện viên phụ trách"
+        subtitle="Theo dõi các buổi tập đã đăng ký trong tuần, lịch sử đã học / đã hủy và thông tin huấn luyện viên phụ trách"
         extra={
           <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={() => navigate('/member/classes')}>
             Đăng ký thêm lớp
@@ -79,10 +187,10 @@ export default function MemberSchedulePage() {
           type="warning"
           showIcon
           closable
-          onClose={() => setLateCancelHint('')}
+          onClose={() => setLateCancelHint(null)}
           className="mb-5 rounded-2xl"
           message="Không thể tự hủy sát giờ học"
-          description={`${lateCancelHint} Nếu có lý do đột xuất, bạn có thể gửi phiếu yêu cầu hỗ trợ để Lễ tân xem xét.`}
+          description={`${lateCancelHint.message} Nếu có lý do đột xuất, bạn có thể gửi phiếu yêu cầu hỗ trợ để Lễ tân xem xét.`}
           action={
             <Button
               size="small"
@@ -90,104 +198,152 @@ export default function MemberSchedulePage() {
               icon={<Headphones className="h-3.5 w-3.5" />}
               onClick={() => navigate('/member/notices')}
             >
-              Gửi yêu cầu Lễ tân
+              Gửi yêu cầu hỗ trợ hủy sát giờ cho Lễ tân
             </Button>
           }
         />
       )}
 
-      {myClasses.length === 0 ? (
-        <Card className="rounded-2xl py-12 text-center">
-          <Empty description="Bạn chưa đăng ký lớp học nào trong tuần này">
-            <Button type="primary" onClick={() => navigate('/member/classes')}>
-              Khám phá danh sách lớp học
-            </Button>
-          </Empty>
-        </Card>
-      ) : (
-        <>
-          {/* Weekly Schedule Board — Chia Ca Sáng & Chiều/Tối */}
-          <Card
-            title={
-              <span className="flex items-center gap-2 font-bold text-slate-900">
-                <CalendarDays className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                Thời khóa biểu hàng tuần ({myClasses.length} lớp đã đăng ký)
+      <Tabs
+        defaultActiveKey="upcoming"
+        items={[
+          {
+            key: 'upcoming',
+            label: (
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <CalendarDays className="h-4 w-4" /> Lịch học sắp tới ({myClasses.length})
               </span>
-            }
-            className="mb-6 rounded-2xl border-slate-200/80 shadow-sm"
-          >
-            <WeeklyTimetable
-              classes={myClasses}
-              sports={sports}
-              onCoachClick={openCoach}
-              renderDetailActions={(cls, closeDetail) => (
-                <Popconfirm
-                  title="Hủy đăng ký lớp học này?"
-                  onConfirm={async () => {
-                    const ok = await handleCancel(cls.id);
-                    if (ok) closeDetail();
-                  }}
-                  okText="Hủy lớp"
-                  cancelText="Giữ lại"
-                  okButtonProps={{ danger: true }}
-                >
-                  <Button type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />}>
-                    Hủy lớp
-                  </Button>
-                </Popconfirm>
-              )}
-            />
-          </Card>
-
-          {/* List of enrolled classes */}
-          <Card
-            title={<span className="font-bold text-slate-900">Chi tiết các lớp đang theo học</span>}
-            className="rounded-2xl border-slate-200/80 shadow-sm"
-          >
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              {myClasses.map((cls) => (
-                <div
-                  key={cls.id}
-                  className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
-                >
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <h4 className="font-bold text-slate-900">{cls.name}</h4>
-                      <Tag color="cyan">{cls.sportName}</Tag>
-                    </div>
-                    <p className="flex items-center gap-2 text-xs text-slate-600">
-                      <CalendarDays className="h-3.5 w-3.5 text-emerald-500" /> {cls.dayOfWeek}
-                      {cls.sessionDate ? ` · ${cls.sessionDate}` : ''} ({cls.startTime} – {cls.endTime})
-                    </p>
-                    <p className="flex items-center gap-2 text-xs text-slate-600">
-                      <MapPin className="h-3.5 w-3.5 text-amber-500" /> {cls.roomName}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => openCoach(cls)}
-                      className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
-                    >
-                      <UserCheck className="h-3.5 w-3.5" /> HLV phụ trách: {cls.coachName} (xem hồ sơ)
-                    </button>
-                  </div>
-
-                  <Popconfirm
-                    title="Hủy đăng ký lớp học này?"
-                    onConfirm={() => handleCancel(cls.id)}
-                    okText="Hủy lớp"
-                    cancelText="Giữ lại"
-                    okButtonProps={{ danger: true }}
-                  >
-                    <Button type="primary" danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
-                      Hủy lớp
+            ),
+            children:
+              myClasses.length === 0 ? (
+                <Card className="rounded-2xl py-12 text-center">
+                  <Empty description="Bạn chưa đăng ký lớp học sắp tới nào">
+                    <Button type="primary" onClick={() => navigate('/member/classes')}>
+                      Khám phá danh sách lớp học
                     </Button>
-                  </Popconfirm>
-                </div>
-              ))}
-            </div>
-          </Card>
-        </>
-      )}
+                  </Empty>
+                </Card>
+              ) : (
+                <>
+                  {/* Weekly Schedule Board — Chia Ca Sáng & Chiều/Tối */}
+                  <Card
+                    title={
+                      <span className="flex items-center gap-2 font-bold text-slate-900">
+                        <CalendarDays className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
+                        Thời khóa biểu hàng tuần ({myClasses.length} lớp đã đăng ký)
+                      </span>
+                    }
+                    className="mb-6 rounded-2xl border-slate-200/80 shadow-sm"
+                  >
+                    <WeeklyTimetable
+                      classes={myClasses}
+                      sports={sports}
+                      onCoachClick={openCoach}
+                      renderDetailActions={(cls, closeDetail) => (
+                        <>
+                          {lateCancelHint?.classId === cls.id && (
+                            <Button
+                              type="primary"
+                              icon={<Headphones className="h-3.5 w-3.5" />}
+                              onClick={() => {
+                                closeDetail();
+                                navigate('/member/notices');
+                              }}
+                            >
+                              Gửi yêu cầu hỗ trợ hủy sát giờ cho Lễ tân
+                            </Button>
+                          )}
+                          <Popconfirm
+                            title="Hủy đăng ký lớp học này?"
+                            onConfirm={async () => {
+                              const { ok, isLateCancel } = await handleCancel(cls.id);
+                              if (ok || isLateCancel) closeDetail();
+                            }}
+                            okText="Hủy lớp"
+                            cancelText="Giữ lại"
+                            okButtonProps={{ danger: true }}
+                          >
+                            <Button type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />}>
+                              Hủy lớp
+                            </Button>
+                          </Popconfirm>
+                        </>
+                      )}
+                    />
+                  </Card>
+
+                  {/* List of enrolled classes */}
+                  <Card
+                    title={<span className="font-bold text-slate-900">Chi tiết các lớp đang theo học</span>}
+                    className="rounded-2xl border-slate-200/80 shadow-sm"
+                  >
+                    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                      {myClasses.map((cls) => (
+                        <div
+                          key={cls.id}
+                          className="flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center"
+                        >
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <h4 className="font-bold text-slate-900">{cls.name}</h4>
+                              <Tag color="cyan">{cls.sportName}</Tag>
+                            </div>
+                            <p className="flex items-center gap-2 text-xs text-slate-600">
+                              <CalendarDays className="h-3.5 w-3.5 text-emerald-500" /> {cls.dayOfWeek}
+                              {cls.sessionDate ? ` · ${cls.sessionDate}` : ''} ({cls.startTime} – {cls.endTime})
+                            </p>
+                            <p className="flex items-center gap-2 text-xs text-slate-600">
+                              <MapPin className="h-3.5 w-3.5 text-amber-500" /> {cls.roomName}
+                            </p>
+                            <button
+                              type="button"
+                              onClick={() => openCoach(cls)}
+                              className="flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
+                            >
+                              <UserCheck className="h-3.5 w-3.5" /> HLV phụ trách: {cls.coachName} (xem hồ sơ)
+                            </button>
+                          </div>
+
+                          <Popconfirm
+                            title="Hủy đăng ký lớp học này?"
+                            onConfirm={() => handleCancel(cls.id)}
+                            okText="Hủy lớp"
+                            cancelText="Giữ lại"
+                            okButtonProps={{ danger: true }}
+                          >
+                            <Button type="primary" danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
+                              Hủy lớp
+                            </Button>
+                          </Popconfirm>
+                        </div>
+                      ))}
+                    </div>
+                  </Card>
+                </>
+              ),
+          },
+          {
+            key: 'history',
+            label: (
+              <span className="inline-flex items-center gap-1.5 font-semibold">
+                <History className="h-4 w-4" /> Lịch sử đã học / Đã hủy ({historyBookings.length})
+              </span>
+            ),
+            children: (
+              <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+                <Table
+                  rowKey="id"
+                  columns={historyColumns}
+                  dataSource={historyBookings}
+                  pagination={{ pageSize: 8, showSizeChanger: false }}
+                  scroll={{ x: 'max-content' }}
+                  locale={{ emptyText: 'Chưa có buổi học nào đã diễn ra hoặc đã hủy.' }}
+                />
+              </Card>
+            ),
+          },
+        ]}
+      />
 
       {/* Modal hồ sơ HLV */}
       <Modal

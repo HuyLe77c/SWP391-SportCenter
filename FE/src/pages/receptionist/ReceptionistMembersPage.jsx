@@ -78,7 +78,7 @@ export default function ReceptionistMembersPage() {
   );
 
   const members = useMemo(
-    () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active')
+    () => users.filter((u) => u.role === ROLES.MEMBER)
       .map((member) => ({ ...member, membership: getMemberMembership(member) })),
     [users, getMemberMembership],
   );
@@ -110,15 +110,18 @@ export default function ReceptionistMembersPage() {
       member.memberNumber, `hv-${String(member.id).padStart(3, '0')}`,
     ].some((field) => field?.toLowerCase().includes(query)));
   }, [members, keyword]);
-  const filteredMembers = searchedMembers.filter(
-    (member) => statusFilter === 'ALL' || member.membership.status === statusFilter,
-  );
+  const filteredMembers = searchedMembers.filter((member) => {
+    if (statusFilter === 'ALL') return true;
+    if (statusFilter === 'Locked') return member.status === 'Locked';
+    return member.membership.status === statusFilter;
+  });
 
   const stats = {
     total: searchedMembers.length,
     valid: searchedMembers.filter((m) => m.membership.status === 'Active').length,
     expired: searchedMembers.filter((m) => m.membership.status === 'Expired').length,
     none: searchedMembers.filter((m) => m.membership.status === 'None').length,
+    locked: searchedMembers.filter((m) => m.status === 'Locked').length,
   };
   const statusCountsAvailable = ENV.USE_MOCK ||
     (membershipSnapshot?.status === 'Ready' && !membershipSnapshot.memberError);
@@ -316,11 +319,18 @@ export default function ReceptionistMembersPage() {
       key: 'fullName',
       render: (name, r) => (
         <div className="flex items-center gap-3">
-          <Avatar style={{ backgroundColor: r.membership.status === 'Expired' ? '#BE123C' : '#0F766E' }}>
+          <Avatar style={{ backgroundColor: r.status === 'Locked' || r.membership.status === 'Expired' ? '#BE123C' : '#0F766E' }}>
             {r.avatar || name?.charAt(0)}
           </Avatar>
           <div>
-            <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
+              {r.status === 'Locked' && (
+                <Tag color="red" className="m-0 text-[11px] font-semibold">
+                  Tài khoản bị khóa
+                </Tag>
+              )}
+            </div>
             <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
               {r.memberNumber || `HV-${String(r.id).padStart(3, '0')}`} · {r.email}
             </p>
@@ -383,6 +393,7 @@ export default function ReceptionistMembersPage() {
             <Button
               size="small"
               type="primary"
+              disabled={r.status === 'Locked'}
               icon={<CreditCard className="h-3.5 w-3.5" />}
               onClick={() => openRenewModal(r)}
             >
@@ -467,6 +478,7 @@ export default function ReceptionistMembersPage() {
               { k: 'Active', label: `Còn hạn (${statusCountsAvailable ? stats.valid : '—'})` },
               { k: 'Expired', label: `Hết hạn (${statusCountsAvailable ? stats.expired : '—'})` },
               { k: 'None', label: `Chưa đăng ký (${statusCountsAvailable ? stats.none : '—'})` },
+              { k: 'Locked', label: `Bị khóa (${stats.locked})` },
             ].map((opt) => (
               <button
                 key={opt.k}
@@ -505,19 +517,33 @@ export default function ReceptionistMembersPage() {
             <Button
               type="primary"
               size="small"
+              disabled={
+                detailMember.status === 'Locked' ||
+                ['Loading', 'Error'].includes(detailMember.membership.status) ||
+                (detailMember.membership.status !== 'None' &&
+                  !detailMember.membership.records.some((record) => record.membershipId))
+              }
               onClick={() => {
                 const target = detailMember;
                 setDetailId(null);
                 openRenewModal(target);
               }}
             >
-              Gia hạn gói
+              {detailMember.membership.status === 'None' ? 'Đăng ký gói' : 'Gia hạn gói'}
             </Button>
           )
         }
       >
         {detailMember && (
           <div className="space-y-5">
+            {detailMember.status === 'Locked' && (
+              <Alert
+                type="error"
+                showIcon
+                message="Tài khoản hội viên đang bị khóa"
+                description="Không thể đăng ký hoặc gia hạn gói tại quầy khi tài khoản đang bị khóa. Vui lòng liên hệ Quản lý trung tâm để mở khóa."
+              />
+            )}
             <Descriptions bordered column={1} size="small">
               <Descriptions.Item label="Mã thẻ">
                 <span className="font-mono font-bold">
