@@ -1,0 +1,15 @@
+name: Keep Render Backend Warm
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    name: Ping Render BE
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wake or keep Render service warm
+        run: |
+          curl -s -o /dev/null -w "HTTP:%{http_code} TIME:%{time_total}s\n" --max-time 60 "https://swp391-sportcenter.onrender.com/api/v1/auth/me" || true
