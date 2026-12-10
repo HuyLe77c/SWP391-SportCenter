@@ -66,6 +66,26 @@ const ICON_MAP = {
   Headphones,
 };
 
+const ROLE_MENU_GROUPS = {
+  [ROLES.MANAGER]: [
+    { title: 'Tổng quan & Tài chính', keys: ['/manager/dashboard', '/payment/transactions'] },
+    { title: 'Vận hành trung tâm', keys: ['/manager/users', '/manager/packages', '/manager/classes'] },
+    { title: 'Hệ thống', keys: ['/manager/roles', '/manager/audit-logs'] },
+  ],
+  [ROLES.COACH]: [
+    { title: 'Giảng dạy', keys: ['/coach/schedule', '/coach/attendance'] },
+    { title: 'Học viên & Giáo án', keys: ['/coach/students', '/coach/plans', '/coach/results', '/coach/ai-recommend'] },
+  ],
+  [ROLES.MEMBER]: [
+    { title: 'Lịch & Lớp học', keys: ['/member/schedule', '/member/classes', '/member/packages'] },
+    { title: 'Cá nhân & Hỗ trợ', keys: ['/member/training', '/payment/transactions', '/member/notices', '/member/ai-assistant'] },
+  ],
+  [ROLES.RECEPTIONIST]: [
+    { title: 'Quầy tiếp đón', keys: ['/receptionist/members', '/receptionist/checkin', '/receptionist/booking'] },
+    { title: 'Thu phí & Hỗ trợ', keys: ['/payment/transactions', '/receptionist/support'] },
+  ],
+};
+
 export default function MainLayout() {
   const { user, role, logout } = useAuth();
   const {
@@ -319,48 +339,95 @@ export default function MainLayout() {
         </button>
       </div>
 
-      {/* Navigation Group */}
-      <div className="flex-1 overflow-y-auto px-3 py-4">
-        <p className="mb-2 px-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#9CA3AF] dark:text-[#6B7280]">
-          {ROLE_SECTION_TITLES[role] || 'Điều hướng'}
-        </p>
+      {/* Navigation Groups (Soft Pill + Icons + Press Effect) */}
+      <div className="flex-1 space-y-4 overflow-y-auto px-3 py-4">
+        {(() => {
+          const groupDefs = ROLE_MENU_GROUPS[role] || [];
+          const assignedKeys = new Set();
+          const sections = groupDefs
+            .map((g) => {
+              const items = g.keys
+                .map((k) => menuItems.find((m) => m.key === k))
+                .filter(Boolean);
+              items.forEach((it) => assignedKeys.add(it.key));
+              return { title: g.title, items };
+            })
+            .filter((s) => s.items.length > 0);
+          const leftovers = menuItems.filter((m) => !assignedKeys.has(m.key));
+          if (leftovers.length > 0) {
+            sections.push({ title: ROLE_SECTION_TITLES[role] || 'Điều hướng', items: leftovers });
+          }
 
-        <nav className="space-y-0.5">
-          {menuItems.map((item) => {
-            const IconComponent = ICON_MAP[item.icon] || BarChart3;
-            const isActive = location.pathname === item.key;
-            return (
-              <button
-                type="button"
-                key={item.key}
-                onClick={() => {
-                  navigate(item.key);
-                  setMobileOpen(false);
-                }}
-                className={`group relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] transition ${
-                  isActive
-                    ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-indigo-500/20 dark:text-indigo-300'
-                    : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-white/5 dark:hover:text-[#F3F4F6]'
-                }`}
-              >
-                <IconComponent
-                  className={`h-[17px] w-[17px] shrink-0 transition ${
-                    isActive
-                      ? 'text-orange-400 dark:text-indigo-300'
-                      : 'text-slate-400 group-hover:text-indigo-600 dark:text-[#6B7280] dark:group-hover:text-indigo-400'
-                  }`}
-                  strokeWidth={isActive ? 2.1 : 1.75}
-                />
-                <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                {item.key === '/receptionist/support' && unseenSupportCount > 0 && (
-                  <span className="ml-auto inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white shadow-sm">
-                    {unseenSupportCount > 99 ? '99+' : unseenSupportCount}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
+          return sections.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <p className="mb-1.5 px-2.5 text-[11px] font-bold uppercase tracking-[0.08em] text-slate-400 dark:text-[#6B7280]">
+                {section.title}
+              </p>
+              <nav className="space-y-1">
+                {section.items.map((item) => {
+                  const IconComponent = ICON_MAP[item.icon] || BarChart3;
+                  const isActive = location.pathname === item.key;
+                  return (
+                    <button
+                      type="button"
+                      key={item.key}
+                      onClick={() => {
+                        navigate(item.key);
+                        setMobileOpen(false);
+                      }}
+                      className={`group relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] transition-all duration-150 active:scale-[0.98] ${
+                        isActive
+                          ? 'border-l-[3px] border-l-indigo-600 bg-indigo-50/90 font-semibold text-indigo-700 shadow-[0_1px_2px_rgba(79,70,229,0.08)] dark:border-l-indigo-400 dark:bg-indigo-500/15 dark:text-indigo-300'
+                          : 'font-medium text-slate-600 hover:translate-x-0.5 hover:bg-slate-50 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-white/5 dark:hover:text-[#F3F4F6]'
+                      }`}
+                    >
+                      <IconComponent
+                        className={`h-[17px] w-[17px] shrink-0 transition-transform duration-150 ${
+                          isActive
+                            ? 'text-indigo-600 dark:text-indigo-300'
+                            : 'text-slate-400 group-hover:scale-105 group-hover:text-indigo-600 dark:text-[#6B7280] dark:group-hover:text-indigo-400'
+                        }`}
+                        strokeWidth={isActive ? 2.2 : 1.75}
+                      />
+                      <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                      {item.key === '/receptionist/support' && unseenSupportCount > 0 && (
+                        <span className="ml-auto inline-flex h-5 min-w-[20px] shrink-0 items-center justify-center rounded-full bg-red-500 px-1.5 text-[11px] font-bold leading-none text-white shadow-sm">
+                          {unseenSupportCount > 99 ? '99+' : unseenSupportCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </nav>
+            </div>
+          ));
+        })()}
+      </div>
+
+      {/* Footer Profile Card */}
+      <div className="border-t border-slate-100 p-3 dark:border-white/10">
+        <button
+          type="button"
+          onClick={() => {
+            navigate('/profile');
+            setMobileOpen(false);
+          }}
+          className="flex w-full items-center gap-2.5 rounded-xl border border-slate-200/80 bg-slate-50/80 p-2.5 text-left transition-all duration-150 hover:border-indigo-300 hover:bg-indigo-50/40 active:scale-[0.98] dark:border-white/10 dark:bg-white/5 dark:hover:border-indigo-400/40"
+        >
+          <Avatar
+            size={34}
+            src={user?.avatarUrl || undefined}
+            className="shrink-0 bg-indigo-600 text-xs font-bold text-white"
+          >
+            {user?.avatar}
+          </Avatar>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold text-slate-900 dark:text-white">{user?.fullName}</p>
+            <p className="truncate text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              ● {roleMeta.shortLabel}
+            </p>
+          </div>
+        </button>
       </div>
     </div>
   );
