@@ -237,8 +237,12 @@ export default function MemberClassesPage() {
             return (
               <Card
                 key={cls.id}
-                className="flex flex-col justify-between rounded-2xl border-slate-200/90 shadow-sm transition hover:shadow-md"
+                className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-slate-200/90 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
+                <div
+                  className="absolute inset-x-0 top-0 h-1.5"
+                  style={{ backgroundColor: sport?.color || '#f97316' }}
+                />
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <Tag

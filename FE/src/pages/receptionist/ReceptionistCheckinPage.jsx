@@ -328,12 +328,20 @@ export default function ReceptionistCheckinPage() {
                   setSelectedId(m.id);
                   setBookingId(null);
                 }}
-                className={`rounded-xl border p-3.5 text-left transition ${
+                className={`rounded-2xl border border-t-4 p-3.5 text-left transition ${
+                  m.membership.status === 'Expired'
+                    ? 'border-t-rose-500'
+                    : m.membership.status === 'ExpiringSoon'
+                      ? 'border-t-amber-500'
+                      : m.membership.status === 'Active'
+                        ? 'border-t-emerald-500'
+                        : 'border-t-slate-300'
+                } ${
                   active
                     ? m.membership.status === 'Expired'
                       ? 'border-[#BE123C] bg-[#FFF1F2] ring-2 ring-[#BE123C]/30 dark:border-[#FB7185] dark:bg-[#881337]/20'
-                      : 'border-[#0F766E] bg-[#F0FDF9] ring-2 ring-[#0F766E]/30 dark:border-[#2DD4BF] dark:bg-[#0F766E]/20'
-                    : 'border-[#E5E7EB] bg-white hover:border-[#0F766E] dark:border-[#242938] dark:bg-[#141822] dark:hover:border-[#2DD4BF]'
+                      : 'border-indigo-600 bg-indigo-50/60 ring-2 ring-indigo-600/25 dark:border-indigo-400 dark:bg-indigo-500/15'
+                    : 'border-slate-200 bg-white hover:border-indigo-400 hover:shadow-sm dark:border-[#242938] dark:bg-[#141822] dark:hover:border-indigo-400'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">

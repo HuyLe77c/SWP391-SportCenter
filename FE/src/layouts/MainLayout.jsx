@@ -294,17 +294,17 @@ export default function MainLayout() {
               navigate('/');
             }}
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#14B8A6] text-[#080B12]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-orange-500 via-rose-500 to-violet-600 text-white shadow-sm">
               <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.8">
                 <path d="M5 17L10 7l4 6 5-8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
             </div>
             <div>
-              <p className="text-[13.5px] font-black tracking-[0.12em] text-[#111827] leading-none dark:text-white">
+              <p className="text-[13.5px] font-black tracking-[0.12em] text-slate-900 leading-none dark:text-white">
                 SPORTHUB
               </p>
-              <p className="mt-0.5 text-[10.5px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                Enterprise Platform
+              <p className="mt-0.5 text-[10.5px] font-bold text-indigo-600 dark:text-indigo-400">
+                Fitness & Club OS
               </p>
             </div>
           </button>
@@ -337,20 +337,17 @@ export default function MainLayout() {
                   navigate(item.key);
                   setMobileOpen(false);
                 }}
-                className={`group relative flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-[13.5px] transition ${
+                className={`group relative flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left text-[13.5px] transition ${
                   isActive
-                    ? 'bg-[#F0FDF9] font-semibold text-[#0F766E] dark:bg-[#0F766E]/20 dark:text-[#5EEAD4]'
-                    : 'font-medium text-[#4B5563] hover:bg-[#F9FAFB] hover:text-[#111827] dark:text-[#9CA3AF] dark:hover:bg-white/5 dark:hover:text-[#F3F4F6]'
+                    ? 'bg-slate-900 font-bold text-white shadow-sm dark:bg-indigo-500/20 dark:text-indigo-300'
+                    : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-[#9CA3AF] dark:hover:bg-white/5 dark:hover:text-[#F3F4F6]'
                 }`}
               >
-                {isActive && (
-                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0F766E] dark:bg-[#2DD4BF]" />
-                )}
                 <IconComponent
                   className={`h-[17px] w-[17px] shrink-0 transition ${
                     isActive
-                      ? 'text-[#0F766E] dark:text-[#2DD4BF]'
-                      : 'text-[#9CA3AF] group-hover:text-[#0F766E] dark:text-[#6B7280] dark:group-hover:text-[#2DD4BF]'
+                      ? 'text-orange-400 dark:text-indigo-300'
+                      : 'text-slate-400 group-hover:text-indigo-600 dark:text-[#6B7280] dark:group-hover:text-indigo-400'
                   }`}
                   strokeWidth={isActive ? 2.1 : 1.75}
                 />
@@ -369,7 +366,7 @@ export default function MainLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#F6F7F9] dark:bg-[#080A0F]">
+    <div className="flex min-h-screen bg-[#F8FAFC] dark:bg-[#080A0F]">
       {/* Desktop Sidebar */}
       <aside className="no-print hidden shrink-0 lg:block" style={{ width: 256 }}>
         <div className="sticky top-0 h-screen">{renderSidebarContent()}</div>
