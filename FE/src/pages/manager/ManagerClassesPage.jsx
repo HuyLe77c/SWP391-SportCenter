@@ -112,6 +112,8 @@ export default function ManagerClassesPage() {
   const [classModalOpen, setClassModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
   const [savingClass, setSavingClass] = useState(false);
+  const [savingSport, setSavingSport] = useState(false);
+  const [savingRoom, setSavingRoom] = useState(false);
   const [classForm] = Form.useForm();
 
   // Theo dõi realtime ngày/giờ/HLV/phòng để cảnh báo đỏ ngay khi bị trùng lịch
@@ -267,6 +269,7 @@ export default function ManagerClassesPage() {
   const handleSaveSport = async () => {
     try {
       const values = await sportForm.validateFields();
+      setSavingSport(true);
       const res = await saveSport(editingSport ? { ...editingSport, ...values } : values, actorName);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu bộ môn thất bại.');
@@ -276,6 +279,8 @@ export default function ManagerClassesPage() {
       setSportModalOpen(false);
     } catch {
       // validation
+    } finally {
+      setSavingSport(false);
     }
   };
 
@@ -290,6 +295,7 @@ export default function ManagerClassesPage() {
   const handleSaveRoom = async () => {
     try {
       const values = await roomForm.validateFields();
+      setSavingRoom(true);
       const res = await saveRoom(editingRoom ? { ...editingRoom, ...values } : values, actorName);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu phòng tập thất bại.');
@@ -299,6 +305,8 @@ export default function ManagerClassesPage() {
       setRoomModalOpen(false);
     } catch {
       // validation
+    } finally {
+      setSavingRoom(false);
     }
   };
 
@@ -843,6 +851,7 @@ export default function ManagerClassesPage() {
         title={editingSport ? 'Cập nhật bộ môn' : 'Thêm bộ môn mới'}
         onCancel={() => setSportModalOpen(false)}
         onOk={handleSaveSport}
+        confirmLoading={savingSport}
         okText="Lưu"
         cancelText="Hủy"
       >
@@ -862,6 +871,7 @@ export default function ManagerClassesPage() {
         title={editingRoom ? `Cập nhật phòng tập: ${editingRoom.name}` : 'Thêm phòng tập mới'}
         onCancel={() => setRoomModalOpen(false)}
         onOk={handleSaveRoom}
+        confirmLoading={savingRoom}
         okText="Lưu"
         cancelText="Hủy"
       >

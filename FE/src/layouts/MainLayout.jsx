@@ -384,6 +384,11 @@ export default function MainLayout() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Utility Header */}
         <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-sm dark:border-white/10 dark:bg-[#080B12]/95 lg:px-7">
+          {apiLoading && (
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 h-0.5 overflow-hidden bg-indigo-100 dark:bg-indigo-950">
+              <div className="h-full w-1/3 animate-pulse rounded-full bg-gradient-to-r from-orange-500 via-indigo-600 to-emerald-500" />
+            </div>
+          )}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
@@ -407,6 +412,12 @@ export default function MainLayout() {
           </div>
 
           <div className="flex items-center gap-2">
+            {apiLoading && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-300">
+                <span className="h-1.5 w-1.5 animate-ping rounded-full bg-indigo-600 dark:bg-indigo-400" />
+                Đang đồng bộ...
+              </span>
+            )}
             <Button
               type="text"
               size="small"

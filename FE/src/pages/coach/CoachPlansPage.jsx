@@ -48,6 +48,7 @@ export default function CoachPlansPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPlan, setEditingPlan] = useState(null);
   const [detailPlan, setDetailPlan] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
   const scopeWatch = Form.useWatch('scope', form);
 
@@ -112,6 +113,7 @@ export default function CoachPlansPage() {
           ? myClasses.find((c) => c.id === values.targetId)?.name || 'Cả lớp'
           : myStudents.find((s) => s.id === values.targetId)?.fullName || 'Học viên';
 
+      setSaving(true);
       const res = await saveWorkoutPlan(
         {
           ...(editingPlan || {}),
@@ -136,6 +138,8 @@ export default function CoachPlansPage() {
       setModalOpen(false);
     } catch {
       // form validation
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -296,6 +300,7 @@ export default function CoachPlansPage() {
         title={editingPlan ? `Chỉnh sửa kế hoạch: ${editingPlan.title}` : 'Tạo kế hoạch tập luyện mới'}
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}
+        confirmLoading={saving}
         okText="Lưu kế hoạch"
         cancelText="Hủy"
         width={720}

@@ -29,6 +29,7 @@ export default function ManagerPackagesPage() {
   const [page, setPage] = useState(1);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPkg, setEditingPkg] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
   const openCreate = () => {
@@ -47,6 +48,7 @@ export default function ManagerPackagesPage() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      setSaving(true);
       const res = await savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu gói thành viên thất bại.');
@@ -56,6 +58,8 @@ export default function ManagerPackagesPage() {
       setModalOpen(false);
     } catch {
       // validation error
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -248,6 +252,7 @@ export default function ManagerPackagesPage() {
         title={editingPkg ? `Chỉnh sửa gói: ${editingPkg.name}` : 'Tạo gói thành viên mới'}
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}
+        confirmLoading={saving}
         okText="Lưu gói tập"
         cancelText="Hủy"
       >

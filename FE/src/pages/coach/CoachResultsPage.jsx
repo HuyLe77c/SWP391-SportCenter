@@ -38,6 +38,7 @@ export default function CoachResultsPage() {
   const [studentFilter, setStudentFilter] = useState('ALL');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingResult, setEditingResult] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
   const myClasses = useMemo(() => classes.filter((c) => c.coachId === user?.id), [classes, user]);
@@ -117,6 +118,7 @@ export default function CoachResultsPage() {
       const member = myStudents.find((s) => s.id === values.memberId);
       const cls = myClasses.find((c) => c.id === values.classId);
 
+      setSaving(true);
       const res = await saveTrainingResult(
         {
           ...(editingResult || {}),
@@ -141,6 +143,8 @@ export default function CoachResultsPage() {
       setModalOpen(false);
     } catch {
       // validation error
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -275,6 +279,7 @@ export default function CoachResultsPage() {
         title={editingResult ? 'Chỉnh sửa kết quả & đánh giá' : 'Ghi nhận kết quả buổi tập & Đánh giá tiến độ'}
         onCancel={() => setModalOpen(false)}
         onOk={handleSave}
+        confirmLoading={saving}
         okText="Lưu kết quả & Gửi nhận xét"
         cancelText="Hủy"
         width={620}

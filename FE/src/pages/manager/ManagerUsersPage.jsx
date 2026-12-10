@@ -37,6 +37,7 @@ export default function ManagerUsersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [detailUser, setDetailUser] = useState(null);
+  const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
   const selectedRole = Form.useWatch('role', form);
@@ -115,6 +116,7 @@ export default function ManagerUsersPage() {
           ? dayjs().add(Number(matchedPlan.durationDays || 30), 'day').format('YYYY-MM-DD')
           : editingUser?.membershipExpiry || null,
       };
+      setSaving(true);
       const res = await saveUser(submitPayload, `${currentUser?.fullName} (${currentUser?.role})`);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu tài khoản thất bại.');
@@ -129,6 +131,8 @@ export default function ManagerUsersPage() {
       form.resetFields();
     } catch {
       // form validation error
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -349,6 +353,7 @@ export default function ManagerUsersPage() {
         title={editingUser ? `Chỉnh sửa: ${editingUser.fullName}` : 'Thêm tài khoản mới'}
         onCancel={() => setModalOpen(false)}
         onOk={handleSubmit}
+        confirmLoading={saving}
         okText={editingUser ? 'Lưu thay đổi' : 'Tạo tài khoản'}
         cancelText="Hủy"
         width={560}
