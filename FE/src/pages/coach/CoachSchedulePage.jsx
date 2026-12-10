@@ -108,6 +108,38 @@ export default function CoachSchedulePage() {
         }
       />
 
+      <div className="mb-6 rounded-3xl bg-gradient-to-r from-orange-500 via-rose-500 to-pink-600 p-6 text-white shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="rounded-full bg-white/20 px-3 py-1 text-xs font-extrabold uppercase tracking-wide">
+              {myClasses[0] ? `Lớp phụ trách · ${myClasses[0].startTime}` : 'Coach Studio'}
+            </span>
+            <h2 className="mt-2.5 text-xl font-black tracking-tight text-white sm:text-2xl">
+              {myClasses[0] ? myClasses[0].name : `Chào HLV ${user?.fullName || ''}`}
+            </h2>
+            <p className="mt-1 text-xs text-white/90">
+              {myClasses[0]
+                ? `${myClasses[0].roomName || 'Phòng tập'} · ${myClasses[0].dayOfWeek || ''} · ${uniqueStudentCount} học viên đang theo học`
+                : 'Theo dõi lịch giảng dạy, điểm danh buổi tập và cập nhật kết quả cho học viên'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              className="!rounded-2xl !border-0 !bg-white !font-extrabold !text-slate-900 shadow-sm"
+              onClick={() => navigate('/coach/attendance')}
+            >
+              Điểm danh ngay
+            </Button>
+            <Button
+              className="!rounded-2xl !border-white/30 !bg-black/20 !font-bold !text-white hover:!bg-black/30"
+              onClick={() => navigate('/coach/results')}
+            >
+              Ghi kết quả tập
+            </Button>
+          </div>
+        </div>
+      </div>
+
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Lớp đang phụ trách"

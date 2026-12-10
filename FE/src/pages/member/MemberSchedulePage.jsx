@@ -10,9 +10,11 @@ import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function MemberSchedulePage() {
-  const { classes, sports, users, bookings, cancelBooking } = useData();
+  const { classes, sports, users, bookings, cancelBooking, getMemberMembership } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const membership = getMemberMembership(user);
+  const nextSession = myClasses[0] || null;
 
   const [selectedCoach, setSelectedCoach] = useState(null);
   const [lateCancelHint, setLateCancelHint] = useState(null); // { classId, message }
@@ -203,6 +205,72 @@ export default function MemberSchedulePage() {
           }
         />
       )}
+
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="flex flex-col justify-between gap-4 rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-violet-900 p-6 text-white shadow-md lg:col-span-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="rounded-full bg-orange-500 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-white">
+              {nextSession ? `Buổi tập sắp tới · ${nextSession.startTime}` : 'Lịch tập cá nhân'}
+            </span>
+            {nextSession && (
+              <span className="text-xs font-semibold text-indigo-200">
+                {nextSession.dayOfWeek}{nextSession.sessionDate ? ` · ${nextSession.sessionDate}` : ''}
+              </span>
+            )}
+          </div>
+          <div>
+            <h2 className="text-xl font-black tracking-tight text-white sm:text-2xl">
+              {nextSession ? nextSession.name : `Chào ${user?.fullName || 'bạn'}, sẵn sàng tập luyện hôm nay?`}
+            </h2>
+            <p className="mt-1 text-xs text-indigo-100">
+              {nextSession
+                ? `${nextSession.roomName || 'Phòng tập'} · HLV ${nextSession.coachName || 'Đang cập nhật'}`
+                : 'Bạn chưa có lịch học sắp tới — hãy chọn lớp phù hợp và giữ chỗ ngay.'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="primary"
+              className="!rounded-full !border-0 !bg-white !font-extrabold !text-slate-900 hover:!bg-orange-400 hover:!text-white"
+              onClick={() => navigate('/member/classes')}
+            >
+              Đăng ký thêm lớp
+            </Button>
+            <Button
+              className="!rounded-full !border-white/25 !bg-white/15 !font-bold !text-white hover:!bg-white/25"
+              onClick={() => navigate('/member/training')}
+            >
+              Kế hoạch & Kết quả
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#242938] dark:bg-[#11141B]">
+          <div className="flex items-center justify-between">
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
+              {membership?.status === 'Active' ? 'Đang hoạt động' : membership?.status === 'ExpiringSoon' ? 'Sắp hết hạn' : 'Gói thành viên'}
+            </span>
+            <span className="text-xs font-bold text-slate-400">{myClasses.length} lớp đã đặt</span>
+          </div>
+          <div>
+            <div className="text-base font-extrabold text-slate-900 dark:text-white">
+              {membership?.selected?.planName || 'Chưa đăng ký gói'}
+            </div>
+            <div className="mt-0.5 text-xs text-slate-500 dark:text-[#9CA3AF]">
+              {membership?.selected?.endAt
+                ? `Hạn đến ${dayjs(membership.selected.endAt).format('DD/MM/YYYY')}`
+                : 'Chọn gói tập để mở khóa quyền lợi đặt lớp'}
+            </div>
+          </div>
+          <Button
+            block
+            className="!rounded-xl !font-bold"
+            onClick={() => navigate('/member/packages')}
+          >
+            Xem gói thành viên
+          </Button>
+        </div>
+      </div>
 
       <Tabs
         defaultActiveKey="upcoming"
