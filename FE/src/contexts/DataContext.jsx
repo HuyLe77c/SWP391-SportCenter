@@ -294,6 +294,8 @@ const DataContext = createContext(null);
 
 export function DataProvider({ children }) {
   const { user, isAuthenticated, role } = useAuth();
+  const userRef = useRef(user);
+  userRef.current = user;
   const [state, setState] = useState(getInitialState);
   const [apiLoading, setApiLoading] = useState(false);
   const refreshSequence = useRef(0);
@@ -536,9 +538,10 @@ export function DataProvider({ children }) {
             myMembershipsRes.status === 'fulfilled' && Array.isArray(myMembershipsRes.value)
               ? myMembershipsRes.value.find((m) => m.status === 'Active') || myMembershipsRes.value[0]
               : null;
-          const selfUser = user
+          const currentUser = userRef.current;
+          const selfUser = currentUser
             ? {
-                ...user,
+                ...currentUser,
                 membershipPackage: activeMembership?.planNameAtPurchase || activeMembership?.planName || null,
                 membershipExpiry: activeMembership?.endAt
                   ? dayjs(activeMembership.endAt).format('YYYY-MM-DD')
@@ -634,7 +637,7 @@ export function DataProvider({ children }) {
     } finally {
       if (sequence === refreshSequence.current) setApiLoading(false);
     }
-  }, [isAuthenticated, role, user, membershipScope]);
+  }, [isAuthenticated, role, user?.userId, membershipScope]);
 
   useEffect(() => {
     if (ENV.USE_MOCK) return;
