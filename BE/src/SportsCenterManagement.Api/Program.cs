@@ -43,6 +43,8 @@ using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Authorization;
 
 
+using SportsCenterManagement.Infrastructure.Ai;
+
 using SportsCenterManagement.Infrastructure.Attendances;
 
 
@@ -574,6 +576,18 @@ builder.Services.AddScoped<ISupportRequestService, SupportRequestService>();
 
 
 builder.Services.AddScoped<IAuditLogService, AuditLogService>();
+
+builder.Services
+    .AddOptions<AiOptions>()
+    .Bind(builder.Configuration.GetSection(AiOptions.SectionName));
+
+builder.Services.AddSingleton<AiRequestThrottle>();
+builder.Services.AddHttpClient<IAiChatClient, GroqChatClient>((provider, client) =>
+{
+    var ai = provider.GetRequiredService<IOptions<AiOptions>>().Value;
+    client.Timeout = TimeSpan.FromSeconds(Math.Clamp(ai.TimeoutSeconds, 3, 60));
+});
+builder.Services.AddScoped<IAiAssistantService, AiAssistantService>();
 
 
 builder.Services.AddHostedService<MembershipExpiryWorker>();

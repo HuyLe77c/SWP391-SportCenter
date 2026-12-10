@@ -85,10 +85,11 @@ export default function MemberAiAssistantPage() {
 
     if (!ENV.USE_MOCK) {
       try {
-        const res = await axiosClient.post('/ai/assistant', {
-          memberId: currentMember?.id,
-          question: text,
-        });
+        const res = await axiosClient.post(
+          '/ai/assistant',
+          { memberId: currentMember?.id, question: text },
+          { timeout: 30000 }
+        );
         const replyText = res?.data?.answer || res?.answer || 'Cảm ơn câu hỏi của bạn!';
         setMessages((prev) => [
           ...prev,
@@ -97,7 +98,7 @@ export default function MemberAiAssistantPage() {
         setThinking(false);
         return;
       } catch (err) {
-        if (err?.status && err.status !== 404) {
+        if (err?.status && err.status !== 404 && err.status !== 503) {
           setMessages((prev) => [
             ...prev,
             {

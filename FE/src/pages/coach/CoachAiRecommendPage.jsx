@@ -166,10 +166,11 @@ export default function CoachAiRecommendPage() {
 
       if (!ENV.USE_MOCK) {
         try {
-          const res = await axiosClient.post('/ai/workout-recommendation', {
-            ...values,
-            historySummary: studentHistorySummary,
-          });
+          const res = await axiosClient.post(
+            '/ai/workout-recommendation',
+            { ...values, historySummary: studentHistorySummary },
+            { timeout: 30000 }
+          );
           setSuggestion({
             ...(res?.data || res),
             targetId: student?.id,
@@ -180,7 +181,7 @@ export default function CoachAiRecommendPage() {
           return;
         } catch (apiErr) {
           // Nếu BE chưa triển khai /api/v1/ai/workout-recommendation (404), fallback sang bộ gợi ý thông minh dùng dữ liệu thật từ DB
-          if (apiErr?.status && apiErr.status !== 404) {
+          if (apiErr?.status && apiErr.status !== 404 && apiErr.status !== 503) {
             setLoading(false);
             notify.error(apiErr.message || 'Không thể kết nối dịch vụ AI.');
             return;
