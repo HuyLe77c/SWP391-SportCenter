@@ -14,7 +14,6 @@ export default function MemberSchedulePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const membership = getMemberMembership(user);
-  const nextSession = myClasses[0] || null;
 
   const [selectedCoach, setSelectedCoach] = useState(null);
   const [lateCancelHint, setLateCancelHint] = useState(null); // { classId, message }
@@ -35,6 +34,8 @@ export default function MemberSchedulePage() {
       .filter((c) => bookedIds.includes(c.id))
       .sort((a, b) => a.startTime.localeCompare(b.startTime));
   }, [classes, myAllBookings]);
+
+  const nextSession = myClasses[0] || null;
 
   const historyBookings = useMemo(() => {
     const now = dayjs();
@@ -237,7 +238,8 @@ export default function MemberSchedulePage() {
               Đăng ký thêm lớp
             </Button>
             <Button
-              className="!rounded-full !border-white/25 !bg-white/15 !font-bold !text-white hover:!bg-white/25"
+              className="!rounded-full !font-bold"
+              style={{ backgroundColor: 'rgba(255,255,255,0.16)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
               onClick={() => navigate('/member/training')}
             >
               Kế hoạch & Kết quả

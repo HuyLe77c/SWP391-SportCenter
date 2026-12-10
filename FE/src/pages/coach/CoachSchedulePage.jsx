@@ -131,7 +131,8 @@ export default function CoachSchedulePage() {
               Điểm danh ngay
             </Button>
             <Button
-              className="!rounded-2xl !border-white/30 !bg-black/20 !font-bold !text-white hover:!bg-black/30"
+              className="!rounded-2xl !font-bold"
+              style={{ backgroundColor: 'rgba(15,23,42,0.35)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
               onClick={() => navigate('/coach/results')}
             >
               Ghi kết quả tập
