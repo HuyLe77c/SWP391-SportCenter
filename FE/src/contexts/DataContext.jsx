@@ -1433,7 +1433,7 @@ export function DataProvider({ children }) {
             .map((d) => d.trim())
             .filter(Boolean);
           const uniqueDays = dayTokens.length > 0 ? [...new Set(dayTokens)] : ['2'];
-          await Promise.all(
+          const createdSessions = await Promise.all(
             uniqueDays.map((dayToken) => {
               const win = computeNextSessionWindow(dayToken, payload.startTime, payload.endTime);
               return classesApi.createClassSession({
@@ -1447,9 +1447,18 @@ export function DataProvider({ children }) {
               });
             })
           );
+          const optimisticRows = createdSessions
+            .filter(Boolean)
+            .map((s) => {
+              const mapped = mapSessionOrClassDto(s, createdClass);
+              return resolvedRoomId ? { ...mapped, roomId: resolvedRoomId } : mapped;
+            });
+          if (optimisticRows.length > 0) {
+            setState((prev) => ({ ...prev, classes: [...optimisticRows, ...prev.classes] }));
+          }
         }
 
-        await refreshClassesSlice();
+        refreshClassesSlice();
         refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {

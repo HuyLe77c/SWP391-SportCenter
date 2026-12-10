@@ -111,6 +111,7 @@ export default function ManagerClassesPage() {
   // Class Modal
   const [classModalOpen, setClassModalOpen] = useState(false);
   const [editingClass, setEditingClass] = useState(null);
+  const [savingClass, setSavingClass] = useState(false);
   const [classForm] = Form.useForm();
 
   // Theo dõi realtime ngày/giờ/HLV/phòng để cảnh báo đỏ ngay khi bị trùng lịch
@@ -240,6 +241,7 @@ export default function ManagerClassesPage() {
       };
       delete payload.days;
 
+      setSavingClass(true);
       const res = await saveClass(payload, actorName);
       if (res && !res.ok) {
         notify.error(res.message);
@@ -249,6 +251,8 @@ export default function ManagerClassesPage() {
       setClassModalOpen(false);
     } catch {
       // form validation
+    } finally {
+      setSavingClass(false);
     }
   };
 
@@ -729,7 +733,8 @@ export default function ManagerClassesPage() {
         title={editingClass ? `Cập nhật lớp: ${editingClass.name}` : 'Tạo lớp học & Phân công HLV'}
         onCancel={() => setClassModalOpen(false)}
         onOk={handleSaveClass}
-        okButtonProps={{ disabled: Boolean(scheduleConflict) }}
+        confirmLoading={savingClass}
+        okButtonProps={{ disabled: Boolean(scheduleConflict) || savingClass }}
         okText="Lưu lớp học"
         cancelText="Hủy"
         width={620}
