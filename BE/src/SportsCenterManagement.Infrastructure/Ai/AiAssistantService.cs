@@ -281,6 +281,7 @@ public sealed partial class AiAssistantService(
     {
         var now = DateTime.UtcNow;
         var builder = new StringBuilder();
+        builder.AppendLine(CultureInfo.InvariantCulture, $"- Hôm nay: {TodayLabel(now)}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"- Hội viên: {member.FullName}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"- Trạng thái hội viên: {member.Status}");
 
@@ -456,6 +457,8 @@ public sealed partial class AiAssistantService(
     private async Task<string> BuildCoachContextAsync(Guid coachId, Member member, CancellationToken cancellationToken)
     {
         var builder = new StringBuilder();
+        builder.AppendLine(CultureInfo.InvariantCulture, $"- Hôm nay: {TodayLabel(DateTime.UtcNow)}");
+        builder.AppendLine("- Quy tắc trung tâm: mở cửa 06:00 - 22:00 giờ Việt Nam; buổi 1-1 do huấn luyện viên phụ trách.");
         builder.AppendLine(CultureInfo.InvariantCulture, $"- Học viên: {member.FullName}");
         if (member.DateOfBirth is { } dateOfBirth)
         {
@@ -814,6 +817,24 @@ public sealed partial class AiAssistantService(
     };
 
     private static string Vnd(decimal value) => $"{value.ToString("N0", Vietnamese)} đ";
+
+    /// <summary>Gives the model the local calendar day so "today" and "this week" resolve correctly.</summary>
+    private static string TodayLabel(DateTime utc)
+    {
+        var date = CentreTime.LocalDate(utc);
+        var weekday = date.DayOfWeek switch
+        {
+            DayOfWeek.Monday => "thứ Hai",
+            DayOfWeek.Tuesday => "thứ Ba",
+            DayOfWeek.Wednesday => "thứ Tư",
+            DayOfWeek.Thursday => "thứ Năm",
+            DayOfWeek.Friday => "thứ Sáu",
+            DayOfWeek.Saturday => "thứ Bảy",
+            _ => "Chủ nhật",
+        };
+
+        return $"{date.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)} ({weekday}), giờ Việt Nam";
+    }
 
     private static string LocalDate(DateTime utc) =>
         CentreTime.LocalDate(utc).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);

@@ -17,7 +17,7 @@ public sealed class AiOptions
 
     public string Model { get; init; } = "qwen/qwen3.8-27b";
 
-    public int TimeoutSeconds { get; init; } = 12;
+    public int TimeoutSeconds { get; init; } = 20;
 
     public int MaxOutputTokens { get; init; } = 700;
 
