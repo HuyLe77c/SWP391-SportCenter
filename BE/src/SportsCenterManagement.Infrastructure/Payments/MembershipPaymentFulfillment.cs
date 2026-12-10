@@ -55,8 +55,15 @@ public static class MembershipPaymentFulfillment
                     cancellationToken))
                 return new(null, PaymentErrorCodes.MembershipAlreadyActive, "This membership already has a current or scheduled renewal.");
 
-            startAt = current.Status is "Active" or "Suspended" ? current.EndAt : activationUtc;
-            if (startAt < activationUtc) startAt = activationUtc;
+            // Start after the latest membership that still counts. This keeps a
+            // single Active row per member when an older Expired plan is renewed
+            // while a newer Active/Scheduled plan exists.
+            var latestEnd = await db.Memberships
+                .AsNoTracking()
+                .Where(x => x.MemberId == order.MemberId
+                    && (x.Status == "Active" || x.Status == "Suspended" || x.Status == "Scheduled" || x.MembershipId == sourceId))
+                .MaxAsync(x => (DateTime?)x.EndAt, cancellationToken);
+            startAt = latestEnd is { } end && end > activationUtc ? end : activationUtc;
             status = startAt > activationUtc ? "Scheduled" : "Active";
             endAt = CalculateEndAt(startAt, snapshot.DurationValue, snapshot.DurationUnit);
         }

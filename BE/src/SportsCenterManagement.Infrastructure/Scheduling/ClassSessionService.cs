@@ -458,6 +458,10 @@ public sealed class ClassSessionService(
             {
                 session.Status = ScheduleRules.Open;
             }
+            else if (session.Status == ScheduleRules.Open && confirmedBookings > 0 && confirmedBookings >= capacity)
+            {
+                session.Status = ScheduleRules.Full;
+            }
             changed = true;
         }
 

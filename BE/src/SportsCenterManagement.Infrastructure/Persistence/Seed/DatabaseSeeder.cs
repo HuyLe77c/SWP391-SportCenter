@@ -54,6 +54,8 @@ public sealed partial class DatabaseSeeder(
             LogRoleSeeded(logger, role);
         }
 
+        await EnsureExercisesAsync(cancellationToken);
+
         var email = settings.AdminEmail.Trim();
         var existing = await userManager.FindByEmailAsync(email);
         if (existing is not null)
@@ -82,6 +84,50 @@ public sealed partial class DatabaseSeeder(
         await EnsureRoleAsync(admin, email);
         await EnsureEmployeeAsync(admin, email, cancellationToken);
         LogAdminSeeded(logger, email);
+    }
+
+    private async Task EnsureExercisesAsync(CancellationToken cancellationToken)
+    {
+        if (await db.Activities.AnyAsync(item => item.ActivityType == "Exercise", cancellationToken))
+        {
+            return;
+        }
+
+        var now = DateTime.UtcNow;
+        (string Code, string Name, string Description)[] exercises =
+        [
+            ("EX-001", "Squat", "Gập gối với tạ hoặc trọng lượng cơ thể, tập trung vào đùi và mông."),
+            ("EX-002", "Deadlift", "Nâng tạ từ mặt đất, tập trung vào lưng dưới, mông và đùi sau."),
+            ("EX-003", "Bench Press", "Đẩy tạ nằm ghế, tập trung vào ngực, vai trước và tay sau."),
+            ("EX-004", "Pull Up", "Kéo xà, tập trung vào lưng xô và tay trước."),
+            ("EX-005", "Overhead Press", "Đẩy tạ qua đầu, tập trung vào vai và tay sau."),
+            ("EX-006", "Barbell Row", "Kéo tạ cúi người, tập trung vào lưng giữa và tay trước."),
+            ("EX-007", "Lunge", "Bước chùng chân, tập trung vào đùi, mông và thăng bằng."),
+            ("EX-008", "Plank", "Giữ thân người thẳng, tập trung vào core và sức bền."),
+            ("EX-009", "Push Up", "Chống đẩy, tập trung vào ngực, vai và tay sau."),
+            ("EX-010", "Lat Pulldown", "Kéo cáp từ trên xuống, tập trung vào lưng xô."),
+            ("EX-011", "Leg Press", "Đạp chân trên máy, tập trung vào đùi trước và mông."),
+            ("EX-012", "Bicep Curl", "Cuộn tạ, tập trung vào tay trước."),
+            ("EX-013", "Tricep Dip", "Hạ người trên xà kép, tập trung vào tay sau."),
+            ("EX-014", "Russian Twist", "Xoay thân với tạ, tập trung vào core và liên sườn."),
+            ("EX-015", "Burpee", "Bài tập toàn thân kết hợp chống đẩy và bật nhảy."),
+        ];
+
+        foreach (var (code, name, description) in exercises)
+        {
+            db.Activities.Add(new Activity
+            {
+                ActivityId = Guid.NewGuid(),
+                ActivityType = "Exercise",
+                Code = code,
+                Name = name,
+                Description = description,
+                IsActive = true,
+                CreatedAt = now,
+            });
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 
     private async Task EnsureEmployeeAsync(ApplicationUser user, string email, CancellationToken cancellationToken)

@@ -25375,6 +25375,11 @@
             "type": "string",
             "nullable": true
           },
+          "coachId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
           "workoutPlanId": {
             "type": "string",
             "format": "uuid",

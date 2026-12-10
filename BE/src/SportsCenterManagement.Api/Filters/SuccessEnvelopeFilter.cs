@@ -27,7 +27,20 @@ public sealed class SuccessEnvelopeFilter(IConfiguration configuration,IOptions<
             &&json.TryGetProperty("page",out var page)&&json.TryGetProperty("pageSize",out var pageSize)&&json.TryGetProperty("totalCount",out var total))
         {
             data=items;
-            meta=new {page=page.GetInt32(),pageSize=pageSize.GetInt32(),totalCount=total.GetInt32(),totalPages=(int)Math.Ceiling((double)total.GetInt32()/pageSize.GetInt32())};
+            var metaMap=new System.Collections.Generic.Dictionary<string,JsonElement>(System.StringComparer.Ordinal)
+            {
+                ["page"]=page,
+                ["pageSize"]=pageSize,
+                ["totalCount"]=total,
+                ["totalPages"]=JsonSerializer.SerializeToElement((int)Math.Ceiling((double)total.GetInt32()/pageSize.GetInt32())),
+            };
+            foreach(var property in json.EnumerateObject())
+            {
+                if(property.NameEquals("items")||property.NameEquals("page")||property.NameEquals("pageSize")
+                    ||property.NameEquals("totalCount")||property.NameEquals("totalPages")) continue;
+                metaMap[property.Name]=property.Value;
+            }
+            meta=metaMap;
         }
         context.Result=new ObjectResult(new ApiSuccessEnvelope(true,"Operation completed successfully",data,meta,null)){StatusCode=status};
     }

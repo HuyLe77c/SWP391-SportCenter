@@ -2269,13 +2269,35 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         const beCategory = mapFeSupportCategoryToBe(payload.category);
+        let relatedType = payload.relatedType;
+        let relatedId = payload.relatedId;
+        // The API needs a real payment for the Payment category.
+        // Attach the member's newest payment so the form does not fail with 400.
+        if (beCategory === 'Payment' && !relatedId) {
+          const targetMemberId = role !== ROLES.MEMBER ? payload.memberId : user?.memberId;
+          // Never fall back to another member's transaction when the member is unknown.
+          if (!targetMemberId) {
+            return { ok: false, message: 'Chưa xác định được hội viên để liên kết giao dịch.' };
+          }
+          const latestPayment = (state.transactions || [])
+            .filter((p) => p?.paymentId && p.memberId === targetMemberId)
+            .sort(
+              (a, b) =>
+                new Date(b.createdAt || b.raw?.paidAt || 0) - new Date(a.createdAt || a.raw?.paidAt || 0)
+            )[0];
+          if (!latestPayment) {
+            return { ok: false, message: 'Hội viên chưa có giao dịch nào để liên kết. Vui lòng chọn danh mục khác.' };
+          }
+          relatedType = 'Payment';
+          relatedId = latestPayment.paymentId;
+        }
         const created = await frontDeskApi.createSupportRequest({
           ...(role !== ROLES.MEMBER && payload.memberId ? { memberId: payload.memberId } : {}),
           category: beCategory,
           subject: rawSubject.length >= 5 ? rawSubject : `${rawSubject} - Yêu cầu hỗ trợ`,
           description: rawDesc.length >= 10 ? rawDesc : `${rawDesc || rawSubject} (Gửi từ cổng SportHub)`,
-          ...(payload.relatedType ? { relatedType: payload.relatedType } : {}),
-          ...(payload.relatedId ? { relatedId: payload.relatedId } : {}),
+          ...(relatedType ? { relatedType } : {}),
+          ...(relatedId ? { relatedId } : {}),
         });
         await refreshFromApi();
         return { ok: true, data: mapSupportRequestDto(created) };

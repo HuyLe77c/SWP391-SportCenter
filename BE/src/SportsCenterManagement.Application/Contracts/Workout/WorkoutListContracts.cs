@@ -76,6 +76,8 @@ public sealed class WorkoutResultListItem
 
     public string MemberName { get; init; } = string.Empty;
 
+    public Guid? CoachId { get; init; }
+
     public Guid? WorkoutPlanId { get; init; }
 
     public string? PlanName { get; init; }

@@ -260,7 +260,9 @@ public sealed class RoomService(SportsCenterDbContext db, AuditWriter auditWrite
             return OperationResult.Failure(RoomErrorCodes.NotFound, "The room was not found.");
         }
 
-        if (await db.ClassSessions.AnyAsync(
+        // Only deactivation is blocked by upcoming sessions. Reactivating an
+        // inactive room must always be possible.
+        if (!isActive && await db.ClassSessions.AnyAsync(
                 session => session.RoomId == roomId
                     && session.Status != ScheduleRules.Cancelled
                     && session.EndAt > DateTime.UtcNow,
@@ -268,7 +270,7 @@ public sealed class RoomService(SportsCenterDbContext db, AuditWriter auditWrite
         {
             return OperationResult.Failure(
                 RoomErrorCodes.AlreadyExists,
-                "Cannot delete a room that has upcoming scheduled sessions.");
+                "Cannot deactivate a room that has upcoming scheduled sessions.");
         }
 
         if (room.IsActive == isActive)

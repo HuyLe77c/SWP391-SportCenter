@@ -19,6 +19,7 @@ public static class NotificationTypes
     public const string PaymentSucceeded = "NOTI-011";
     public const string SupportRequestCreated = "NOTI-012";
     public const string WorkoutPlanShared = "NOTI-013";
+    public const string CoachMessage = "NOTI-014";
 
     public static readonly string[] All =
     [
@@ -35,5 +36,6 @@ public static class NotificationTypes
         PaymentSucceeded,
         SupportRequestCreated,
         WorkoutPlanShared,
+        CoachMessage,
     ];
 }

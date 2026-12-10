@@ -642,7 +642,8 @@ builder.Services.AddScoped<IEmailSender>(provider =>
 
     var email = provider.GetRequiredService<IOptions<EmailOptions>>().Value;
 
-    if (!string.IsNullOrWhiteSpace(email.MailjetApiKey) && !string.IsNullOrWhiteSpace(email.MailjetSecretKey))
+    if (!string.IsNullOrWhiteSpace(email.MailjetApiKey) && !string.IsNullOrWhiteSpace(email.MailjetSecretKey)
+        && !string.IsNullOrWhiteSpace(email.FromEmail))
 
     {
 

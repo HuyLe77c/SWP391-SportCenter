@@ -170,7 +170,6 @@ public sealed class NotificationService(
                 "The member was not found.");
         }
 
-        Guid relatedId;
         if (request.WorkoutPlanId is { } planId)
         {
             var plan = await db.WorkoutPlans
@@ -190,7 +189,6 @@ public sealed class NotificationService(
                     "The workout plan is not assigned to this coach and member.");
             }
 
-            relatedId = plan.WorkoutPlanId;
         }
         else
         {
@@ -203,7 +201,14 @@ public sealed class NotificationService(
                     plan.CoachId == coachId
                     && plan.MemberId == member.MemberId
                     && plan.Status != "Archived",
-                    cancellationToken);
+                    cancellationToken)
+                || await (from booking in db.Bookings
+                          join classCoach in db.ClassCoaches on booking.SessionId equals classCoach.SessionId
+                          where booking.MemberId == member.MemberId
+                              && booking.Status == "Confirmed"
+                              && classCoach.CoachId == coachId
+                              && classCoach.EndedAt == null
+                          select booking.BookingId).AnyAsync(cancellationToken);
 
             if (!assigned)
             {
@@ -212,20 +217,23 @@ public sealed class NotificationService(
                     "The member is not assigned to this coach.");
             }
 
-            relatedId = member.MemberId;
         }
 
         var title = string.IsNullOrWhiteSpace(request.Title)
-            ? "Coach workout assignment"
+            ? "Coach message"
             : request.Title.Trim();
 
+        // A coach message is a chat message, not a one-off event: it must be
+        // stored every time even when the same coach writes to the same member.
+        // RelatedId stays null so the event uniqueness index does not collapse
+        // the second message.
         var published = await publisher.PublishAsync(
             member.UserId,
-            NotificationTypes.WorkoutPlanShared,
+            NotificationTypes.CoachMessage,
             title,
             message,
-            request.WorkoutPlanId is { } ? "WorkoutPlan" : "Member",
-            relatedId,
+            "Member",
+            null,
             cancellationToken);
 
         return published

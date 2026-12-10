@@ -46,6 +46,7 @@ public sealed class WorkoutResultService(SportsCenterDbContext db, AuditWriter a
                     Result = result,
                     MemberName = member.FullName,
                     PlanName = plan == null ? null : plan.Name,
+                    CoachId = plan == null ? (Guid?)null : plan.CoachId,
                 })
             .Skip((safePage - 1) * safePageSize)
             .Take(safePageSize)
@@ -58,6 +59,7 @@ public sealed class WorkoutResultService(SportsCenterDbContext db, AuditWriter a
                 WorkoutResultId = item.Result.WorkoutResultId,
                 MemberId = item.Result.MemberId,
                 MemberName = item.MemberName,
+                CoachId = item.CoachId,
                 WorkoutPlanId = item.Result.WorkoutPlanId,
                 PlanName = item.PlanName,
                 WorkoutPlanItemId = item.Result.WorkoutPlanItemId,
@@ -118,7 +120,7 @@ public sealed class WorkoutResultService(SportsCenterDbContext db, AuditWriter a
             join plan in db.WorkoutPlans.AsNoTracking() on result.WorkoutPlanId equals plan.WorkoutPlanId into planJoin
             from plan in planJoin.DefaultIfEmpty()
             orderby result.PerformedAt descending
-            select new { Result = result, MemberName = member.FullName, PlanName = plan == null ? null : plan.Name })
+            select new { Result = result, MemberName = member.FullName, PlanName = plan == null ? null : plan.Name, CoachId = plan == null ? (Guid?)null : plan.CoachId })
             .Skip((safePage - 1) * safePageSize)
             .Take(safePageSize)
             .ToListAsync(cancellationToken);
@@ -130,6 +132,7 @@ public sealed class WorkoutResultService(SportsCenterDbContext db, AuditWriter a
                 WorkoutResultId = item.Result.WorkoutResultId,
                 MemberId = item.Result.MemberId,
                 MemberName = item.MemberName,
+                CoachId = item.CoachId,
                 WorkoutPlanId = item.Result.WorkoutPlanId,
                 PlanName = item.PlanName,
                 WorkoutPlanItemId = item.Result.WorkoutPlanItemId,

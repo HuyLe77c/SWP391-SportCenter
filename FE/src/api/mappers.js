@@ -236,6 +236,7 @@ const NOTI_TYPE_TO_GROUP = {
   'noti-011': 'membership',
   'noti-012': 'system',
   'noti-013': 'coach',
+  'noti-014': 'coach',
 };
 
 function mapNotificationType(rawType, rawCategory) {

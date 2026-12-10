@@ -26,7 +26,7 @@ public sealed partial class NotificationPublisher(
         string title,
         string message,
         string relatedType,
-        Guid relatedId,
+        Guid? relatedId,
         CancellationToken cancellationToken = default)
     {
         try
@@ -53,7 +53,7 @@ public sealed partial class NotificationPublisher(
         string title,
         string message,
         string relatedType,
-        Guid relatedId,
+        Guid? relatedId,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(recipientUserId))
