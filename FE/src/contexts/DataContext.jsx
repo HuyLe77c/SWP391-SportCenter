@@ -1459,7 +1459,6 @@ export function DataProvider({ children }) {
         }
 
         refreshClassesSlice();
-        refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu lớp học thất bại.' };

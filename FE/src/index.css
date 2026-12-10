@@ -185,26 +185,27 @@
 }
 
 .ant-btn-primary:not(.ant-btn-dangerous) {
-  background-color: #0f766e !important;
-  border-color: #0f766e !important;
+  background-color: #4f46e5 !important;
+  border-color: #4f46e5 !important;
   color: #ffffff !important;
   font-weight: 600 !important;
+  border-radius: 10px !important;
 }
 
 .ant-btn-primary:not(.ant-btn-dangerous):hover:not(:disabled) {
-  background-color: #115e59 !important;
-  border-color: #115e59 !important;
+  background-color: #4338ca !important;
+  border-color: #4338ca !important;
 }
 
 .ant-btn-primary.ant-btn-background-ghost:not(.ant-btn-dangerous) {
   background-color: transparent !important;
-  color: #0f766e !important;
-  border-color: #99f6e4 !important;
+  color: #4f46e5 !important;
+  border-color: #c7d2fe !important;
 }
 
 .ant-btn-primary.ant-btn-background-ghost:not(.ant-btn-dangerous):hover:not(:disabled) {
-  background-color: #f0fdf9 !important;
-  border-color: #0f766e !important;
+  background-color: #eef2ff !important;
+  border-color: #4f46e5 !important;
 }
 
 .ant-btn-default:not(.ant-btn-dangerous) {
