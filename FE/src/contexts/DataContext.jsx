@@ -329,6 +329,41 @@ export function DataProvider({ children }) {
     }
   }, [state]);
 
+  const refreshClassesSlice = useCallback(async () => {
+    if (ENV.USE_MOCK || !isAuthenticated) return;
+    try {
+      const [sessionsRes, classesRes] = await Promise.allSettled([
+        role === ROLES.RECEPTIONIST ? classesApi.getAllClassSessions() : classesApi.getClassSessions(),
+        role === ROLES.RECEPTIONIST ? classesApi.getAllClasses() : classesApi.getClasses(),
+      ]);
+      setState((prev) => {
+        const roomByName = new Map(
+          (prev.rooms || []).map((r) => [String(r.name || '').trim().toLowerCase(), r])
+        );
+        const rawSessions =
+          sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value) ? sessionsRes.value : [];
+        const rawClasses =
+          classesRes.status === 'fulfilled' && Array.isArray(classesRes.value) ? classesRes.value : [];
+        let nextClasses = prev.classes;
+        if (rawSessions.length > 0) {
+          const classById = new Map(rawClasses.map((c) => [c.classId, c]));
+          nextClasses = rawSessions.map((s) => {
+            const mapped = mapSessionOrClassDto(s, classById.get(s.classId) || null);
+            const matchedRoom = roomByName.get(String(mapped.roomName || '').trim().toLowerCase());
+            return matchedRoom ? { ...mapped, roomId: matchedRoom.id } : mapped;
+          });
+        } else if (role === ROLES.MEMBER) {
+          nextClasses = [];
+        } else if (rawClasses.length > 0) {
+          nextClasses = rawClasses.map((c) => mapSessionOrClassDto(null, c));
+        }
+        return { ...prev, classes: nextClasses };
+      });
+    } catch {
+      // ignore slice refresh errors; full refresh will reconcile
+    }
+  }, [isAuthenticated, role]);
+
   // Đồng bộ 100% dữ liệu thật từ Backend .NET khi VITE_USE_MOCK=false
   const refreshFromApi = useCallback(async ({ silent = false } = {}) => {
     if (ENV.USE_MOCK || !isAuthenticated) return;
@@ -1398,21 +1433,24 @@ export function DataProvider({ children }) {
             .map((d) => d.trim())
             .filter(Boolean);
           const uniqueDays = dayTokens.length > 0 ? [...new Set(dayTokens)] : ['2'];
-          for (const dayToken of uniqueDays) {
-            const win = computeNextSessionWindow(dayToken, payload.startTime, payload.endTime);
-            await classesApi.createClassSession({
-              classId: createdClass.classId,
-              startAt: win.startAt,
-              endAt: win.endAt,
-              capacity: Number(payload.capacity || 20),
-              location,
-              ...(resolvedRoomId ? { roomId: resolvedRoomId } : {}),
-              coachId: payload.coachId || null,
-            });
-          }
+          await Promise.all(
+            uniqueDays.map((dayToken) => {
+              const win = computeNextSessionWindow(dayToken, payload.startTime, payload.endTime);
+              return classesApi.createClassSession({
+                classId: createdClass.classId,
+                startAt: win.startAt,
+                endAt: win.endAt,
+                capacity: Number(payload.capacity || 20),
+                location,
+                ...(resolvedRoomId ? { roomId: resolvedRoomId } : {}),
+                coachId: payload.coachId || null,
+              });
+            })
+          );
         }
 
-        await refreshFromApi();
+        await refreshClassesSlice();
+        refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu lớp học thất bại.' };
