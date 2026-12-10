@@ -181,6 +181,7 @@ public sealed partial class AiAssistantService(
             - Không chẩn đoán bệnh. Nếu có dấu hiệu đau bất thường, khuyên học viên gặp bác sĩ.
             - Ưu tiên tên bài có trong DANH MỤC BÀI TẬP. Có thể dùng bài phổ biến khác nếu cần.
             - Chỉ trả về MỘT object JSON hợp lệ. Không viết chữ ngoài JSON. Không dùng markdown fence.
+            - Viết ngắn: trường markdown dưới 800 ký tự, mỗi note dưới 120 ký tự.
             """;
 
         var healthNotes = string.IsNullOrWhiteSpace(request.HealthNotes)
@@ -204,8 +205,8 @@ public sealed partial class AiAssistantService(
                   "level": "Cơ bản | Trung bình | Nâng cao",
                   "goal": "mục tiêu đã diễn giải, tối đa 300 ký tự",
                   "durationWeeks": 4,
-                  "focusSummary": "trọng tâm 1-2 câu, tối đa 500 ký tự",
-                  "markdown": "tóm tắt lộ trình bằng markdown, tối đa 1500 ký tự",
+                  "focusSummary": "trọng tâm 1-2 câu, tối đa 400 ký tự",
+                  "markdown": "tóm tắt lộ trình bằng markdown, tối đa 800 ký tự",
                   "exercises": [
                     { "name": "tên bài", "sets": 3, "reps": "8-12 lần", "note": "hướng dẫn ngắn" }
                   ]
@@ -216,9 +217,10 @@ public sealed partial class AiAssistantService(
             .ToString();
 
         string content;
+        AiChatCompletion completion;
         try
         {
-            var completion = await chatClient.CompleteAsync(
+            completion = await chatClient.CompleteAsync(
                 new AiChatPrompt(systemPrompt, userPrompt),
                 cancellationToken);
             content = completion.Content;
@@ -241,7 +243,12 @@ public sealed partial class AiAssistantService(
         var suggestion = ParseSuggestion(content, request, member.FullName);
         if (suggestion is null)
         {
-            LogFailure(logger, "coach", coachId.ToString(), "invalid-output");
+            // The length and stop reason tell a cut-off answer apart from a malformed one.
+            LogFailure(
+                logger,
+                "coach",
+                coachId.ToString(),
+                $"invalid-output length={content.Length} finish={completion.FinishReason ?? "unknown"}");
             return AiResults.Failure<AiWorkoutRecommendationResponse>(
                 AiErrorCodes.InvalidOutput,
                 "The AI provider returned an unusable workout suggestion.");

@@ -19,7 +19,11 @@ public sealed class AiOptions
 
     public int TimeoutSeconds { get; init; } = 20;
 
-    public int MaxOutputTokens { get; init; } = 700;
+    /// <summary>
+    /// Must fit the whole workout JSON (title, goal, summary, markdown and up to 8 exercises).
+    /// A smaller cap cuts the JSON in the middle and the answer becomes unusable.
+    /// </summary>
+    public int MaxOutputTokens { get; init; } = 1600;
 
     public double Temperature { get; init; } = 0.3;
 

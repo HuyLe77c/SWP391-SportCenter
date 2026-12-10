@@ -63,13 +63,20 @@ public sealed partial class GroqChatClient(
         }
 
         string? content;
+        string? finishReason = null;
         int promptTokens = 0;
         int completionTokens = 0;
         try
         {
             using var document = JsonDocument.Parse(body);
             var root = document.RootElement;
-            content = root.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString();
+            var choice = root.GetProperty("choices")[0];
+            content = choice.GetProperty("message").GetProperty("content").GetString();
+            if (choice.TryGetProperty("finish_reason", out var reason) && reason.ValueKind == JsonValueKind.String)
+            {
+                finishReason = reason.GetString();
+            }
+
             if (root.TryGetProperty("usage", out var usage))
             {
                 if (usage.TryGetProperty("prompt_tokens", out var promptValue) && promptValue.TryGetInt32(out var promptCount))
@@ -96,7 +103,7 @@ public sealed partial class GroqChatClient(
         }
 
         LogCompleted(logger, elapsedMs, (int)response.StatusCode, promptTokens, completionTokens);
-        return new AiChatCompletion(content.Trim(), promptTokens, completionTokens);
+        return new AiChatCompletion(content.Trim(), promptTokens, completionTokens, finishReason);
     }
 
     [LoggerMessage(

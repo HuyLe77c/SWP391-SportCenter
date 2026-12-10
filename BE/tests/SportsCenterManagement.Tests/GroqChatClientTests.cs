@@ -65,6 +65,25 @@ public sealed class GroqChatClientTests
     }
 
     [Fact]
+    public async Task ReadsTheStopReasonSoATruncatedAnswerIsVisible()
+    {
+        using var handler = new StubHandler(_ => Task.FromResult(Json(HttpStatusCode.OK, """
+            {
+              "choices": [ { "message": { "content": "{\"title\":\"cut" }, "finish_reason": "length" } ]
+            }
+            """)));
+        using var httpClient = new HttpClient(handler);
+        var client = new GroqChatClient(
+            httpClient,
+            Options.Create(TestOptions),
+            NullLogger<GroqChatClient>.Instance);
+
+        var completion = await client.CompleteAsync(new AiChatPrompt("system", "user"));
+
+        Assert.Equal("length", completion.FinishReason);
+    }
+
+    [Fact]
     public async Task RejectedRequestThrows()
     {
         using var handler = new StubHandler(_ => Task.FromResult(Json(HttpStatusCode.TooManyRequests, "{\"error\":\"rate\"}")));

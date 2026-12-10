@@ -23,8 +23,15 @@ public sealed class AiPromptGroundingTests
     /// <summary>Free-tier input allowance per minute. Keep the whole request well under it.</summary>
     private const int FreeTokensPerMinute = 8_000;
 
-    /// <summary>Output cap from Ai:MaxOutputTokens.</summary>
-    private const int MaxOutputTokens = 700;
+    /// <summary>Output cap from Ai:MaxOutputTokens. Must fit the whole workout JSON.</summary>
+    private const int MaxOutputTokens = 1_600;
+
+    [Fact]
+    public void OutputCapLeavesRoomForTheWorkoutJson()
+    {
+        // A cap near 700 tokens cuts the JSON in the middle, so the coach endpoint fails.
+        Assert.True(new AiOptions().MaxOutputTokens >= 1_200);
+    }
 
     [Fact]
     public async Task MemberPromptCarriesTheCancellationAndOpeningHourRules()
