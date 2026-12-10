@@ -13,7 +13,9 @@ import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { ENV } from '@/config/env';
 import { ROLES } from '@/constants/roles';
+import { formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 const STATUS_META = {
@@ -34,6 +36,7 @@ const CATEGORIES = [
 export default function ReceptionistSupportPage() {
   const {
     users,
+    transactions,
     supportTickets,
     createSupportTicket,
     updateSupportTicketStatus,
@@ -51,11 +54,25 @@ export default function ReceptionistSupportPage() {
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
   const [form] = Form.useForm();
+  const selectedMemberId = Form.useWatch('memberId', form);
+  const selectedCategory = Form.useWatch('category', form);
 
   const members = useMemo(
     () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active'),
     [users]
   );
+
+  const memberPaymentOptions = useMemo(() => {
+    if (!selectedMemberId) return [];
+    const targetMember = members.find((m) => m.id === selectedMemberId);
+    const targetKey = targetMember?.memberId || selectedMemberId;
+    return (transactions || [])
+      .filter((tx) => tx.memberId === targetKey && (tx.paymentId || tx.id))
+      .map((tx) => ({
+        value: tx.paymentId || tx.id,
+        label: `${tx.id} — ${formatVND(tx.amount)} (${tx.status})`,
+      }));
+  }, [transactions, members, selectedMemberId]);
 
   const tickets = useMemo(() => supportTickets || [], [supportTickets]);
 
@@ -98,15 +115,19 @@ export default function ReceptionistSupportPage() {
     try {
       const values = await form.validateFields();
       const member = members.find((m) => m.id === values.memberId);
+      const isPaymentCat = !ENV.USE_MOCK && values.category === 'Hóa đơn / Thanh toán';
       const res = await createSupportTicket(
         {
-          memberId: member?.id,
+          memberId: member?.memberId || member?.id,
           memberName: member?.fullName || 'Hội viên',
           phone: member?.phone || '',
           category: values.category,
           priority: values.priority,
           title: values.title.trim(),
           description: values.description?.trim() || '',
+          ...(isPaymentCat && values.relatedPaymentId
+            ? { relatedType: 'Payment', relatedId: values.relatedPaymentId }
+            : {}),
         },
         actorName
       );
@@ -447,7 +468,10 @@ export default function ReceptionistSupportPage() {
           </Form.Item>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Form.Item name="category" label="Phân loại yêu cầu">
-              <Select options={CATEGORIES.map((c) => ({ value: c, label: c }))} />
+              <Select
+                options={CATEGORIES.map((c) => ({ value: c, label: c }))}
+                onChange={() => form.setFieldValue('relatedPaymentId', undefined)}
+              />
             </Form.Item>
             <Form.Item name="priority" label="Mức độ ưu tiên">
               <Select
@@ -459,6 +483,29 @@ export default function ReceptionistSupportPage() {
               />
             </Form.Item>
           </div>
+          {!ENV.USE_MOCK && selectedCategory === 'Hóa đơn / Thanh toán' && (
+            <Form.Item
+              name="relatedPaymentId"
+              label="Giao dịch thanh toán liên quan"
+              rules={[
+                {
+                  required: true,
+                  message: 'Vui lòng chọn giao dịch thanh toán cần hỗ trợ (hoặc chọn danh mục khác nếu chưa có giao dịch).',
+                },
+              ]}
+            >
+              <Select
+                showSearch
+                optionFilterProp="label"
+                placeholder={
+                  memberPaymentOptions.length > 0
+                    ? 'Chọn giao dịch của hội viên...'
+                    : 'Hội viên này chưa có giao dịch thanh toán nào'
+                }
+                options={memberPaymentOptions}
+              />
+            </Form.Item>
+          )}
           <Form.Item
             name="title"
             label="Tiêu đề yêu cầu"

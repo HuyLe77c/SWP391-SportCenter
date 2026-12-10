@@ -330,11 +330,15 @@ export default function MemberClassesPage() {
                       type="primary"
                       block
                       size="large"
-                      disabled={isFull || isExpired}
+                      disabled={isFull || !hasActivePackage}
                       onClick={() => handleBook(cls.id)}
                       className="font-semibold"
                     >
-                      {isFull ? 'Lớp đã đầy' : 'Đăng ký lớp ngay'}
+                      {isFull
+                        ? 'Lớp đã đầy'
+                        : !hasActivePackage
+                          ? 'Cần gói tập đang hoạt động'
+                          : 'Đăng ký lớp ngay'}
                     </Button>
                   )}
                 </div>

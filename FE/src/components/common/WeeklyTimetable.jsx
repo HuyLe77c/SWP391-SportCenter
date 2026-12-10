@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import { Avatar, Button, Descriptions, Modal, Progress, Tag } from 'antd';
+import { Avatar, Button, Descriptions, Modal, Progress, Spin, Tag } from 'antd';
 import {
   Building2,
   CalendarDays,
@@ -16,6 +16,8 @@ import {
   Users,
 } from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
+import { classesApi } from '@/api';
+import { ENV } from '@/config/env';
 
 const DAYS_COLUMNS = [
   { key: '2', label: 'Thứ 2', offset: 0 },
@@ -91,6 +93,8 @@ export default function WeeklyTimetable({
 
   const [weekOffset, setWeekOffset] = useState(0);
   const [detailEntry, setDetailEntry] = useState(null);
+  const [liveDetailStudents, setLiveDetailStudents] = useState(null);
+  const [loadingDetailStudents, setLoadingDetailStudents] = useState(false);
 
   const todayStr = dayjs().format('DD/MM/YYYY');
 
@@ -158,6 +162,42 @@ export default function WeeklyTimetable({
     return counts;
   }, [matrix, columnsWithDates]);
 
+  const totalClassesThisWeek = useMemo(
+    () => Object.values(countByDay).reduce((sum, n) => sum + n, 0),
+    [countByDay]
+  );
+
+  // Tìm tuần gần nhất có buổi học khi tuần hiện tại đang trống
+  const nearestSessionWeek = useMemo(() => {
+    if (totalClassesThisWeek > 0 || classes.length === 0) return null;
+    const dated = classes
+      .map((c) => {
+        const rawStart = c.raw?.startAt;
+        if (rawStart) {
+          const d = dayjs(rawStart);
+          if (d.isValid()) return d;
+        }
+        if (c.sessionDate) {
+          const parts = String(c.sessionDate).split('/');
+          if (parts.length === 3) {
+            const d = dayjs(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            if (d.isValid()) return d;
+          }
+        }
+        return null;
+      })
+      .filter(Boolean);
+    if (dated.length === 0) return null;
+    const todayStart = dayjs().startOf('day');
+    const upcoming = dated.filter((d) => !d.isBefore(todayStart)).sort((a, b) => a.valueOf() - b.valueOf());
+    const targetDate = upcoming[0] || dated.sort((a, b) => b.valueOf() - a.valueOf())[0];
+    const currentMonday = getMondayOfWeek(dayjs());
+    const targetMonday = getMondayOfWeek(targetDate);
+    const offset = Math.round(targetMonday.diff(currentMonday, 'day') / 7);
+    if (offset === weekOffset) return null;
+    return { offset, label: targetDate.format('DD/MM/YYYY') };
+  }, [totalClassesThisWeek, classes, weekOffset]);
+
   const weekStatusLabel =
     weekOffset === 0
       ? 'Tuần hiện tại'
@@ -172,11 +212,46 @@ export default function WeeklyTimetable({
     }
   };
 
-  const closeDetail = () => setDetailEntry(null);
+  const closeDetail = () => {
+    setDetailEntry(null);
+    setLiveDetailStudents(null);
+    setLoadingDetailStudents(false);
+  };
 
   const activeCls = detailEntry?.cls || null;
   const activeDay = detailEntry?.day || null;
   const activeSession = detailEntry?.session || null;
+
+  // Khi Manager/Coach mở chi tiết buổi học ở Live mode, nạp danh sách booking thật của buổi đó
+  useEffect(() => {
+    if (
+      ENV.USE_MOCK ||
+      !activeCls?.sessionId ||
+      !(showEnrolledCount || showStudentsInDetail)
+    ) {
+      setLiveDetailStudents(null);
+      setLoadingDetailStudents(false);
+      return undefined;
+    }
+    let cancelled = false;
+    setLoadingDetailStudents(true);
+    classesApi
+      .getSessionBookings(activeCls.sessionId)
+      .then((rows) => {
+        if (cancelled) return;
+        const confirmed = (Array.isArray(rows) ? rows : []).filter((b) => b.status === 'Confirmed');
+        setLiveDetailStudents(confirmed);
+      })
+      .catch(() => {
+        if (!cancelled) setLiveDetailStudents(null);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDetailStudents(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCls?.sessionId, showEnrolledCount, showStudentsInDetail]);
 
   const activeSport = useMemo(() => {
     if (!activeCls) return null;
@@ -212,11 +287,31 @@ export default function WeeklyTimetable({
 
   const enrolledStudents = useMemo(() => {
     if (!activeCls || !(showEnrolledCount || showStudentsInDetail)) return [];
+    if (!ENV.USE_MOCK && Array.isArray(liveDetailStudents)) {
+      return liveDetailStudents.map((b) => {
+        const matched = users.find((u) => u.id === b.memberId || u.memberId === b.memberId);
+        const name = matched?.fullName || b.memberName || 'Học viên';
+        return {
+          id: b.bookingId || b.memberId,
+          fullName: name,
+          phone: matched?.phone || b.memberPhone || '',
+          membershipPackage: matched?.membershipPackage || '',
+          avatar:
+            matched?.avatar ||
+            name
+              .trim()
+              .split(/\s+/)
+              .slice(-2)
+              .map((w) => w[0]?.toUpperCase() || '')
+              .join(''),
+        };
+      });
+    }
     const memberIds = bookings
       .filter((b) => b.classId === activeCls.id && b.status === 'Confirmed')
       .map((b) => b.memberId);
     return users.filter((u) => memberIds.includes(u.id));
-  }, [activeCls, bookings, users, showEnrolledCount, showStudentsInDetail]);
+  }, [activeCls, bookings, users, liveDetailStudents, showEnrolledCount, showStudentsInDetail]);
 
   const durationMins = activeCls
     ? calcDurationMinutes(activeCls.startTime, activeCls.endTime)
@@ -282,6 +377,22 @@ export default function WeeklyTimetable({
           </button>
         </div>
       </div>
+
+      {totalClassesThisWeek === 0 && nearestSessionWeek && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-200 bg-amber-50/80 px-3.5 py-2.5 text-xs text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-200">
+          <span>
+            Tuần này chưa có buổi học nào được xếp lịch. Có buổi học gần nhất vào ngày{' '}
+            <strong>{nearestSessionWeek.label}</strong>.
+          </span>
+          <Button
+            size="small"
+            type="primary"
+            onClick={() => setWeekOffset(nearestSessionWeek.offset)}
+          >
+            Chuyển đến tuần có lịch
+          </Button>
+        </div>
+      )}
 
       <div className="overflow-x-auto rounded-xl border border-[#E5E7EB] dark:border-[#242938]">
         <table className="w-full min-w-[960px] table-fixed border-collapse text-left">
@@ -484,7 +595,10 @@ export default function WeeklyTimetable({
                 <div>
                   <h3 className="text-lg font-extrabold text-slate-900">{activeCls.name}</h3>
                   <p className="mt-0.5 text-xs text-slate-600">
-                    Mã lớp: <span className="font-mono font-semibold">#{activeCls.code || activeCls.id}</span>
+                    Mã lớp:{' '}
+                    <span className="font-mono font-semibold">
+                      #{activeCls.code || (String(activeCls.id || '').length <= 12 ? activeCls.id : String(activeCls.id).slice(0, 8).toUpperCase())}
+                    </span>
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -640,7 +754,11 @@ export default function WeeklyTimetable({
                   <Users className="h-3.5 w-3.5 text-[#0F766E]" />
                   Học viên ghi danh trong hệ thống ({enrolledStudents.length})
                 </p>
-                {enrolledStudents.length === 0 ? (
+                {loadingDetailStudents ? (
+                  <div className="flex items-center gap-2 py-2 text-xs text-slate-500">
+                    <Spin size="small" /> Đang tải danh sách học viên ghi danh...
+                  </div>
+                ) : enrolledStudents.length === 0 ? (
                   <p className="text-xs text-slate-500">
                     Chưa có hồ sơ học viên ghi danh trực tiếp trong danh sách hiện tại.
                   </p>

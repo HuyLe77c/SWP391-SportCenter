@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
   Avatar,
@@ -17,20 +17,26 @@ import {
   Tag,
 } from 'antd';
 import dayjs from 'dayjs';
-import { CheckCheck, CheckSquare, History, Lock, Save } from 'lucide-react';
+import { CheckCheck, CheckSquare, History, Lock, Save, Unlock } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { coachApi } from '@/api';
 import { ENV } from '@/config/env';
+import { ROLES } from '@/constants/roles';
 import { formatDate } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 export default function CoachAttendancePage() {
   const { classes, bookings, users, attendanceRecords, saveAttendanceSession } = useData();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
+  const usersRef = useRef(users);
+  usersRef.current = users;
 
-  const myClasses = useMemo(() => classes.filter((c) => c.coachId === user?.id), [classes, user]);
+  const myClasses = useMemo(
+    () => (role === ROLES.MANAGER ? classes : classes.filter((c) => c.coachId === user?.id)),
+    [classes, user, role]
+  );
 
   const [selectedClassId, setSelectedClassId] = useState(myClasses[0]?.id || null);
   const [selectedDate, setSelectedDate] = useState(dayjs());
@@ -41,6 +47,8 @@ export default function CoachAttendancePage() {
   const [saving, setSaving] = useState(false);
   const [locking, setLocking] = useState(false);
   const [sessionError, setSessionError] = useState('');
+  const [liveHistory, setLiveHistory] = useState([]);
+  const [loadingHistory, setLoadingHistory] = useState(false);
 
   // Tự động chọn lớp đầu tiên khi danh sách lớp load xong từ API
   useEffect(() => {
@@ -89,9 +97,10 @@ export default function CoachAttendancePage() {
       const data = await coachApi.getSessionAttendance(sessionId);
       setSessionLocked(Boolean(data?.isLocked));
       const records = Array.isArray(data?.records) ? data.records : [];
+      const currentUsers = usersRef.current || [];
       setDraftRows(
         records.map((rec) => {
-          const st = users.find((u) => u.id === rec.memberId || u.memberId === rec.memberId);
+          const st = currentUsers.find((u) => u.id === rec.memberId || u.memberId === rec.memberId);
           const name = rec.memberName || st?.fullName || 'Học viên';
           const resolvedStatus = rec.status || 'Present';
           const resolvedNote = rec.notes || '';
@@ -123,7 +132,48 @@ export default function CoachAttendancePage() {
     } finally {
       setLoadingSession(false);
     }
-  }, [users]);
+  }, []);
+
+  const loadLiveHistory = useCallback(async () => {
+    if (ENV.USE_MOCK || myClasses.length === 0) {
+      setLiveHistory([]);
+      return;
+    }
+    setLoadingHistory(true);
+    try {
+      const sessionsToCheck = myClasses.filter((c) => c.sessionId).slice(0, 20);
+      const settled = await Promise.allSettled(
+        sessionsToCheck.map(async (cls) => {
+          const data = await coachApi.getSessionAttendance(cls.sessionId);
+          return { cls, data };
+        })
+      );
+      const rows = settled
+        .filter((r) => r.status === 'fulfilled' && r.value?.data)
+        .map(({ value: { cls, data } }) => {
+          const marked = (data.records || []).filter((rec) => rec.attendanceId || rec.status);
+          if (marked.length === 0) return null;
+          return {
+            id: cls.sessionId,
+            classId: cls.id,
+            className: data.className || cls.name,
+            date: data.startAt ? dayjs(data.startAt).format('YYYY-MM-DD') : cls.sessionDate || '',
+            isLocked: Boolean(data.isLocked),
+            records: marked,
+          };
+        })
+        .filter(Boolean);
+      setLiveHistory(rows);
+    } finally {
+      setLoadingHistory(false);
+    }
+  }, [myClasses]);
+
+  useEffect(() => {
+    if (!ENV.USE_MOCK && activeTab === 'history') {
+      loadLiveHistory();
+    }
+  }, [activeTab, loadLiveHistory]);
 
   // Nạp dữ liệu điểm danh thật từ BE (Live mode) hoặc từ store (Mock mode)
   useEffect(() => {
@@ -161,7 +211,8 @@ export default function CoachAttendancePage() {
       };
     });
     setDraftRows(rows);
-  }, [selectedClassId, selectedClass?.sessionId, dateKey, enrolledBookingRows, attendanceRecords, loadLiveAttendance]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedClassId, selectedClass?.sessionId, dateKey, ENV.USE_MOCK ? enrolledBookingRows : null, ENV.USE_MOCK ? attendanceRecords : null, loadLiveAttendance]);
 
   const updateRow = (memberId, field, value) => {
     setDraftRows((prev) =>
@@ -241,6 +292,23 @@ export default function CoachAttendancePage() {
     }
   };
 
+  const handleUnlockAttendance = async () => {
+    if (!selectedClass || ENV.USE_MOCK) return;
+    setLocking(true);
+    try {
+      await coachApi.unlockSessionAttendance(
+        selectedClass.sessionId || selectedClass.id,
+        `Mở khóa điểm danh bởi ${user?.fullName || 'Quản lý'}`
+      );
+      await loadLiveAttendance(selectedClass.sessionId || selectedClass.id);
+      notify.success('Đã mở khóa sổ điểm danh buổi học!');
+    } catch (err) {
+      notify.error(err?.message || 'Mở khóa điểm danh thất bại.');
+    } finally {
+      setLocking(false);
+    }
+  };
+
   const summary = useMemo(() => {
     const present = draftRows.filter((r) => r.status === 'Present').length;
     const late = draftRows.filter((r) => r.status === 'Late').length;
@@ -249,8 +317,8 @@ export default function CoachAttendancePage() {
   }, [draftRows]);
 
   const myHistory = useMemo(
-    () => attendanceRecords.filter((a) => a.coachId === user?.id),
-    [attendanceRecords, user]
+    () => (ENV.USE_MOCK ? attendanceRecords.filter((a) => a.coachId === user?.id) : liveHistory),
+    [attendanceRecords, user, liveHistory]
   );
 
   const columns = [
@@ -407,6 +475,19 @@ export default function CoachAttendancePage() {
                       >
                         Lưu điểm danh
                       </Button>
+                      {!ENV.USE_MOCK && selectedClass && sessionLocked && role === ROLES.MANAGER && (
+                        <Popconfirm
+                          title="Mở khóa sổ điểm danh buổi này?"
+                          description="Sau khi mở khóa, trạng thái điểm danh có thể chỉnh sửa lại."
+                          onConfirm={handleUnlockAttendance}
+                          okText="Mở khóa"
+                          cancelText="Hủy"
+                        >
+                          <Button loading={locking} icon={<Unlock className="h-4 w-4" />}>
+                            Mở khóa điểm danh
+                          </Button>
+                        </Popconfirm>
+                      )}
                       {!ENV.USE_MOCK && selectedClass && !sessionLocked && draftRows.some((r) => r.attendanceId) && (
                         <Popconfirm
                           title="Chốt & khóa sổ điểm danh buổi này?"
@@ -479,6 +560,7 @@ export default function CoachAttendancePage() {
               children: (
                 <Table
                   rowKey="id"
+                  loading={loadingHistory}
                   columns={historyColumns}
                   dataSource={myHistory}
                   pagination={{ pageSize: 8, showSizeChanger: false }}

@@ -244,11 +244,17 @@ export default function ManagerDashboardPage() {
       title: 'Trạng thái',
       dataIndex: 'status',
       key: 'status',
-      render: (status) => (
-        <Tag color={status === 'Paid' ? 'green' : 'gold'}>
-          {status === 'Paid' ? 'Đã thanh toán' : 'Chờ xử lý'}
-        </Tag>
-      ),
+      render: (status) => {
+        const statusMap = {
+          Paid: { label: 'Đã thanh toán', color: 'green' },
+          Pending: { label: 'Chờ thanh toán', color: 'gold' },
+          Failed: { label: 'Thất bại', color: 'red' },
+          Expired: { label: 'Hết hạn', color: 'default' },
+          Cancelled: { label: 'Đã hủy', color: 'default' },
+        };
+        const meta = statusMap[status] || { label: status || 'Chưa xác định', color: 'default' };
+        return <Tag color={meta.color}>{meta.label}</Tag>;
+      },
     },
   ];
 

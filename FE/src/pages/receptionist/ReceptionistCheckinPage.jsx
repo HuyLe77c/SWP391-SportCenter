@@ -114,14 +114,22 @@ export default function ReceptionistCheckinPage() {
       title: 'Hội viên',
       dataIndex: 'memberName',
       key: 'memberName',
-      render: (name, r) => (
-        <div>
-          <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
-          <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-            {r.memberNumber || `HV-${String(r.memberId).padStart(3, '0')}`} · {r.phone}
-          </p>
-        </div>
-      ),
+      render: (name, r) => {
+        const matched = members.find((m) => m.memberId === r.memberId || m.id === r.memberId);
+        const displayCode =
+          r.memberNumber ||
+          matched?.code ||
+          r.bookingNumber ||
+          (typeof r.memberId === 'number' ? `HV-${String(r.memberId).padStart(3, '0')}` : 'Hội viên');
+        return (
+          <div>
+            <p className="font-semibold text-[#111827] dark:text-white">{name}</p>
+            <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+              {displayCode} · {r.phone}
+            </p>
+          </div>
+        );
+      },
     },
     {
       title: 'Gói tập',
@@ -368,7 +376,7 @@ export default function ReceptionistCheckinPage() {
                   disabled={checkingIn}
                   options={memberBookings.map((booking) => ({
                     value: booking.bookingId,
-                    label: [booking.className, booking.timeWindow, booking.bookingNumber].filter(Boolean).join(' ? '),
+                    label: [booking.className, booking.timeWindow, booking.bookingNumber].filter(Boolean).join(' · '),
                   }))}
                 />
               )}

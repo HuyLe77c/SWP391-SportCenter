@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Avatar, Button, Card, Empty, Modal, Popconfirm, Tag } from 'antd';
+import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Tag } from 'antd';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
+import { CalendarDays, Headphones, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
@@ -14,6 +14,7 @@ export default function MemberSchedulePage() {
   const navigate = useNavigate();
 
   const [selectedCoach, setSelectedCoach] = useState(null);
+  const [lateCancelHint, setLateCancelHint] = useState('');
 
   const myClasses = useMemo(() => {
     const bookedIds = bookings
@@ -26,8 +27,17 @@ export default function MemberSchedulePage() {
 
   const handleCancel = async (classId) => {
     const res = await cancelBooking(user.id, classId);
-    if (res?.ok) notify.info(res.message);
-    else if (res?.message) notify.error(res.message);
+    if (res?.ok) {
+      setLateCancelHint('');
+      notify.info(res.message);
+      return true;
+    }
+    const msg = res?.message || 'Hủy đăng ký lớp thất bại.';
+    notify.error(msg);
+    if (/12|hạn|deadline|trước giờ|quá thời hạn/i.test(msg)) {
+      setLateCancelHint(msg);
+    }
+    return false;
   };
 
   const openCoach = (coachIdOrCls) => {
@@ -64,6 +74,28 @@ export default function MemberSchedulePage() {
         }
       />
 
+      {lateCancelHint && (
+        <Alert
+          type="warning"
+          showIcon
+          closable
+          onClose={() => setLateCancelHint('')}
+          className="mb-5 rounded-2xl"
+          message="Không thể tự hủy sát giờ học"
+          description={`${lateCancelHint} Nếu có lý do đột xuất, bạn có thể gửi phiếu yêu cầu hỗ trợ để Lễ tân xem xét.`}
+          action={
+            <Button
+              size="small"
+              type="primary"
+              icon={<Headphones className="h-3.5 w-3.5" />}
+              onClick={() => navigate('/member/notices')}
+            >
+              Gửi yêu cầu Lễ tân
+            </Button>
+          }
+        />
+      )}
+
       {myClasses.length === 0 ? (
         <Card className="rounded-2xl py-12 text-center">
           <Empty description="Bạn chưa đăng ký lớp học nào trong tuần này">
@@ -92,8 +124,8 @@ export default function MemberSchedulePage() {
                 <Popconfirm
                   title="Hủy đăng ký lớp học này?"
                   onConfirm={async () => {
-                    await handleCancel(cls.id);
-                    closeDetail();
+                    const ok = await handleCancel(cls.id);
+                    if (ok) closeDetail();
                   }}
                   okText="Hủy lớp"
                   cancelText="Giữ lại"

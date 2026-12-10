@@ -50,7 +50,7 @@ export function buildContextAwareReply(question, ctx) {
           ? `(còn **${daysLeft} ngày**)`
           : '(đã hết hạn — vui lòng gia hạn)'
         : ''
-    }\n\nBạn có thể gia hạn trực tuyến qua VietQR / VNPay / MoMo ngay tại mục **Lịch sử thanh toán → Đăng ký / Gia hạn gói online**.`;
+    }\n\nBạn có thể gia hạn trực tuyến qua **Quét mã VietQR** ngay tại mục **Lịch sử thanh toán → Đăng ký / Gia hạn gói online** hoặc thanh toán tiền mặt tại quầy lễ tân.`;
   }
 
   if (q.includes('bảng giá') || q.includes('gói thành viên') || q.includes('học phí')) {
@@ -62,7 +62,7 @@ export function buildContextAwareReply(question, ctx) {
           }): ${p.description}`
       )
       .join('\n');
-    return `### Các gói thành viên đang mở bán tại SportHub\n${lines}\n\nHội viên có thể đăng ký & thanh toán trực tuyến qua VietQR, VNPay, MoMo hoặc thẻ quốc tế.`;
+    return `### Các gói thành viên đang mở bán tại SportHub\n${lines}\n\nHội viên có thể đăng ký & thanh toán trực tuyến qua **Quét mã VietQR** hoặc thanh toán tiền mặt trực tiếp tại quầy lễ tân.`;
   }
 
   if (q.includes('giờ mở cửa') || q.includes('dịch vụ') || q.includes('địa chỉ')) {

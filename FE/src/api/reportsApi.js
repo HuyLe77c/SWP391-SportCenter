@@ -66,4 +66,9 @@ export const reportsApi = {
   markAllNotificationsRead: async () => {
     await axiosClient.post('/notifications/read-all');
   },
+
+  sendCoachNotification: async (payload) => {
+    const res = await axiosClient.post('/notifications', payload);
+    return unwrapData(res);
+  },
 };

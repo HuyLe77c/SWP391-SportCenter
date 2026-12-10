@@ -37,6 +37,11 @@ export const coachApi = {
     return unwrapData(res);
   },
 
+  unlockSessionAttendance: async (sessionId, reason = 'Mở khóa điểm danh bởi Quản lý') => {
+    const res = await axiosClient.post(`/class-sessions/${sessionId}/attendance/unlock`, { reason });
+    return unwrapData(res);
+  },
+
   // Workout Plans
   getWorkoutPlans: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/workout-plans', { params });

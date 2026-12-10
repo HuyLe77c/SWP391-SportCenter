@@ -34,6 +34,7 @@ import { useNavigate } from 'react-router-dom';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { ENV } from '@/config/env';
 import { notify } from '@/utils/notify';
 
 export default function CoachPlansPage() {
@@ -59,12 +60,15 @@ export default function CoachPlansPage() {
         .filter((b) => myClassIds.includes(b.classId) && b.status === 'Confirmed')
         .map((b) => b.memberId)
     );
+    if (!ENV.USE_MOCK) {
+      return users.filter((u) => u.role === 'Member' || memberIds.has(u.id));
+    }
     return users.filter((u) => memberIds.has(u.id));
   }, [myClasses, bookings, users]);
 
   const myPlans = useMemo(() => {
     return workoutPlans.filter((p) => {
-      if (p.coachId !== user?.id) return false;
+      if (p.coachId && user?.id && p.coachId !== user.id && p.coachId !== user?.employeeId) return false;
       if (scopeFilter !== 'ALL' && p.scope !== scopeFilter) return false;
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
@@ -254,9 +258,11 @@ export default function CoachPlansPage() {
                   </Button>
                   <Popconfirm
                     title="Xóa kế hoạch tập luyện này?"
-                    onConfirm={() => {
-                      deleteWorkoutPlan(plan.id, `${user.fullName} (Coach)`);
-                      notify.success(`Đã xóa kế hoạch "${plan.title}"`);
+                    onConfirm={async () => {
+                      const res = await deleteWorkoutPlan(plan.id, `${user.fullName} (Coach)`);
+                      if (res?.ok !== false) {
+                        notify.success(`Đã xóa kế hoạch "${plan.title}"`);
+                      }
                     }}
                     okText="Xóa"
                     cancelText="Hủy"
@@ -296,6 +302,7 @@ export default function CoachPlansPage() {
               <Radio.Group
                 optionType="button"
                 buttonStyle="solid"
+                disabled={Boolean(editingPlan && !ENV.USE_MOCK)}
                 onChange={(e) => {
                   const val = e.target.value;
                   form.setFieldValue('targetId', val === 'Class' ? myClasses[0]?.id : myStudents[0]?.id);
@@ -308,7 +315,7 @@ export default function CoachPlansPage() {
 
             <Form.Item
               name="targetId"
-              label={scopeWatch === 'Class' ? 'Chọn lớp học' : 'Chọn học viên'}
+              label={scopeWatch === 'Class' ? 'Chọn lớp học (sẽ gán cho từng học viên đã ghi danh)' : 'Chọn học viên'}
               rules={[{ required: true, message: 'Vui lòng chọn đối tượng' }]}
             >
               <Select

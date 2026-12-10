@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Input } from 'antd';
+import { Alert, Button, Input, Modal } from 'antd';
 import dayjs from 'dayjs';
-import { Camera, KeyRound, Lock, RotateCcw, Save, Trash2 } from 'lucide-react';
+import { Camera, KeyRound, Lock, MailCheck, RotateCcw, Save, ShieldCheck, Trash2 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useAuth } from '@/contexts/AuthContext';
 import { useData } from '@/contexts/DataContext';
 import { authApi } from '@/api/authApi';
+import { usersApi } from '@/api/usersApi';
 import { ENV } from '@/config/env';
 import { ROLES, ROLE_META } from '@/constants/roles';
 import { notify } from '@/utils/notify';
@@ -90,13 +91,30 @@ function compressAvatarImage(file) {
 
 export default function ProfilePage() {
   const { user, role, updateProfile } = useAuth();
-  const { users, classes, bookings, checkins, supportTickets, saveUser } = useData();
+  const { users, classes, bookings, checkins, supportTickets, saveUser, refreshFromApi } = useData();
   const fileInputRef = useRef(null);
+  const isLiveMember = !ENV.USE_MOCK && role === ROLES.MEMBER;
 
   const roleCfg = ROLE_CONFIG[role] || ROLE_CONFIG[ROLES.MEMBER];
   const roleMeta = ROLE_META[role] || { label: 'Thành viên', shortLabel: 'Member' };
 
-  // Đồng bộ dữ liệu mới nhất từ DataContext (nếu có bản ghi khớp id/email)
+  const [liveMemberDetail, setLiveMemberDetail] = useState(null);
+
+  useEffect(() => {
+    if (!isLiveMember || !user?.memberId) return undefined;
+    let cancelled = false;
+    usersApi
+      .getMemberById(user.memberId)
+      .then((detail) => {
+        if (!cancelled && detail) setLiveMemberDetail(detail);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [isLiveMember, user?.memberId]);
+
+  // Đồng bộ dữ liệu mới nhất từ DataContext (nếu có bản ghi khớp id/email) + live member detail
   const currentRecord = useMemo(() => {
     const matched = users.find(
       (u) => (user?.id && u.id === user.id) || (user?.email && u.email === user.email)
@@ -104,18 +122,39 @@ export default function ProfilePage() {
     return {
       ...(user || {}),
       ...(matched || {}),
+      ...(liveMemberDetail
+        ? {
+            fullName: liveMemberDetail.fullName || matched?.fullName || user?.fullName,
+            email: liveMemberDetail.email || matched?.email || user?.email,
+            phone: liveMemberDetail.phoneNumber || matched?.phone || user?.phone,
+            address: liveMemberDetail.address ?? '',
+            memberNumber: liveMemberDetail.memberNumber || matched?.memberNumber || user?.memberNumber,
+          }
+        : {}),
       avatarUrl: user?.avatarUrl ?? matched?.avatarUrl ?? '',
     };
-  }, [users, user]);
+  }, [users, user, liveMemberDetail]);
 
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [address, setAddress] = useState('');
   const [extraValue, setExtraValue] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  // Modal đổi Họ tên / Email / SĐT qua OTP cho Member (Live API)
+  const [otpModalOpen, setOtpModalOpen] = useState(false);
+  const [otpStep, setOtpStep] = useState(0); // 0 = nhập thông tin mới, 1 = nhập mã OTP
+  const [otpFullName, setOtpFullName] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
+  const [otpPhone, setOtpPhone] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSubmitting, setOtpSubmitting] = useState(false);
 
   const syncFormFromRecord = (record) => {
     setFullName(record?.fullName || '');
     setPhone(record?.phone || '');
+    setAddress(record?.address ?? record?.raw?.address ?? '');
     setExtraValue(record?.[roleCfg.extraKey] || roleCfg.defaultExtra);
     setAvatarUrl(record?.avatarUrl || '');
   };
@@ -123,7 +162,7 @@ export default function ProfilePage() {
   useEffect(() => {
     syncFormFromRecord(currentRecord);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentRecord.id, role]);
+  }, [currentRecord.id, currentRecord.address, currentRecord.fullName, currentRecord.phone, role]);
 
   const accountCode = useMemo(() => {
     if (currentRecord.memberNumber) return currentRecord.memberNumber;
@@ -203,6 +242,7 @@ export default function ProfilePage() {
 
   const persistAvatarPatch = (patch) => {
     updateProfile(patch);
+    if (isLiveMember) return;
     if (currentRecord.id && (currentRecord.memberId || currentRecord.employeeId || typeof currentRecord.id === 'number')) {
       Promise.resolve(
         saveUser(
@@ -251,10 +291,102 @@ export default function ProfilePage() {
     notify.info('Đã gỡ ảnh đại diện và lưu thay đổi.');
   };
 
+  const openOtpProfileModal = () => {
+    setOtpFullName(currentRecord.fullName || '');
+    setOtpEmail(currentRecord.email || '');
+    setOtpPhone(currentRecord.phone || '');
+    setOtpCode('');
+    setOtpStep(0);
+    setOtpModalOpen(true);
+  };
+
+  const handleRequestOtpChange = async () => {
+    const cleanName = otpFullName.trim();
+    const cleanEmail = otpEmail.trim();
+    const cleanPhone = otpPhone.trim();
+    const payload = {};
+    if (cleanName && cleanName !== (currentRecord.fullName || '').trim()) payload.fullName = cleanName;
+    if (cleanEmail && cleanEmail !== (currentRecord.email || '').trim()) payload.email = cleanEmail;
+    if (cleanPhone && cleanPhone !== (currentRecord.phone || '').trim()) payload.phoneNumber = cleanPhone;
+
+    if (Object.keys(payload).length === 0) {
+      notify.warning('Bạn chưa thay đổi thông tin nào so với hồ sơ hiện tại.');
+      return;
+    }
+    if (payload.phoneNumber && !/^[0-9+\-\s]{8,15}$/.test(payload.phoneNumber)) {
+      notify.warning('Số điện thoại không hợp lệ (cần 8–15 chữ số).');
+      return;
+    }
+    setOtpSubmitting(true);
+    try {
+      await usersApi.requestMemberProfileChange(payload);
+      setOtpStep(1);
+      notify.success('Đã gửi mã xác thực OTP về email của bạn (có hiệu lực 10 phút).');
+    } catch (err) {
+      notify.error(err?.message || 'Không gửi được yêu cầu xác thực OTP.');
+    } finally {
+      setOtpSubmitting(false);
+    }
+  };
+
+  const handleConfirmOtpChange = async () => {
+    if (!otpCode.trim()) {
+      notify.warning('Vui lòng nhập mã OTP đã được gửi về email.');
+      return;
+    }
+    setOtpSubmitting(true);
+    try {
+      await usersApi.confirmMemberProfileChange(otpCode.trim());
+      if (user?.memberId) {
+        const refreshed = await usersApi.getMemberById(user.memberId).catch(() => null);
+        if (refreshed) {
+          setLiveMemberDetail(refreshed);
+          updateProfile({
+            fullName: refreshed.fullName,
+            email: refreshed.email,
+            phone: refreshed.phoneNumber,
+          });
+        }
+      }
+      await refreshFromApi();
+      notify.success('Đã xác thực OTP và cập nhật thông tin hồ sơ thành công!');
+      setOtpModalOpen(false);
+    } catch (err) {
+      notify.error(err?.message || 'Mã OTP không hợp lệ hoặc đã hết hạn.');
+    } finally {
+      setOtpSubmitting(false);
+    }
+  };
+
   const handleSave = async () => {
     const cleanName = fullName.trim();
     const cleanPhone = phone.trim();
+    const cleanAddress = address.trim();
     const cleanExtra = extraValue.trim();
+
+    if (isLiveMember) {
+      const targetMemberId = currentRecord.memberId || user?.memberId;
+      if (!targetMemberId) {
+        notify.error('Không xác định được mã hồ sơ hội viên.');
+        return;
+      }
+      setSavingProfile(true);
+      try {
+        const updated = await usersApi.updateMember(targetMemberId, { address: cleanAddress });
+        setLiveMemberDetail(updated);
+        updateProfile({
+          avatarUrl,
+          address: cleanAddress,
+          [roleCfg.extraKey]: cleanExtra || roleCfg.defaultExtra,
+        });
+        notify.success('Đã cập nhật địa chỉ và thông tin hồ sơ hội viên!');
+      } catch (err) {
+        notify.error(err?.message || 'Cập nhật địa chỉ thất bại.');
+      } finally {
+        setSavingProfile(false);
+      }
+      return;
+    }
 
     if (!cleanName) {
       notify.warning('Vui lòng nhập họ và tên.');
@@ -268,6 +400,7 @@ export default function ProfilePage() {
     const patch = {
       fullName: cleanName,
       phone: cleanPhone,
+      address: cleanAddress,
       avatarUrl,
       [roleCfg.extraKey]: cleanExtra || roleCfg.defaultExtra,
     };
@@ -277,19 +410,24 @@ export default function ProfilePage() {
 
     // Đồng bộ sang DataContext.users (hoặc BE API nếu đang chạy Live Mode)
     if (currentRecord.id) {
-      const res = await saveUser(
-        {
-          ...currentRecord,
-          ...patch,
-          id: currentRecord.id,
-        },
-        cleanName
-      );
-      if (res && res.ok === false) {
-        notify.warning(
-          `Đã lưu cục bộ hồ sơ cho ${cleanName} (API phản hồi: ${res.message || 'không hỗ trợ cập nhật trực tiếp'}).`
+      setSavingProfile(true);
+      try {
+        const res = await saveUser(
+          {
+            ...currentRecord,
+            ...patch,
+            id: currentRecord.id,
+          },
+          cleanName
         );
-        return;
+        if (res && res.ok === false) {
+          notify.warning(
+            `Đã lưu cục bộ hồ sơ cho ${cleanName} (API phản hồi: ${res.message || 'không hỗ trợ cập nhật trực tiếp'}).`
+          );
+          return;
+        }
+      } finally {
+        setSavingProfile(false);
       }
     }
 
@@ -452,18 +590,31 @@ export default function ProfilePage() {
 
           {/* BOTTOM SECTION: Editable Personal Information Form */}
           <div className="p-6">
-            <div className="mb-5 flex items-center justify-between border-b border-[#E5E7EB] pb-3.5 dark:border-[#1E2330]">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E7EB] pb-3.5 dark:border-[#1E2330]">
               <div>
                 <h3 className="text-sm font-bold text-[#111827] dark:text-[#F3F4F6]">
                   Thông tin cá nhân
                 </h3>
                 <p className="mt-0.5 text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                  Chỉnh sửa thông tin liên hệ và chi tiết vai trò của bạn
+                  {isLiveMember
+                    ? 'Cập nhật địa chỉ trực tiếp; thay đổi Họ tên / Email / SĐT cần xác thực OTP qua email'
+                    : 'Chỉnh sửa thông tin liên hệ và chi tiết vai trò của bạn'}
                 </p>
               </div>
-              <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-semibold text-[#4B5563] dark:bg-white/5 dark:text-[#9CA3AF]">
-                Đồng bộ trực tiếp
-              </span>
+              {isLiveMember ? (
+                <Button
+                  size="small"
+                  type="default"
+                  icon={<ShieldCheck className="h-3.5 w-3.5 text-[#0F766E]" />}
+                  onClick={openOtpProfileModal}
+                >
+                  Đổi Họ tên / Email / SĐT (OTP)
+                </Button>
+              ) : (
+                <span className="rounded-full bg-[#F3F4F6] px-2.5 py-0.5 text-xs font-semibold text-[#4B5563] dark:bg-white/5 dark:text-[#9CA3AF]">
+                  Đồng bộ trực tiếp
+                </span>
+              )}
             </div>
 
             <div className="space-y-4">
@@ -474,6 +625,7 @@ export default function ProfilePage() {
                   </label>
                   <Input
                     value={fullName}
+                    disabled={isLiveMember}
                     onChange={(e) => setFullName(e.target.value)}
                     placeholder="Nhập họ và tên..."
                   />
@@ -484,6 +636,7 @@ export default function ProfilePage() {
                   </label>
                   <Input
                     value={phone}
+                    disabled={isLiveMember}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="VD: 0987654321"
                   />
@@ -504,6 +657,19 @@ export default function ProfilePage() {
                   <Input value={roleMeta.label} disabled />
                 </div>
               </div>
+
+              {role === ROLES.MEMBER && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold text-[#111827] dark:text-[#E5E7EB]">
+                    Địa chỉ liên hệ
+                  </label>
+                  <Input
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="VD: 123 Nguyễn Văn Linh, Quận 7, TP. Hồ Chí Minh"
+                  />
+                </div>
+              )}
 
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-[#111827] dark:text-[#E5E7EB]">
@@ -542,10 +708,11 @@ export default function ProfilePage() {
                 </Button>
                 <Button
                   type="primary"
+                  loading={savingProfile}
                   icon={<Save className="h-3.5 w-3.5" />}
                   onClick={handleSave}
                 >
-                  Lưu thông tin hồ sơ
+                  {isLiveMember ? 'Lưu địa chỉ & hồ sơ' : 'Lưu thông tin hồ sơ'}
                 </Button>
               </div>
             </div>
@@ -614,6 +781,80 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
+
+      {/* Modal đổi Họ tên / Email / SĐT qua OTP cho Member */}
+      <Modal
+        open={otpModalOpen}
+        onCancel={() => !otpSubmitting && setOtpModalOpen(false)}
+        title={
+          <div className="flex items-center gap-2">
+            <MailCheck className="h-5 w-5 text-[#0F766E]" />
+            <span>Thay đổi thông tin định danh (xác thực OTP)</span>
+          </div>
+        }
+        okText={otpStep === 0 ? 'Gửi mã OTP qua Email' : 'Xác nhận mã OTP'}
+        cancelText={otpStep === 1 ? 'Quay lại' : 'Hủy'}
+        confirmLoading={otpSubmitting}
+        onOk={otpStep === 0 ? handleRequestOtpChange : handleConfirmOtpChange}
+        cancelButtonProps={{
+          onClick: () => {
+            if (otpStep === 1) setOtpStep(0);
+            else setOtpModalOpen(false);
+          },
+        }}
+      >
+        {otpStep === 0 ? (
+          <div className="space-y-3.5 pt-2">
+            <Alert
+              type="info"
+              showIcon
+              message="Hệ thống sẽ gửi mã xác thực OTP đến email hiện tại để bảo vệ tài khoản của bạn."
+            />
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Họ và tên mới</label>
+              <Input
+                value={otpFullName}
+                onChange={(e) => setOtpFullName(e.target.value)}
+                placeholder="Nhập họ và tên mới"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Email mới</label>
+              <Input
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="Nhập email mới"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Số điện thoại mới</label>
+              <Input
+                value={otpPhone}
+                onChange={(e) => setOtpPhone(e.target.value)}
+                placeholder="Nhập số điện thoại mới"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-3.5 pt-2">
+            <Alert
+              type="success"
+              showIcon
+              message="Mã OTP đã được gửi về email của bạn!"
+              description="Vui lòng kiểm tra hộp thư và nhập mã xác nhận bên dưới (hiệu lực 10 phút)."
+            />
+            <div>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Mã xác thực OTP</label>
+              <Input
+                size="large"
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value)}
+                placeholder="Nhập mã OTP..."
+              />
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

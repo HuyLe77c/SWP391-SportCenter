@@ -44,11 +44,24 @@ export const plansApi = {
     return unwrapData(res);
   },
 
-  purchaseMembership: async ({ planId, paymentMethod }) => {
+  purchaseMembership: async ({ planId, paymentMethod = 'BankTransfer' }, key = createIdempotencyKey('purchase')) => {
     const res = await axiosClient.post(
       '/memberships/purchase',
       { planId, paymentMethod },
-      { headers: { 'Idempotency-Key': createIdempotencyKey('purchase') } }
+      { headers: { 'Idempotency-Key': key } }
+    );
+    return unwrapData(res);
+  },
+
+  renewMembershipOnline: async (
+    membershipId,
+    { planId, paymentMethod = 'BankTransfer' } = {},
+    key = createIdempotencyKey('renew-online')
+  ) => {
+    const res = await axiosClient.post(
+      `/memberships/${membershipId}/renew-online`,
+      { ...(planId ? { planId } : {}), paymentMethod },
+      { headers: { 'Idempotency-Key': key } }
     );
     return unwrapData(res);
   },

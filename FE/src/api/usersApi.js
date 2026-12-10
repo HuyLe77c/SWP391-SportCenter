@@ -39,6 +39,15 @@ export const usersApi = {
     return unwrapData(res);
   },
 
+  requestMemberProfileChange: async (payload) => {
+    const res = await axiosClient.post('/members/me/profile-change/request', payload);
+    return unwrapData(res);
+  },
+
+  confirmMemberProfileChange: async (code) => {
+    await axiosClient.post('/members/me/profile-change/confirm', { code });
+  },
+
   // Employees (Manager, Coach, Receptionist)
   getEmployees: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/employees', { params });

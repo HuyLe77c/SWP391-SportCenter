@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Alert,
   Button,
   Card,
   Divider,
@@ -9,9 +10,11 @@ import {
   Modal,
   Select,
   Space,
+  Spin,
   Table,
   Tag,
 } from 'antd';
+import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import {
   Activity,
@@ -20,6 +23,7 @@ import {
   Download,
   Plus,
   Printer,
+  QrCode,
   Receipt,
   Search,
   Wallet,
@@ -32,7 +36,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
 import { exportToCsv, formatDate, formatVND } from '@/utils/format';
 import { paymentsApi } from '@/api/paymentsApi';
-import { paymentMethodLabel } from '@/api/mappers';
+import { mapPaymentDto, paymentMethodLabel } from '@/api/mappers';
 import { ENV } from '@/config/env';
 
 const PAYMENT_STATUSES = {
@@ -45,7 +49,7 @@ const PAYMENT_STATUSES = {
 };
 
 export default function PaymentTransactionsPage() {
-  const { transactions, users, packages, createTransaction, confirmTransactionPaid } = useData();
+  const { transactions, users, packages, createTransaction, confirmTransactionPaid, refreshFromApi } = useData();
   const { user, role } = useAuth();
 
   const isStaff = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
@@ -59,6 +63,8 @@ export default function PaymentTransactionsPage() {
   const [onlineCheckoutOpen, setOnlineCheckoutOpen] = useState(false);
   const [invoiceTx, setInvoiceTx] = useState(null);
   const [payTx, setPayTx] = useState(null);
+  const [payTxLoading, setPayTxLoading] = useState(false);
+  const [checkingPayTx, setCheckingPayTx] = useState(false);
   const [payMethod, setPayMethod] = useState('Quét mã VietQR');
   const [form] = Form.useForm();
   const [cashTarget, setCashTarget] = useState(null);
@@ -189,6 +195,46 @@ export default function PaymentTransactionsPage() {
     }
   };
 
+  const handleOpenPendingPayment = async (record) => {
+    setPayTx(record);
+    if (ENV.USE_MOCK || !record?.paymentId) return;
+    setPayTxLoading(true);
+    try {
+      const latest = await paymentsApi.getPaymentById(record.paymentId);
+      if (latest) {
+        setPayTx(mapPaymentDto(latest));
+      }
+    } catch {
+      // Giữ nguyên dữ liệu hiện có nếu không gọi lại được
+    } finally {
+      setPayTxLoading(false);
+    }
+  };
+
+  const handleCheckPendingPaymentStatus = async () => {
+    if (!payTx?.paymentId) return;
+    setCheckingPayTx(true);
+    try {
+      const latest = await paymentsApi.getPaymentById(payTx.paymentId);
+      await refreshFromApi();
+      if (latest?.status === 'Succeeded') {
+        notify.success(`Giao dịch ${payTx.id} đã được xác nhận thanh toán thành công!`);
+        setPayTx(null);
+        return;
+      }
+      if (latest && ['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
+        notify.warning(`Giao dịch ${payTx.id} đã chuyển trạng thái: ${PAYMENT_STATUSES[latest.status]?.label || latest.status}.`);
+        setPayTx(null);
+        return;
+      }
+      notify.info(`Giao dịch ${payTx.id} vẫn đang chờ xác nhận chuyển khoản từ ngân hàng.`);
+    } catch (err) {
+      notify.error(err?.message || 'Không kiểm tra được trạng thái giao dịch.');
+    } finally {
+      setCheckingPayTx(false);
+    }
+  };
+
   const handleConfirmPaid = async (transaction, methodOverride, actualAmount) => {
     if (!transaction || writeInProgress.current) return;
     writeInProgress.current = true;
@@ -306,14 +352,16 @@ export default function PaymentTransactionsPage() {
               Thu tiền
             </Button>
           )}
-          {record.status === 'Pending' && !isStaff && ENV.USE_MOCK && (
+          {record.status === 'Pending' &&
+            !isStaff &&
+            (ENV.USE_MOCK || (record.raw?.method === 'BankTransfer' && Boolean(record.paymentId))) && (
             <Button
               size="small"
               type="primary"
-              icon={<CreditCard className="h-3.5 w-3.5" />}
-              onClick={() => setPayTx(record)}
+              icon={ENV.USE_MOCK ? <CreditCard className="h-3.5 w-3.5" /> : <QrCode className="h-3.5 w-3.5" />}
+              onClick={() => handleOpenPendingPayment(record)}
             >
-              Thanh toán
+              {ENV.USE_MOCK ? 'Thanh toán' : 'Xem mã QR'}
             </Button>
           )}
           {record.status === 'Paid' && (ENV.USE_MOCK || record.receiptCode) && (
@@ -549,13 +597,14 @@ export default function PaymentTransactionsPage() {
         </Form>
       </Modal>
 
-      {/* Modal Member thanh toán hóa đơn chờ */}
+      {/* Modal Member thanh toán / xem mã QR hóa đơn chờ */}
       <Modal
         open={Boolean(payTx)}
         title={`Thanh toán hóa đơn ${payTx?.id || ''}`}
         onCancel={() => setPayTx(null)}
-        onOk={() => handleConfirmPaid(payTx, payMethod)}
-        okText="Xác nhận đã chuyển khoản"
+        onOk={() => (ENV.USE_MOCK ? handleConfirmPaid(payTx, payMethod) : handleCheckPendingPaymentStatus())}
+        confirmLoading={ENV.USE_MOCK ? writing : checkingPayTx}
+        okText={ENV.USE_MOCK ? 'Xác nhận đã chuyển khoản' : 'Kiểm tra trạng thái thanh toán'}
         cancelText="Đóng"
       >
         {payTx && (
@@ -566,34 +615,69 @@ export default function PaymentTransactionsPage() {
               <p className="mt-1 text-xs text-slate-600">{payTx.itemName}</p>
             </div>
 
-            <div>
-              <label className="mb-1.5 block text-sm font-medium text-slate-700">Phương thức thanh toán</label>
-              <Select
-                value={payMethod}
-                onChange={setPayMethod}
-                className="w-full"
-                options={[
-                  { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
-                  { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
-                  { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
-                ]}
-              />
-            </div>
-
-            <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
-              <p className="font-bold text-slate-800">Thông tin thụ hưởng SportHub Center:</p>
-              {(() => {
-                const instr = payTx?.raw?.paymentInstructions;
+            {ENV.USE_MOCK ? (
+              <>
+                <div>
+                  <label className="mb-1.5 block text-sm font-medium text-slate-700">Phương thức thanh toán</label>
+                  <Select
+                    value={payMethod}
+                    onChange={setPayMethod}
+                    className="w-full"
+                    options={[
+                      { value: 'Quét mã VietQR', label: 'Quét mã VietQR' },
+                      { value: 'Thẻ quốc tế / Visa', label: 'Thẻ quốc tế (Visa / Mastercard)' },
+                      { value: 'Thẻ nội địa', label: 'Thẻ nội địa (ATM / Napas)' },
+                    ]}
+                  />
+                </div>
+                <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-4 text-xs text-slate-600 space-y-1">
+                  <p className="font-bold text-slate-800">Thông tin thụ hưởng (Chế độ mô phỏng):</p>
+                  <p>Nội dung CK: <strong>{payTx.id}</strong></p>
+                </div>
+              </>
+            ) : payTxLoading ? (
+              <div className="flex justify-center py-6">
+                <Spin />
+              </div>
+            ) : payTx?.raw?.paymentInstructions ? (
+              (() => {
+                const instr = payTx.raw.paymentInstructions;
+                const expiresAt = payTx.raw?.expiresAt;
                 return (
-                  <>
-                    <p>Ngân hàng: <strong>{instr?.bankCode || 'MB'}</strong></p>
-                    <p>Số tài khoản: <strong>{instr?.accountNumber || '0967145402'}</strong></p>
-                    <p>Chủ tài khoản: <strong>{instr?.accountHolder || 'SportHub Pay'}</strong></p>
-                    <p>Nội dung CK: <strong>{instr?.transferContent || payTx.id}</strong></p>
-                  </>
+                  <div className="flex flex-col items-center gap-4 rounded-xl border border-dashed border-emerald-400 bg-emerald-50/40 p-4 sm:flex-row">
+                    {instr.qrUrl && (
+                      <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white p-2">
+                        <img src={instr.qrUrl} alt="VietQR" className="h-32 w-32 object-contain" />
+                      </div>
+                    )}
+                    <div className="space-y-1 text-xs text-slate-700">
+                      <p className="text-sm font-bold text-slate-900">Thông tin chuyển khoản VietQR</p>
+                      <p>Ngân hàng: <strong>{instr.bankCode}</strong></p>
+                      <p>Số tài khoản: <strong className="font-mono">{instr.accountNumber}</strong></p>
+                      <p>Chủ tài khoản: <strong>{instr.accountHolder}</strong></p>
+                      <p>
+                        Nội dung CK:{' '}
+                        <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-slate-900">
+                          {instr.transferContent}
+                        </strong>
+                      </p>
+                      {expiresAt && (
+                        <p className="pt-1 font-semibold text-amber-700">
+                          Hết hạn lúc: {dayjs(expiresAt).format('HH:mm DD/MM/YYYY')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
                 );
-              })()}
-            </div>
+              })()
+            ) : (
+              <Alert
+                type="warning"
+                showIcon
+                message="Không tìm thấy thông tin mã VietQR cho giao dịch này"
+                description="Giao dịch có thể đã hết hạn hoặc không hỗ trợ quét mã VietQR. Vui lòng tạo đơn thanh toán mới."
+              />
+            )}
           </div>
         )}
       </Modal>

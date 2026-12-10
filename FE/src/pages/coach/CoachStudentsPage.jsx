@@ -22,6 +22,7 @@ import { useNavigate } from 'react-router-dom';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { ENV } from '@/config/env';
 import { formatDate } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
@@ -49,7 +50,7 @@ export default function CoachStudentsPage() {
 
   const myClasses = useMemo(() => classes.filter((c) => c.coachId === user?.id), [classes, user]);
 
-  // Danh sách học viên thuộc các lớp HLV phụ trách
+  // Danh sách học viên thuộc các lớp HLV phụ trách (và PT / /coaches/me/students ở chế độ Live)
   const studentsList = useMemo(() => {
     const myClassIds = myClasses.map((c) => c.id);
     const relevantBookings = bookings.filter(
@@ -63,23 +64,44 @@ export default function CoachStudentsPage() {
       if (!member || !cls) return;
       if (!memberMap.has(member.id)) {
         memberMap.set(member.id, { ...member, enrolledClasses: [cls] });
-      } else {
+      } else if (!memberMap.get(member.id).enrolledClasses.some((c) => c.id === cls.id)) {
         memberMap.get(member.id).enrolledClasses.push(cls);
       }
     });
 
+    if (!ENV.USE_MOCK) {
+      users.forEach((u) => {
+        if (!memberMap.has(u.id)) {
+          memberMap.set(u.id, { ...u, enrolledClasses: [] });
+        }
+      });
+    }
+
     return Array.from(memberMap.values()).map((st) => {
-      // Tính tỷ lệ chuyên cần từ attendanceRecords
-      const sessions = attendanceRecords.flatMap((s) =>
-        (s.records || []).filter((r) => r.memberId === st.id)
-      );
-      const attended = sessions.filter((r) => r.status === 'Present' || r.status === 'Late').length;
-      const attendanceRate = sessions.length > 0 ? Math.round((attended / sessions.length) * 100) : 100;
+      const beTotal = st.sessionCount ?? st.raw?.sessionCount ?? null;
+      const beAttended = st.attendedCount ?? st.raw?.attendedCount ?? null;
+      let attendanceRate = null;
+      let totalSessions = 0;
+
+      if (!ENV.USE_MOCK && beTotal != null) {
+        totalSessions = Number(beTotal) || 0;
+        const attendedNum = Number(beAttended) || 0;
+        attendanceRate = totalSessions > 0 ? Math.round((attendedNum / totalSessions) * 100) : null;
+      } else {
+        const sessions = attendanceRecords.flatMap((s) =>
+          (s.records || []).filter((r) => r.memberId === st.id)
+        );
+        const attended = sessions.filter((r) => r.status === 'Present' || r.status === 'Late').length;
+        totalSessions = sessions.length;
+        attendanceRate = sessions.length > 0 ? Math.round((attended / sessions.length) * 100) : null;
+      }
+
       const latestResult = trainingResults.find((r) => r.memberId === st.id);
       return {
         ...st,
         attendanceRate,
-        totalSessions: sessions.length,
+        attendedSessions: beAttended != null ? Number(beAttended) : null,
+        totalSessions,
         latestProgress: latestResult?.progressStatus || 'Chưa đánh giá',
       };
     });
@@ -124,7 +146,7 @@ export default function CoachStudentsPage() {
           ? myClasses.find((c) => c.id === values.targetId)?.name || 'Cả lớp'
           : studentsList.find((s) => s.id === values.targetId)?.fullName || 'Học viên';
 
-      sendCoachMessage(
+      const res = await sendCoachMessage(
         {
           coachId: user.id,
           coachName: user.fullName,
@@ -139,11 +161,20 @@ export default function CoachStudentsPage() {
         `${user.fullName} (Coach)`
       );
 
-      notify.success(
-        values.category === 'Homework'
-          ? `Đã giao bài tập về nhà cho ${targetName}!`
-          : `Đã gửi thông báo đến ${targetName}!`
-      );
+      if (res && res.ok === false) {
+        notify.error(res.message || 'Gửi thông báo tới học viên thất bại.');
+        return;
+      }
+
+      if (res?.warning) {
+        notify.warning(res.warning);
+      } else {
+        notify.success(
+          values.category === 'Homework'
+            ? `Đã giao bài tập về nhà cho ${targetName}!`
+            : `Đã gửi thông báo đến ${targetName}!`
+        );
+      }
       setMsgModalOpen(false);
     } catch {
       // validation error
@@ -191,9 +222,16 @@ export default function CoachStudentsPage() {
       width: 155,
       render: (_, r) => (
         <div className="space-y-1">
-          <Tag color={r.attendanceRate >= 80 ? 'green' : 'orange'} className="m-0">
-            Chuyên cần: {r.attendanceRate}%
-          </Tag>
+          {r.attendanceRate == null ? (
+            <Tag color="default" className="m-0">
+              Chưa có dữ liệu điểm danh
+            </Tag>
+          ) : (
+            <Tag color={r.attendanceRate >= 80 ? 'green' : 'orange'} className="m-0">
+              Chuyên cần: {r.attendanceRate}%
+              {r.attendedSessions != null ? ` (${r.attendedSessions}/${r.totalSessions})` : ''}
+            </Tag>
+          )}
           <div>
             <Tag
               color={
@@ -404,7 +442,16 @@ export default function CoachStudentsPage() {
                 <strong className="text-emerald-700">{detailStudent.goal || 'Chưa cập nhật'}</strong>
               </Descriptions.Item>
               <Descriptions.Item label="Tỷ lệ chuyên cần">
-                <Tag color="green">{detailStudent.attendanceRate}%</Tag>
+                {detailStudent.attendanceRate == null ? (
+                  <Tag color="default">Chưa có dữ liệu điểm danh</Tag>
+                ) : (
+                  <Tag color={detailStudent.attendanceRate >= 80 ? 'green' : 'orange'}>
+                    {detailStudent.attendanceRate}%
+                    {detailStudent.attendedSessions != null
+                      ? ` (${detailStudent.attendedSessions}/${detailStudent.totalSessions} buổi)`
+                      : ''}
+                  </Tag>
+                )}
               </Descriptions.Item>
             </Descriptions>
 

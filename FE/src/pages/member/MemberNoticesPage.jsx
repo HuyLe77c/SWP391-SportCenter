@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Button, Card, Drawer, Empty, Form, Input, Modal, Pagination, Select, Tabs, Tag } from 'antd';
-import { Bell, CheckCheck, Headphones, MessageSquare, Plus, Search, Send } from 'lucide-react';
+import { Button, Card, Drawer, Empty, Form, Input, Modal, Pagination, Popconfirm, Select, Tabs, Tag } from 'antd';
+import { Bell, CheckCheck, CheckCircle2, Headphones, MessageSquare, Plus, Search, Send } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -45,6 +45,7 @@ export default function MemberNoticesPage() {
     markNotificationRead,
     markAllNotificationsRead,
     createSupportTicket,
+    updateSupportTicketStatus,
     replySupportTicket,
     getSupportTicketDetail,
   } = useData();
@@ -59,6 +60,7 @@ export default function MemberNoticesPage() {
   const [activeTicket, setActiveTicket] = useState(null);
   const [replyText, setReplyText] = useState('');
   const [sendingReply, setSendingReply] = useState(false);
+  const [closingTicketId, setClosingTicketId] = useState(null);
   const [supportForm] = Form.useForm();
 
   const unreadCount = useMemo(
@@ -126,6 +128,24 @@ export default function MemberNoticesPage() {
     const res = await getSupportTicketDetail(ticket.supportRequestId || ticket.id);
     if (res?.ok && res.data) {
       setActiveTicket(res.data);
+    }
+  };
+
+  const handleCloseTicket = async (ticket) => {
+    const ticketId = ticket.supportRequestId || ticket.id;
+    setClosingTicketId(ticketId);
+    try {
+      const res = await updateSupportTicketStatus(ticketId, 'Closed', user?.fullName || 'Hội viên');
+      if (res && res.ok === false) {
+        notify.error(res.message || 'Đóng phiếu hỗ trợ thất bại.');
+        return;
+      }
+      notify.success(`Đã xác nhận đóng phiếu ${ticket.id}.`);
+      if (activeTicket && (activeTicket.supportRequestId === ticketId || activeTicket.id === ticket.id)) {
+        setActiveTicket((prev) => (prev ? { ...prev, status: 'Closed' } : prev));
+      }
+    } finally {
+      setClosingTicketId(null);
     }
   };
 
@@ -370,13 +390,32 @@ export default function MemberNoticesPage() {
                               Gửi lúc {ticket.createdAt} · Phụ trách: {ticket.handledBy || 'Lễ tân'}
                             </p>
                           </div>
-                          <Button
-                            size="small"
-                            icon={<MessageSquare className="h-3.5 w-3.5" />}
-                            onClick={() => handleOpenThread(ticket)}
-                          >
-                            Hội thoại ({ticket.replyCount || ticket.replies?.length || 0})
-                          </Button>
+                          <div className="flex shrink-0 flex-wrap items-center gap-2">
+                            <Button
+                              size="small"
+                              icon={<MessageSquare className="h-3.5 w-3.5" />}
+                              onClick={() => handleOpenThread(ticket)}
+                            >
+                              Hội thoại ({ticket.replyCount || ticket.replies?.length || 0})
+                            </Button>
+                            {ticket.status === 'Resolved' && (
+                              <Popconfirm
+                                title="Xác nhận đã hài lòng và đóng phiếu hỗ trợ này?"
+                                onConfirm={() => handleCloseTicket(ticket)}
+                                okText="Đóng phiếu"
+                                cancelText="Hủy"
+                              >
+                                <Button
+                                  size="small"
+                                  type="primary"
+                                  loading={closingTicketId === (ticket.supportRequestId || ticket.id)}
+                                  icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                                >
+                                  Xác nhận đóng phiếu
+                                </Button>
+                              </Popconfirm>
+                            )}
+                          </div>
                         </div>
                       </Card>
                     );
@@ -497,7 +536,24 @@ export default function MemberNoticesPage() {
                   onChange={(e) => setReplyText(e.target.value)}
                   placeholder="Nhập thêm thông tin phản hồi tới Lễ tân..."
                 />
-                <div className="mt-2.5 flex justify-end">
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  {activeTicket.status === 'Resolved' ? (
+                    <Popconfirm
+                      title="Xác nhận đóng phiếu hỗ trợ này?"
+                      onConfirm={() => handleCloseTicket(activeTicket)}
+                      okText="Đóng phiếu"
+                      cancelText="Hủy"
+                    >
+                      <Button
+                        loading={closingTicketId === (activeTicket.supportRequestId || activeTicket.id)}
+                        icon={<CheckCircle2 className="h-3.5 w-3.5" />}
+                      >
+                        Xác nhận đóng phiếu
+                      </Button>
+                    </Popconfirm>
+                  ) : (
+                    <span />
+                  )}
                   <Button
                     type="primary"
                     loading={sendingReply}

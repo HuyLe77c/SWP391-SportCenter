@@ -1,10 +1,12 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Divider, Input, Modal, Radio, Steps, Tag } from 'antd';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Alert, Button, Divider, Input, Modal, Radio, Spin, Steps, Tag } from 'antd';
 import { notify } from '@/utils/notify';
 import dayjs from 'dayjs';
-import { CheckCircle2, CreditCard, Landmark, QrCode, RefreshCw, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, Landmark, QrCode, RefreshCw, Sparkles } from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { paymentsApi } from '@/api/paymentsApi';
+import { mapPaymentDto } from '@/api/mappers';
 import { ENV } from '@/config/env';
 import { formatDate, formatVND } from '@/utils/format';
 
@@ -42,7 +44,14 @@ export default function OnlineCheckoutModal({
   purchaseOnly = false,
   mode = 'register',
 }) {
-  const { packages, users, createTransaction, createSupportTicket, getMemberMembership } = useData();
+  const {
+    packages,
+    users,
+    createTransaction,
+    startOnlineMembershipPayment,
+    refreshFromApi,
+    getMemberMembership,
+  } = useData();
   const { user } = useAuth();
 
   const activePackages = useMemo(
@@ -66,6 +75,10 @@ export default function OnlineCheckoutModal({
     }
     return null;
   }, [membership.records, membership.selected]);
+  const renewableRecord = useMemo(
+    () => subscribedRecord || membership.selected || (membership.records || [])[0] || null,
+    [subscribedRecord, membership.selected, membership.records]
+  );
   const hasSubscribedPlan = Boolean(subscribedRecord);
   const subscribedPlanName =
     subscribedRecord?.planNameAtPurchase ||
@@ -74,16 +87,16 @@ export default function OnlineCheckoutModal({
     'gói hiện tại';
 
   const subscribedPkg = useMemo(() => {
-    if (!subscribedRecord) return null;
+    if (!renewableRecord) return null;
     return (
       activePackages.find(
         (pkg) =>
-          subscribedRecord.planId === pkg.id ||
-          (subscribedRecord.planName && subscribedRecord.planName === pkg.name) ||
-          (subscribedRecord.planNameAtPurchase && subscribedRecord.planNameAtPurchase === pkg.name)
+          renewableRecord.planId === pkg.id ||
+          (renewableRecord.planName && renewableRecord.planName === pkg.name) ||
+          (renewableRecord.planNameAtPurchase && renewableRecord.planNameAtPurchase === pkg.name)
       ) || null
     );
-  }, [activePackages, subscribedRecord]);
+  }, [activePackages, renewableRecord]);
 
   const isRenew = mode === 'renew' || (!purchaseOnly && hasSubscribedPlan);
   const blockDuplicateRegister = !isRenew && hasSubscribedPlan;
@@ -99,8 +112,15 @@ export default function OnlineCheckoutModal({
   const [processing, setProcessing] = useState(false);
   const [bankPayment, setBankPayment] = useState(null);
   const [bankLoading, setBankLoading] = useState(false);
+  const [bankError, setBankError] = useState('');
+  const [bankRetryKey, setBankRetryKey] = useState(0);
+  const [remainingSeconds, setRemainingSeconds] = useState(null);
   const bankCreateAttemptedRef = useRef(false);
   const prevOpenRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  const onSuccessRef = useRef(onSuccess);
+  onCloseRef.current = onClose;
+  onSuccessRef.current = onSuccess;
 
   useEffect(() => {
     if (open && !prevOpenRef.current) {
@@ -118,13 +138,17 @@ export default function OnlineCheckoutModal({
       setProcessing(false);
       setBankPayment(null);
       setBankLoading(false);
+      setBankError('');
+      setRemainingSeconds(null);
       bankCreateAttemptedRef.current = false;
     }
     prevOpenRef.current = open;
-  }, [open]);
+  }, [open, isRenew, preselectedPackageId, subscribedPkg?.id, activePackages]);
 
   useEffect(() => {
     setBankPayment(null);
+    setBankError('');
+    setRemainingSeconds(null);
     bankCreateAttemptedRef.current = false;
   }, [selectedPkgId, method]);
 
@@ -135,60 +159,136 @@ export default function OnlineCheckoutModal({
 
   // Refs để effect không phụ thuộc vào biến khai báo sau (tránh TDZ khi build production)
   const selectedPkgRef = useRef(selectedPkg);
-  const currentMemberRef = useRef(currentMember);
-  const createTransactionRef = useRef(createTransaction);
+  const startOnlineRef = useRef(startOnlineMembershipPayment);
   const isRenewRef = useRef(isRenew);
+  const renewableRecordRef = useRef(renewableRecord);
   selectedPkgRef.current = selectedPkg;
-  currentMemberRef.current = currentMember;
-  createTransactionRef.current = createTransaction;
+  startOnlineRef.current = startOnlineMembershipPayment;
   isRenewRef.current = isRenew;
+  renewableRecordRef.current = renewableRecord;
 
-  // Tạo đơn thanh toán BankTransfer (SePay) ngay khi hiển thị mã QR để có đúng
-  // thông tin thụ hưởng + mã tham chiếu do backend sinh ra.
+  const handleRetryCreateQr = useCallback(() => {
+    setBankPayment(null);
+    setBankError('');
+    setRemainingSeconds(null);
+    bankCreateAttemptedRef.current = false;
+    setBankRetryKey((k) => k + 1);
+  }, []);
+
+  // Tạo đơn thanh toán BankTransfer (SePay) qua POST /memberships/purchase hoặc POST /memberships/{id}/renew-online
+  // ngay khi hiển thị bước QR để nhận đúng thông tin thụ hưởng + mã tham chiếu + expiresAt từ backend.
   useEffect(() => {
-    if (!open || step !== 2 || method !== 'Quét mã VietQR') return;
+    if (!open || step !== 2 || method !== 'Quét mã VietQR') return undefined;
     const sp = selectedPkgRef.current;
-    const cm = currentMemberRef.current;
     const renew = isRenewRef.current;
-    if (ENV.USE_MOCK || renew || !sp || bankPayment || bankLoading) return;
-    if (bankCreateAttemptedRef.current) return;
+    const targetMembershipId = renewableRecordRef.current?.membershipId || null;
+    if (ENV.USE_MOCK || !sp || bankPayment || bankLoading) return undefined;
+    if (bankCreateAttemptedRef.current) return undefined;
     bankCreateAttemptedRef.current = true;
     let cancelled = false;
     setBankLoading(true);
+    setBankError('');
     (async () => {
       try {
-        const created = await createTransactionRef.current(
-          {
-            memberId: cm?.id,
-            memberName: cm?.fullName,
-            packageId: sp.id,
-            itemName: `Đăng ký gói online: ${sp.name}`,
-            amount: sp.price,
-            method: 'Quét mã VietQR',
-            status: 'Pending',
-          },
-          `${cm?.fullName} (Online Checkout)`
-        );
+        const created = await startOnlineRef.current({
+          planId: sp.id,
+          membershipId: renew ? targetMembershipId : null,
+          isRenew: renew && Boolean(targetMembershipId),
+          paymentMethod: 'BankTransfer',
+        });
         if (cancelled) return;
-        if (created && created.ok === false) {
-          notify.error(created.message || 'Tạo đơn thanh toán thất bại.');
-          bankCreateAttemptedRef.current = false;
+        if (!created || created.ok === false) {
+          const msg = created?.message || 'Không thể khởi tạo mã VietQR (SePay). Vui lòng thử lại.';
+          setBankError(msg);
+          notify.error(msg);
           return;
         }
         setBankPayment(created);
       } catch (err) {
         if (!cancelled) {
-          notify.error(err?.message || 'Tạo đơn thanh toán thất bại.');
-          bankCreateAttemptedRef.current = false;
+          const msg = err?.message || 'Không thể khởi tạo mã VietQR (SePay). Vui lòng thử lại.';
+          setBankError(msg);
+          notify.error(msg);
         }
       } finally {
-        setBankLoading(false);
+        if (!cancelled) {
+          setBankLoading(false);
+        }
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, step, method, bankPayment]);
+  }, [open, step, method, bankPayment, bankRetryKey]);
+
+  const bankExpiresAt = bankPayment?.raw?.expiresAt || null;
+
+  // Đếm ngược thời hạn hiệu lực của mã VietQR theo expiresAt do BE trả về
+  useEffect(() => {
+    if (!open || step !== 2 || ENV.USE_MOCK || !bankExpiresAt) {
+      setRemainingSeconds(null);
+      return undefined;
+    }
+    const updateCountdown = () => {
+      const diff = Math.max(0, Math.floor(dayjs(bankExpiresAt).diff(dayjs(), 'second')));
+      setRemainingSeconds(diff);
+    };
+    updateCountdown();
+    const timer = setInterval(updateCountdown, 1000);
+    return () => clearInterval(timer);
+  }, [open, step, bankExpiresAt]);
+
+  // Polling GET /payments/{id} mỗi 5s khi đang chờ webhook SePay xác nhận thanh toán
+  useEffect(() => {
+    if (
+      !open ||
+      step !== 2 ||
+      method !== 'Quét mã VietQR' ||
+      ENV.USE_MOCK ||
+      !bankPayment?.paymentId ||
+      bankPayment.status === 'Paid'
+    ) {
+      return undefined;
+    }
+    let cancelled = false;
+    let inFlight = false;
+    const poll = async () => {
+      if (inFlight || cancelled) return;
+      inFlight = true;
+      try {
+        const latest = await paymentsApi.getPaymentById(bankPayment.paymentId);
+        if (cancelled || !latest) return;
+        if (latest.status === 'Succeeded') {
+          const mapped = mapPaymentDto(latest);
+          await refreshFromApi();
+          if (cancelled) return;
+          notify.success(
+            isRenewRef.current
+              ? `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được gia hạn.`
+              : `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được kích hoạt.`
+          );
+          onCloseRef.current?.();
+          onSuccessRef.current?.(mapped);
+        } else if (['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
+          setBankError(
+            latest.status === 'Expired'
+              ? 'Mã thanh toán VietQR đã hết hạn. Vui lòng tạo lại mã mới để tiếp tục.'
+              : 'Giao dịch đã bị hủy hoặc thất bại. Vui lòng tạo lại giao dịch mới.'
+          );
+          setBankPayment(null);
+        }
+      } catch {
+        // Bỏ qua lỗi mạng tạm thời trong lúc polling nền
+      } finally {
+        inFlight = false;
+      }
+    };
+    const interval = setInterval(poll, 5000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [open, step, method, bankPayment?.paymentId, bankPayment?.status, refreshFromApi]);
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
@@ -201,6 +301,8 @@ export default function OnlineCheckoutModal({
     return base.add(selectedPkg.durationDays, 'day').format('DD/MM/YYYY');
   }, [selectedPkg, currentExpiryRaw]);
 
+  const isQrExpired = !ENV.USE_MOCK && remainingSeconds === 0;
+
   const handlePayNow = async () => {
     if (blockDuplicateRegister) {
       notify.error(
@@ -212,6 +314,44 @@ export default function OnlineCheckoutModal({
       notify.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
       return;
     }
+    if (!ENV.USE_MOCK && method === 'Quét mã VietQR') {
+      if (bankLoading || !bankPayment?.paymentId) {
+        notify.warning('Vui lòng chờ mã VietQR khởi tạo xong trước khi xác nhận.');
+        return;
+      }
+      setProcessing(true);
+      try {
+        const latest = await paymentsApi.getPaymentById(bankPayment.paymentId);
+        await refreshFromApi();
+        if (latest?.status === 'Succeeded') {
+          const mapped = mapPaymentDto(latest);
+          notify.success(
+            isRenew
+              ? `Gia hạn thành công! Gói "${selectedPkg.name}" đã được gia hạn đến ${previewExpiry}.`
+              : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt.`
+          );
+          onClose?.();
+          onSuccess?.(mapped);
+          return;
+        }
+        if (latest && ['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
+          setBankError('Mã thanh toán đã hết hạn hoặc không còn hiệu lực. Vui lòng tạo lại mã mới.');
+          setBankPayment(null);
+          return;
+        }
+        notify.info(
+          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ tự động ${isRenew ? 'gia hạn' : 'kích hoạt'} gói ngay khi nhận được xác nhận từ ngân hàng.`
+        );
+        onClose?.();
+        onSuccess?.(bankPayment);
+      } catch (err) {
+        notify.error(err?.message || 'Không kiểm tra được trạng thái thanh toán. Vui lòng thử lại.');
+      } finally {
+        setProcessing(false);
+      }
+      return;
+    }
+
     if (
       (method === 'Thẻ quốc tế / Visa' || method === 'Thẻ nội địa') &&
       (!cardNumber.trim() || !cardHolder.trim())
@@ -222,43 +362,6 @@ export default function OnlineCheckoutModal({
 
     setProcessing(true);
     try {
-      // BankTransfer đã được tạo khi hiển thị mã QR -> không tạo lại, chỉ xác nhận chờ webhook.
-      if (method === 'Quét mã VietQR' && !ENV.USE_MOCK && !isRenew && bankPayment) {
-        notify.success(
-          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ kích hoạt gói khi nhận được tiền chuyển khoản.`
-        );
-        onClose?.();
-        onSuccess?.(bankPayment);
-        return;
-      }
-      // Luồng gia hạn gói cho Member:
-      // - Chế độ live API: BE hiện chỉ cấp quyền POST /memberships/{id}/renew cho Staff (Receptionist/Manager)
-      //   và chặn POST /orders khi đang có gói Active, nên gửi yêu cầu gia hạn chính thức qua /support-requests để Lễ tân duyệt & kích hoạt ngay.
-      if (isRenew && !ENV.USE_MOCK) {
-        const res = await createSupportTicket(
-          {
-            memberId: currentMember?.memberId || currentMember?.id,
-            memberName: currentMember?.fullName,
-            category: 'Membership',
-            title: `Yêu cầu gia hạn gói: ${selectedPkg.name}`,
-            description: `Hội viên ${currentMember?.fullName || ''} yêu cầu gia hạn gói "${selectedPkg.name}" (+${selectedPkg.durationDays} ngày, phí ${formatVND(selectedPkg.price)}) bằng phương thức "${method}". Hạn hiện tại: ${formatDate(currentExpiryRaw)} -> dự kiến sau gia hạn: ${previewExpiry}.`,
-            relatedType: subscribedRecord?.membershipId ? 'Membership' : undefined,
-            relatedId: subscribedRecord?.membershipId || undefined,
-          },
-          currentMember?.fullName
-        );
-        if (!res?.ok) {
-          notify.error(res?.message || 'Gửi yêu cầu gia hạn gói thất bại.');
-          return;
-        }
-        notify.success(
-          `Đã gửi yêu cầu gia hạn gói "${selectedPkg.name}" (${method}). Lễ tân sẽ xác nhận thanh toán và cộng thêm ${selectedPkg.durationDays} ngày (dự kiến đến ${previewExpiry}).`
-        );
-        onClose?.();
-        onSuccess?.(res.data);
-        return;
-      }
-
       const createdTx = await createTransaction(
         {
           memberId: currentMember.id,
@@ -281,7 +384,7 @@ export default function OnlineCheckoutModal({
 
       if (createdTx?.status === 'Pending') {
         notify.success(
-          `Đã tạo đơn đăng ký gói "${selectedPkg.name}" (${createdTx.id}) với phương thức ${method}. Vui lòng hoàn tất thanh toán để kích hoạt gói.`
+          `Đã tạo đơn ${isRenew ? 'gia hạn' : 'đăng ký'} gói "${selectedPkg.name}" (${createdTx.id}). Vui lòng hoàn tất thanh toán để kích hoạt gói.`
         );
       } else {
         notify.success(
@@ -658,66 +761,119 @@ export default function OnlineCheckoutModal({
                 </div>
               </div>
             ) : (
-              <div className="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-5 sm:flex-row">
-                {bankLoading ? (
-                  <div className="flex h-36 w-36 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm text-xs text-slate-500">
-                    Đang tạo mã...
+              <div className="space-y-3">
+                {!ENV.USE_MOCK && bankError ? (
+                  <Alert
+                    type="error"
+                    showIcon
+                    className="rounded-2xl"
+                    message="Không thể khởi tạo mã chuyển khoản VietQR"
+                    description={bankError}
+                    action={
+                      <Button size="small" type="primary" danger onClick={handleRetryCreateQr}>
+                        Thử tạo lại mã
+                      </Button>
+                    }
+                  />
+                ) : !ENV.USE_MOCK && bankLoading ? (
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-8 text-sm text-slate-600">
+                    <Spin />
+                    <span>Đang khởi tạo mã chuyển khoản VietQR từ cổng thanh toán...</span>
                   </div>
+                ) : !ENV.USE_MOCK && (!bankPayment?.raw?.paymentInstructions || isQrExpired) ? (
+                  <Alert
+                    type="warning"
+                    showIcon
+                    className="rounded-2xl"
+                    message={isQrExpired ? 'Mã thanh toán VietQR đã hết hạn' : 'Chưa nhận được thông tin chuyển khoản từ máy chủ'}
+                    description="Vui lòng bấm tạo lại mã mới để nhận đúng thông tin tài khoản thụ hưởng và mã tham chiếu."
+                    action={
+                      <Button size="small" type="primary" onClick={handleRetryCreateQr}>
+                        Tạo lại mã VietQR
+                      </Button>
+                    }
+                  />
                 ) : (
-                  <div className="flex h-36 w-36 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-                    {(() => {
-                      const instr = !ENV.USE_MOCK ? bankPayment?.raw?.paymentInstructions : null;
-                      const qrUrl = instr?.qrUrl;
-                      return qrUrl ? (
-                        <img src={qrUrl} alt="VietQR" className="h-24 w-24" />
+                  <div className="flex flex-col items-center gap-5 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-5 sm:flex-row">
+                    <div className="flex h-40 w-40 shrink-0 flex-col items-center justify-center rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
+                      {!ENV.USE_MOCK && bankPayment?.raw?.paymentInstructions?.qrUrl ? (
+                        <img
+                          src={bankPayment.raw.paymentInstructions.qrUrl}
+                          alt="VietQR"
+                          className="h-28 w-28 object-contain"
+                        />
                       ) : (
                         <QrCode className="h-24 w-24 text-slate-900" />
-                      );
-                    })()}
-                    <span className="mt-1 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
+                      )}
+                      <span className="mt-1 text-xs font-extrabold text-emerald-600">VietQR 24/7</span>
+                    </div>
+                    <div className="space-y-1.5 text-sm text-slate-700">
+                      <p className="text-base font-bold text-slate-900">Quét mã VietQR để chuyển khoản</p>
+                      {ENV.USE_MOCK ? (
+                        <>
+                          <p>Ngân hàng: <strong>MB Bank (Chế độ mô phỏng)</strong></p>
+                          <p>Số tiền: <strong className="text-emerald-600">{formatVND(selectedPkg.price)}</strong></p>
+                          <p>
+                            Nội dung chuyển khoản:{' '}
+                            <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">
+                              {`${isRenew ? 'GIAHAN' : 'DANGKY'} ${currentMember?.id} ${selectedPkg.name}`}
+                            </strong>
+                          </p>
+                        </>
+                      ) : (
+                        (() => {
+                          const instr = bankPayment.raw.paymentInstructions;
+                          const mm = remainingSeconds != null ? String(Math.floor(remainingSeconds / 60)).padStart(2, '0') : null;
+                          const ss = remainingSeconds != null ? String(remainingSeconds % 60).padStart(2, '0') : null;
+                          return (
+                            <>
+                              <p>Ngân hàng: <strong>{instr.bankCode}</strong></p>
+                              <p>Số tài khoản: <strong className="font-mono">{instr.accountNumber}</strong></p>
+                              <p>Chủ tài khoản: <strong>{instr.accountHolder}</strong></p>
+                              <p>Số tiền: <strong className="text-emerald-600">{formatVND(instr.amount ?? selectedPkg.price)}</strong></p>
+                              <p>
+                                Nội dung chuyển khoản:{' '}
+                                <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">
+                                  {instr.transferContent}
+                                </strong>
+                              </p>
+                              {bankExpiresAt && (
+                                <p className="flex items-center gap-1.5 pt-1 text-xs font-semibold text-amber-700">
+                                  <Clock className="h-3.5 w-3.5" />
+                                  Hiệu lực đến {dayjs(bankExpiresAt).format('HH:mm DD/MM/YYYY')}
+                                  {mm !== null && ` (còn ${mm}:${ss})`}
+                                </p>
+                              )}
+                              <p className="text-xs text-emerald-700">
+                                Hệ thống đang tự động kiểm tra trạng thái thanh toán mỗi 5 giây...
+                              </p>
+                            </>
+                          );
+                        })()
+                      )}
+                    </div>
                   </div>
                 )}
-                <div className="space-y-1.5 text-sm text-slate-700">
-                  <p className="text-base font-bold text-slate-900">Quét mã VietQR để chuyển khoản</p>
-                  {(() => {
-                    const instr = !ENV.USE_MOCK ? bankPayment?.raw?.paymentInstructions : null;
-                    const bankCode = instr?.bankCode || 'MB';
-                    const accountNumber = instr?.accountNumber || '0967145402';
-                    const accountHolder = instr?.accountHolder || 'SportHub Pay';
-                    const amount = instr?.amount ?? selectedPkg.price;
-                    const transferContent =
-                      instr?.transferContent ||
-                      `${isRenew ? 'GIAHAN' : 'DANGKY'} ${currentMember?.id} ${selectedPkg.name}`;
-                    return (
-                      <>
-                        <p>Ngân hàng: <strong>{bankCode}</strong></p>
-                        <p>Số tài khoản: <strong>{accountNumber}</strong></p>
-                        <p>Chủ tài khoản: <strong>{accountHolder}</strong></p>
-                        <p>Số tiền: <strong className="text-emerald-600">{formatVND(amount)}</strong></p>
-                        <p>
-                          Nội dung chuyển khoản:{' '}
-                          <strong className="rounded bg-white px-1.5 py-0.5 font-mono text-xs text-slate-900">
-                            {transferContent}
-                          </strong>
-                        </p>
-                      </>
-                    );
-                  })()}
-                </div>
               </div>
             )}
 
             <Divider className="my-2" />
 
             <div className="flex items-center justify-between">
-              <Button onClick={() => setStep(1)} disabled={processing}>
+              <Button onClick={() => setStep(1)} disabled={processing || bankLoading}>
                 Đổi phương thức
               </Button>
               <Button
                 type="primary"
                 size="large"
                 loading={processing}
-                disabled={blockDuplicateRegister}
+                disabled={
+                  blockDuplicateRegister ||
+                  bankLoading ||
+                  (!ENV.USE_MOCK &&
+                    method === 'Quét mã VietQR' &&
+                    (Boolean(bankError) || !bankPayment?.paymentId || isQrExpired))
+                }
                 onClick={handlePayNow}
                 className={
                   isRenew
@@ -726,7 +882,7 @@ export default function OnlineCheckoutModal({
                 }
               >
                 {processing
-                  ? 'Đang xử lý...'
+                  ? 'Đang kiểm tra...'
                   : method === 'Quét mã VietQR'
                     ? isRenew
                       ? `Tôi đã chuyển khoản — Gia hạn (${formatVND(selectedPkg.price)})`

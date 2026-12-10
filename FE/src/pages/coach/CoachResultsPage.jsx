@@ -20,6 +20,7 @@ import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { ENV } from '@/config/env';
 import { formatDate } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
@@ -48,12 +49,19 @@ export default function CoachResultsPage() {
         .filter((b) => myClassIds.includes(b.classId) && b.status === 'Confirmed')
         .map((b) => b.memberId)
     );
+    if (!ENV.USE_MOCK) {
+      return users.filter((u) => u.role === 'Member' || memberIds.has(u.id));
+    }
     return users.filter((u) => memberIds.has(u.id));
   }, [myClasses, bookings, users]);
 
   const myResults = useMemo(() => {
     return trainingResults.filter((r) => {
-      if (r.coachId !== user?.id) return false;
+      if (ENV.USE_MOCK) {
+        if (r.coachId !== user?.id) return false;
+      } else if (r.coachId && user?.id && r.coachId !== user.id && r.coachId !== user?.employeeId) {
+        return false;
+      }
       if (studentFilter !== 'ALL' && r.memberId !== studentFilter) return false;
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
