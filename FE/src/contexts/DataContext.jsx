@@ -374,8 +374,44 @@ export function DataProvider({ children }) {
         const list = await classesApi.getRooms();
         if (Array.isArray(list)) setState((prev) => ({ ...prev, rooms: list.map(mapRoomDto) }));
       } else if (kind === 'plans') {
-        const list = await plansApi.getPlans();
-        if (Array.isArray(list)) setState((prev) => ({ ...prev, packages: list.map(mapPlanDto) }));
+        const [plansRes, membershipsRes] = await Promise.allSettled([
+          plansApi.getPlans(),
+          role === ROLES.RECEPTIONIST
+            ? plansApi.getAllMemberships()
+            : role === ROLES.MANAGER
+              ? plansApi.getMemberships()
+              : Promise.resolve(null),
+        ]);
+        if (plansRes.status === 'fulfilled' && Array.isArray(plansRes.value)) {
+          const membershipsList =
+            membershipsRes.status === 'fulfilled' && Array.isArray(membershipsRes.value)
+              ? membershipsRes.value
+              : null;
+          const activeCountByPlanId = new Map();
+          if (membershipsList) {
+            for (const ms of membershipsList) {
+              if (ms.status === 'Active' && ms.planId) {
+                activeCountByPlanId.set(ms.planId, (activeCountByPlanId.get(ms.planId) || 0) + 1);
+              }
+            }
+          }
+          setState((prev) => {
+            const prevCountById = new Map(
+              (prev.packages || []).map((pkg) => [pkg.id, pkg.activeMembers])
+            );
+            const nextPackages = plansRes.value.map((p) => {
+              const mapped = mapPlanDto(p);
+              if (membershipsList) {
+                return { ...mapped, activeMembers: activeCountByPlanId.get(mapped.id) || 0 };
+              }
+              const prevCount = prevCountById.get(mapped.id);
+              return prevCount !== undefined && mapped.activeMembers === 0
+                ? { ...mapped, activeMembers: prevCount }
+                : mapped;
+            });
+            return { ...prev, packages: nextPackages };
+          });
+        }
       } else if (kind === 'workoutPlans') {
         const list = await coachApi.getWorkoutPlans();
         if (Array.isArray(list)) setState((prev) => ({ ...prev, workoutPlans: list.map(mapWorkoutPlanDto) }));
@@ -397,32 +433,43 @@ export function DataProvider({ children }) {
           }));
         }
       } else if (kind === 'bookings') {
-        const [bookingsList] = await Promise.allSettled([
+        const [bookingsList, , notificationsRes] = await Promise.allSettled([
           role === ROLES.MEMBER ? classesApi.getMyBookings() : Promise.resolve(null),
           refreshClassesSlice(),
+          reportsApi.getNotifications(),
         ]);
-        if (bookingsList.status === 'fulfilled' && Array.isArray(bookingsList.value)) {
+        const hasBookings = bookingsList.status === 'fulfilled' && Array.isArray(bookingsList.value);
+        const hasNotifications =
+          notificationsRes.status === 'fulfilled' && Array.isArray(notificationsRes.value);
+        if (hasBookings || hasNotifications) {
           setState((prev) => ({
             ...prev,
-            bookings: bookingsList.value.map((b) => ({
-              id: b.bookingId,
-              bookingId: b.bookingId,
-              bookingNumber: b.bookingNumber || '',
-              memberId: b.memberId,
-              classId: b.sessionId || b.classId,
-              sessionId: b.sessionId,
-              classNumber: b.classNumber || '',
-              className: b.className || '',
-              sportName: b.sportName || '',
-              startAt: b.startAt || null,
-              endAt: b.endAt || null,
-              location: b.location || '',
-              sessionStatus: b.sessionStatus || '',
-              bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
-              status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
-              cancelledAt: b.cancelledAt || null,
-              cancellationReason: b.cancellationReason || '',
-            })),
+            ...(hasBookings
+              ? {
+                  bookings: bookingsList.value.map((b) => ({
+                    id: b.bookingId,
+                    bookingId: b.bookingId,
+                    bookingNumber: b.bookingNumber || '',
+                    memberId: b.memberId,
+                    classId: b.sessionId || b.classId,
+                    sessionId: b.sessionId,
+                    classNumber: b.classNumber || '',
+                    className: b.className || '',
+                    sportName: b.sportName || '',
+                    startAt: b.startAt || null,
+                    endAt: b.endAt || null,
+                    location: b.location || '',
+                    sessionStatus: b.sessionStatus || '',
+                    bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
+                    status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
+                    cancelledAt: b.cancelledAt || null,
+                    cancellationReason: b.cancellationReason || '',
+                  })),
+                }
+              : {}),
+            ...(hasNotifications
+              ? { notifications: notificationsRes.value.map(mapNotificationDto) }
+              : {}),
           }));
         }
       }
@@ -1486,6 +1533,8 @@ export function DataProvider({ children }) {
               );
             }
           }
+          await refreshClassesSlice();
+          return { ok: true };
         } else {
           const createdClass = await classesApi.createClass({
             sportId: payload.sportId,
