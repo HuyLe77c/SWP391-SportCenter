@@ -37,6 +37,7 @@ const CoachAiRecommendPage = lazy(() => import('@/pages/coach/CoachAiRecommendPa
 // Member Portal (Hoàn thiện toàn bộ)
 const MemberPackagesPage = lazy(() => import('@/pages/member/MemberPackagesPage'));
 const MemberTrainingPage = lazy(() => import('@/pages/member/MemberTrainingPage'));
+const MemberHealthCalculatorPage = lazy(() => import('@/pages/member/MemberHealthCalculatorPage'));
 const MemberNoticesPage = lazy(() => import('@/pages/member/MemberNoticesPage'));
 
 // Receptionist Desk (Hoàn thiện toàn bộ)
@@ -216,6 +217,14 @@ export default function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
               <MemberTrainingPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/member/health-calculator"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
+              <MemberHealthCalculatorPage />
             </ProtectedRoute>
           }
         />

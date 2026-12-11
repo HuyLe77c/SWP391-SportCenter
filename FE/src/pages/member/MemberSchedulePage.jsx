@@ -3,9 +3,10 @@ import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Table, Tabs, Tag
 import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
-import { CalendarDays, Headphones, History, MapPin, Plus, Trash2, UserCheck } from 'lucide-react';
+import { CalendarDays, Headphones, HeartPulse, History, MapPin, Plus, QrCode, Trash2, UserCheck } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
+import MemberQrPassModal from '@/components/member/MemberQrPassModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -17,6 +18,13 @@ export default function MemberSchedulePage() {
 
   const [selectedCoach, setSelectedCoach] = useState(null);
   const [lateCancelHint, setLateCancelHint] = useState(null); // { classId, message }
+  const [qrPassOpen, setQrPassOpen] = useState(false);
+  const [qrPassClassId, setQrPassClassId] = useState(null);
+
+  const openQrPass = (classId = null) => {
+    setQrPassClassId(classId);
+    setQrPassOpen(true);
+  };
 
   const myAllBookings = useMemo(() => {
     const uid = user?.id;
@@ -179,9 +187,18 @@ export default function MemberSchedulePage() {
         title="Lịch tập cá nhân & Thông tin HLV"
         subtitle="Theo dõi các buổi tập đã đăng ký trong tuần, lịch sử đã học / đã hủy và thông tin huấn luyện viên phụ trách"
         extra={
-          <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={() => navigate('/member/classes')}>
-            Đăng ký thêm lớp
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="large"
+              icon={<QrCode className="h-4 w-4 text-emerald-600" />}
+              onClick={() => openQrPass(null)}
+            >
+              Thẻ QR Check-in
+            </Button>
+            <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={() => navigate('/member/classes')}>
+              Đăng ký thêm lớp
+            </Button>
+          </div>
         }
       />
 
@@ -232,17 +249,26 @@ export default function MemberSchedulePage() {
           <div className="flex flex-wrap gap-2">
             <Button
               type="primary"
+              icon={<QrCode className="h-4 w-4" />}
+              className="!rounded-full !border-0 !bg-emerald-400 !font-extrabold !text-slate-950 hover:!bg-emerald-300"
+              onClick={() => openQrPass(nextSession?.id || null)}
+            >
+              Mở Thẻ QR Check-in
+            </Button>
+            <Button
+              type="primary"
               className="!rounded-full !border-0 !bg-white !font-extrabold !text-slate-900 hover:!bg-orange-400 hover:!text-white"
               onClick={() => navigate('/member/classes')}
             >
               Đăng ký thêm lớp
             </Button>
             <Button
+              icon={<HeartPulse className="h-4 w-4" />}
               className="!rounded-full !font-bold"
               style={{ backgroundColor: 'rgba(255,255,255,0.16)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
-              onClick={() => navigate('/member/training')}
+              onClick={() => navigate('/member/health-calculator')}
             >
-              Kế hoạch & Kết quả
+              Tính BMI / TDEE
             </Button>
           </div>
         </div>
@@ -374,17 +400,26 @@ export default function MemberSchedulePage() {
                             </button>
                           </div>
 
-                          <Popconfirm
-                            title="Hủy đăng ký lớp học này?"
-                            onConfirm={() => handleCancel(cls.id)}
-                            okText="Hủy lớp"
-                            cancelText="Giữ lại"
-                            okButtonProps={{ danger: true }}
-                          >
-                            <Button type="primary" danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
-                              Hủy lớp
+                          <div className="flex shrink-0 items-center gap-2">
+                            <Button
+                              size="small"
+                              icon={<QrCode className="h-3.5 w-3.5 text-emerald-600" />}
+                              onClick={() => openQrPass(cls.id)}
+                            >
+                              Mã QR
                             </Button>
-                          </Popconfirm>
+                            <Popconfirm
+                              title="Hủy đăng ký lớp học này?"
+                              onConfirm={() => handleCancel(cls.id)}
+                              okText="Hủy lớp"
+                              cancelText="Giữ lại"
+                              okButtonProps={{ danger: true }}
+                            >
+                              <Button type="primary" danger size="small" icon={<Trash2 className="h-3.5 w-3.5" />}>
+                                Hủy lớp
+                              </Button>
+                            </Popconfirm>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -464,6 +499,12 @@ export default function MemberSchedulePage() {
           </div>
         )}
       </Modal>
+      {/* Thẻ Hội viên Điện tử QR Check-in Pass */}
+      <MemberQrPassModal
+        open={qrPassOpen}
+        onClose={() => setQrPassOpen(false)}
+        initialClassId={qrPassClassId}
+      />
     </div>
   );
 }

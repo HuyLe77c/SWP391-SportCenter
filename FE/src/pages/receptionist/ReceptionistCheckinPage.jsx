@@ -3,6 +3,7 @@ import { Alert, Button, Card, Input, Select, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
 import {
   AlertTriangle,
+  Camera,
   CheckCircle2,
   ScanLine,
   Search,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
+import QrCheckinScannerModal from '@/components/receptionist/QrCheckinScannerModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ENV } from '@/config/env';
@@ -27,6 +29,7 @@ export default function ReceptionistCheckinPage() {
   const [bookingCodeInput, setBookingCodeInput] = useState('');
   const [checkingIn, setCheckingIn] = useState(false);
   const [selectedId, setSelectedId] = useState(null);
+  const [qrScannerOpen, setQrScannerOpen] = useState(false);
   const members = useMemo(
     () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active').map((member) => ({
       ...member,
@@ -98,6 +101,97 @@ export default function ReceptionistCheckinPage() {
 
   const handleBookingCheckin = (target) => submitCheckin(target, true);
 
+  // Xử lý mã QR được quét từ Webcam hoặc ảnh tải lên
+  const handleQrDecoded = async (rawText) => {
+    const clean = String(rawText || '').trim();
+    if (!clean) return { ok: false, message: 'Mã QR trống hoặc không hợp lệ.' };
+
+    // Case 1: Thẻ định danh hội viên (SPORTHUB:MEMBER:<mã hội viên>)
+    if (clean.toUpperCase().startsWith('SPORTHUB:MEMBER:')) {
+      const code = clean.slice('SPORTHUB:MEMBER:'.length).trim();
+      const matchedMember = members.find(
+        (m) =>
+          m.code?.toLowerCase() === code.toLowerCase() ||
+          m.memberNumber?.toLowerCase() === code.toLowerCase() ||
+          String(m.id) === code
+      );
+      if (!matchedMember) {
+        return {
+          ok: false,
+          title: 'Không tìm thấy hội viên',
+          message: `Không tìm thấy hồ sơ hội viên đang hoạt động khớp với mã "${code}".`,
+        };
+      }
+
+      if (ENV.USE_MOCK) {
+        const res = await recordCheckin(matchedMember.id, actorName);
+        if (res?.ok) {
+          notify.success(res.message);
+          return {
+            ok: true,
+            title: 'Check-in thành công!',
+            memberName: matchedMember.fullName,
+            className: membershipName(matchedMember.membership),
+            message: res.message,
+          };
+        }
+        return { ok: false, title: 'Không thể check-in', message: res?.message || 'Check-in thất bại.' };
+      }
+
+      const pendingToday = (todayCheckinBookings || []).filter(
+        (b) => matchedMember.memberId && b.memberId === matchedMember.memberId && b.bookingId && !b.checkedIn
+      );
+      if (pendingToday.length === 1) {
+        const target = pendingToday[0];
+        const res = await recordCheckin(
+          { bookingId: target.bookingId, bookingNumber: target.bookingNumber },
+          actorName
+        );
+        if (res?.ok) {
+          notify.success(res.message);
+          return {
+            ok: true,
+            title: 'Check-in thành công!',
+            memberName: res?.data?.memberName || target.memberName,
+            className: res?.data?.className || target.className,
+            message: res.message,
+          };
+        }
+        return { ok: false, title: 'Không thể check-in', message: res?.message || 'Check-in thất bại.' };
+      }
+
+      setSelectedId(matchedMember.id);
+      setQuery(matchedMember.code || matchedMember.fullName || '');
+      return {
+        ok: false,
+        title: `Đã nhận diện hội viên ${matchedMember.fullName}`,
+        memberName: matchedMember.fullName,
+        message:
+          pendingToday.length > 1
+            ? `Hội viên có ${pendingToday.length} buổi học hôm nay — đã chọn sẵn trên quầy để Lễ tân chọn đúng buổi check-in.`
+            : 'Hội viên chưa có lượt đặt lớp chờ check-in trong ngày hôm nay.',
+      };
+    }
+
+    // Case 2: Mã QR chứa bookingNumber (VD: BK-20261211-XXXXXX) -> Gọi thẳng POST /api/v1/check-ins
+    const res = await recordCheckin({ bookingNumber: clean }, actorName);
+    if (res?.ok) {
+      notify.success(res.message);
+      return {
+        ok: true,
+        title: 'Check-in thành công!',
+        memberName: res?.data?.memberName || '',
+        className: res?.data?.className || '',
+        message: res.message,
+      };
+    }
+    return {
+      ok: false,
+      title: 'Check-in không thành công',
+      message: res?.message || 'Mã QR không hợp lệ hoặc ngoài khung giờ check-in.',
+    };
+  };
+
   const checkinColumns = [
     {
       title: 'Thời gian',
@@ -159,7 +253,17 @@ export default function ReceptionistCheckinPage() {
     <div>
       <PageHeader
         title="Điểm danh (Check-in) thành viên tại quầy"
-        subtitle="Tìm nhanh theo SĐT / mã thẻ, kiểm tra hạn gói tức thì và xác nhận vào tập trong 1 chạm"
+        subtitle="Tìm nhanh theo SĐT / mã thẻ, quét mã QR thẻ hội viên bằng Webcam và xác nhận vào tập trong 1 chạm"
+        extra={
+          <Button
+            type="primary"
+            size="large"
+            icon={<Camera className="h-4 w-4" />}
+            onClick={() => setQrScannerOpen(true)}
+          >
+            Quét QR bằng Camera
+          </Button>
+        }
       />
 
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -225,6 +329,13 @@ export default function ReceptionistCheckinPage() {
                   onClick={() => handleBookingCheckin({ bookingNumber: bookingCodeInput.trim() })}
                 >
                   Check-in mã
+                </Button>
+                <Button
+                  size="small"
+                  icon={<Camera className="h-3.5 w-3.5 text-emerald-600" />}
+                  onClick={() => setQrScannerOpen(true)}
+                >
+                  Quét QR
                 </Button>
               </div>
             </div>
@@ -425,6 +536,12 @@ export default function ReceptionistCheckinPage() {
         />
       </Card>
 
+      {/* Modal Quét QR Webcam & Ảnh Check-in */}
+      <QrCheckinScannerModal
+        open={qrScannerOpen}
+        onClose={() => setQrScannerOpen(false)}
+        onDecodedCode={handleQrDecoded}
+      />
     </div>
   );
 }

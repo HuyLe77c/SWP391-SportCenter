@@ -15,6 +15,7 @@ import {
   CreditCard,
   ExternalLink,
   Headphones,
+  HeartPulse,
   History,
   LogOut,
   Menu,
@@ -64,6 +65,7 @@ const ICON_MAP = {
   ScanLine,
   CalendarCheck,
   Headphones,
+  HeartPulse,
 };
 
 const ROLE_MENU_GROUPS = {
@@ -78,7 +80,7 @@ const ROLE_MENU_GROUPS = {
   ],
   [ROLES.MEMBER]: [
     { title: 'Lịch & Lớp học', keys: ['/member/schedule', '/member/classes', '/member/packages'] },
-    { title: 'Cá nhân & Hỗ trợ', keys: ['/member/training', '/payment/transactions', '/member/notices', '/member/ai-assistant'] },
+    { title: 'Cá nhân & Hỗ trợ', keys: ['/member/training', '/member/health-calculator', '/payment/transactions', '/member/notices', '/member/ai-assistant'] },
   ],
   [ROLES.RECEPTIONIST]: [
     { title: 'Quầy tiếp đón', keys: ['/receptionist/members', '/receptionist/checkin', '/receptionist/booking'] },

@@ -81,6 +81,7 @@ export const ROLE_MENUS = {
     { key: '/member/classes', label: 'Đăng ký lớp học', icon: 'BookOpen', owner: 'FE1' },
     { key: '/member/packages', label: 'Gói thành viên', icon: 'CreditCard', owner: 'FE2' },
     { key: '/member/training', label: 'Kế hoạch & Kết quả tập', icon: 'TrendingUp', owner: 'FE2' },
+    { key: '/member/health-calculator', label: 'Tính BMI / TDEE & Gợi ý', icon: 'HeartPulse', owner: 'FE1' },
     { key: '/payment/transactions', label: 'Lịch sử thanh toán', icon: 'Receipt', owner: 'FE1' },
     { key: '/member/notices', label: 'Thông Báo & Hỗ Trợ', icon: 'Bell', owner: 'FE2' },
     { key: '/member/ai-assistant', label: 'Trợ lý AI SportHub', icon: 'Bot', owner: 'FE1' },
