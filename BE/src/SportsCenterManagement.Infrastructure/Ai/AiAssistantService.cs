@@ -181,7 +181,9 @@ public sealed partial class AiAssistantService(
             - Không chẩn đoán bệnh. Nếu có dấu hiệu đau bất thường, khuyên học viên gặp bác sĩ.
             - Ưu tiên tên bài có trong DANH MỤC BÀI TẬP. Có thể dùng bài phổ biến khác nếu cần.
             - Chỉ trả về MỘT object JSON hợp lệ. Không viết chữ ngoài JSON. Không dùng markdown fence.
-            - Viết ngắn: trường markdown dưới 800 ký tự, mỗi note dưới 120 ký tự.
+            - Mỗi bài phải đủ thông tin để học viên tự tập đúng: nhóm cơ, dụng cụ, cường độ, nghỉ, tempo, kỹ thuật, lỗi thường gặp, cách tăng tiến và bài thay thế.
+            - Viết cụ thể, có số liệu. Không viết chung chung như "tập đúng kỹ thuật".
+            - Trường markdown dưới 1600 ký tự; mỗi note dưới 160 ký tự; các trường chi tiết khác dưới 300 ký tự.
             """;
 
         var healthNotes = string.IsNullOrWhiteSpace(request.HealthNotes)
@@ -205,15 +207,42 @@ public sealed partial class AiAssistantService(
                   "level": "Cơ bản | Trung bình | Nâng cao",
                   "goal": "mục tiêu đã diễn giải, tối đa 300 ký tự",
                   "durationWeeks": 4,
+                  "estimatedCalories": 380,
                   "focusSummary": "trọng tâm 1-2 câu, tối đa 400 ký tự",
-                  "markdown": "tóm tắt lộ trình bằng markdown, tối đa 800 ký tự",
+                  "markdown": "tóm tắt lộ trình bằng markdown, tối đa 1600 ký tự",
+                  "sessionStructure": [
+                    { "phase": "Khởi động", "minutes": 10, "detail": "bài khởi động cụ thể" },
+                    { "phase": "Bài chính", "minutes": 40, "detail": "thứ tự và mục đích từng nhóm bài" },
+                    { "phase": "Giãn cơ & hồi phục", "minutes": 10, "detail": "bài giãn cơ cụ thể" }
+                  ],
                   "exercises": [
-                    { "name": "tên bài", "sets": 3, "reps": "8-12 lần", "note": "hướng dẫn ngắn" }
-                  ]
+                    {
+                      "name": "tên bài",
+                      "muscleGroup": "nhóm cơ chính và phụ",
+                      "equipment": "dụng cụ cần dùng, ghi 'không cần dụng cụ' nếu có",
+                      "sets": 3,
+                      "reps": "8-12 lần",
+                      "intensity": "cường độ, ví dụ RPE 7-8 hoặc 60-70% 1RM",
+                      "rest": "thời gian nghỉ giữa hiệp, ví dụ 90 giây",
+                      "tempo": "nhịp hạ-giữ-nâng, ví dụ 3-1-2",
+                      "note": "mục đích bài tập, dưới 160 ký tự",
+                      "technique": "2-3 điểm kỹ thuật cốt lõi khi thực hiện",
+                      "commonMistake": "lỗi sai thường gặp và cách sửa",
+                      "progression": "cách tăng tải hoặc số hiệp ở tuần sau",
+                      "alternative": "bài thay thế khi đau hoặc thiếu dụng cụ"
+                    }
+                  ],
+                  "weeklyProgression": [
+                    { "week": 1, "focus": "trọng tâm tuần", "loadAdjustment": "thay đổi tải hoặc số hiệp so với tuần trước" }
+                  ],
+                  "safetyNotes": ["lưu ý an toàn theo chấn thương đã ghi"],
+                  "recoveryTips": ["lời khuyên dinh dưỡng, giấc ngủ, giãn cơ"]
                 }
                 """)
             .AppendLine()
             .AppendLine("Yêu cầu thêm: 4 đến 8 bài trong một buổi; sets từ 1 đến 10; reps là chuỗi như \"8-12 lần\" hoặc \"40 giây\".")
+            .AppendLine("sessionStructure có 3 đến 5 giai đoạn, tổng số phút xấp xỉ thời lượng buổi tập.")
+            .AppendLine("weeklyProgression có đúng số tuần của lộ trình, mỗi tuần một dòng. safetyNotes và recoveryTips có 2 đến 4 mục.")
             .ToString();
 
         string content;
@@ -634,6 +663,15 @@ public sealed partial class AiAssistantService(
                 Sets = Math.Clamp(IntValue(item.Sets, 3), 1, 10),
                 Reps = Clean(TextValue(item.Reps), 40) ?? "10 lần",
                 Note = Clean(item.Note, 300) ?? string.Empty,
+                MuscleGroup = Clean(item.MuscleGroup, 80) ?? string.Empty,
+                Equipment = Clean(item.Equipment, 100) ?? string.Empty,
+                Intensity = Clean(item.Intensity, 60) ?? string.Empty,
+                Rest = Clean(item.Rest, 40) ?? string.Empty,
+                Tempo = Clean(item.Tempo, 40) ?? string.Empty,
+                Technique = Clean(item.Technique, 400) ?? string.Empty,
+                CommonMistake = Clean(item.CommonMistake, 300) ?? string.Empty,
+                Progression = Clean(item.Progression, 300) ?? string.Empty,
+                Alternative = Clean(item.Alternative, 200) ?? string.Empty,
             })
             .ToList();
         if (exercises.Count < 3)
@@ -652,6 +690,29 @@ public sealed partial class AiAssistantService(
             markdown = BuildMarkdown(title, goal, focus, weeks, request, exercises);
         }
 
+        var sessionStructure = (dto.SessionStructure ?? [])
+            .Where(item => !string.IsNullOrWhiteSpace(item.Phase))
+            .Take(6)
+            .Select(item => new AiSessionPhase
+            {
+                Phase = Clean(item.Phase, 60)!,
+                Minutes = Math.Clamp(IntValue(item.Minutes, 0), 0, 180),
+                Detail = Clean(item.Detail, 300) ?? string.Empty,
+            })
+            .ToList();
+
+        var weeklyProgression = (dto.WeeklyProgression ?? [])
+            .Where(item => item.Week is > 0)
+            .OrderBy(item => item.Week)
+            .Take(12)
+            .Select(item => new AiWeekProgression
+            {
+                Week = Math.Clamp(item.Week ?? 0, 1, 12),
+                Focus = Clean(item.Focus, 200) ?? string.Empty,
+                LoadAdjustment = Clean(item.LoadAdjustment, 200) ?? string.Empty,
+            })
+            .ToList();
+
         return new AiWorkoutRecommendationResponse
         {
             Title = title,
@@ -661,8 +722,23 @@ public sealed partial class AiAssistantService(
             FocusSummary = focus,
             Markdown = markdown,
             Exercises = exercises,
+            SessionStructure = sessionStructure,
+            WeeklyProgression = weeklyProgression,
+            SafetyNotes = CleanList(dto.SafetyNotes, 300, 5),
+            RecoveryTips = CleanList(dto.RecoveryTips, 300, 5),
+            EstimatedCalories = dto.EstimatedCalories is > 0 and < 3000
+                ? dto.EstimatedCalories
+                : null,
         };
     }
+
+    private static List<string> CleanList(IEnumerable<string>? items, int maxLength, int take) =>
+        (items ?? [])
+            .Select(item => Clean(item, maxLength))
+            .Where(item => !string.IsNullOrWhiteSpace(item))
+            .Take(take)
+            .Select(item => item!)
+            .ToList();
 
     private static string BuildMarkdown(
         string title,
@@ -880,8 +956,23 @@ public sealed partial class AiAssistantService(
         [JsonPropertyName("markdown")]
         public string? Markdown { get; set; }
 
+        [JsonPropertyName("estimatedCalories")]
+        public int? EstimatedCalories { get; set; }
+
         [JsonPropertyName("exercises")]
         public List<ExerciseDto>? Exercises { get; set; }
+
+        [JsonPropertyName("sessionStructure")]
+        public List<SessionPhaseDto>? SessionStructure { get; set; }
+
+        [JsonPropertyName("weeklyProgression")]
+        public List<WeekProgressionDto>? WeeklyProgression { get; set; }
+
+        [JsonPropertyName("safetyNotes")]
+        public List<string>? SafetyNotes { get; set; }
+
+        [JsonPropertyName("recoveryTips")]
+        public List<string>? RecoveryTips { get; set; }
     }
 
     private sealed class ExerciseDto
@@ -897,5 +988,56 @@ public sealed partial class AiAssistantService(
 
         [JsonPropertyName("note")]
         public string? Note { get; set; }
+
+        [JsonPropertyName("muscleGroup")]
+        public string? MuscleGroup { get; set; }
+
+        [JsonPropertyName("equipment")]
+        public string? Equipment { get; set; }
+
+        [JsonPropertyName("intensity")]
+        public string? Intensity { get; set; }
+
+        [JsonPropertyName("rest")]
+        public string? Rest { get; set; }
+
+        [JsonPropertyName("tempo")]
+        public string? Tempo { get; set; }
+
+        [JsonPropertyName("technique")]
+        public string? Technique { get; set; }
+
+        [JsonPropertyName("commonMistake")]
+        public string? CommonMistake { get; set; }
+
+        [JsonPropertyName("progression")]
+        public string? Progression { get; set; }
+
+        [JsonPropertyName("alternative")]
+        public string? Alternative { get; set; }
+    }
+
+    private sealed class SessionPhaseDto
+    {
+        [JsonPropertyName("phase")]
+        public string? Phase { get; set; }
+
+        [JsonPropertyName("minutes")]
+        public JsonElement Minutes { get; set; }
+
+        [JsonPropertyName("detail")]
+        public string? Detail { get; set; }
+    }
+
+    private sealed class WeekProgressionDto
+    {
+        [JsonPropertyName("week")]
+        public int? Week { get; set; }
+
+        [JsonPropertyName("focus")]
+        public string? Focus { get; set; }
+
+        [JsonPropertyName("loadAdjustment")]
+        public string? LoadAdjustment { get; set; }
     }
 }

@@ -57,6 +57,11 @@ public sealed class AiWorkoutRecommendationResponse
     public string FocusSummary { get; init; } = string.Empty;
     public string Markdown { get; init; } = string.Empty;
     public IReadOnlyList<AiExerciseSuggestion> Exercises { get; init; } = [];
+    public IReadOnlyList<AiSessionPhase> SessionStructure { get; init; } = [];
+    public IReadOnlyList<AiWeekProgression> WeeklyProgression { get; init; } = [];
+    public IReadOnlyList<string> SafetyNotes { get; init; } = [];
+    public IReadOnlyList<string> RecoveryTips { get; init; } = [];
+    public int? EstimatedCalories { get; init; }
 }
 
 public sealed class AiExerciseSuggestion
@@ -65,4 +70,29 @@ public sealed class AiExerciseSuggestion
     public int Sets { get; init; }
     public string Reps { get; init; } = string.Empty;
     public string Note { get; init; } = string.Empty;
+    public string MuscleGroup { get; init; } = string.Empty;
+    public string Equipment { get; init; } = string.Empty;
+    public string Intensity { get; init; } = string.Empty;
+    public string Rest { get; init; } = string.Empty;
+    public string Tempo { get; init; } = string.Empty;
+    public string Technique { get; init; } = string.Empty;
+    public string CommonMistake { get; init; } = string.Empty;
+    public string Progression { get; init; } = string.Empty;
+    public string Alternative { get; init; } = string.Empty;
+}
+
+/// <summary>One part of a single session, in order: warm-up, main work, cool-down.</summary>
+public sealed class AiSessionPhase
+{
+    public string Phase { get; init; } = string.Empty;
+    public int Minutes { get; init; }
+    public string Detail { get; init; } = string.Empty;
+}
+
+/// <summary>What changes in one week of the plan.</summary>
+public sealed class AiWeekProgression
+{
+    public int Week { get; init; }
+    public string Focus { get; init; } = string.Empty;
+    public string LoadAdjustment { get; init; } = string.Empty;
 }

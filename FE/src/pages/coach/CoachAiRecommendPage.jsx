@@ -16,7 +16,18 @@ import {
 } from 'antd';
 import ReactMarkdown from 'react-markdown';
 import { useNavigate } from 'react-router-dom';
-import { CheckCircle2, ClipboardCheck, Dumbbell, Sparkles, Target, Wand2 } from 'lucide-react';
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Dumbbell,
+  HeartPulse,
+  ShieldAlert,
+  Sparkles,
+  Target,
+  Timer,
+  TrendingUp,
+  Wand2,
+} from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -90,7 +101,104 @@ ${healthNotes ? `- **Lưu ý thể trạng / chấn thương:** ${healthNotes}` 
 
 **Khuyến nghị dinh dưỡng & hồi phục:** Bổ sung đủ 1.6g–2g protein/kg thể trọng mỗi ngày, uống 500ml nước trước buổi tập 45 phút và ngủ tối thiểu 7 tiếng để cơ bắp hồi phục tối ưu.`;
 
-  return { title, level, durationWeeks: 4, goal, exercises, markdown };
+  const detailExercises = exercises.map((item) => ({
+    ...item,
+    muscleGroup: item.muscleGroup || 'Toàn thân',
+    equipment: item.equipment || 'Tạ đơn / trọng lượng cơ thể',
+    intensity: item.intensity || (isMuscle ? 'RPE 7–8' : 'RPE 6–7'),
+    rest: item.rest || (isMuscle ? '75–90 giây' : '45–60 giây'),
+    tempo: item.tempo || (isMuscle ? '3-1-1' : '2-0-2'),
+    technique:
+      item.technique ||
+      'Giữ cột sống trung lập, siết cơ lõi và kiểm soát toàn bộ biên độ chuyển động.',
+    commonMistake:
+      item.commonMistake ||
+      'Lấy đà hoặc dùng quán tính; giảm tải để cảm nhận đúng nhóm cơ mục tiêu.',
+    progression:
+      item.progression ||
+      `Tuần sau thêm 1 hiệp hoặc tăng 2,5–5% tải khi hoàn thành đủ ${item.reps} với kỹ thuật tốt.`,
+    alternative:
+      item.alternative || 'Đổi sang bài cùng nhóm cơ với tạ nhẹ hơn nếu đau hoặc thiếu dụng cụ.',
+  }));
+
+  const sessionStructure = [
+    {
+      phase: 'Khởi động',
+      minutes: 10,
+      detail:
+        '5 phút cardio nhẹ (đạp xe / đi bộ nhanh) + 5 phút mobility vai, hông, cổ chân và 1 hiệp nhẹ bài chính đầu tiên.',
+    },
+    {
+      phase: 'Bài chính',
+      minutes: Math.max(20, durationMins - 20),
+      detail: `Thực hiện ${detailExercises.length} bài theo thứ tự: bài đa khớp trước, bài cô lập sau. Nghỉ đúng thời gian ghi trong từng bài.`,
+    },
+    {
+      phase: 'Giãn cơ & hồi phục',
+      minutes: 10,
+      detail: 'Giãn tĩnh 20–30 giây mỗi nhóm cơ vừa tập, thở sâu 5 nhịp và uống 300–500ml nước.',
+    },
+  ];
+
+  const weeklyProgression = [1, 2, 3, 4].map((week) => ({
+    week,
+    focus:
+      week === 1
+        ? 'Làm quen kỹ thuật, giữ tải nhẹ'
+        : week === 2
+          ? 'Tăng số hiệp, giữ nguyên tải'
+          : week === 3
+            ? 'Tăng tải 5–10%, giảm 1 hiệp nếu kỹ thuật sai'
+            : 'Tuần nhẹ hơn 20–30% để cơ hồi phục trước chu kỳ mới',
+    loadAdjustment:
+      week === 1
+        ? 'Tải ở mức còn 3–4 lần lặp dự trữ (RPE 6)'
+        : week === 2
+          ? 'Thêm 1 hiệp cho mỗi bài chính (RPE 7)'
+          : week === 3
+            ? 'Tăng 2,5–5kg hoặc thêm 1–2 lần lặp (RPE 8)'
+            : 'Giảm 1 hiệp và 20% tải, tập trung giãn cơ và ngủ đủ',
+  }));
+
+  const safetyNotes = [
+    healthNotes
+      ? `Tuân thủ lưu ý: ${healthNotes}. Ngừng bài gây đau và báo huấn luyện viên.`
+      : 'Khởi động kỹ và giữ kỹ thuật trước khi tăng tải.',
+    'Đau nhói, chóng mặt hoặc đau ngực: dừng tập ngay và gặp bác sĩ.',
+    'Không tăng quá 10% khối lượng tập mỗi tuần để tránh quá tải.',
+  ];
+
+  const recoveryTips = [
+    'Ăn 1,6–2g protein/kg thể trọng mỗi ngày, chia đều 3–4 bữa.',
+    'Ngủ 7–9 tiếng mỗi đêm; giữ giờ ngủ cố định.',
+    'Uống 500ml nước trước buổi tập 45 phút và 150–250ml mỗi 15 phút khi tập.',
+  ];
+
+  const estimatedCalories = Math.round(durationMins * (isFatLoss ? 8.5 : isMuscle ? 6.5 : 5.5));
+
+  return {
+    title,
+    level,
+    durationWeeks: 4,
+    goal,
+    exercises: detailExercises,
+    markdown,
+    sessionStructure,
+    weeklyProgression,
+    safetyNotes,
+    recoveryTips,
+    estimatedCalories,
+  };
+}
+
+function InfoLine({ label, value }) {
+  if (!value) return null;
+  return (
+    <p className="text-xs leading-relaxed text-slate-600">
+      <span className="font-semibold text-slate-700">{label}: </span>
+      {value}
+    </p>
+  );
 }
 
 export default function CoachAiRecommendPage() {
@@ -371,6 +479,61 @@ export default function CoachAiRecommendPage() {
                   <ReactMarkdown>{suggestion.markdown}</ReactMarkdown>
                 </div>
 
+                <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] font-medium uppercase text-slate-400">Mục tiêu</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">{suggestion.goal}</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] font-medium uppercase text-slate-400">Trình độ</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">{suggestion.level}</p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] font-medium uppercase text-slate-400">Thời gian</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      {suggestion.durationWeeks || 4} tuần · {suggestion.exercises.length} bài/buổi
+                    </p>
+                  </div>
+                  <div className="rounded-xl border border-slate-200 bg-white p-3">
+                    <p className="text-[11px] font-medium uppercase text-slate-400">Calo mỗi buổi</p>
+                    <p className="mt-1 text-sm font-semibold text-slate-900">
+                      {suggestion.estimatedCalories ? `~${suggestion.estimatedCalories} kcal` : 'Chưa ước tính'}
+                    </p>
+                  </div>
+                </div>
+
+                {suggestion.sessionStructure?.length > 0 && (
+                  <div>
+                    <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+                      <Timer className="h-4 w-4 text-emerald-500" />
+                      Cấu trúc buổi tập
+                    </h4>
+                    <div className="space-y-2">
+                      {suggestion.sessionStructure.map((phase, idx) => (
+                        <div
+                          key={idx}
+                          className="flex gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                        >
+                          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-xs font-bold text-emerald-700">
+                            {idx + 1}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <p className="font-bold text-slate-900">{phase.phase}</p>
+                              {phase.minutes > 0 && (
+                                <Tag color="blue" className="m-0">
+                                  {phase.minutes} phút
+                                </Tag>
+                              )}
+                            </div>
+                            <p className="mt-1 text-xs text-slate-500">{phase.detail}</p>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
                 <Divider className="my-3" />
 
                 <div>
@@ -378,25 +541,106 @@ export default function CoachAiRecommendPage() {
                     <Dumbbell className="h-4 w-4 text-emerald-500" />
                     Chi tiết bài tập trong buổi ({suggestion.exercises.length} bài)
                   </h4>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {suggestion.exercises.map((ex, idx) => (
                       <div
                         key={idx}
-                        className="flex flex-col justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3.5 sm:flex-row sm:items-center"
+                        className="rounded-xl border border-slate-200 bg-white p-3.5"
                       >
-                        <div>
-                          <p className="font-bold text-slate-900">
-                            {idx + 1}. {ex.name}
-                          </p>
-                          <p className="mt-0.5 text-xs text-slate-500">{ex.note}</p>
+                        <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-start">
+                          <div>
+                            <p className="font-bold text-slate-900">
+                              {idx + 1}. {ex.name}
+                            </p>
+                            <p className="mt-0.5 text-xs text-slate-500">{ex.note}</p>
+                          </div>
+                          <Tag color="green" className="m-0 self-start font-semibold">
+                            {ex.sets} hiệp × {ex.reps}
+                          </Tag>
                         </div>
-                        <Tag color="green" className="m-0 self-start font-semibold sm:self-center">
-                          {ex.sets} hiệp × {ex.reps}
-                        </Tag>
+
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {ex.muscleGroup && <Tag color="purple">Nhóm cơ: {ex.muscleGroup}</Tag>}
+                          {ex.equipment && <Tag color="default">Dụng cụ: {ex.equipment}</Tag>}
+                          {ex.intensity && <Tag color="orange">Cường độ: {ex.intensity}</Tag>}
+                          {ex.rest && <Tag color="cyan">Nghỉ: {ex.rest}</Tag>}
+                          {ex.tempo && <Tag color="gold">Tempo: {ex.tempo}</Tag>}
+                        </div>
+
+                        <div className="mt-2 space-y-1 border-t border-slate-100 pt-2">
+                          <InfoLine label="Kỹ thuật" value={ex.technique} />
+                          <InfoLine label="Lỗi thường gặp" value={ex.commonMistake} />
+                          <InfoLine label="Tăng tiến tuần sau" value={ex.progression} />
+                          <InfoLine label="Bài thay thế" value={ex.alternative} />
+                        </div>
                       </div>
                     ))}
                   </div>
                 </div>
+
+                {suggestion.weeklyProgression?.length > 0 && (
+                  <>
+                    <Divider className="my-3" />
+                    <div>
+                      <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+                        <TrendingUp className="h-4 w-4 text-emerald-500" />
+                        Tiến trình {suggestion.durationWeeks || 4} tuần
+                      </h4>
+                      <div className="space-y-2">
+                        {suggestion.weeklyProgression.map((week) => (
+                          <div
+                            key={week.week}
+                            className="grid grid-cols-[64px_1fr] gap-3 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-[80px_1fr_1fr]"
+                          >
+                            <p className="font-bold text-slate-900">Tuần {week.week}</p>
+                            <p className="text-xs text-slate-600">
+                              <span className="font-semibold text-slate-700">Trọng tâm: </span>
+                              {week.focus}
+                            </p>
+                            <p className="text-xs text-slate-600 sm:col-span-1 col-span-2">
+                              <span className="font-semibold text-slate-700">Điều chỉnh tải: </span>
+                              {week.loadAdjustment}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {(suggestion.safetyNotes?.length > 0 || suggestion.recoveryTips?.length > 0) && (
+                  <>
+                    <Divider className="my-3" />
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                      {suggestion.safetyNotes?.length > 0 && (
+                        <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5">
+                          <h4 className="mb-2 flex items-center gap-2 text-sm font-bold text-amber-900">
+                            <ShieldAlert className="h-4 w-4" />
+                            Lưu ý an toàn
+                          </h4>
+                          <ul className="list-disc space-y-1 pl-4 text-xs text-amber-900">
+                            {suggestion.safetyNotes.map((note, idx) => (
+                              <li key={idx}>{note}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {suggestion.recoveryTips?.length > 0 && (
+                        <div className="rounded-xl border border-sky-200 bg-sky-50/60 p-3.5">
+                          <h4 className="mb-2 flex items-center gap-2 text-sm font-bold text-sky-900">
+                            <HeartPulse className="h-4 w-4" />
+                            Hồi phục & dinh dưỡng
+                          </h4>
+                          <ul className="list-disc space-y-1 pl-4 text-xs text-sky-900">
+                            {suggestion.recoveryTips.map((tip, idx) => (
+                              <li key={idx}>{tip}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
               </div>
             )}
           </Card>
