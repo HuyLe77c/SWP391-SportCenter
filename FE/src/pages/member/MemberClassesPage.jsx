@@ -15,7 +15,7 @@ import {
   Tag,
 } from 'antd';
 import { notify } from '@/utils/notify';
-import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users, Wand2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
@@ -142,6 +142,16 @@ export default function MemberClassesPage() {
       <PageHeader
         title="Danh sách Lớp học & Đăng ký lớp"
         subtitle="Tìm kiếm lớp tập phù hợp, xem số chỗ trống và đăng ký hoặc hủy lịch trực tuyến"
+        extra={
+          <Button
+            type="primary"
+            size="large"
+            icon={<Wand2 className="h-4 w-4" />}
+            onClick={() => navigate('/member/auto-planner')}
+          >
+            AI Tự xếp lịch tuần
+          </Button>
+        }
       />
 
       {/* Membership Banner */}

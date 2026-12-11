@@ -38,6 +38,7 @@ const CoachAiRecommendPage = lazy(() => import('@/pages/coach/CoachAiRecommendPa
 const MemberPackagesPage = lazy(() => import('@/pages/member/MemberPackagesPage'));
 const MemberTrainingPage = lazy(() => import('@/pages/member/MemberTrainingPage'));
 const MemberHealthCalculatorPage = lazy(() => import('@/pages/member/MemberHealthCalculatorPage'));
+const MemberAutoPlannerPage = lazy(() => import('@/pages/member/MemberAutoPlannerPage'));
 const MemberNoticesPage = lazy(() => import('@/pages/member/MemberNoticesPage'));
 
 // Receptionist Desk (Hoàn thiện toàn bộ)
@@ -201,6 +202,14 @@ export default function AppRoutes() {
           element={
             <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
               <MemberClassesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/member/auto-planner"
+          element={
+            <ProtectedRoute allowedRoles={[ROLES.MEMBER]}>
+              <MemberAutoPlannerPage />
             </ProtectedRoute>
           }
         />

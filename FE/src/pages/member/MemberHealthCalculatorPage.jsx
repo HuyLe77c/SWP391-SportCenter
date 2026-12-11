@@ -26,6 +26,7 @@ import {
   Target,
   UserCheck,
   Utensils,
+  Wand2,
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
@@ -335,9 +336,14 @@ export default function MemberHealthCalculatorPage() {
         title="Tính chỉ số BMI / TDEE / Calo & Gợi ý tập luyện"
         subtitle="Phân tích thể trạng chuẩn khoa học (Mifflin-St Jeor & thang BMI Châu Á) và tự động đề xuất gói tập, lớp học đang mở phù hợp nhất"
         extra={
-          <Button type="primary" icon={<Sparkles className="h-4 w-4" />} onClick={() => navigate('/member/ai-assistant')}>
-            Hỏi thêm Trợ lý AI
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button icon={<Wand2 className="h-4 w-4 text-indigo-600" />} onClick={() => navigate('/member/auto-planner')}>
+              AI Xếp lịch tuần
+            </Button>
+            <Button type="primary" icon={<Sparkles className="h-4 w-4" />} onClick={() => navigate('/member/ai-assistant')}>
+              Hỏi thêm Trợ lý AI
+            </Button>
+          </div>
         }
       />
 

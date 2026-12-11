@@ -45,6 +45,7 @@ export const ROUTE_PERMISSION_MAP = {
   '/member/packages': 'packages',
   '/member/classes': 'classes',
   '/member/schedule': 'classes',
+  '/member/auto-planner': 'classes',
   '/member/training': 'operations',
   '/member/notices': 'operations',
   '/coach/schedule': 'classes',
@@ -79,6 +80,7 @@ export const ROLE_MENUS = {
   [ROLES.MEMBER]: [
     { key: '/member/schedule', label: 'Lịch tập cá nhân', icon: 'CalendarDays', owner: 'FE1' },
     { key: '/member/classes', label: 'Đăng ký lớp học', icon: 'BookOpen', owner: 'FE1' },
+    { key: '/member/auto-planner', label: 'AI Xếp lịch tuần', icon: 'Wand2', owner: 'FE1' },
     { key: '/member/packages', label: 'Gói thành viên', icon: 'CreditCard', owner: 'FE2' },
     { key: '/member/training', label: 'Kế hoạch & Kết quả tập', icon: 'TrendingUp', owner: 'FE2' },
     { key: '/member/health-calculator', label: 'Tính BMI / TDEE & Gợi ý', icon: 'HeartPulse', owner: 'FE1' },

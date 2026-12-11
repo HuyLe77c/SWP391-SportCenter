@@ -29,6 +29,7 @@ import {
   User,
   UserPlus,
   Users,
+  Wand2,
   X,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -66,6 +67,7 @@ const ICON_MAP = {
   CalendarCheck,
   Headphones,
   HeartPulse,
+  Wand2,
 };
 
 const ROLE_MENU_GROUPS = {
@@ -79,7 +81,7 @@ const ROLE_MENU_GROUPS = {
     { title: 'Học viên & Giáo án', keys: ['/coach/students', '/coach/plans', '/coach/results', '/coach/ai-recommend'] },
   ],
   [ROLES.MEMBER]: [
-    { title: 'Lịch & Lớp học', keys: ['/member/schedule', '/member/classes', '/member/packages'] },
+    { title: 'Lịch & Lớp học', keys: ['/member/schedule', '/member/classes', '/member/auto-planner', '/member/packages'] },
     { title: 'Cá nhân & Hỗ trợ', keys: ['/member/training', '/member/health-calculator', '/payment/transactions', '/member/notices', '/member/ai-assistant'] },
   ],
   [ROLES.RECEPTIONIST]: [
