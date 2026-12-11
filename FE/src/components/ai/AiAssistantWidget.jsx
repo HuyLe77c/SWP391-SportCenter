@@ -8,7 +8,7 @@ import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
 import { ENV } from '@/config/env';
-import axiosClient from '@/api/axiosClient';
+import { aiApi } from '@/api';
 import {
   QUICK_PROMPTS_MEMBER,
   buildContextAwareReply,
@@ -101,12 +101,8 @@ export default function AiAssistantWidget() {
 
     if (!ENV.USE_MOCK) {
       try {
-        const res = await axiosClient.post(
-          '/ai/assistant',
-          { memberId: currentMember?.id, question: text },
-          { timeout: 30000 }
-        );
-        const replyText = res?.data?.answer || res?.answer || 'Cảm ơn câu hỏi của bạn!';
+        const data = await aiApi.askAssistant(text);
+        const replyText = data?.answer || 'Cảm ơn câu hỏi của bạn!';
         setMessages((prev) => [
           ...prev,
           { id: Date.now() + 1, role: 'assistant', time: dayjs().format('HH:mm'), content: replyText },

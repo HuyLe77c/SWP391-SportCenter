@@ -1,7 +1,7 @@
 export default function PageHeader({ title, subtitle, extra }) {
   return (
-    <div className="mb-6 flex flex-col gap-3 border-b border-slate-200/80 pb-5 dark:border-[#1E2330] sm:flex-row sm:items-end sm:justify-between">
-      <div>
+    <div className="mb-6 flex flex-col gap-3 border-b border-slate-200/80 pb-5 dark:border-[#1E2330] md:flex-row md:items-center md:justify-between">
+      <div className="min-w-0 flex-1">
         <h1 className="text-[24px] font-extrabold tracking-[-0.025em] text-slate-900 leading-snug dark:text-[#F9FAFB]">
           {title}
         </h1>
@@ -11,7 +11,11 @@ export default function PageHeader({ title, subtitle, extra }) {
           </p>
         )}
       </div>
-      {extra && <div className="flex flex-wrap items-center gap-2">{extra}</div>}
+      {extra && (
+        <div className="flex shrink-0 flex-wrap items-center gap-2.5 md:flex-nowrap">
+          {extra}
+        </div>
+      )}
     </div>
   );
 }

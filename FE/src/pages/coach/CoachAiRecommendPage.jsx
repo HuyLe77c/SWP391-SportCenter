@@ -32,7 +32,7 @@ import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ENV } from '@/config/env';
-import axiosClient from '@/api/axiosClient';
+import { aiApi } from '@/api';
 import { notify } from '@/utils/notify';
 
 /**
@@ -220,6 +220,9 @@ export default function CoachAiRecommendPage() {
         .filter((b) => myClassIds.includes(b.classId) && b.status === 'Confirmed')
         .map((b) => b.memberId)
     );
+    if (!ENV.USE_MOCK) {
+      return users.filter((u) => u.role === 'Member' || memberIds.has(u.id));
+    }
     return users.filter((u) => memberIds.has(u.id));
   }, [myClasses, bookings, users]);
 
@@ -274,13 +277,16 @@ export default function CoachAiRecommendPage() {
 
       if (!ENV.USE_MOCK) {
         try {
-          const res = await axiosClient.post(
-            '/ai/workout-recommendation',
-            { ...values, historySummary: studentHistorySummary },
-            { timeout: 30000 }
-          );
+          const data = await aiApi.recommendWorkout({
+            studentId: values.studentId,
+            goal: values.goal,
+            level: values.level,
+            durationMins: Number(values.durationMins) || 60,
+            sessionsPerWeek: Number(values.sessionsPerWeek) || 3,
+            healthNotes: values.healthNotes || null,
+          });
           setSuggestion({
-            ...(res?.data || res),
+            ...data,
             targetId: student?.id,
             targetName: student?.fullName,
           });

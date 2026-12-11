@@ -8,12 +8,15 @@ import {
   Empty,
   Progress,
   Slider,
+  Spin,
   Switch,
   Tag,
 } from 'antd';
 import dayjs from 'dayjs';
+import ReactMarkdown from 'react-markdown';
 import {
   ArrowRight,
+  Bot,
   CalendarCheck,
   CalendarDays,
   CheckCircle2,
@@ -30,6 +33,8 @@ import {
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { aiApi } from '@/api';
+import { ENV } from '@/config/env';
 import { notify } from '@/utils/notify';
 
 const PLANNER_GOALS = [
@@ -193,6 +198,8 @@ export default function MemberAutoPlannerPage() {
   const [bookingInProgress, setBookingInProgress] = useState(false);
   const [bookingProgress, setBookingProgress] = useState({ current: 0, total: 0 });
   const [bookingSummary, setBookingSummary] = useState(null); // Array<{ cls, ok, message }>
+  const [aiAdvice, setAiAdvice] = useState(null); // { answer, live, generatedAt }
+  const [aiLoading, setAiLoading] = useState(false);
 
   const userWeightKg = Number(savedBmiProfile?.weightKg) || 65;
   const goalMeta = useMemo(
@@ -387,7 +394,58 @@ export default function MemberAutoPlannerPage() {
     setVariationSeed((s) => s + 1);
     setDeselectedIds(new Set());
     setBookingSummary(null);
+    setAiAdvice(null);
     notify.info('AI đã tối ưu lại phương án thời khóa biểu mới cho bạn!');
+  };
+
+  // Gọi thật API BE POST /api/v1/ai/assistant (Groq LLM) để phân tích combo lịch tập đang chọn
+  const handleAskAiReview = async () => {
+    if (selectedItems.length === 0) {
+      notify.warning('Cần có ít nhất 1 buổi tập được chọn để AI phân tích.');
+      return;
+    }
+    setAiLoading(true);
+    const listText = selectedItems
+      .map(
+        (it, idx) =>
+          `${idx + 1}) ${it.cls.name} (${it.cls.sportName || 'Thể thao'}) ${it.cls.dayOfWeek}${it.cls.sessionDate ? ` ${it.cls.sessionDate}` : ''} ${it.cls.startTime}-${it.cls.endTime}`
+      )
+      .join('; ');
+    const prompt = `Tôi định đăng ký combo ${selectedItems.length} buổi/tuần cho mục tiêu "${goalMeta.label}"${
+      savedBmiProfile?.weightKg ? ` (cân nặng ${savedBmiProfile.weightKg}kg)` : ''
+    }: ${listText}. Tổng ~${summaryStats.totalMins} phút, ~${summaryStats.totalKcal} kcal. Hãy đánh giá ngắn gọn tính hợp lý của lịch này, gợi ý khởi động/hồi phục giữa các buổi và dinh dưỡng trước-sau tập bằng tiếng Việt.`;
+
+    if (!ENV.USE_MOCK) {
+      try {
+        const res = await aiApi.askAssistant(prompt);
+        const answer = res?.answer || res?.data?.answer;
+        if (answer) {
+          setAiAdvice({
+            answer,
+            live: true,
+            generatedAt: dayjs().format('HH:mm'),
+          });
+          setAiLoading(false);
+          return;
+        }
+      } catch (err) {
+        if (err?.status === 429) {
+          notify.warning('Hệ thống AI đang giới hạn tần suất (429). Vui lòng thử lại sau vài giây.');
+        }
+        // Fallback mượt nếu AI BE tạm tắt (503) hoặc lỗi kết nối
+      }
+    }
+
+    const fallbackMd = `### Đánh giá nhanh combo ${selectedItems.length} buổi (${goalMeta.label})
+- **Cường độ & phân bổ:** Tổng **${summaryStats.totalMins} phút** (~**${summaryStats.totalKcal} kcal**) trải đều trên **${summaryStats.uniqueSports} bộ môn**, phù hợp mục tiêu **${goalMeta.label}**.
+- **Khởi động & hồi phục:** Dành 8–10 phút khởi động khớp trước giờ tập và giãn cơ tĩnh sau buổi tập để hạn chế căng cơ.
+- **Dinh dưỡng quanh buổi tập:** Ăn nhẹ tinh bột hấp thu chậm (chuối/yến mạch) trước tập 45–60 phút và bổ sung 25–30g protein trong vòng 1 giờ sau buổi tập.`;
+    setAiAdvice({
+      answer: fallbackMd,
+      live: false,
+      generatedAt: dayjs().format('HH:mm'),
+    });
+    setAiLoading(false);
   };
 
   const handleBookAll = async () => {
@@ -434,22 +492,26 @@ export default function MemberAutoPlannerPage() {
     <div>
       <PageHeader
         title="AI Auto-Planner — Tự động xếp lịch tập tuần"
-        subtitle="Chọn mục tiêu, số buổi và khung giờ rảnh — AI tự động chọn bộ lớp tối ưu không trùng giờ từ lịch mở thật và hỗ trợ đặt trọn bộ 1 chạm"
+        subtitle="AI tự chọn bộ lớp tối ưu không trùng giờ từ lịch mở thật và hỗ trợ đặt trọn bộ 1 chạm"
         extra={
-          <div className="flex flex-wrap items-center gap-2">
+          <>
             <Button
+              size="middle"
               icon={<HeartPulse className="h-4 w-4 text-rose-500" />}
               onClick={() => navigate('/member/health-calculator')}
             >
               Tính BMI / TDEE
             </Button>
             <Button
-              icon={<CalendarDays className="h-4 w-4 text-indigo-600" />}
+              size="middle"
+              type="primary"
+              ghost
+              icon={<CalendarDays className="h-4 w-4" />}
               onClick={() => navigate('/member/schedule')}
             >
               Xem lịch đã đặt ({existingBookedClasses.length})
             </Button>
-          </div>
+          </>
         }
       />
 
@@ -645,14 +707,25 @@ export default function MemberAutoPlannerPage() {
                 </p>
               </div>
 
-              <Button
-                icon={<RefreshCw className="h-4 w-4" />}
-                onClick={handleShuffle}
-                disabled={planResult.totalEligible <= 1 || bookingInProgress}
-                className="!rounded-full !border-white/25 !bg-white/10 !font-bold !text-white hover:!bg-white/20"
-              >
-                Đổi phương án khác
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  icon={<Bot className="h-4 w-4" />}
+                  loading={aiLoading}
+                  onClick={handleAskAiReview}
+                  disabled={selectedItems.length === 0 || bookingInProgress}
+                  className="!rounded-full !border-0 !bg-emerald-400 !font-extrabold !text-slate-950 hover:!bg-emerald-300"
+                >
+                  AI phân tích lịch này
+                </Button>
+                <Button
+                  icon={<RefreshCw className="h-4 w-4" />}
+                  onClick={handleShuffle}
+                  disabled={planResult.totalEligible <= 1 || bookingInProgress}
+                  className="!rounded-full !border-white/25 !bg-white/10 !font-bold !text-white hover:!bg-white/20"
+                >
+                  Đổi phương án khác
+                </Button>
+              </div>
             </div>
 
             <div className="mt-5 grid grid-cols-3 gap-3">
@@ -674,6 +747,37 @@ export default function MemberAutoPlannerPage() {
               </div>
             </div>
           </div>
+
+          {/* Kết quả phân tích chuyên sâu từ SportHub AI (Live BE /api/v1/ai/assistant) */}
+          {(aiLoading || aiAdvice) && (
+            <Card
+              className="rounded-2xl border-emerald-300/80 bg-emerald-50/30 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-500/5"
+              title={
+                <div className="flex flex-wrap items-center gap-2">
+                  <Bot className="h-5 w-5 text-emerald-600" />
+                  <span className="font-bold text-slate-900 dark:text-white">
+                    Phân tích & Tư vấn từ Trợ lý AI SportHub
+                  </span>
+                  {aiAdvice && (
+                    <Tag color={aiAdvice.live ? 'green' : 'blue'} className="m-0 text-[11px] font-semibold">
+                      {aiAdvice.live ? 'Live AI · BE API' : 'Chế độ gợi ý nhanh'} · {aiAdvice.generatedAt}
+                    </Tag>
+                  )}
+                </div>
+              }
+            >
+              {aiLoading ? (
+                <div className="flex items-center gap-3 py-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  <Spin size="small" />
+                  <span>SportHub AI đang phân tích combo {selectedItems.length} buổi tập và dữ liệu hội viên của bạn...</span>
+                </div>
+              ) : (
+                <div className="prose prose-sm max-w-none text-xs leading-relaxed text-slate-700 dark:prose-invert dark:text-slate-200">
+                  <ReactMarkdown>{aiAdvice.answer}</ReactMarkdown>
+                </div>
+              )}
+            </Card>
+          )}
 
           {/* Tiến trình đặt lịch 1 chạm */}
           {bookingInProgress && (

@@ -10,11 +10,15 @@ import {
   Radio,
   Select,
   Slider,
+  Spin,
   Tag,
 } from 'antd';
+import dayjs from 'dayjs';
+import ReactMarkdown from 'react-markdown';
 import {
   Activity,
   ArrowRight,
+  Bot,
   CalendarDays,
   CheckCircle2,
   Clock,
@@ -32,6 +36,8 @@ import PageHeader from '@/components/common/PageHeader';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
+import { aiApi } from '@/api';
+import { ENV } from '@/config/env';
 import { formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
@@ -154,6 +160,8 @@ export default function MemberHealthCalculatorPage() {
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutPkgId, setCheckoutPkgId] = useState(null);
   const [bookingClassId, setBookingClassId] = useState(null);
+  const [aiNutritionAdvice, setAiNutritionAdvice] = useState(null);
+  const [aiNutritionLoading, setAiNutritionLoading] = useState(false);
 
   useEffect(() => {
     try {
@@ -328,22 +336,69 @@ export default function MemberHealthCalculatorPage() {
     }
   };
 
+  const handleAskAiNutrition = async () => {
+    setAiNutritionLoading(true);
+    const genderLabel = profile.gender === 'male' ? 'Nam' : 'Nữ';
+    const topPkg = recommendedPackages[0]?.name || 'chưa chọn';
+    const prompt = `Chỉ số của tôi: ${genderLabel}, ${profile.age} tuổi, cao ${profile.heightCm}cm, nặng ${profile.weightKg}kg, BMI=${metrics.bmi} (${metrics.bmiInfo.label}), BMR=${metrics.bmr}, TDEE=${metrics.tdee} kcal. Mục tiêu "${goalMeta.label}" với ${metrics.targetCalories} kcal/ngày (${metrics.proteinG}g đạm, ${metrics.carbG}g tinh bột, ${metrics.fatG}g béo). Hãy gợi ý ngắn gọn 1 thực đơn mẫu kiểu Việt Nam trong ngày (Sáng/Trưa/Trước tập/Tối) và lời khuyên kết hợp gói "${topPkg}" tại SportHub.`;
+
+    if (!ENV.USE_MOCK) {
+      try {
+        const res = await aiApi.askAssistant(prompt);
+        const answer = res?.answer || res?.data?.answer;
+        if (answer) {
+          setAiNutritionAdvice({
+            answer,
+            live: true,
+            generatedAt: dayjs().format('HH:mm'),
+          });
+          setAiNutritionLoading(false);
+          return;
+        }
+      } catch (err) {
+        if (err?.status === 429) {
+          notify.warning('Hệ thống AI đang giới hạn tần suất (429). Vui lòng thử lại sau vài giây.');
+        }
+      }
+    }
+
+    const fallbackMd = `### Gợi ý thực đơn mẫu (~${metrics.targetCalories} kcal · ${metrics.proteinG}g Protein)
+- **Bữa sáng:** 2 trứng ốp la + 2 lát bánh mì nguyên cám + 1 ly sữa không đường hoặc yến mạch.
+- **Bữa trưa:** 150g ức gà/cá hồi áp chảo + 1 chén cơm gạo lứt + rau xanh luộc.
+- **Trước tập 45 phút:** 1 quả chuối chín + 1 nắm hạnh nhân hoặc sữa chua Hy Lạp.
+- **Bữa tối:** 150g thịt bò nạc/tôm/đậu hũ + khoai lang vừa + salad trộn dầu ô liu.
+- **Nước uống:** Chia đều **${metrics.waterLiters} lít/ngày** và duy trì ~${goalMeta.sessionsPerWeek} buổi tập/tuần.`;
+    setAiNutritionAdvice({
+      answer: fallbackMd,
+      live: false,
+      generatedAt: dayjs().format('HH:mm'),
+    });
+    setAiNutritionLoading(false);
+  };
+
   const updateField = (key, val) => setProfile((prev) => ({ ...prev, [key]: val }));
 
   return (
     <div>
       <PageHeader
         title="Tính chỉ số BMI / TDEE / Calo & Gợi ý tập luyện"
-        subtitle="Phân tích thể trạng chuẩn khoa học (Mifflin-St Jeor & thang BMI Châu Á) và tự động đề xuất gói tập, lớp học đang mở phù hợp nhất"
+        subtitle="Phân tích thể trạng chuẩn khoa học và tự động đề xuất gói tập, lớp học, thực đơn từ SportHub AI"
         extra={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button icon={<Wand2 className="h-4 w-4 text-indigo-600" />} onClick={() => navigate('/member/auto-planner')}>
+          <>
+            <Button
+              icon={<Wand2 className="h-4 w-4 text-indigo-600" />}
+              onClick={() => navigate('/member/auto-planner')}
+            >
               AI Xếp lịch tuần
             </Button>
-            <Button type="primary" icon={<Sparkles className="h-4 w-4" />} onClick={() => navigate('/member/ai-assistant')}>
+            <Button
+              type="primary"
+              icon={<Sparkles className="h-4 w-4" />}
+              onClick={() => navigate('/member/ai-assistant')}
+            >
               Hỏi thêm Trợ lý AI
             </Button>
-          </div>
+          </>
         }
       />
 
@@ -665,6 +720,47 @@ export default function MemberHealthCalculatorPage() {
               }
               description={goalMeta.tip}
             />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-200/80 bg-emerald-50/50 px-4 py-3 dark:border-emerald-500/25 dark:bg-emerald-500/10">
+              <div className="text-xs text-slate-700 dark:text-slate-200">
+                <p className="font-bold">Muốn nhận thực đơn Việt Nam chi tiết theo đúng {metrics.targetCalories} kcal?</p>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Kết nối trực tiếp SportHub AI (BE) phân tích chỉ số cơ thể & gói tập của bạn.
+                </p>
+              </div>
+              <Button
+                type="primary"
+                loading={aiNutritionLoading}
+                icon={<Bot className="h-4 w-4" />}
+                onClick={handleAskAiNutrition}
+              >
+                Nhờ AI lập thực đơn & lộ trình
+              </Button>
+            </div>
+
+            {(aiNutritionLoading || aiNutritionAdvice) && (
+              <div className="mt-3 rounded-xl border border-indigo-200/80 bg-white p-4 dark:border-indigo-500/30 dark:bg-[#141822]">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                  <span className="flex items-center gap-1.5 text-xs font-bold text-indigo-700 dark:text-indigo-300">
+                    <Sparkles className="h-3.5 w-3.5" /> Tư vấn cá nhân hóa từ SportHub AI
+                  </span>
+                  {aiNutritionAdvice && (
+                    <Tag color={aiNutritionAdvice.live ? 'green' : 'blue'} className="m-0 text-[11px] font-semibold">
+                      {aiNutritionAdvice.live ? 'Live AI · BE API' : 'Gợi ý nhanh'} · {aiNutritionAdvice.generatedAt}
+                    </Tag>
+                  )}
+                </div>
+                {aiNutritionLoading ? (
+                  <div className="flex items-center gap-2 py-3 text-xs text-slate-500">
+                    <Spin size="small" /> Đang tạo thực đơn và lộ trình từ máy chủ AI...
+                  </div>
+                ) : (
+                  <div className="prose prose-sm max-w-none text-xs leading-relaxed text-slate-700 dark:prose-invert dark:text-slate-200">
+                    <ReactMarkdown>{aiNutritionAdvice.answer}</ReactMarkdown>
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
         </div>
       </div>
