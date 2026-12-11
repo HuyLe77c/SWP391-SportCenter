@@ -298,6 +298,14 @@ public sealed class ClassSessionService(
             }
         }
 
+        // Opening hours apply to every session, with or without a room.
+        if (!CentreTime.IsWithinWindow(startAt, endAt))
+        {
+            return SessionResult.Failure(
+                SessionErrorCodes.InvalidTime,
+                $"Class sessions must run between {CentreTime.OperatingStartHour:D2}:00 and {CentreTime.OperatingEndHour:D2}:00 Asia/Ho_Chi_Minh.");
+        }
+
         Room? room = null;
         if (request.RoomId is { } roomId)
         {
@@ -415,6 +423,14 @@ public sealed class ClassSessionService(
 
         var effectiveCapacity = request.Capacity ?? session.Capacity;
         var effectiveRoomId = request.RoomId ?? session.RoomId;
+        if ((request.RoomId is not null || request.Capacity is not null)
+            && !CentreTime.IsWithinWindow(session.StartAt, session.EndAt))
+        {
+            return SessionResult.Failure(
+                SessionErrorCodes.InvalidTime,
+                $"Class sessions must run between {CentreTime.OperatingStartHour:D2}:00 and {CentreTime.OperatingEndHour:D2}:00 Asia/Ho_Chi_Minh.");
+        }
+
         Room? selectedRoom = null;
         if (effectiveRoomId is { } roomId && (request.RoomId is not null || request.Capacity is not null))
         {
@@ -468,8 +484,9 @@ public sealed class ClassSessionService(
         if (request.RoomId is not null && selectedRoom is not null && session.RoomId != selectedRoom.RoomId)
         {
             session.RoomId = selectedRoom.RoomId;
-            if (request.Location is null && string.IsNullOrWhiteSpace(session.Location))
+            if (request.Location is null)
             {
+                // The shown location follows the new room unless the caller sets one.
                 session.Location = selectedRoom.Name;
             }
             changed = true;
@@ -565,6 +582,13 @@ public sealed class ClassSessionService(
             return SessionResult.Failure(
                 SessionErrorCodes.InvalidTime,
                 "EndAt must be after StartAt.");
+        }
+
+        if (!CentreTime.IsWithinWindow(startAt, endAt))
+        {
+            return SessionResult.Failure(
+                SessionErrorCodes.InvalidTime,
+                $"Class sessions must run between {CentreTime.OperatingStartHour:D2}:00 and {CentreTime.OperatingEndHour:D2}:00 Asia/Ho_Chi_Minh.");
         }
 
         if (session.RoomId is { } currentRoomId)

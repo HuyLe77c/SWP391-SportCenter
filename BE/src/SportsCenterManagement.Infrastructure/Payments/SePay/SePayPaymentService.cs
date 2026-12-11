@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using SportsCenterManagement.Application.Contracts.Notifications;
@@ -50,7 +51,8 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
         };
         var reference = ExtractReference(request);
         journal.TransferReference = reference;
-        var payment = reference is null ? null : await db.Payments.SingleOrDefaultAsync(x => x.TransferReference == reference && x.IsTest == config.TestMode && x.Provider == "SePay", cancellationToken);
+        // Stored references are upper-case; the matcher normalises the webhook text.
+        var payment = reference is null ? null : await db.Payments.FirstOrDefaultAsync(x => x.TransferReference == reference && x.IsTest == config.TestMode && x.Provider == "SePay", cancellationToken);
         journal.PaymentId = payment?.PaymentId;
         db.SePayPaymentEvents.Add(journal);
         var disposition = "Unmatched";
@@ -118,6 +120,17 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
             await db.SaveChangesAsync(cancellationToken);
             if (transaction is not null) await transaction.CommitAsync(cancellationToken);
         }
+        catch (DbUpdateException exception) when (exception.InnerException is SqlException { Number: 2601 or 2627 })
+        {
+            // A concurrent delivery inserted the same event first: acknowledge it
+            // instead of asking SePay to retry a row that is already stored.
+            if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
+            db.ChangeTracker.Clear();
+            var stored = await db.SePayPaymentEvents.AsNoTracking().SingleOrDefaultAsync(
+                x => x.IsTest == config.TestMode && x.ProviderTransactionId == request.Id,
+                cancellationToken);
+            return stored is null ? new(false) : new(true, stored.Disposition);
+        }
         catch (DbUpdateException)
         {
             if (transaction is not null) await transaction.RollbackAsync(cancellationToken);
@@ -155,8 +168,8 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
     private static string? ExtractReference(SePayWebhookRequest request)
     {
         var pattern = "(?<![A-Za-z0-9])[A-Z]{2,12}[A-F0-9]{32}(?![A-Za-z0-9])";
-        var candidates = Regex.Matches((request.Code ?? "") + " " + (request.Content ?? ""), pattern, RegexOptions.CultureInvariant, TimeSpan.FromSeconds(1))
-            .Select(match => match.Value).Distinct(StringComparer.Ordinal).ToArray();
+        var candidates = Regex.Matches((request.Code ?? "") + " " + (request.Content ?? ""), pattern, RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1))
+            .Select(match => match.Value.ToUpperInvariant()).Distinct(StringComparer.Ordinal).ToArray();
         return candidates.Length == 1 ? candidates[0] : null;
     }
 

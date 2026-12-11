@@ -61,19 +61,25 @@ public sealed partial class NotificationPublisher(
             return false;
         }
 
-        var alreadySent = await db.Messages
-            .AsNoTracking()
-            .AnyAsync(
-                row => row.MessageType == "Notification"
-                    && row.RecipientUserId == recipientUserId
-                    && row.Category == type
-                    && row.RelatedType == relatedType
-                    && row.RelatedId == relatedId,
-                cancellationToken);
-
-        if (alreadySent)
+        // A null related id marks a repeatable message (for example a coach chat
+        // message). SQL compares "RelatedId IS NULL" for every null row, so the
+        // dedup query would swallow the second message; only dedup real events.
+        if (relatedId is { } eventId)
         {
-            return false;
+            var alreadySent = await db.Messages
+                .AsNoTracking()
+                .AnyAsync(
+                    row => row.MessageType == "Notification"
+                        && row.RecipientUserId == recipientUserId
+                        && row.Category == type
+                        && row.RelatedType == relatedType
+                        && row.RelatedId == eventId,
+                    cancellationToken);
+
+            if (alreadySent)
+            {
+                return false;
+            }
         }
 
         var notification = new Message

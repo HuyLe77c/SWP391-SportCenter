@@ -227,7 +227,7 @@ public sealed class NotificationService(
         // stored every time even when the same coach writes to the same member.
         // RelatedId stays null so the event uniqueness index does not collapse
         // the second message.
-        var published = await publisher.PublishAsync(
+        await publisher.PublishAsync(
             member.UserId,
             NotificationTypes.CoachMessage,
             title,
@@ -236,9 +236,7 @@ public sealed class NotificationService(
             null,
             cancellationToken);
 
-        return published
-            ? NotificationActionResult.Success(await UnreadCountAsync(member.UserId, cancellationToken))
-            : NotificationActionResult.Success(await UnreadCountAsync(member.UserId, cancellationToken));
+        return NotificationActionResult.Success(await UnreadCountAsync(member.UserId, cancellationToken));
     }
 
     public async Task<NotificationActionResult> MarkAllReadAsync(

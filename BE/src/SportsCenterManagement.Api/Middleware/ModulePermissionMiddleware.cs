@@ -39,6 +39,7 @@ public sealed partial class ModulePermissionMiddleware(
         ["PtSessions"] = RolePermissionModules.Operations,
         ["WorkoutPlans"] = RolePermissionModules.CoachWorkspace,
         ["WorkoutResults"] = RolePermissionModules.CoachWorkspace,
+        ["Rooms"] = RolePermissionModules.Classes,
     };
 
     public async Task InvokeAsync(HttpContext context, IRolePermissionService rolePermissions)
@@ -144,6 +145,15 @@ public sealed partial class ModulePermissionMiddleware(
             return path.Value?.EndsWith("/permissions/me", StringComparison.OrdinalIgnoreCase) == true
                 ? null
                 : RolePermissionModules.Roles;
+        }
+
+        if (controller == "Ai")
+        {
+            // A member's own assistant is self-service; only the coach
+            // recommendation route belongs to the coach workspace.
+            return path.Value?.EndsWith("/workout-recommendation", StringComparison.OrdinalIgnoreCase) == true
+                ? RolePermissionModules.CoachWorkspace
+                : null;
         }
 
         if (controller == "Coaches")

@@ -5,6 +5,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
 using SportsCenterManagement.Application.Contracts.Common;
+using SportsCenterManagement.Domain.Authorization;
 using SportsCenterManagement.Infrastructure.Payments;
 
 namespace SportsCenterManagement.Api.Filters;
@@ -53,7 +54,10 @@ public sealed class IdempotencyFilter(IdempotencyStore store) : IAsyncActionFilt
                     if (cached is { Method: "BankTransfer" })
                     {
                         var payments = context.HttpContext.RequestServices.GetRequiredService<SportsCenterManagement.Application.Interfaces.IPaymentService>();
-                        var current = await payments.GetAsync(cached.PaymentId, userId, false, context.HttpContext.RequestAborted);
+                        var isStaff = context.HttpContext.User.IsInRole(BusinessRoles.CenterManager)
+                            || context.HttpContext.User.IsInRole(BusinessRoles.Receptionist)
+                            || context.HttpContext.User.IsInRole(BusinessRoles.Coach);
+                        var current = await payments.GetAsync(cached.PaymentId, userId, isStaff, context.HttpContext.RequestAborted);
                         context.Result = current.Succeeded ? new ObjectResult(current.Payment) { StatusCode = claim.ResultCode ?? 200 }
                             : new ObjectResult(new ProblemDetails { Status = 409, Title = "The original payment is unavailable." }) { StatusCode = 409 };
                         return;

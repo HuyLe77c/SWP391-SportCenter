@@ -27,7 +27,6 @@ public sealed partial class MemberService(
     private readonly PasswordResetOptions _passwordReset = passwordResetOptions.Value;
 
     private static readonly string[] AllowedGenders = ["Male", "Female", "Other"];
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
     public async Task<MemberPageResponse> SearchAsync(
         MemberQuery query,
@@ -366,7 +365,7 @@ public sealed partial class MemberService(
             return MemberResult.Failure(MemberErrorCodes.ValidationError, "FullName is required.");
         }
 
-        if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > Today)
+        if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
         {
             return MemberResult.Failure(
                 MemberErrorCodes.ValidationError,
@@ -509,7 +508,7 @@ public sealed partial class MemberService(
                 "Only a Center Manager can change the member notes.");
         }
 
-        if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > Today)
+        if (request.DateOfBirth is { } dateOfBirth && dateOfBirth > DateOnly.FromDateTime(DateTime.UtcNow))
         {
             return MemberResult.Failure(
                 MemberErrorCodes.ValidationError,

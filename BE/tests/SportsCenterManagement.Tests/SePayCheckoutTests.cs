@@ -133,7 +133,7 @@ public partial class SePayCheckoutTests
     [Theory]
     [InlineData(false, 0)]
     [InlineData(true, -301)]
-    [InlineData(true, 301)]
+    [InlineData(true, 310)]
     public async Task InvalidSignatureOrTimestampCannotWriteFinancialData(bool valid, int seconds)
     {
         using var factory = CreateFactory();

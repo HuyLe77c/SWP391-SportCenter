@@ -29,7 +29,6 @@ public sealed partial class EmployeeService(
 {
     private static readonly string[] AllowedStatuses = ["Active", "Inactive", "Terminated"];
     private static readonly string[] AllowedRoles = [BusinessRoles.Coach, BusinessRoles.Receptionist];
-    private static readonly DateOnly Today = DateOnly.FromDateTime(DateTime.UtcNow);
 
     private readonly PasswordResetOptions _passwordReset = passwordResetOptions.Value;
 
@@ -182,7 +181,7 @@ public sealed partial class EmployeeService(
                 "Only a Coach can have a coach profile.");
         }
 
-        if (request.HireDate is { } hireDate && hireDate > Today)
+        if (request.HireDate is { } hireDate && hireDate > DateOnly.FromDateTime(DateTime.UtcNow))
         {
             return EmployeeResult.Failure(
                 EmployeeErrorCodes.ValidationError,
@@ -342,7 +341,7 @@ public sealed partial class EmployeeService(
             return EmployeeResult.Failure(EmployeeErrorCodes.NotFound, "The employee was not found.");
         }
 
-        if (request.HireDate is { } hireDate && hireDate > Today)
+        if (request.HireDate is { } hireDate && hireDate > DateOnly.FromDateTime(DateTime.UtcNow))
         {
             return EmployeeResult.Failure(
                 EmployeeErrorCodes.ValidationError,

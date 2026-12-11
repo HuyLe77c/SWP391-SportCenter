@@ -366,9 +366,12 @@ public sealed partial class AiAssistantService(
             }
         }
 
+        // A plan hidden from the member must not leak its results to the assistant.
         var result = await db.WorkoutResults
             .AsNoTracking()
             .Where(item => item.MemberId == member.MemberId)
+            .Where(item => item.WorkoutPlanId == null
+                || db.WorkoutPlans.Any(plan => plan.WorkoutPlanId == item.WorkoutPlanId && plan.VisibleToMember))
             .OrderByDescending(item => item.PerformedAt)
             .Select(item => new
             {
@@ -401,6 +404,7 @@ public sealed partial class AiAssistantService(
                 from session in db.ClassSessions.AsNoTracking()
                 join sportClass in db.Classes.AsNoTracking() on session.ClassId equals sportClass.ClassId
                 where session.Status == ScheduleRules.Open
+                    && sportClass.Status == ScheduleRules.Published
                     && session.StartAt >= now
                     && session.StartAt <= now.AddDays(7)
                 orderby session.StartAt
@@ -442,7 +446,9 @@ public sealed partial class AiAssistantService(
 
         var plans = await db.Plans
             .AsNoTracking()
-            .Where(item => item.IsActive)
+            .Where(item => item.IsActive
+                && (item.EffectiveFrom == null || item.EffectiveFrom <= now)
+                && (item.EffectiveTo == null || item.EffectiveTo > now))
             .OrderBy(item => item.Price)
             .Select(item => new { item.Name, item.Price, item.DurationValue, item.DurationUnit })
             .Take(8)

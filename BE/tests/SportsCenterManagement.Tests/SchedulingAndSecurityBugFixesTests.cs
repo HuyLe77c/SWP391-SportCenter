@@ -102,6 +102,41 @@ public sealed class SchedulingAndSecurityBugFixesTests
     }
 
     [Fact]
+    public async Task RoomlessSessionOutsideOpeningHoursIsRejected()
+    {
+        using var factory = TestApiFactory.Create();
+        await TestApiFactory.CreateUserAsync(factory, "no-room-mgr@example.test", BusinessRoles.CenterManager);
+        using var manager = await TestApiFactory.ClientForAsync(factory, "no-room-mgr@example.test", TestApiFactory.Password);
+
+        var sport = await (await manager.PostAsJsonAsync("/api/v1/sports", new { name = "Yoga No Room " + Guid.NewGuid().ToString("N")[..6] }))
+            .Content.ReadFromJsonAsync<SportResponse>();
+        var sportClass = await (await manager.PostAsJsonAsync("/api/v1/classes", new
+        {
+            sportId = sport!.SportId,
+            className = "Early Yoga",
+            defaultCapacity = 20,
+            defaultDurationMinutes = 60,
+        })).Content.ReadFromJsonAsync<ClassResponse>();
+
+        // 05:00 VN is before the centre opens, and there is no room to validate the window.
+        var earlyRes = await manager.PostAsJsonAsync("/api/v1/class-sessions", new
+        {
+            classId = sportClass!.ClassId,
+            startAt = VnSlot(2, 5, 0),
+        });
+        Assert.Equal(HttpStatusCode.BadRequest, earlyRes.StatusCode);
+
+        var validRes = await manager.PostAsJsonAsync("/api/v1/class-sessions", new
+        {
+            classId = sportClass.ClassId,
+            startAt = VnSlot(2, 9, 0),
+        });
+        Assert.Equal(HttpStatusCode.Created, validRes.StatusCode);
+        var created = (await validRes.Content.ReadFromJsonAsync<SessionResponse>())!;
+        Assert.Null(created.RoomId);
+    }
+
+    [Fact]
     public async Task Bug16RevokeSessionsInvalidatesExistingAccessTokenImmediately()
     {
         using var factory = TestApiFactory.Create();

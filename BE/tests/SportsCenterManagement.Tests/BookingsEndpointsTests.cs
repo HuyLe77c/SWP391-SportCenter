@@ -540,6 +540,9 @@ public sealed class BookingsEndpointsTests
         return document.RootElement.TryGetProperty("code", out var code) ? code.GetString() : null;
     }
 
-    private static DateTimeOffset Slot(int daysFromNow, int hourUtc)
-        => new(DateTime.UtcNow.Date.AddDays(daysFromNow).AddHours(hourUtc), TimeSpan.Zero);
+    // Sessions now honour the centre's 06:00-22:00 Vietnam window even without a room.
+    private static DateTimeOffset Slot(int daysFromNow, int hourLocal)
+        => new(
+            DateTime.UtcNow.AddHours(7).Date.AddDays(daysFromNow).AddHours(hourLocal - 7),
+            TimeSpan.Zero);
 }

@@ -198,6 +198,19 @@ public sealed class RoomService(SportsCenterDbContext db, AuditWriter auditWrite
                     "Capacity must be at least 1.");
             }
 
+            // A smaller room would leave upcoming sessions over capacity.
+            if (capacity < room.Capacity && await db.ClassSessions.AnyAsync(
+                    session => session.RoomId == roomId
+                        && session.Status != ScheduleRules.Cancelled
+                        && session.EndAt > DateTime.UtcNow
+                        && session.Capacity > capacity,
+                    cancellationToken))
+            {
+                return RoomResult.Failure(
+                    RoomErrorCodes.AlreadyExists,
+                    "Cannot lower the capacity below an upcoming session already booked into this room.");
+            }
+
             room.Capacity = capacity;
             changed = true;
         }
