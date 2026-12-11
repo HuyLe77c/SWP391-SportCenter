@@ -1,0 +1,129 @@
+.account-settings-shell {
+  container: account-settings / inline-size;
+}
+
+.account-settings {
+  display: flex;
+  min-height: 520px;
+  padding-block: 16px;
+}
+
+.account-settings__nav {
+  flex: 0 0 208px;
+  border-inline-end: 1px solid var(--account-divider);
+}
+
+.account-settings__nav .ant-menu.ant-menu-inline {
+  border-inline-end: 0;
+}
+
+.account-settings__content {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 36px 24px;
+}
+
+.account-settings__content h1 {
+  margin: 0 0 20px;
+  color: var(--account-heading);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 28px;
+}
+
+.account-settings__basic {
+  display: grid;
+  grid-template-columns: minmax(0, 448px) auto;
+  align-items: start;
+  justify-content: start;
+  gap: 48px;
+}
+
+.account-settings__avatar {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.account-settings__avatar .ant-avatar {
+  background: var(--account-avatar-background);
+  color: var(--account-avatar-text);
+}
+
+.account-settings__basic .ant-form-item {
+  margin-bottom: 18px;
+}
+
+.account-settings__readonly.ant-input {
+  background: var(--account-readonly);
+  cursor: default;
+}
+
+.account-settings .ant-descriptions-item-content {
+  overflow-wrap: anywhere;
+}
+
+.account-settings__security {
+  border-bottom: 1px solid var(--account-divider);
+}
+
+@container account-settings (max-width: 920px) {
+  .account-settings__content {
+    padding-inline: 24px;
+  }
+
+  .account-settings__basic {
+    gap: 24px;
+  }
+}
+
+@container account-settings (max-width: 760px) {
+  .account-settings__basic {
+    grid-template-columns: minmax(0, 448px);
+  }
+
+  .account-settings__avatar {
+    grid-row: 1;
+    justify-self: center;
+    margin-bottom: 4px;
+  }
+}
+
+/* Use the content width so the menu also fits beside the workspace sidebar. */
+@container account-settings (max-width: 640px) {
+  .account-settings {
+    display: block;
+    padding-block: 4px;
+  }
+
+  .account-settings__nav {
+    width: 100%;
+    flex: none;
+    border-inline-end: 0;
+    border-block-end: 1px solid var(--account-divider);
+  }
+
+  .account-settings__nav .ant-menu-inline {
+    display: flex;
+    padding-inline: 4px;
+  }
+
+  .account-settings__nav .ant-menu-item {
+    flex: 1;
+    height: auto;
+    min-height: 44px;
+    margin-inline: 2px;
+    padding: 6px !important;
+    line-height: 1.4;
+    text-align: center;
+    white-space: normal;
+  }
+
+  .account-settings__nav .ant-menu-title-content {
+    white-space: normal;
+  }
+
+  .account-settings__content {
+    padding: 20px 16px;
+  }
+}
