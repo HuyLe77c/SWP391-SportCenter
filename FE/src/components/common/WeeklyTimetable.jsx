@@ -515,10 +515,10 @@ export default function WeeklyTimetable({
                                   role="button"
                                   tabIndex={0}
                                   title="Bấm để xem đầy đủ chi tiết buổi học"
-                                  className="cursor-pointer rounded-lg border border-[#E5E7EB] border-l-[3.5px] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#0F766E] hover:shadow-sm dark:border-[#242938] dark:bg-[#161A24] dark:hover:border-[#2DD4BF]"
+                                  className="min-w-0 cursor-pointer overflow-hidden rounded-lg border border-[#E5E7EB] border-l-[3.5px] bg-white p-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition hover:border-[#0F766E] hover:shadow-sm dark:border-[#242938] dark:bg-[#161A24] dark:hover:border-[#2DD4BF]"
                                   style={{ borderLeftColor: sport?.color || '#0F766E' }}
                                 >
-                                  <p className="text-[12px] font-bold leading-snug text-[#111827] dark:text-[#F3F4F6]">
+                                  <p className="truncate text-[12px] font-bold leading-snug text-[#111827] dark:text-[#F3F4F6]" title={cls.name}>
                                     {cls.name}
                                   </p>
                                   <p className="mt-1 font-mono text-[10.5px] font-medium text-[#6B7280] dark:text-[#9CA3AF]">
@@ -526,28 +526,32 @@ export default function WeeklyTimetable({
                                   </p>
                                   <p className="tabular-nums mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                                     <Clock className="h-3 w-3 shrink-0" />
-                                    {cls.startTime}–{cls.endTime}
+                                    <span className="truncate">{cls.startTime}–{cls.endTime}</span>
                                   </p>
-                                  <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]">
+                                  <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]" title={cls.roomName}>
                                     {cls.roomName}
                                   </p>
                                   {showEnrolledCount ? (
-                                    <p className="tabular-nums mt-1 text-[11px] font-semibold text-[#0369A1] dark:text-[#38BDF8]">
+                                    <p className="tabular-nums mt-1 truncate text-[11px] font-semibold text-[#0369A1] dark:text-[#38BDF8]">
                                       {cls.enrolled}/{cls.capacity} học viên →
                                     </p>
                                   ) : onCoachClick ? (
                                     <button
                                       type="button"
+                                      title={`HLV: ${cls.coachName}`}
                                       onClick={(e) => {
                                         e.stopPropagation();
                                         onCoachClick(cls);
                                       }}
-                                      className="mt-1 block truncate text-[11px] font-medium text-[#0369A1] hover:underline dark:text-[#38BDF8]"
+                                      className="mt-1 block w-full max-w-full truncate text-left text-[11px] font-medium text-[#0369A1] hover:underline dark:text-[#38BDF8]"
                                     >
                                       HLV: {cls.coachName}
                                     </button>
                                   ) : (
-                                    <p className="mt-1 truncate text-[11px] font-medium text-[#4B5563] dark:text-[#D1D5DB]">
+                                    <p
+                                      title={`HLV: ${cls.coachName}`}
+                                      className="mt-1 truncate text-[11px] font-medium text-[#4B5563] dark:text-[#D1D5DB]"
+                                    >
                                       HLV: {cls.coachName}
                                     </p>
                                   )}

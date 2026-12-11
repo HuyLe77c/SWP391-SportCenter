@@ -246,30 +246,30 @@ export default function MemberSchedulePage() {
                 : 'Bạn chưa có lịch học sắp tới — hãy chọn lớp phù hợp và giữ chỗ ngay.'}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="primary"
-              icon={<QrCode className="h-4 w-4" />}
-              className="!rounded-full !border-0 !bg-emerald-400 !font-extrabold !text-slate-950 hover:!bg-emerald-300"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
               onClick={() => openQrPass(nextSession?.id || null)}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-emerald-400 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-emerald-300"
             >
-              Mở Thẻ QR Check-in
-            </Button>
-            <Button
-              type="primary"
-              className="!rounded-full !border-0 !bg-white !font-extrabold !text-slate-900 hover:!bg-orange-400 hover:!text-white"
+              <QrCode className="h-4 w-4 shrink-0" />
+              <span>Mở Thẻ QR Check-in</span>
+            </button>
+            <button
+              type="button"
               onClick={() => navigate('/member/classes')}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-extrabold text-slate-900 shadow-sm transition hover:bg-orange-400 hover:text-white"
             >
-              Đăng ký thêm lớp
-            </Button>
-            <Button
-              icon={<HeartPulse className="h-4 w-4" />}
-              className="!rounded-full !font-bold"
-              style={{ backgroundColor: 'rgba(255,255,255,0.16)', color: '#ffffff', borderColor: 'rgba(255,255,255,0.35)' }}
+              <span>Đăng ký thêm lớp</span>
+            </button>
+            <button
+              type="button"
               onClick={() => navigate('/member/health-calculator')}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/40 bg-white/15 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25"
             >
-              Tính BMI / TDEE
-            </Button>
+              <HeartPulse className="h-4 w-4 shrink-0 text-rose-300" />
+              <span>Tính BMI / TDEE</span>
+            </button>
           </div>
         </div>
 

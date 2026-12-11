@@ -708,23 +708,24 @@ export default function MemberAutoPlannerPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  icon={<Bot className="h-4 w-4" />}
-                  loading={aiLoading}
+                <button
+                  type="button"
                   onClick={handleAskAiReview}
-                  disabled={selectedItems.length === 0 || bookingInProgress}
-                  className="!rounded-full !border-0 !bg-emerald-400 !font-extrabold !text-slate-950 hover:!bg-emerald-300"
+                  disabled={selectedItems.length === 0 || bookingInProgress || aiLoading}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-emerald-400 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-sm transition hover:bg-emerald-300 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  AI phân tích lịch này
-                </Button>
-                <Button
-                  icon={<RefreshCw className="h-4 w-4" />}
+                  <Bot className="h-4 w-4 shrink-0" />
+                  <span>{aiLoading ? 'Đang phân tích...' : 'AI phân tích lịch này'}</span>
+                </button>
+                <button
+                  type="button"
                   onClick={handleShuffle}
                   disabled={planResult.totalEligible <= 1 || bookingInProgress}
-                  className="!rounded-full !border-white/25 !bg-white/10 !font-bold !text-white hover:!bg-white/20"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-white/35 bg-white/15 px-4 py-2 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  Đổi phương án khác
-                </Button>
+                  <RefreshCw className="h-4 w-4 shrink-0" />
+                  <span>Đổi phương án khác</span>
+                </button>
               </div>
             </div>
 
