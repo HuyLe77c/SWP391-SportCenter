@@ -30,8 +30,12 @@ export function groupManagerClasses(classes, now = Date.now()) {
     const next = active.find((s) => startOf(s) ? Date.parse(startOf(s)) >= now : !s.isPast);
     const days = new Set(visible.map((s) => s.dayOfWeek));
     const ordered = weekdays.filter((d) => days.has(d));
+    const sortTs = Math.max(
+      ...sessions.map((s) => Date.parse(s.raw?.createdAt || startOf(s)) || 0),
+      0
+    );
     return {
-      id, sessions, next,
+      id, sessions, next, sortTs,
       name: first.name, sportId: first.sportId, sportName: first.sportName,
       registrationType: first.registrationType,
       coachName: summarize(visible.map((s) => s.coachName), 'HLV'),
@@ -41,7 +45,7 @@ export function groupManagerClasses(classes, now = Date.now()) {
       dates: [...new Set([first.sessionDate, last.sessionDate])].filter(Boolean).join(' – '),
       cancelled: sessions.length - active.length,
     };
-  });
+  }).sort((a, b) => b.sortTs - a.sortTs);
 }
 
 export function matchesManagerClass(group, sport, keyword) {
