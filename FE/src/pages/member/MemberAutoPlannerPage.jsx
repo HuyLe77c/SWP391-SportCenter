@@ -178,7 +178,7 @@ export default function MemberAutoPlannerPage() {
   );
 
   const membership = getMemberMembership(currentMember);
-  const hasActivePackage = membership?.status === 'Active';
+  const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
   const currentPkg = useMemo(() => {
     const rec = membership?.selected;
     if (!rec) return null;
@@ -401,6 +401,16 @@ export default function MemberAutoPlannerPage() {
 
   // Gọi thật API BE POST /api/v1/ai/assistant (Groq LLM) để phân tích combo lịch tập đang chọn
   const handleAskAiReview = async () => {
+    if (!hasActivePackage) {
+      notify.warning('Tài khoản chưa mua gói thành viên nên chưa thể dùng AI tư vấn lịch & bài tập.');
+      setAiAdvice({
+        answer:
+          '🔒 Tài khoản của bạn hiện **chưa mua gói thành viên** (hoặc gói đã hết hạn), nên chưa thể sử dụng AI để tư vấn bài tập & lịch tập.\n\n💡 **Nhắc nhở:** Vui lòng vào mục **Gói thành viên** để mua gói và mở khóa tính năng này nhé!',
+        live: false,
+        generatedAt: dayjs().format('HH:mm'),
+      });
+      return;
+    }
     if (selectedItems.length === 0) {
       notify.warning('Cần có ít nhất 1 buổi tập được chọn để AI phân tích.');
       return;

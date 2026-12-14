@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Avatar, Button, Card, Input, Space, Tag, Tooltip } from 'antd';
+import { Alert, Avatar, Button, Card, Input, Space, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import ReactMarkdown from 'react-markdown';
+import { useNavigate } from 'react-router-dom';
 import { Bot, RotateCcw, Send, Sparkles, User } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
@@ -10,17 +11,24 @@ import { ENV } from '@/config/env';
 import { aiApi } from '@/api';
 import {
   QUICK_PROMPTS_MEMBER as QUICK_PROMPTS,
+  QUICK_PROMPTS_UNSUBSCRIBED,
   buildContextAwareReply,
 } from '@/utils/aiAssistantEngine';
 
 export default function MemberAiAssistantPage() {
-  const { users, classes, bookings, packages, workoutPlans, trainingResults } = useData();
+  const { users, classes, bookings, packages, workoutPlans, trainingResults, getMemberMembership } = useData();
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const currentMember = useMemo(
     () => users.find((u) => u.id === user?.id) || user,
     [users, user]
   );
+
+  const membership = getMemberMembership(currentMember);
+  const membershipReady = ENV.USE_MOCK || membership?.status !== 'Loading';
+  const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
+  const activePrompts = membershipReady && !hasActivePackage ? QUICK_PROMPTS_UNSUBSCRIBED : QUICK_PROMPTS;
 
   const myClasses = useMemo(() => {
     const bookedIds = bookings
@@ -83,7 +91,7 @@ export default function MemberAiAssistantPage() {
     setInputVal('');
     setThinking(true);
 
-    if (!ENV.USE_MOCK) {
+    if (!ENV.USE_MOCK && hasActivePackage) {
       try {
         const data = await aiApi.askAssistant(text);
         const replyText = data?.answer || 'Cảm ơn câu hỏi của bạn!';
@@ -119,6 +127,7 @@ export default function MemberAiAssistantPage() {
         activePackages,
         myPlans,
         latestResult,
+        hasActivePackage: !membershipReady || hasActivePackage,
       });
       setMessages((prev) => [
         ...prev,
@@ -147,13 +156,28 @@ export default function MemberAiAssistantPage() {
       />
 
       <Card className="rounded-2xl border-slate-200/80 shadow-sm">
+        {membershipReady && !hasActivePackage && (
+          <Alert
+            type="warning"
+            showIcon
+            className="mb-4 rounded-xl"
+            message="Tài khoản chưa có gói thành viên đang hoạt động"
+            description="Bạn chỉ có thể hỏi thông tin chung như bảng giá gói tập, danh sách lớp học hoặc giờ mở cửa. Vui lòng mua gói thành viên để mở khóa AI tư vấn bài tập & lịch tập cá nhân."
+            action={
+              <Button size="small" type="primary" onClick={() => navigate('/member/packages')}>
+                Mua gói ngay
+              </Button>
+            }
+          />
+        )}
+
         {/* Quick Prompts */}
         <div className="mb-4 border-b border-slate-100 pb-4">
           <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
             <Sparkles className="h-3.5 w-3.5 text-emerald-500" /> Câu hỏi gợi ý nhanh
           </p>
           <div className="flex flex-wrap gap-2">
-            {QUICK_PROMPTS.map((prompt) => (
+            {activePrompts.map((prompt) => (
               <button
                 key={prompt}
                 type="button"

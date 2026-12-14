@@ -11,11 +11,12 @@ import { ENV } from '@/config/env';
 import { aiApi } from '@/api';
 import {
   QUICK_PROMPTS_MEMBER,
+  QUICK_PROMPTS_UNSUBSCRIBED,
   buildContextAwareReply,
 } from '@/utils/aiAssistantEngine';
 
 export default function AiAssistantWidget() {
-  const { users, classes, bookings, packages, workoutPlans, trainingResults } = useData();
+  const { users, classes, bookings, packages, workoutPlans, trainingResults, getMemberMembership } = useData();
   const { user, role } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -27,6 +28,10 @@ export default function AiAssistantWidget() {
     () => (user ? users.find((u) => u.id === user.id) || user : null),
     [users, user]
   );
+
+  const membership = getMemberMembership(currentMember);
+  const membershipReady = ENV.USE_MOCK || membership?.status !== 'Loading';
+  const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
 
   const myClasses = useMemo(() => {
     if (!currentMember) return [];
@@ -99,7 +104,7 @@ export default function AiAssistantWidget() {
     setInputVal('');
     setThinking(true);
 
-    if (!ENV.USE_MOCK) {
+    if (!ENV.USE_MOCK && hasActivePackage) {
       try {
         const data = await aiApi.askAssistant(text);
         const replyText = data?.answer || 'Cảm ơn câu hỏi của bạn!';
@@ -134,6 +139,7 @@ export default function AiAssistantWidget() {
         activePackages,
         myPlans,
         latestResult,
+        hasActivePackage: !membershipReady || hasActivePackage,
       });
       setMessages((prev) => [
         ...prev,
@@ -202,13 +208,35 @@ export default function AiAssistantWidget() {
 
           {/* Gợi ý nhanh gọn không có thanh cuộn ngang */}
           <div className="border-b border-[#F1F3F5] bg-[#F9FAFB] px-3 py-2.5 dark:border-[#1E2330] dark:bg-[#0E1117]">
+            {membershipReady && !hasActivePackage && (
+              <div className="mb-2 flex items-center justify-between gap-2 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+                <span>Chưa có gói tập: chỉ hỏi được giá gói & lớp học.</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    navigate('/member/packages');
+                  }}
+                  className="shrink-0 font-bold text-[#0F766E] underline dark:text-[#2DD4BF]"
+                >
+                  Mua gói
+                </button>
+              </div>
+            )}
             <div className="flex flex-wrap gap-1.5">
-              {[
-                { label: 'Lịch tập tuần này', full: QUICK_PROMPTS_MEMBER[0] },
-                { label: 'Hạn gói tập', full: QUICK_PROMPTS_MEMBER[1] },
-                { label: 'Bảng giá gói', full: QUICK_PROMPTS_MEMBER[2] },
-                { label: 'Lớp còn chỗ', full: QUICK_PROMPTS_MEMBER[3] },
-              ].map((item) => (
+              {(membershipReady && !hasActivePackage
+                ? [
+                    { label: 'Bảng giá gói', full: QUICK_PROMPTS_UNSUBSCRIBED[0] },
+                    { label: 'Lớp còn chỗ', full: QUICK_PROMPTS_UNSUBSCRIBED[1] },
+                    { label: 'Giờ mở cửa', full: QUICK_PROMPTS_UNSUBSCRIBED[2] },
+                  ]
+                : [
+                    { label: 'Lịch tập tuần này', full: QUICK_PROMPTS_MEMBER[0] },
+                    { label: 'Hạn gói tập', full: QUICK_PROMPTS_MEMBER[1] },
+                    { label: 'Bảng giá gói', full: QUICK_PROMPTS_MEMBER[2] },
+                    { label: 'Lớp còn chỗ', full: QUICK_PROMPTS_MEMBER[3] },
+                  ]
+              ).map((item) => (
                 <button
                   key={item.label}
                   type="button"

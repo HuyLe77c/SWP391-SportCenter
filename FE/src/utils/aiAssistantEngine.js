@@ -17,6 +17,15 @@ export const QUICK_PROMPTS_GENERAL = [
   'Gợi ý bài tập giãn cơ 10 phút sau buổi tập',
 ];
 
+export const QUICK_PROMPTS_UNSUBSCRIBED = [
+  'Cho tôi xem bảng giá các gói thành viên hiện tại',
+  'Các lớp học nào đang còn chỗ trống?',
+  'Giờ mở cửa và dịch vụ của trung tâm SportHub?',
+];
+
+export const MEMBERSHIP_REMINDER_NOTE =
+  '\n\n---\n💡 **Nhắc nhở:** Tài khoản của bạn hiện **chưa mua gói thành viên** (hoặc gói đã hết hạn). Hãy vào mục **Gói thành viên** để mua gói và mở khóa đầy đủ **AI tư vấn bài tập & đặt lớp học** nhé!';
+
 function normalizeText(str) {
   return String(str || '')
     .toLowerCase()
@@ -31,7 +40,76 @@ function hasAny(text, keywords) {
 
 export function buildContextAwareReply(question, ctx) {
   const q = normalizeText(question);
-  const { member, myClasses = [], openClasses = [], activePackages = [], myPlans = [], latestResult = null } = ctx;
+  const {
+    member,
+    myClasses = [],
+    openClasses = [],
+    activePackages = [],
+    myPlans = [],
+    latestResult = null,
+    hasActivePackage = true,
+  } = ctx;
+
+  const withReminder = (reply) => (hasActivePackage ? reply : `${reply}${MEMBERSHIP_REMINDER_NOTE}`);
+
+  if (!hasActivePackage) {
+    // Khi hội viên chưa mua gói: chỉ cho phép hỏi thông tin chung (giá gói, lớp học, giờ mở cửa, trạng thái gói)
+    if (hasAny(q, ['han', 'goi cua toi', 'goi tap cua toi', 'con bao nhieu ngay', 'het han', 'dang dung'])) {
+      return withReminder(
+        'Tài khoản hiện tại **chưa có gói thành viên đang hoạt động**. Bạn có thể xem bảng giá các gói tập đang mở bán hoặc đăng ký trực tuyến ngay tại mục **Gói thành viên** trên SportHub!'
+      );
+    }
+
+    if (hasAny(q, ['bang gia', 'goi thanh vien', 'hoc phi', 'gia goi', 'tu van goi', 'chon goi', 'bao nhieu tien', 'mua goi', 'dang ky goi'])) {
+      if (activePackages.length === 0) {
+        return withReminder(
+          'Hiện tại trung tâm chưa có gói thành viên nào đang mở bán. Bạn vui lòng liên hệ quầy lễ tân để được hỗ trợ nhé!'
+        );
+      }
+      const lines = activePackages
+        .map(
+          (p) =>
+            `- **${p.name}** — **${formatVND(p.price)}** (${p.durationDays} ngày, ${
+              p.maxClassesPerWeek >= 99 ? 'không giới hạn lớp/tuần' : `tối đa ${p.maxClassesPerWeek} lớp/tuần`
+            })${p.description ? `: ${p.description}` : ''}`
+        )
+        .join('\n');
+      return withReminder(
+        `### Các gói thành viên đang mở bán tại SportHub\n${lines}\n\nBạn có thể đăng ký trực tuyến qua **VietQR** tại mục **Gói thành viên** hoặc thanh toán tiền mặt tại quầy lễ tân.`
+      );
+    }
+
+    if (hasAny(q, ['con cho', 'dang ky lop', 'lop nao', 'tim lop', 'lop hoc', 'co lop', 'danh sach lop'])) {
+      if (openClasses.length === 0) {
+        return withReminder(
+          'Hiện tại tất cả các lớp học đều đã đủ sĩ số. Bạn vui lòng theo dõi thông báo mở lớp mới nhé!'
+        );
+      }
+      const sportMatched = openClasses.filter((c) => q.includes(normalizeText(c.sportName || c.name)));
+      const targetList = sportMatched.length > 0 ? sportMatched : openClasses;
+      const lines = targetList
+        .map(
+          (c) =>
+            `- **${c.name}** (${c.sportName} · ${c.dayOfWeek}, ${c.startTime}–${c.endTime}) — Còn **${
+              c.capacity - c.enrolled
+            }/${c.capacity} chỗ** · HLV ${c.coachName}`
+        )
+        .join('\n');
+      return withReminder(
+        `### ${sportMatched.length > 0 ? 'Các lớp phù hợp bộ môn bạn hỏi' : 'Danh sách lớp đang mở tại SportHub'}\n${lines}`
+      );
+    }
+
+    if (hasAny(q, ['gio mo cua', 'dich vu', 'dia chi', 'o dau', 'lien he', 'may gio', 'sporthub'])) {
+      return withReminder(
+        `### Thông tin Trung tâm Thể thao SportHub\n- **Địa chỉ:** Đại học FPT University TP. Hồ Chí Minh\n- **Giờ mở cửa:** **05:30 – 22:00** tất cả các ngày trong tuần\n- **Dịch vụ nổi bật:** Khu Gym & CrossFit chuẩn quốc tế, Studio Yoga & Pilates, Boxing Ring, Hồ bơi 4 mùa, đo chỉ số InBody định kỳ và huấn luyện viên cá nhân 1-1.`
+      );
+    }
+
+    return withReminder(
+      `🔒 Tài khoản của bạn hiện **chưa mua gói thành viên** (hoặc gói đã hết hạn), nên **không thể sử dụng AI để tư vấn bài tập, giáo án, dinh dưỡng hay lịch tập cá nhân**.\n\nHiện tại bạn chỉ có thể hỏi các thông tin chung như:\n- **Bảng giá các gói thành viên**\n- **Danh sách các lớp học đang có tại trung tâm**\n- **Giờ mở cửa & dịch vụ của SportHub**`
+    );
+  }
 
   // 1. Lịch tập cá nhân
   if (hasAny(q, ['lich tap', 'lich hoc', 'tuan nay', 'hom nay tap', 'sap toi', 'da dat'])) {

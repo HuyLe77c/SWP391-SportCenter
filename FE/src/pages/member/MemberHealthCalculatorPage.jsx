@@ -178,7 +178,7 @@ export default function MemberHealthCalculatorPage() {
   );
 
   const membership = getMemberMembership(currentMember);
-  const hasActivePackage = membership?.status === 'Active';
+  const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
 
   const myBookedClassIds = useMemo(
     () =>
@@ -338,6 +338,16 @@ export default function MemberHealthCalculatorPage() {
   };
 
   const handleAskAiNutrition = async () => {
+    if (!hasActivePackage) {
+      notify.warning('Tài khoản chưa mua gói thành viên nên chưa thể dùng AI tư vấn thực đơn & bài tập.');
+      setAiNutritionAdvice({
+        answer:
+          '🔒 Tài khoản của bạn hiện **chưa mua gói thành viên** (hoặc gói đã hết hạn), nên chưa thể sử dụng AI để tư vấn thực đơn & bài tập.\n\n💡 **Nhắc nhở:** Vui lòng vào mục **Gói thành viên** để mua gói và mở khóa tính năng này nhé!',
+        live: false,
+        generatedAt: dayjs().format('HH:mm'),
+      });
+      return;
+    }
     setAiNutritionLoading(true);
     const genderLabel = profile.gender === 'male' ? 'Nam' : 'Nữ';
     const topPkg = recommendedPackages[0]?.name || 'chưa chọn';
