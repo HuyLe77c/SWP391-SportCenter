@@ -357,7 +357,7 @@ export default function ReceptionistMembersPage() {
       title: 'Số điện thoại',
       dataIndex: 'phone',
       key: 'phone',
-      width: 130,
+      width: 115,
       render: (p) => <span className="font-mono text-xs">{p || '—'}</span>,
     },
     {
@@ -388,7 +388,7 @@ export default function ReceptionistMembersPage() {
     {
       title: 'Trạng thái gói',
       key: 'status',
-      width: 145,
+      width: 130,
       render: (_, { membership }) => (
         <Tag color={membershipColors[membership.status]} className="font-semibold">
           {membershipLabels[membership.status]}
@@ -399,9 +399,9 @@ export default function ReceptionistMembersPage() {
       title: 'Thao tác tại quầy',
       key: 'actions',
       align: 'left',
-      width: 265,
+      width: 280,
       render: (_, r) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-nowrap items-center gap-1.5 whitespace-nowrap">
           <Button
             size="small"
             icon={<Eye className="h-3.5 w-3.5" />}
