@@ -4,6 +4,9 @@ namespace SportsCenterManagement.Application.Interfaces;
 
 public interface IBookingService
 {
+    Task<CourseBookingResult> BookCourseAsync(
+        Guid classId, BookingActor actor, string? ipAddress, CancellationToken cancellationToken);
+
     Task<BookingResult> CreateAsync(
         CreateBookingRequest request,
         BookingActor actor,

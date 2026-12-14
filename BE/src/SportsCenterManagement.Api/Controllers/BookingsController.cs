@@ -28,6 +28,16 @@ public sealed class BookingsController(IBookingService bookingService) : ApiCont
             : ToProblem(result.ErrorCode, result.Detail);
     }
 
+    [HttpPost("course/{classId:guid}")]
+    [Authorize(Roles = "Member")]
+    [EnableRateLimiting(RateLimitingExtensions.BusinessWritePolicy)]
+    public async Task<ActionResult<CourseBookingResponse>> BookCourse(
+        Guid classId, CancellationToken cancellationToken)
+    {
+        var result = await bookingService.BookCourseAsync(classId, Actor, RemoteIp, cancellationToken);
+        return result.Response is null ? ToProblem(result.ErrorCode, result.Detail) : Ok(result.Response);
+    }
+
     [HttpGet("my")]
     public async Task<ActionResult<BookingPageResponse>> My(
         [FromQuery] BookingQuery query,

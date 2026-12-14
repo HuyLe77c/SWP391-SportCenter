@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Table, Tabs, Tag } from 'antd';
+import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Switch, Table, Tabs, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
@@ -16,6 +16,7 @@ export default function MemberSchedulePage() {
   const navigate = useNavigate();
   const membership = getMemberMembership(user);
 
+  const [showFullSchedule, setShowFullSchedule] = useState(true);
   const [selectedCoach, setSelectedCoach] = useState(null);
   const [lateCancelHint, setLateCancelHint] = useState(null); // { classId, message }
   const [qrPassOpen, setQrPassOpen] = useState(false);
@@ -40,8 +41,22 @@ export default function MemberSchedulePage() {
       .map((b) => b.classId);
     return classes
       .filter((c) => bookedIds.includes(c.id))
-      .sort((a, b) => a.startTime.localeCompare(b.startTime));
+      .sort((a, b) => a.raw?.startAt && b.raw?.startAt
+        ? Date.parse(a.raw.startAt) - Date.parse(b.raw.startAt)
+        : a.startTime.localeCompare(b.startTime));
   }, [classes, myAllBookings]);
+
+  const bookedIds = myClasses.map((c) => c.id);
+  const classSchedule = useMemo(() => {
+    const classIds = new Set(myClasses.map((c) => c.classId ?? c.id));
+    for (const booking of myAllBookings) {
+      if (booking.courseId && booking.status === 'Confirmed' && booking.sessionStatus !== 'Cancelled') {
+        classIds.add(booking.courseId);
+      }
+    }
+    return classes.filter((c) => classIds.has(c.classId ?? c.id)
+      && c.status !== 'Closed' && c.sessionStatus !== 'Cancelled');
+  }, [classes, myClasses, myAllBookings]);
 
   const nextSession = myClasses[0] || null;
 
@@ -278,7 +293,7 @@ export default function MemberSchedulePage() {
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
               {membership?.status === 'Active' ? 'Đang hoạt động' : membership?.status === 'ExpiringSoon' ? 'Sắp hết hạn' : 'Gói thành viên'}
             </span>
-            <span className="text-xs font-bold text-slate-400">{myClasses.length} lớp đã đặt</span>
+            <span className="text-xs font-bold text-slate-400">{myClasses.length} buổi đã đặt</span>
           </div>
           <div>
             <div className="text-base font-extrabold text-slate-900 dark:text-white">
@@ -311,7 +326,7 @@ export default function MemberSchedulePage() {
               </span>
             ),
             children:
-              myClasses.length === 0 ? (
+              classSchedule.length === 0 ? (
                 <Card className="rounded-2xl py-12 text-center">
                   <Empty description="Bạn chưa đăng ký lớp học sắp tới nào">
                     <Button type="primary" onClick={() => navigate('/member/classes')}>
@@ -326,16 +341,23 @@ export default function MemberSchedulePage() {
                     title={
                       <span className="flex items-center gap-2 font-bold text-slate-900">
                         <CalendarDays className="h-5 w-5 text-[#0F766E] dark:text-[#2DD4BF]" />
-                        Thời khóa biểu hàng tuần ({myClasses.length} lớp đã đăng ký)
+                        Thời khóa biểu ({myClasses.length} buổi đã đặt)
                       </span>
                     }
                     className="mb-6 rounded-2xl border-slate-200/80 shadow-sm"
                   >
+                    <label className="mb-4 flex items-center gap-2">
+                      <Switch checked={showFullSchedule} onChange={setShowFullSchedule} />
+                      Hiện cả các buổi chưa đặt của cùng lớp
+                    </label>
                     <WeeklyTimetable
-                      classes={myClasses}
+                      classes={showFullSchedule ? classSchedule : myClasses}
+                      bookedIds={bookedIds}
                       sports={sports}
                       onCoachClick={openCoach}
-                      renderDetailActions={(cls, closeDetail) => (
+                      renderDetailActions={(cls, closeDetail) => !bookedIds.includes(cls.id) ? (
+                        <span>Bạn chưa đặt buổi này.</span>
+                      ) : (
                         <>
                           {lateCancelHint?.classId === cls.id && (
                             <Button

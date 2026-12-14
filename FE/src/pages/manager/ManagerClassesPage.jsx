@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Checkbox,
+  DatePicker,
   Form,
   Input,
   InputNumber,
@@ -30,6 +31,8 @@ import {
   Trash2,
   UserCheck,
 } from 'lucide-react';
+import dayjs from 'dayjs';
+import { buildSchedule } from '@/utils/classSchedule';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
@@ -47,12 +50,11 @@ const WEEK_DAYS = [
   { label: 'Chủ Nhật', value: 'CN' },
 ];
 
-// Danh sách khung giờ hoạt động chuẩn của trung tâm (05:30 -> 22:00, bước nhảy 30 phút)
+// Danh sách khung giờ hoạt động chuẩn của trung tâm (06:00 -> 22:00, bước nhảy 30 phút)
 const TIME_SLOT_OPTIONS = (() => {
   const slots = [];
-  for (let h = 5; h <= 22; h += 1) {
+  for (let h = 6; h <= 22; h += 1) {
     for (const m of [0, 30]) {
-      if (h === 5 && m === 0) continue;
       if (h === 22 && m === 30) continue;
       const val = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       slots.push({ value: val, label: val });
@@ -123,6 +125,13 @@ export default function ManagerClassesPage() {
   const watchedCoachId = Form.useWatch('coachId', classForm);
   const watchedRoomId = Form.useWatch('roomId', classForm);
 
+  const startDate = Form.useWatch('startDate', classForm);
+  const weeks = Form.useWatch('weeks', classForm);
+  const schedule = useMemo(
+    () => editingClass ? null : buildSchedule(startDate, weeks, watchedDays, watchedStart, watchedEnd),
+    [editingClass, startDate, weeks, watchedDays, watchedStart, watchedEnd]
+  );
+
   const scheduleConflict = useMemo(() => {
     if (!classModalOpen) return null;
     if (watchedStart && watchedEnd && watchedStart >= watchedEnd) {
@@ -139,6 +148,9 @@ export default function ManagerClassesPage() {
     for (const c of classes) {
       if (editingClass && c.id === editingClass.id) continue;
       if (c.status === 'Closed' || c.raw?.status === 'Cancelled') continue;
+      if (c.sessionDate && (editingClass
+        ? editingClass.sessionDate && c.sessionDate !== editingClass.sessionDate
+        : !schedule?.includesDate(c.sessionDate))) continue;
       const cDays = parseDayArray(c.dayOfWeek);
       const hasDayOverlap = watchedDays.some((d) => cDays.includes(d));
       if (!hasDayOverlap) continue;
@@ -148,7 +160,7 @@ export default function ManagerClassesPage() {
       if (watchedCoachId && c.coachId === watchedCoachId) {
         return {
           type: 'coach',
-          message: `Trùng lịch HLV! HLV ${c.coachName} hiện đã có lịch lớp "${c.name}" vào ${c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
+          message: `Trùng lịch HLV! HLV ${c.coachName} hiện đã có lịch lớp "${c.name}" vào ${c.sessionDate || c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
         };
       }
       if (
@@ -157,12 +169,12 @@ export default function ManagerClassesPage() {
       ) {
         return {
           type: 'room',
-          message: `Trùng lịch phòng tập! Phòng "${c.roomName}" hiện đã có lớp "${c.name}" vào ${c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
+          message: `Trùng lịch phòng tập! Phòng "${c.roomName}" hiện đã có lớp "${c.name}" vào ${c.sessionDate || c.dayOfWeek} (${c.startTime}–${c.endTime}).`,
         };
       }
     }
     return null;
-  }, [classModalOpen, watchedDays, watchedStart, watchedEnd, watchedCoachId, watchedRoomId, classes, rooms, editingClass]);
+  }, [classModalOpen, schedule, watchedDays, watchedStart, watchedEnd, watchedCoachId, watchedRoomId, classes, rooms, editingClass]);
 
   // Sport Modal
   const [sportModalOpen, setSportModalOpen] = useState(false);
@@ -209,6 +221,8 @@ export default function ManagerClassesPage() {
     setEditingClass(null);
     classForm.resetFields();
     classForm.setFieldsValue({
+      startDate: dayjs().isBefore(dayjs().hour(17).minute(50).second(0)) ? dayjs() : dayjs().add(1, 'day'),
+      weeks: 1,
       days: ['2', '4', '6'],
       startTime: '18:00',
       endTime: '19:00',
@@ -242,10 +256,19 @@ export default function ManagerClassesPage() {
         dayOfWeek: formatDayArray(values.days),
       };
       delete payload.days;
+      if (!editingClass) {
+        if (!schedule || !dayjs(schedule.sessionAt(0).startAt).isAfter(dayjs().add(10, 'minute'))) {
+          notify.error('Buổi đầu phải bắt đầu sau hơn 10 phút. Vui lòng chọn lại ngày hoặc giờ.');
+          return;
+        }
+        payload.schedule = schedule;
+        delete payload.startDate;
+      }
 
       setSavingClass(true);
       const res = await saveClass(payload, actorName);
       if (res && !res.ok) {
+        if (res.classCreated) setClassModalOpen(false);
         notify.error(res.message);
         return;
       }
@@ -739,7 +762,7 @@ export default function ManagerClassesPage() {
       <Modal
         open={classModalOpen}
         title={editingClass ? `Cập nhật lớp: ${editingClass.name}` : 'Tạo lớp học & Phân công HLV'}
-        onCancel={() => setClassModalOpen(false)}
+        onCancel={() => !savingClass && setClassModalOpen(false)}
         onOk={handleSaveClass}
         confirmLoading={savingClass}
         okButtonProps={{ disabled: Boolean(scheduleConflict) || savingClass }}
@@ -747,7 +770,7 @@ export default function ManagerClassesPage() {
         cancelText="Hủy"
         width={620}
       >
-        <Form form={classForm} layout="vertical" className="mt-4">
+        <Form disabled={savingClass} form={classForm} layout="vertical" className="mt-4">
           <Form.Item name="name" label="Tên lớp học" rules={[{ required: true, message: 'Nhập tên lớp học' }]}>
             <Input placeholder="VD: Yoga Sáng Năng Lượng" />
           </Form.Item>
@@ -787,12 +810,23 @@ export default function ManagerClassesPage() {
             </Form.Item>
           </div>
 
+          {!editingClass && (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <Form.Item name="startDate" label="Ngày bắt đầu tính lịch" rules={[{ required: true, message: 'Chọn ngày bắt đầu' }]}>
+                <DatePicker className="w-full" format="DD/MM/YYYY" disabledDate={(date) => date.isBefore(dayjs(), 'day')} />
+              </Form.Item>
+              <Form.Item name="weeks" label="Số tuần học" rules={[{ required: true, type: 'integer', min: 1, message: 'Nhập số tuần nguyên dương' }]}>
+                <InputNumber className="w-full" min={1} />
+              </Form.Item>
+            </div>
+          )}
+
           <Form.Item
             name="days"
             label="Ngày học trong tuần"
             rules={[{ required: true, message: 'Chọn ít nhất 1 ngày trong tuần' }]}
           >
-            <Checkbox.Group options={WEEK_DAYS} />
+            <Checkbox.Group options={WEEK_DAYS} disabled={Boolean(editingClass?.sessionDate)} />
           </Form.Item>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -834,6 +868,12 @@ export default function ManagerClassesPage() {
             </Form.Item>
           </div>
 
+          {schedule && (
+            <Alert className="mb-3" type="info" showIcon
+              message={weeks + ' tuần · ' + schedule.length + ' buổi'}
+              description={'Buổi đầu ' + schedule.sessionAt(0).sessionDate + ' · Buổi cuối ' + schedule.sessionAt(schedule.length - 1).sessionDate}
+            />
+          )}
           {scheduleConflict && (
             <Alert
               type="error"

@@ -126,6 +126,8 @@ export const classesApi = {
   },
 
   // Member & Coach Bookings
+  getAllMyBookings: () => fetchAllPages('/bookings/my'),
+
   getMyBookings: async (params = { page: 1, pageSize: 100 }) => {
     const res = await axiosClient.get('/bookings/my', { params });
     return unwrapList(res);
@@ -158,6 +160,9 @@ export const classesApi = {
     const res = await axiosClient.get(`/class-sessions/${sessionId}/bookings`, { params });
     return unwrapList(res);
   },
+
+  bookCourse: async (classId) =>
+    unwrapData(await axiosClient.post('/bookings/course/' + classId)),
 
   createBooking: async ({ sessionId, membershipId, memberId }) => {
     const res = await axiosClient.post(

@@ -14,7 +14,7 @@ using SportsCenterManagement.Infrastructure.Settings;
 
 namespace SportsCenterManagement.Infrastructure.Bookings;
 
-public sealed class BookingService(
+public sealed partial class BookingService(
     SportsCenterDbContext db,
     AuditWriter auditWriter,
     NotificationPublisher notifications) : IBookingService
@@ -502,7 +502,8 @@ public sealed class BookingService(
         Guid sportId,
         DateTime now,
         DateTime sessionStartAt,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        int requiredSessions = 1)
     {
         var access = await MembershipAccess.ResolveAsync(
             db,
@@ -544,11 +545,13 @@ public sealed class BookingService(
                 groupClass.Type,
                 cancellationToken);
 
-            if (committed >= allowance)
+            if (allowance - committed < requiredSessions)
             {
                 return MembershipChoice.Rejected(
                     BookingErrorCodes.InsufficientCredit,
-                    $"The membership has used all {allowance} class session(s).");
+                    requiredSessions == 1
+                        ? $"The membership has used all {allowance} class session(s)."
+                        : $"The membership needs {requiredSessions} remaining class sessions.");
             }
         }
 

@@ -333,8 +333,8 @@ export function DataProvider({ children }) {
     if (ENV.USE_MOCK || !isAuthenticated) return;
     try {
       const [sessionsRes, classesRes] = await Promise.allSettled([
-        role === ROLES.RECEPTIONIST ? classesApi.getAllClassSessions() : classesApi.getClassSessions(),
-        role === ROLES.RECEPTIONIST ? classesApi.getAllClasses() : classesApi.getClasses(),
+        classesApi.getAllClassSessions(),
+        classesApi.getAllClasses(),
       ]);
       setState((prev) => {
         const roomByName = new Map(
@@ -434,7 +434,7 @@ export function DataProvider({ children }) {
         }
       } else if (kind === 'bookings') {
         const [bookingsList, , notificationsRes] = await Promise.allSettled([
-          role === ROLES.MEMBER ? classesApi.getMyBookings() : Promise.resolve(null),
+          role === ROLES.MEMBER ? classesApi.getAllMyBookings() : Promise.resolve(null),
           refreshClassesSlice(),
           reportsApi.getNotifications(),
         ]);
@@ -452,6 +452,7 @@ export function DataProvider({ children }) {
                     bookingNumber: b.bookingNumber || '',
                     memberId: b.memberId,
                     classId: b.sessionId || b.classId,
+                    courseId: b.classId,
                     sessionId: b.sessionId,
                     classNumber: b.classNumber || '',
                     className: b.className || '',
@@ -511,8 +512,8 @@ export function DataProvider({ children }) {
         plansApi.getPlans(),
         classesApi.getSports(),
         classesApi.getRooms(),
-        role === ROLES.RECEPTIONIST ? classesApi.getAllClassSessions() : classesApi.getClassSessions(),
-        role === ROLES.RECEPTIONIST ? classesApi.getAllClasses() : classesApi.getClasses(),
+        classesApi.getAllClassSessions(),
+        classesApi.getAllClasses(),
         reportsApi.getNotifications(),
         role === ROLES.RECEPTIONIST ? usersApi.getAllMembers()
           : role === ROLES.MANAGER ? usersApi.getMembers() : Promise.resolve(null),
@@ -521,7 +522,7 @@ export function DataProvider({ children }) {
         role === ROLES.MANAGER ? reportsApi.getAuditLogs() : Promise.resolve(null),
         role === ROLES.MANAGER ? reportsApi.getRevenueReport() : Promise.resolve(null),
         role === ROLES.MANAGER ? reportsApi.getRolePermissions() : reportsApi.getMyRolePermissions(),
-        role === ROLES.MEMBER ? classesApi.getMyBookings() : Promise.resolve(null),
+        role === ROLES.MEMBER ? classesApi.getAllMyBookings() : Promise.resolve(null),
         role === ROLES.MEMBER ? plansApi.getMyMemberships() : Promise.resolve(null),
         role === ROLES.MEMBER || role === ROLES.RECEPTIONIST ? usersApi.getCoaches() : Promise.resolve(null),
         role === ROLES.COACH ? coachApi.getMyStudents() : Promise.resolve(null),
@@ -540,14 +541,17 @@ export function DataProvider({ children }) {
       // Với vai trò Coach, tải thêm danh sách booking của từng buổi học được phân công để hiển thị đúng học viên ở /coach/students, /coach/plans, /coach/attendance, /coach/results
       let coachSessionBookings = null;
       if (role === ROLES.COACH && sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value)) {
-        const sessionIds = sessionsRes.value.map((s) => s.sessionId).filter(Boolean);
+        const sessionIds = sessionsRes.value.filter((s) => s.bookedCount !== 0).map((s) => s.sessionId).filter(Boolean);
         if (sessionIds.length > 0) {
-          const perSession = await Promise.allSettled(
-            sessionIds.map((sid) => classesApi.getSessionBookings(sid))
-          );
-          coachSessionBookings = perSession.flatMap((r) =>
-            r.status === 'fulfilled' && Array.isArray(r.value) ? r.value : []
-          );
+          coachSessionBookings = [];
+          for (let i = 0; i < sessionIds.length; i += 6) {
+            const results = await Promise.allSettled(
+              sessionIds.slice(i, i + 6).map((sid) => classesApi.getSessionBookings(sid))
+            );
+            for (const result of results) {
+              if (result.status === 'fulfilled') coachSessionBookings.push(...result.value);
+            }
+          }
         } else {
           coachSessionBookings = [];
         }
@@ -733,6 +737,7 @@ export function DataProvider({ children }) {
             bookingNumber: b.bookingNumber || '',
             memberId: b.memberId,
             classId: b.sessionId || b.classId,
+            courseId: b.classId,
             sessionId: b.sessionId,
             classNumber: b.classNumber || '',
             className: b.className || '',
@@ -753,6 +758,7 @@ export function DataProvider({ children }) {
             memberId: b.memberId,
             memberName: b.memberName,
             classId: b.sessionId || b.classId,
+            courseId: b.classId,
             sessionId: b.sessionId,
             bookedAt: b.bookedAt ? dayjs(b.bookedAt).format('YYYY-MM-DD HH:mm') : '',
             status: b.status === 'Confirmed' ? 'Confirmed' : b.status,
@@ -1477,6 +1483,8 @@ export function DataProvider({ children }) {
   };
 
   const saveClass = async (payload, actorName) => {
+    const { schedule, ...details } = payload;
+    if (!payload.id && !schedule?.length) return { ok: false, message: 'Chưa có lịch học.' };
     if (!ENV.USE_MOCK) {
       try {
         const isGuid = (v) =>
@@ -1518,8 +1526,10 @@ export function DataProvider({ children }) {
               payload.endTime !== existingSession.endTime;
             if (scheduleChanged) {
               await classesApi.rescheduleSession(payload.sessionId, {
-                startAt,
-                endAt,
+                startAt: existingSession?.raw?.startAt && payload.dayOfWeek === existingSession.dayOfWeek
+                  ? dayjs(dayjs(existingSession.raw.startAt).format('YYYY-MM-DD') + 'T' + payload.startTime).toISOString() : startAt,
+                endAt: existingSession?.raw?.startAt && payload.dayOfWeek === existingSession.dayOfWeek
+                  ? dayjs(dayjs(existingSession.raw.startAt).format('YYYY-MM-DD') + 'T' + payload.endTime).toISOString() : endAt,
                 reason: `Cập nhật lịch học bởi ${actorName || 'Quản lý'}`,
               });
             }
@@ -1542,39 +1552,34 @@ export function DataProvider({ children }) {
             defaultCapacity: Number(payload.capacity || 20),
             defaultDurationMinutes: durationMinutes,
           });
-          await classesApi.publishClass(createdClass.classId);
-          const dayTokens = String(payload.dayOfWeek || '2')
-            .replace(/Thứ\s*/gi, '')
-            .split(',')
-            .map((d) => d.trim())
-            .filter(Boolean);
-          const uniqueDays = dayTokens.length > 0 ? [...new Set(dayTokens)] : ['2'];
-          const createdSessions = await Promise.all(
-            uniqueDays.map((dayToken) => {
-              const win = computeNextSessionWindow(dayToken, payload.startTime, payload.endTime);
-              return classesApi.createClassSession({
+          let completed = 0;
+          try {
+            await classesApi.publishClass(createdClass.classId);
+            for (; completed < schedule.length; completed++) {
+              const { startAt, endAt } = schedule.sessionAt(completed);
+              await classesApi.createClassSession({
                 classId: createdClass.classId,
-                startAt: win.startAt,
-                endAt: win.endAt,
+                startAt,
+                endAt,
                 capacity: Number(payload.capacity || 20),
                 location,
                 ...(resolvedRoomId ? { roomId: resolvedRoomId } : {}),
                 coachId: payload.coachId || null,
               });
-            })
-          );
-          const optimisticRows = createdSessions
-            .filter(Boolean)
-            .map((s) => {
-              const mapped = mapSessionOrClassDto(s, createdClass);
-              return resolvedRoomId ? { ...mapped, roomId: resolvedRoomId } : mapped;
-            });
-          if (optimisticRows.length > 0) {
-            setState((prev) => ({ ...prev, classes: [...optimisticRows, ...prev.classes] }));
+            }
+          } catch (err) {
+            await refreshClassesSlice();
+            return {
+              ok: false,
+              classCreated: true,
+              message: 'Lớp đã được tạo. Đã xác nhận ' + completed + '/' + schedule.length +
+                ' buổi. Dừng tại ' + schedule.sessionAt(completed).sessionDate + '. ' +
+                (err.message || 'Vui lòng kiểm tra lại lịch trước khi tạo thêm.'),
+            };
           }
         }
 
-        refreshClassesSlice();
+        await refreshClassesSlice();
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu lớp học thất bại.' };
@@ -1601,6 +1606,8 @@ export function DataProvider({ children }) {
 
     const conflict = state.classes.find((c) => {
       if (payload.id && c.id === payload.id) return false;
+      if (c.sessionDate && c.sessionDate !== payload.sessionDate &&
+          !schedule?.includesDate(c.sessionDate)) return false;
       if (!hasDayOverlap(c.dayOfWeek)) return false;
       if (!hasTimeOverlap(payload.startTime, payload.endTime, c.startTime, c.endTime)) return false;
       return c.roomId === payload.roomId || c.coachId === payload.coachId;
@@ -1623,8 +1630,9 @@ export function DataProvider({ children }) {
       const coach = prev.users.find((u) => u.id === payload.coachId);
       const exists = payload.id && prev.classes.some((c) => c.id === payload.id);
 
+      const firstId = Math.max(100, ...prev.classes.map((c) => c.id)) + 1;
       const enriched = {
-        ...payload,
+        ...details,
         sportName: sport?.name || payload.sportName || '',
         roomName: room?.name || payload.roomName || '',
         coachName: coach?.fullName || payload.coachName || 'Chưa phân công',
@@ -1633,12 +1641,18 @@ export function DataProvider({ children }) {
       const nextClasses = exists
         ? prev.classes.map((c) => (c.id === payload.id ? { ...c, ...enriched } : c))
         : [
-            {
-              ...enriched,
-              id: Math.max(100, ...prev.classes.map((c) => c.id)) + 1,
-              enrolled: 0,
-              status: payload.status || 'Open',
-            },
+            ...Array.from({ length: schedule.length }, (_, index) => {
+              const item = schedule.sessionAt(index);
+              return {
+                ...enriched,
+                ...item,
+                raw: item,
+                id: firstId + index,
+                classId: firstId,
+                enrolled: 0,
+                status: payload.status || 'Open',
+              };
+            }),
             ...prev.classes,
           ];
 
@@ -1688,6 +1702,12 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 2: MEMBER CLASS BOOKING =====================
+  const bookCourse = async (classId) => {
+    const result = await classesApi.bookCourse(classId);
+    await refreshSlice('bookings');
+    return result;
+  };
+
   const bookClass = async (memberId, classId) => {
     if (!ENV.USE_MOCK) {
       const targetClass = state.classes.find((c) => c.id === classId || c.sessionId === classId);
@@ -2649,6 +2669,7 @@ export function DataProvider({ children }) {
         saveClass,
         deleteClass,
         bookClass,
+        bookCourse: ENV.USE_MOCK ? null : bookCourse,
         cancelBooking,
         cancelBookingById,
         cancelBookingFromSupport,

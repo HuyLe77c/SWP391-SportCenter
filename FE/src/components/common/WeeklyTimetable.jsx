@@ -82,6 +82,7 @@ export default function WeeklyTimetable({
   sports = [],
   onClassClick,
   onCoachClick,
+  bookedIds,
   showEnrolledCount = false,
   showStudentsInDetail = false,
   renderDetailActions,
@@ -531,6 +532,11 @@ export default function WeeklyTimetable({
                                   <p className="mt-0.5 truncate text-[11px] text-[#6B7280] dark:text-[#9CA3AF]" title={cls.roomName}>
                                     {cls.roomName}
                                   </p>
+                                  {bookedIds && (
+                                    <p className="text-xs font-medium">
+                                      {bookedIds.includes(cls.id) ? 'Đã đặt' : 'Chưa đặt'}
+                                    </p>
+                                  )}
                                   {showEnrolledCount ? (
                                     <p className="tabular-nums mt-1 truncate text-[11px] font-semibold text-[#0369A1] dark:text-[#38BDF8]">
                                       {cls.enrolled}/{cls.capacity} học viên →

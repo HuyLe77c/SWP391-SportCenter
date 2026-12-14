@@ -17,13 +17,14 @@ import {
 import { notify } from '@/utils/notify';
 import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users, Wand2 } from 'lucide-react';
 import dayjs from 'dayjs';
+import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utils/format';
 
 export default function MemberClassesPage() {
-  const { classes, sports, users, bookings, bookClass, cancelBooking, getMemberMembership } = useData();
+  const { classes, sports, users, bookings, bookClass, bookCourse, cancelBooking, getMemberMembership } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -31,6 +32,8 @@ export default function MemberClassesPage() {
   const [sportFilter, setSportFilter] = useState('ALL');
   const [availabilityFilter, setAvailabilityFilter] = useState('ALL');
   const [page, setPage] = useState(1);
+  const [bookingCourseId, setBookingCourseId] = useState(null);
+  const [scheduleClass, setScheduleClass] = useState(null);
   const [coachModal, setCoachModal] = useState(null);
 
   // Lấy thông tin mới nhất của member từ store
@@ -103,6 +106,51 @@ export default function MemberClassesPage() {
     const res = await bookClass(currentMember.id, classId);
     if (res?.ok) notify.success(res.message);
     else notify.error(res?.message || 'Đăng ký lớp thất bại.');
+  };
+
+  const handleBookCourse = async (classId) => {
+    if (bookingCourseId) return;
+    setBookingCourseId(classId);
+    try {
+      const { createdCount, alreadyBookedCount } = await bookCourse(classId);
+      notify.success(createdCount
+        ? 'Đăng ký thành công ' + createdCount + ' buổi mới. Đã đặt tổng cộng ' + (createdCount + alreadyBookedCount) + ' buổi sắp tới.'
+        : 'Bạn đã đăng ký tất cả các buổi sắp tới của lớp này.');
+    } catch (err) {
+      const messages = {
+        MEMBERSHIP_EXPIRED: 'Gói tập cần còn hiệu lực đến buổi cuối của khóa.',
+        MEMBERSHIP_INSUFFICIENT_CREDIT: 'Gói tập không đủ lượt để đăng ký cả khóa.',
+        CLASS_SESSION_FULL: 'Có buổi đã đủ chỗ. Không có buổi mới nào được đặt.',
+        BOOKING_TIME_CONFLICT: 'Có buổi trùng lịch. Không có buổi mới nào được đặt.',
+        CONCURRENCY_CONFLICT: 'Lịch vừa thay đổi. Vui lòng tải lại và thử lại.',
+      };
+      notify.error(messages[err.code] || err.message || 'Không thể đăng ký cả khóa.');
+    } finally {
+      setBookingCourseId(null);
+    }
+  };
+
+  const courseButton = (cls) => {
+    if (!bookCourse || !cls?.classId) return null;
+    const upcoming = classes.filter((c) => c.classId === cls.classId && !c.isPast &&
+      c.status !== 'Closed' && c.sessionStatus !== 'Cancelled');
+    const remaining = upcoming.filter((c) => !myBookedClassIds.includes(c.id)).length;
+    if (upcoming.length < 2 || !remaining) return null;
+    return (
+      <Popconfirm
+        title={'Đăng ký cả khóa ' + cls.name + '?'}
+        description={'Đặt tất cả các buổi sắp tới chưa đăng ký (hiện có ' + remaining + ' buổi). Nếu một buổi không đủ điều kiện, các buổi đã đặt trước đó vẫn được giữ.'}
+        onConfirm={() => handleBookCourse(cls.classId)}
+        okText="Đăng ký cả khóa"
+        cancelText="Quay lại"
+        overlayStyle={{ maxWidth: 360 }}
+      >
+        <Button block className="mt-2" size="large" disabled={!hasActivePackage || Boolean(bookingCourseId)}
+          loading={bookingCourseId === cls.classId}>
+          Đăng ký cả khóa · {remaining} buổi mới
+        </Button>
+      </Popconfirm>
+    );
   };
 
   const handleCancel = async (classId) => {
@@ -182,7 +230,7 @@ export default function MemberClassesPage() {
             ? 'Bạn tạm thời không thể đăng ký lớp mới khi gói đang tạm ngưng. Vui lòng liên hệ lễ tân để mở lại.'
             : isExpired || isCancelled
               ? 'Vui lòng gia hạn hoặc đăng ký gói mới tại mục Gói thành viên để tiếp tục đặt lớp.'
-              : `Bạn đã đăng ký ${myBookedClassIds.length} lớp học trong tuần này. Hệ thống sẽ tự động kiểm tra trùng giờ khi bạn đăng ký lớp mới.`
+              : `Bạn đã đăng ký ${myBookedClassIds.length} buổi học. Hệ thống sẽ tự động kiểm tra trùng giờ khi bạn đăng ký lớp mới.`
         }
       />
 
@@ -307,6 +355,10 @@ export default function MemberClassesPage() {
                     </div>
                   </div>
 
+                  <Button block className="mt-3" onClick={() => setScheduleClass(cls)}>
+                    Xem lịch cả lớp
+                  </Button>
+
                   <div className="mt-4 rounded-xl bg-slate-50 p-3">
                     <div className="mb-1 flex items-center justify-between text-xs text-slate-600">
                       <span className="flex items-center gap-1">
@@ -328,7 +380,7 @@ export default function MemberClassesPage() {
                 <div className="mt-5">
                   {isBooked ? (
                     <Popconfirm
-                      title="Hủy đăng ký lớp học này?"
+                      title="Hủy đăng ký buổi này?"
                       description="Chỗ của bạn sẽ được mở lại cho hội viên khác."
                       onConfirm={() => handleCancel(cls.id)}
                       okText="Xác nhận hủy"
@@ -336,7 +388,7 @@ export default function MemberClassesPage() {
                       okButtonProps={{ danger: true }}
                     >
                       <Button danger block size="large" className="font-semibold">
-                        Hủy đăng ký lớp
+                        Hủy đăng ký buổi này
                       </Button>
                     </Popconfirm>
                   ) : (
@@ -352,9 +404,10 @@ export default function MemberClassesPage() {
                         ? 'Lớp đã đầy'
                         : !hasActivePackage
                           ? 'Cần gói tập đang hoạt động'
-                          : 'Đăng ký lớp ngay'}
+                          : 'Đăng ký buổi này'}
                     </Button>
                   )}
+                  {courseButton(cls)}
                 </div>
               </Card>
             );
@@ -369,6 +422,25 @@ export default function MemberClassesPage() {
           />
         </>
       )}
+
+      <Modal
+        open={Boolean(scheduleClass)}
+        title={'Lịch học · ' + (scheduleClass?.name || '')}
+        onCancel={() => setScheduleClass(null)}
+        width={1150}
+        footer={courseButton(scheduleClass)}
+        destroyOnClose
+      >
+        {scheduleClass && (
+          <WeeklyTimetable
+            classes={classes.filter((c) => (c.classId ?? c.id) === (scheduleClass.classId ?? scheduleClass.id)
+              && c.status !== 'Closed' && c.sessionStatus !== 'Cancelled')}
+            sports={sports}
+            bookedIds={myBookedClassIds}
+            showEnrolledCount
+          />
+        )}
+      </Modal>
 
       {/* Modal Thông tin Huấn luyện viên */}
       <Modal

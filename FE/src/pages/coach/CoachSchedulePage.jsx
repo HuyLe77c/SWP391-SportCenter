@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import dayjs from 'dayjs';
 import { Avatar, Button, Card, Drawer, Empty, List, Progress, Space, Tag } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -17,16 +18,6 @@ import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
-const DAYS_COLUMNS = [
-  { key: '2', label: 'Thứ 2' },
-  { key: '3', label: 'Thứ 3' },
-  { key: '4', label: 'Thứ 4' },
-  { key: '5', label: 'Thứ 5' },
-  { key: '6', label: 'Thứ 6' },
-  { key: '7', label: 'Thứ 7' },
-  { key: 'CN', label: 'Chủ Nhật' },
-];
-
 const parseDays = (str) =>
   String(str || '')
     .replace(/Thứ\s*/gi, '')
@@ -44,23 +35,12 @@ export default function CoachSchedulePage() {
   const myClasses = useMemo(
     () =>
       classes
-        .filter((c) => c.coachId === user?.id)
-        .sort((a, b) => a.startTime.localeCompare(b.startTime)),
+        .filter((c) => c.coachId === user?.id && c.status !== 'Closed' && c.sessionStatus !== 'Cancelled')
+        .sort((a, b) => a.raw?.startAt && b.raw?.startAt
+          ? Date.parse(a.raw.startAt) - Date.parse(b.raw.startAt)
+          : a.startTime.localeCompare(b.startTime)),
     [classes, user]
   );
-
-  const scheduleByDay = useMemo(() => {
-    const map = {};
-    DAYS_COLUMNS.forEach((d) => {
-      map[d.key] = [];
-    });
-    myClasses.forEach((cls) => {
-      parseDays(cls.dayOfWeek).forEach((dayKey) => {
-        if (map[dayKey]) map[dayKey].push(cls);
-      });
-    });
-    return map;
-  }, [myClasses]);
 
   const getEnrolledStudents = (classId) => {
     const memberIds = bookings
@@ -80,7 +60,13 @@ export default function CoachSchedulePage() {
   }, [myClasses, bookings]);
 
   const totalWeeklySessions = useMemo(
-    () => myClasses.reduce((sum, c) => sum + parseDays(c.dayOfWeek).length, 0),
+    () => {
+      const today = dayjs();
+      const monday = today.startOf('day').subtract((today.day() + 6) % 7, 'day');
+      const dates = new Set(Array.from({ length: 7 }, (_, i) => monday.add(i, 'day').format('DD/MM/YYYY')));
+      return myClasses.reduce((sum, c) => sum +
+        (c.sessionDate ? Number(dates.has(c.sessionDate)) : parseDays(c.dayOfWeek).length), 0);
+    },
     [myClasses]
   );
 
@@ -144,13 +130,13 @@ export default function CoachSchedulePage() {
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           title="Lớp đang phụ trách"
-          value={myClasses.length}
+          value={new Set(myClasses.map((c) => c.classId ?? c.id)).size}
           subtitle="Được Manager phân công"
           icon={CalendarDays}
           accent="emerald"
         />
         <StatCard
-          title="Buổi dạy mỗi tuần"
+          title="Buổi dạy tuần này"
           value={totalWeeklySessions}
           subtitle="Phân bổ từ Thứ 2 đến CN"
           icon={Clock}
@@ -246,7 +232,7 @@ export default function CoachSchedulePage() {
                   <div className="mt-3 space-y-1.5 text-sm text-slate-600">
                     <p className="flex items-center gap-2">
                       <CalendarDays className="h-4 w-4 text-emerald-500" />
-                      {cls.dayOfWeek} ({cls.startTime} – {cls.endTime})
+                      {cls.dayOfWeek} {cls.sessionDate} ({cls.startTime} – {cls.endTime})
                     </p>
                     <p className="flex items-center gap-2">
                       <MapPin className="h-4 w-4 text-amber-500" />
@@ -298,7 +284,7 @@ export default function CoachSchedulePage() {
         {selectedClass && (
           <div className="space-y-4">
             <div className="rounded-xl bg-slate-50 p-3.5 text-xs text-slate-600 space-y-1">
-              <p><strong>Lịch dạy:</strong> {selectedClass.dayOfWeek} ({selectedClass.startTime} – {selectedClass.endTime})</p>
+              <p><strong>Lịch dạy:</strong> {selectedClass.dayOfWeek} {selectedClass.sessionDate} ({selectedClass.startTime} – {selectedClass.endTime})</p>
               <p><strong>Phòng tập:</strong> {selectedClass.roomName}</p>
               <p><strong>Sĩ số lớp:</strong> {selectedClass.enrolled}/{selectedClass.capacity} học viên</p>
             </div>
