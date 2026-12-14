@@ -370,7 +370,9 @@ export function DataProvider({ children }) {
     try {
       if (kind === 'sports') {
         const list = await classesApi.getSports();
-        if (Array.isArray(list)) setState((prev) => ({ ...prev, sports: list.map(mapSportDto) }));
+        if (Array.isArray(list)) {
+          setState((prev) => ({ ...prev, sports: list.filter((s) => s.isActive !== false).map(mapSportDto) }));
+        }
       } else if (kind === 'rooms') {
         const list = await classesApi.getRooms();
         if (Array.isArray(list)) setState((prev) => ({ ...prev, rooms: list.map(mapRoomDto) }));
@@ -615,7 +617,7 @@ export function DataProvider({ children }) {
           });
         }
         if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
-          next.sports = sportsRes.value.map(mapSportDto);
+          next.sports = sportsRes.value.filter((s) => s.isActive !== false).map(mapSportDto);
         }
         if (roomsRes.status === 'fulfilled' && Array.isArray(roomsRes.value)) {
           next.rooms = roomsRes.value.map(mapRoomDto);
