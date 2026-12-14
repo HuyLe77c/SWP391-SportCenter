@@ -7,6 +7,7 @@ import DateRangeFilter from '@/components/common/DateRangeFilter';
 import { useData } from '@/contexts/DataContext';
 import { exportToCsv } from '@/utils/format';
 import { notify } from '@/utils/notify';
+import { AUDIT_MODULE_LABELS_VI } from '@/utils/viTranslator';
 
 const MODULE_COLORS = {
   Users: 'blue',
@@ -76,7 +77,7 @@ export default function ManagerAuditLogsPage() {
       dataIndex: 'module',
       key: 'module',
       width: 110,
-      render: (m) => <Tag color={MODULE_COLORS[m] || 'default'}>{m}</Tag>,
+      render: (m) => <Tag color={MODULE_COLORS[m] || 'default'}>{AUDIT_MODULE_LABELS_VI[m] || m}</Tag>,
     },
     {
       title: 'Hành động & Chi tiết thay đổi',
@@ -100,7 +101,7 @@ export default function ManagerAuditLogsPage() {
   return (
     <div>
       <PageHeader
-        title="Lịch sử thao tác hệ thống (Audit Logs)"
+        title="Lịch sử thao tác hệ thống"
         subtitle="Tự động ghi nhận mọi thao tác quan trọng về tài khoản, gói tập, lịch học, phân quyền và thanh toán"
         extra={
           <Button type="primary" ghost icon={<Download className="h-4 w-4" />} onClick={handleExport}>
@@ -126,13 +127,13 @@ export default function ManagerAuditLogsPage() {
             style={{ width: 195 }}
             options={[
               { value: 'ALL', label: 'Tất cả phân hệ' },
-              { value: 'Users', label: 'Users (Tài khoản)' },
-              { value: 'Membership', label: 'Membership (Gói tập)' },
-              { value: 'Schedule', label: 'Schedule (Lớp & Lịch)' },
-              { value: 'Payment', label: 'Payment (Thanh toán)' },
-              { value: 'Permission', label: 'Permission (Phân quyền)' },
-              { value: 'Training', label: 'Training (Huấn luyện)' },
-              { value: 'Support', label: 'Support (Hỗ trợ)' },
+              { value: 'Users', label: 'Tài khoản' },
+              { value: 'Membership', label: 'Gói tập' },
+              { value: 'Schedule', label: 'Lớp & Lịch' },
+              { value: 'Payment', label: 'Thanh toán' },
+              { value: 'Permission', label: 'Phân quyền' },
+              { value: 'Training', label: 'Huấn luyện' },
+              { value: 'Support', label: 'Hỗ trợ' },
             ]}
           />
         </div>

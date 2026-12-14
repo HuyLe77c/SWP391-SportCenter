@@ -1,4 +1,10 @@
 import dayjs from 'dayjs';
+import {
+  translateAuditAction,
+  translateAuditDetail,
+  translateNotificationMessage,
+  translateNotificationTitle,
+} from '@/utils/viTranslator';
 import { ROLES } from '@/constants/roles';
 import { mapBackendRoleToFe } from '@/contexts/AuthContext';
 
@@ -213,12 +219,12 @@ export function mapAuditLogDto(a) {
   return {
     id: a.changeId,
     actor: a.actorEmail || a.actorUserId || 'Hệ thống',
-    action: `${a.action} ${a.recordType || ''}`.trim(),
+    action: translateAuditAction(a.action, a.recordType),
     module: mapAuditRecordTypeToModule(a.recordType),
     recordType: a.recordType || '',
     ipAddress: a.ipAddress || '',
     timestamp: a.createdAt ? dayjs(a.createdAt).format('YYYY-MM-DD HH:mm') : '',
-    detail: a.reason || '',
+    detail: translateAuditDetail(a.reason),
     raw: a,
   };
 }
@@ -254,8 +260,8 @@ function mapNotificationType(rawType, rawCategory) {
 export function mapNotificationDto(n) {
   return {
     id: n.notificationId,
-    title: n.title,
-    content: n.message,
+    title: translateNotificationTitle(n.title),
+    content: translateNotificationMessage(n.message),
     time: n.createdAt ? dayjs(n.createdAt).format('DD/MM HH:mm') : '',
     read: Boolean(n.isRead),
     type: mapNotificationType(n.type, n.category),
