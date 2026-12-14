@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Switch, Table, Tabs, Tag } from 'antd';
+import { Alert, Avatar, Button, Card, Empty, Modal, Popconfirm, Spin, Switch, Table, Tabs, Tag } from 'antd';
 import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import { useNavigate } from 'react-router-dom';
@@ -7,14 +7,17 @@ import { CalendarDays, Headphones, HeartPulse, History, MapPin, Plus, QrCode, Tr
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import MemberQrPassModal from '@/components/member/MemberQrPassModal';
+import { ENV } from '@/config/env';
+import { translateAuditDetail } from '@/utils/viTranslator';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 
 export default function MemberSchedulePage() {
-  const { classes, sports, users, bookings, cancelBooking, getMemberMembership } = useData();
+  const { classes, sports, users, bookings, cancelBooking, getMemberMembership, apiLoading, membershipSnapshot } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
   const membership = getMemberMembership(user);
+  const isSyncing = apiLoading || (!ENV.USE_MOCK && !membershipSnapshot);
 
   const [showFullSchedule, setShowFullSchedule] = useState(true);
   const [selectedCoach, setSelectedCoach] = useState(null);
@@ -180,7 +183,7 @@ export default function MemberSchedulePage() {
       render: (_, r) => (
         <div className="text-xs text-slate-600">
           {r.cancellationReason ? (
-            <p>{r.cancellationReason}</p>
+            <p>{translateAuditDetail(r.cancellationReason)}</p>
           ) : r.status === 'Cancelled' ? (
             <p>Hội viên hoặc trung tâm đã hủy lượt đặt</p>
           ) : (
@@ -291,18 +294,28 @@ export default function MemberSchedulePage() {
         <div className="flex flex-col justify-between gap-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-[#242938] dark:bg-[#11141B]">
           <div className="flex items-center justify-between">
             <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-extrabold text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-400">
-              {membership?.status === 'Active' ? 'Đang hoạt động' : membership?.status === 'ExpiringSoon' ? 'Sắp hết hạn' : 'Gói thành viên'}
+              {membership?.status === 'Loading'
+                ? 'Đang đồng bộ'
+                : membership?.status === 'Active'
+                  ? 'Đang hoạt động'
+                  : membership?.status === 'ExpiringSoon'
+                    ? 'Sắp hết hạn'
+                    : 'Gói thành viên'}
             </span>
-            <span className="text-xs font-bold text-slate-400">{myClasses.length} buổi đã đặt</span>
+            <span className="text-xs font-bold text-slate-400">
+              {isSyncing && myClasses.length === 0 ? 'Đang tải...' : `${myClasses.length} buổi đã đặt`}
+            </span>
           </div>
           <div>
             <div className="text-base font-extrabold text-slate-900 dark:text-white">
-              {membership?.selected?.planName || 'Chưa đăng ký gói'}
+              {membership?.selected?.planName || (membership?.status === 'Loading' ? 'Đang tải gói...' : 'Chưa đăng ký gói')}
             </div>
             <div className="mt-0.5 text-xs text-slate-500 dark:text-[#9CA3AF]">
               {membership?.selected?.endAt
                 ? `Hạn đến ${dayjs(membership.selected.endAt).format('DD/MM/YYYY')}`
-                : 'Chọn gói tập để mở khóa quyền lợi đặt lớp'}
+                : membership?.status === 'Loading'
+                  ? 'Đang kiểm tra hạn sử dụng...'
+                  : 'Chọn gói tập để mở khóa quyền lợi đặt lớp'}
             </div>
           </div>
           <Button
@@ -326,7 +339,11 @@ export default function MemberSchedulePage() {
               </span>
             ),
             children:
-              classSchedule.length === 0 ? (
+              isSyncing && classSchedule.length === 0 ? (
+                <Card className="rounded-2xl py-12 text-center">
+                  <Spin tip="Đang đồng bộ lịch tập của bạn..." />
+                </Card>
+              ) : classSchedule.length === 0 ? (
                 <Card className="rounded-2xl py-12 text-center">
                   <Empty description="Bạn chưa đăng ký lớp học sắp tới nào">
                     <Button type="primary" onClick={() => navigate('/member/classes')}>

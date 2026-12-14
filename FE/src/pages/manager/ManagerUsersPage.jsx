@@ -343,7 +343,7 @@ export default function ManagerUsersPage() {
           columns={columns}
           dataSource={filteredUsers}
           pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
-          scroll={{ x: 860 }}
+          scroll={{ x: 760 }}
         />
       </Card>
 
@@ -496,7 +496,9 @@ export default function ManagerUsersPage() {
             </div>
 
             <Descriptions column={1} bordered size="small" labelStyle={{ width: 145, whiteSpace: 'nowrap' }}>
-              <Descriptions.Item label="Email">{detailUser.email}</Descriptions.Item>
+              <Descriptions.Item label="Email">
+                <span className="break-all">{detailUser.email}</span>
+              </Descriptions.Item>
               <Descriptions.Item label="Số điện thoại">{detailUser.phone}</Descriptions.Item>
               <Descriptions.Item label="Trạng thái">
                 <Tag color={detailUser.status === 'Active' ? 'green' : 'red'}>

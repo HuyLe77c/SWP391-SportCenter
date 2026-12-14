@@ -19,6 +19,7 @@ import { ROLES } from '@/constants/roles';
 import { formatDate } from '@/utils/format';
 import { useMemberEntitlement } from '@/hooks/useMemberEntitlement';
 import { membershipLabels, membershipName } from '@/utils/membership';
+import { translateEntitlementReason } from '@/utils/viTranslator';
 import { notify } from '@/utils/notify';
 
 const PAGE_SIZE = 8;
@@ -251,7 +252,7 @@ export default function ReceptionistBookingPage() {
                 message={`${membershipName(selectedMember.membership)} · ${membershipLabels[selectedMember.membership.status]} · Hạn: ${formatDate(selectedMember.membership.selected?.endAt)}`}
                 description={entitlement.loading
                   ? 'Đang kiểm tra quyền đặt lớp…'
-                  : entitlement.error || membershipSnapshot?.error || entitlement.data?.reason}
+                  : entitlement.error || membershipSnapshot?.error || translateEntitlementReason(entitlement.data?.reason)}
               />
             )}
 

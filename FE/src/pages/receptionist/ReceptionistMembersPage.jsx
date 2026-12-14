@@ -521,7 +521,7 @@ export default function ReceptionistMembersPage() {
           columns={columns}
           dataSource={filteredMembers}
           loading={!ENV.USE_MOCK && !membershipSnapshot}
-          scroll={{ x: 900 }}
+          scroll={{ x: 780 }}
           pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
         />
       </Card>

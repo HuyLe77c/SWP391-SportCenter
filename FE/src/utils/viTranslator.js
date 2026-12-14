@@ -123,6 +123,8 @@ export function translateAuditDetail(reason) {
     'Class session created.': 'Đã tạo buổi học mới.',
     'Class session updated.': 'Đã cập nhật buổi học.',
     'Class created.': 'Đã tạo lớp học mới.',
+    'Class created as Draft.': 'Đã tạo lớp học ở trạng thái nháp.',
+    'Class published.': 'Đã xuất bản lớp học.',
     'Class updated.': 'Đã cập nhật lớp học.',
     'Class paused.': 'Đã tạm ngưng lớp học.',
     'Class archived.': 'Đã lưu trữ lớp học.',
@@ -153,6 +155,7 @@ export function translateAuditDetail(reason) {
       /^Class published\.\s*(\d+)\s*future session\(s\) opened for booking\.?$/i,
       'Đã xuất bản lớp học. Đã mở $1 buổi học sắp tới cho hội viên đăng ký.'
     )
+    .replace(/^Session cancelled:\s*/i, 'Buổi học đã bị hủy: ')
     .replace(/^Cancelled by\s+/i, 'Đã hủy bởi ')
     .replace(/^Updated by\s+/i, 'Cập nhật bởi ')
     .replace(/^Created by\s+/i, 'Tạo bởi ')
@@ -189,6 +192,22 @@ const NOTI_TITLE_EXACT = {
   'Workout plan assigned': 'Bạn có kế hoạch tập luyện mới',
   'Workout result recorded': 'Đã ghi nhận kết quả buổi tập',
 };
+
+export function translateEntitlementReason(reason) {
+  const clean = String(reason || '').trim();
+  if (!clean) return '';
+
+  const exactMap = {
+    'The member has no active membership.': 'Hội viên hiện chưa có gói tập đang hoạt động.',
+    'The member has no active membership': 'Hội viên hiện chưa có gói tập đang hoạt động.',
+    'Membership has expired.': 'Gói tập của hội viên đã hết hạn.',
+    'Membership is suspended.': 'Gói tập của hội viên đang tạm ngưng.',
+    'Group class booking is not included in this membership plan.':
+      'Gói tập hiện tại không bao gồm quyền đặt lớp nhóm.',
+  };
+
+  return exactMap[clean] || clean;
+}
 
 export function translateNotificationTitle(title) {
   const clean = String(title || '').trim();

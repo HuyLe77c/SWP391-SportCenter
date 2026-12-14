@@ -667,7 +667,7 @@ export default function ManagerClassesPage() {
               ),
             }}
             pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
-            scroll={{ x: 'max-content' }}
+            scroll={{ x: 780 }}
           />
         </>
       ),
