@@ -8,7 +8,6 @@ import {
   Drawer,
   Form,
   Input,
-  InputNumber,
   Modal,
   Select,
   Space,
@@ -36,12 +35,6 @@ import { membershipColors, membershipLabels, membershipName, membershipBlockReas
 import { classesApi } from '@/api/classesApi';
 import { createIdempotencyKey } from '@/api/axiosClient';
 import { notify } from '@/utils/notify';
-
-const cashAmountRules = [{ required: true, message: 'Nhập số tiền thực nhận.' }, {
-  validator: (_, value) => value == null || /^\d{1,16}(\.\d{1,2})?$/.test(value)
-    ? Promise.resolve()
-    : Promise.reject(new Error('Số tiền phải hợp lệ và có tối đa hai chữ số thập phân.')),
-}];
 
 export default function ReceptionistMembersPage() {
   const { users, packages, bookings, classes, transactions, saveUser, createTransaction, saveMembershipAtCounter, getMemberMembership, membershipSnapshot } = useData();
@@ -232,7 +225,7 @@ export default function ReceptionistMembersPage() {
             memberId: createdMemberId,
             memberName: values.fullName.trim(),
             planId: pkg.id,
-            receivedAmount: values.receivedAmount,
+            receivedAmount: pkg.price,
             key: createIdempotencyKey('counter-membership'),
           });
         if (txRes && txRes.ok === false) {
@@ -271,10 +264,6 @@ export default function ReceptionistMembersPage() {
       notify.error('Vui lòng chọn lại gói tập.');
       return;
     }
-    if (upgrading && Number(values.receivedAmount) !== targetPlan.price) {
-      notify.error('Số tiền thực nhận phải bằng toàn bộ giá gói mới.');
-      return;
-    }
     const latest = members.find((m) => m.id === renewMember.id);
     const membershipId = renewMember.membership.selected?.membershipId;
     if (!latest || membershipBlockReason(latest.membership) ||
@@ -307,7 +296,7 @@ export default function ReceptionistMembersPage() {
             membershipId: purchase ? undefined : membershipId,
             upgradePrice: upgrading ? targetPlan.price : undefined,
             planId: values.packageId,
-            receivedAmount: values.receivedAmount,
+            receivedAmount: targetPlan.price,
             key: createIdempotencyKey('counter-membership'),
           });
       if (!result?.ok) {
@@ -409,10 +398,10 @@ export default function ReceptionistMembersPage() {
     {
       title: 'Thao tác tại quầy',
       key: 'actions',
-      align: 'center',
-      width: 210,
+      align: 'left',
+      width: 265,
       render: (_, r) => (
-        <Space size="small">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="small"
             icon={<Eye className="h-3.5 w-3.5" />}
@@ -428,10 +417,10 @@ export default function ReceptionistMembersPage() {
               icon={<CreditCard className="h-3.5 w-3.5" />}
               onClick={() => openRenewModal(r)}
             >
-              {memberAction(r)}
+              {r.membership.scheduled ? 'Đã có gói chờ' : memberAction(r)}
             </Button>
           )}
-        </Space>
+        </div>
       ),
     },
   ];
@@ -532,7 +521,7 @@ export default function ReceptionistMembersPage() {
           columns={columns}
           dataSource={filteredMembers}
           loading={!ENV.USE_MOCK && !membershipSnapshot}
-          scroll={{ x: 'max-content' }}
+          scroll={{ x: 900 }}
           pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
         />
       </Card>
@@ -693,9 +682,6 @@ export default function ReceptionistMembersPage() {
           form={createForm}
           layout="vertical"
           requiredMark={false}
-          onValuesChange={(changed) => {
-            if ('packageId' in changed) createForm.setFieldValue('receivedAmount', undefined);
-          }}
         >
           <Form.Item
             name="fullName"
@@ -737,12 +723,17 @@ export default function ReceptionistMembersPage() {
               }))}
             />
           </Form.Item>
-          {!ENV.USE_MOCK && selectedCreatePlan && (
-              <Form.Item name="receivedAmount" label="Số tiền thực nhận (VND)" rules={cashAmountRules} preserve={false}>
-                <InputNumber className="w-full" min={0} stringMode />
+          {selectedCreatePlan && (() => {
+            const createPkg = activePackages.find((p) => p.id === selectedCreatePlan);
+            return createPkg ? (
+              <Form.Item label="Số tiền thu tại quầy">
+                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                  {formatVND(createPkg.price)}
+                </span>
               </Form.Item>
-            )}
-            <Form.Item label="Hình thức thanh toán nếu chọn gói">
+            ) : null;
+          })()}
+          <Form.Item label="Hình thức thanh toán nếu chọn gói">
             <span>Tiền mặt tại quầy</span>
           </Form.Item>
         </Form>
@@ -764,11 +755,6 @@ export default function ReceptionistMembersPage() {
             form={renewForm}
             layout="vertical"
             requiredMark={false}
-            onValuesChange={(changed) => {
-              if ('packageId' in changed) {
-                renewForm.setFieldValue('receivedAmount', undefined);
-              }
-            }}
           >
             <div className="mb-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 text-xs dark:border-[#242938] dark:bg-[#141822]">
               <p>
@@ -792,9 +778,11 @@ export default function ReceptionistMembersPage() {
               />
             </Form.Item>
             {upgrading && <UpgradeNotice current={currentPlan} target={targetPlan} />}
-            {!ENV.USE_MOCK && (
-              <Form.Item name="receivedAmount" label="Số tiền thực nhận (VND)" rules={cashAmountRules} preserve={false}>
-                <InputNumber className="w-full" min={0} stringMode />
+            {targetPlan && (
+              <Form.Item label="Số tiền thu tại quầy">
+                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                  {formatVND(targetPlan.price)}
+                </span>
               </Form.Item>
             )}
             <Form.Item label="Phương thức thanh toán">
