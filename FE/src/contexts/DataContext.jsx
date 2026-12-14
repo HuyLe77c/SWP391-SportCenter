@@ -1023,7 +1023,26 @@ export function DataProvider({ children }) {
                 : null,
           });
         }
-        await refreshFromApi();
+        if (existingUser) {
+          setState((prev) => ({
+            ...prev,
+            users: prev.users.map((u) =>
+              u.id === existingUser.id
+                ? {
+                    ...u,
+                    fullName: payload.fullName?.trim() || u.fullName,
+                    email: payload.email?.trim() || u.email,
+                    phone: payload.phone?.trim() || u.phone,
+                    specialty: payload.specialty?.trim() ?? u.specialty,
+                    goal: payload.goal?.trim() ?? u.goal,
+                    role: payload.role || u.role,
+                    status: payload.status || u.status,
+                  }
+                : u
+            ),
+          }));
+        }
+        refreshFromApi({ silent: true });
         return { ok: true, data: createdDto, warning: warningMsg || null };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu tài khoản thất bại.' };
@@ -1106,7 +1125,12 @@ export function DataProvider({ children }) {
             if (target.userId) await usersApi.unlockAccount(target.userId);
           }
         }
-        await refreshFromApi();
+        const nextStatus = isActive ? 'Locked' : 'Active';
+        setState((prev) => ({
+          ...prev,
+          users: prev.users.map((u) => (u.id === userId ? { ...u, status: nextStatus } : u)),
+        }));
+        refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Cập nhật trạng thái thất bại.' };
@@ -1171,10 +1195,32 @@ export function DataProvider({ children }) {
         if (payload.id) {
           const { code: _code, ...patchDto } = dto;
           await plansApi.updatePlan(payload.id, patchDto);
+          setState((prev) => ({
+            ...prev,
+            packages: prev.packages.map((p) =>
+              p.id === payload.id
+                ? {
+                    ...p,
+                    name: dto.name,
+                    description: dto.description,
+                    price: dto.price,
+                    durationDays,
+                    maxClassesPerWeek: Number(payload.maxClassesPerWeek || 5),
+                    status: dto.isActive ? 'Active' : 'Inactive',
+                  }
+                : p
+            ),
+          }));
         } else {
-          await plansApi.createPlan(dto);
+          const createdPlan = await plansApi.createPlan(dto);
+          if (createdPlan?.planId) {
+            setState((prev) => ({
+              ...prev,
+              packages: [mapPlanDto(createdPlan), ...prev.packages],
+            }));
+          }
         }
-        await refreshSlice('plans');
+        refreshSlice('plans');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu gói thành viên thất bại.' };
@@ -1220,7 +1266,12 @@ export function DataProvider({ children }) {
         } else {
           await plansApi.updatePlan(packageId, { isActive: true });
         }
-        await refreshSlice('plans');
+        const nextStatus = target.status === 'Active' ? 'Inactive' : 'Active';
+        setState((prev) => ({
+          ...prev,
+          packages: prev.packages.map((p) => (p.id === packageId ? { ...p, status: nextStatus } : p)),
+        }));
+        refreshSlice('plans');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Cập nhật trạng thái gói thất bại.' };
@@ -1267,7 +1318,8 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       const res = await syncRolePermissionsToApi(nextPermissions, targetRole);
       if (!res.ok) return res;
-      await refreshFromApi();
+      setState((prev) => ({ ...prev, rolePermissions: nextPermissions }));
+      refreshFromApi({ silent: true });
       return { ok: true };
     }
     setState((prev) => ({
@@ -1297,13 +1349,27 @@ export function DataProvider({ children }) {
             name: payload.name?.trim(),
             description: payload.description?.trim() || null,
           });
+          setState((prev) => ({
+            ...prev,
+            sports: prev.sports.map((s) =>
+              s.id === payload.id
+                ? { ...s, name: payload.name?.trim(), description: payload.description?.trim() || '' }
+                : s
+            ),
+          }));
         } else {
-          await classesApi.createSport({
+          const createdSport = await classesApi.createSport({
             name: payload.name?.trim(),
             description: payload.description?.trim() || null,
           });
+          if (createdSport?.sportId) {
+            setState((prev) => ({
+              ...prev,
+              sports: [...prev.sports, mapSportDto(createdSport)],
+            }));
+          }
         }
-        await refreshSlice('sports');
+        refreshSlice('sports');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu bộ môn thất bại.' };
@@ -1334,7 +1400,11 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         await classesApi.deactivateSport(sportId);
-        await refreshSlice('sports');
+        setState((prev) => ({
+          ...prev,
+          sports: prev.sports.filter((s) => s.id !== sportId),
+        }));
+        refreshSlice('sports');
         return { ok: true };
       } catch (err) {
         notify.error(err.message || 'Ngừng kích hoạt bộ môn thất bại.');
@@ -1373,6 +1443,21 @@ export function DataProvider({ children }) {
             if (wantActive) await classesApi.activateRoom(payload.roomId);
             else await classesApi.deactivateRoom(payload.roomId);
           }
+          setState((prev) => ({
+            ...prev,
+            rooms: prev.rooms.map((r) =>
+              r.id === payload.roomId || r.roomId === payload.roomId
+                ? {
+                    ...r,
+                    name: cleanName,
+                    capacity,
+                    description: cleanDesc || '',
+                    isActive: wantActive,
+                    status: wantActive ? 'Active' : 'Maintenance',
+                  }
+                : r
+            ),
+          }));
         } else {
           const created = await classesApi.createRoom({
             ...(cleanCode ? { code: cleanCode } : {}),
@@ -1383,8 +1468,21 @@ export function DataProvider({ children }) {
           if (!wantActive && created?.roomId) {
             await classesApi.deactivateRoom(created.roomId);
           }
+          if (created?.roomId) {
+            setState((prev) => ({
+              ...prev,
+              rooms: [
+                ...prev.rooms,
+                {
+                  ...mapRoomDto(created),
+                  isActive: wantActive,
+                  status: wantActive ? 'Active' : 'Maintenance',
+                },
+              ],
+            }));
+          }
         }
-        await refreshSlice('rooms');
+        refreshSlice('rooms');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu phòng tập thất bại.' };
@@ -1432,7 +1530,15 @@ export function DataProvider({ children }) {
       try {
         if (nextActive) await classesApi.activateRoom(target.roomId || roomId);
         else await classesApi.deactivateRoom(target.roomId || roomId);
-        await refreshSlice('rooms');
+        setState((prev) => ({
+          ...prev,
+          rooms: prev.rooms.map((r) =>
+            r.id === roomId || r.roomId === roomId
+              ? { ...r, status: nextActive ? 'Active' : 'Maintenance', isActive: nextActive }
+              : r
+          ),
+        }));
+        refreshSlice('rooms');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Đổi trạng thái phòng tập thất bại.' };
@@ -1462,7 +1568,11 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         await classesApi.deleteRoom(target?.roomId || roomId);
-        await refreshSlice('rooms');
+        setState((prev) => ({
+          ...prev,
+          rooms: prev.rooms.filter((r) => r.id !== roomId && r.roomId !== roomId),
+        }));
+        refreshSlice('rooms');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Xóa phòng tập thất bại.' };
@@ -1558,20 +1668,50 @@ export function DataProvider({ children }) {
           let completed = 0;
           try {
             await classesApi.publishClass(createdClass.classId);
-            for (; completed < schedule.length; completed++) {
-              const { startAt, endAt } = schedule.sessionAt(completed);
-              await classesApi.createClassSession({
-                classId: createdClass.classId,
-                startAt,
-                endAt,
-                capacity: Number(payload.capacity || 20),
-                location,
-                ...(resolvedRoomId ? { roomId: resolvedRoomId } : {}),
-                coachId: payload.coachId || null,
-              });
+            const BATCH_SIZE = 5;
+            for (let i = 0; i < schedule.length; i += BATCH_SIZE) {
+              const chunk = Array.from(
+                { length: Math.min(BATCH_SIZE, schedule.length - i) },
+                (_, offset) => i + offset
+              );
+              const results = await Promise.allSettled(
+                chunk.map((idx) => {
+                  const { startAt, endAt } = schedule.sessionAt(idx);
+                  return classesApi.createClassSession({
+                    classId: createdClass.classId,
+                    startAt,
+                    endAt,
+                    capacity: Number(payload.capacity || 20),
+                    location,
+                    ...(resolvedRoomId ? { roomId: resolvedRoomId } : {}),
+                    coachId: payload.coachId || null,
+                  });
+                })
+              );
+              for (let j = 0; j < results.length; j++) {
+                if (results[j].status === 'fulfilled') {
+                  completed++;
+                } else {
+                  const failedIdx = chunk[j];
+                  refreshClassesSlice();
+                  return {
+                    ok: false,
+                    classCreated: true,
+                    message:
+                      'Lớp đã được tạo. Đã xác nhận ' +
+                      completed +
+                      '/' +
+                      schedule.length +
+                      ' buổi. Dừng tại ' +
+                      schedule.sessionAt(failedIdx).sessionDate +
+                      '. ' +
+                      (results[j].reason?.message || 'Vui lòng kiểm tra lại lịch trước khi tạo thêm.'),
+                  };
+                }
+              }
             }
           } catch (err) {
-            await refreshClassesSlice();
+            refreshClassesSlice();
             return {
               ok: false,
               classCreated: true,
@@ -1582,7 +1722,7 @@ export function DataProvider({ children }) {
           }
         }
 
-        await refreshClassesSlice();
+        refreshClassesSlice();
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu lớp học thất bại.' };
@@ -1734,7 +1874,7 @@ export function DataProvider({ children }) {
       return { createdCount: pending.length, alreadyBookedCount: upcoming.length - pending.length };
     }
     const result = await classesApi.bookCourse(classId);
-    await refreshSlice('bookings');
+    refreshSlice('bookings');
     return result;
   };
 
@@ -1756,7 +1896,35 @@ export function DataProvider({ children }) {
           sessionId,
           ...(isStaffCaller && resolvedMemberId ? { memberId: resolvedMemberId } : {}),
         });
-        await refreshSlice('bookings');
+        if (targetClass && !isStaffCaller) {
+          setState((prev) => ({
+            ...prev,
+            bookings: [
+              {
+                id: `opt-${Date.now()}`,
+                bookingId: `opt-${Date.now()}`,
+                memberId: resolvedMemberId || memberId,
+                classId: sessionId,
+                courseId: targetClass.classId,
+                sessionId,
+                className: targetClass.name,
+                sportName: targetClass.sportName,
+                status: 'Confirmed',
+              },
+              ...prev.bookings,
+            ],
+            classes: prev.classes.map((c) =>
+              c.id === targetClass.id || c.sessionId === sessionId
+                ? {
+                    ...c,
+                    enrolled: c.enrolled + 1,
+                    status: c.enrolled + 1 >= c.capacity ? 'Full' : c.status,
+                  }
+                : c
+            ),
+          }));
+        }
+        refreshSlice('bookings');
         return { ok: true, message: `Đăng ký lớp "${targetClass?.name || ''}" thành công!` };
       } catch (err) {
         if (isStaffCaller) refreshSlice('bookings');
@@ -1829,7 +1997,24 @@ export function DataProvider({ children }) {
         if (!matches(result) || result.status !== 'Cancelled') {
           return { ok: false, message: 'Kết quả hủy không khớp với lượt đặt đã chọn.' };
         }
-        await refreshSlice('bookings');
+        setState((prev) => ({
+          ...prev,
+          bookings: prev.bookings.map((b) =>
+            b.bookingId === bookingId || b.id === bookingId
+              ? { ...b, status: 'Cancelled', cancelledAt: new Date().toISOString() }
+              : b
+          ),
+          classes: prev.classes.map((c) =>
+            c.sessionId === sessionId || c.id === sessionId
+              ? {
+                  ...c,
+                  enrolled: Math.max(0, c.enrolled - 1),
+                  status: c.status === 'Full' && c.enrolled - 1 < c.capacity ? 'Open' : c.status,
+                }
+              : c
+          ),
+        }));
+        refreshSlice('bookings');
         return { ok: true, message: 'Đã hủy đăng ký lớp học.' };
       } catch (err) {
         return {
@@ -1884,7 +2069,7 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         await classesApi.cancelBooking(bookingId, reason);
-        await refreshSlice('bookings');
+        refreshSlice('bookings');
         return { ok: true, message: 'Đã hủy đăng ký lớp học thành công.' };
       } catch (err) {
         return { ok: false, message: err.message || 'Hủy đăng ký lớp thất bại.' };
@@ -2137,7 +2322,7 @@ export function DataProvider({ children }) {
             memberId: payload.targetId,
           });
         }
-        await refreshSlice('workoutPlans');
+        refreshSlice('workoutPlans');
         return {
           ok: true,
           warning: missingExerciseCatalog
@@ -2180,7 +2365,11 @@ export function DataProvider({ children }) {
     if (!ENV.USE_MOCK) {
       try {
         await coachApi.archiveWorkoutPlan(planId);
-        await refreshSlice('workoutPlans');
+        setState((prev) => ({
+          ...prev,
+          workoutPlans: prev.workoutPlans.filter((p) => p.id !== planId && p.planId !== planId),
+        }));
+        refreshSlice('workoutPlans');
         return { ok: true };
       } catch (err) {
         notify.error(err.message || 'Lưu trữ kế hoạch tập thất bại.');
@@ -2231,14 +2420,18 @@ export function DataProvider({ children }) {
         if (newEntries.length > 0) {
           await coachApi.recordSessionAttendance(targetSessionId, newEntries);
         }
-        for (const row of updatedRows) {
-          await coachApi.updateAttendance(row.attendanceId, {
-            status: row.status || 'Present',
-            notes: row.note || null,
-            reason: `Cập nhật điểm danh bởi ${actorName || 'Huấn luyện viên'}`,
-          });
+        if (updatedRows.length > 0) {
+          await Promise.all(
+            updatedRows.map((row) =>
+              coachApi.updateAttendance(row.attendanceId, {
+                status: row.status || 'Present',
+                notes: row.note || null,
+                reason: `Cập nhật điểm danh bởi ${actorName || 'Huấn luyện viên'}`,
+              })
+            )
+          );
         }
-        await refreshFromApi();
+        refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu điểm danh thất bại.' };
@@ -2282,7 +2475,7 @@ export function DataProvider({ children }) {
           rating: Number(payload.rating || 4),
           notes: `${payload.metrics ? `[${payload.metrics}] ` : ''}${payload.feedback || ''}`.trim(),
         });
-        await refreshSlice('workoutResults');
+        refreshSlice('workoutResults');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Lưu kết quả buổi tập thất bại.' };
@@ -2521,8 +2714,13 @@ export function DataProvider({ children }) {
           ...(relatedType ? { relatedType } : {}),
           ...(relatedId ? { relatedId } : {}),
         });
-        await refreshSlice('support');
-        return { ok: true, data: mapSupportRequestDto(created) };
+        const mappedCreated = mapSupportRequestDto(created);
+        setState((prev) => ({
+          ...prev,
+          supportTickets: [mappedCreated, ...prev.supportTickets],
+        }));
+        refreshSlice('support');
+        return { ok: true, data: mappedCreated };
       } catch (err) {
         return { ok: false, message: err.message || 'Gửi yêu cầu hỗ trợ thất bại.' };
       }
@@ -2589,7 +2787,7 @@ export function DataProvider({ children }) {
         if (!(role === ROLES.RECEPTIONIST && target?.status === 'New' && beStatus === 'InProgress')) {
           await frontDeskApi.changeSupportRequestStatus(beId, beStatus);
         }
-        await refreshSlice('support');
+        refreshSlice('support');
         return { ok: true };
       } catch (err) {
         return { ok: false, message: err.message || 'Cập nhật trạng thái phiếu hỗ trợ thất bại.' };
@@ -2634,8 +2832,17 @@ export function DataProvider({ children }) {
           await frontDeskApi.assignSupportRequest(beId, user.employeeId);
         }
         const updated = await frontDeskApi.replySupportRequest(beId, cleanBody);
-        await refreshSlice('support');
-        return { ok: true, data: mapSupportRequestDto(updated) };
+        const mappedUpdated = mapSupportRequestDto(updated);
+        setState((prev) => ({
+          ...prev,
+          supportTickets: prev.supportTickets.map((t) =>
+            t.id === mappedUpdated.id || t.supportRequestId === mappedUpdated.supportRequestId
+              ? mappedUpdated
+              : t
+          ),
+        }));
+        refreshSlice('support');
+        return { ok: true, data: mappedUpdated };
       } catch (err) {
         return { ok: false, message: err.message || 'Gửi phản hồi thất bại.' };
       }

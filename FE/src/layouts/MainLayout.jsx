@@ -38,6 +38,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { usePermission } from '@/hooks/usePermission';
 import { ROLES, ROLE_MENUS, ROLE_META, ROUTE_PERMISSION_MAP } from '@/constants/roles';
 import { ENV } from '@/config/env';
+import axiosClient from '@/api/axiosClient';
 import { prefetchRoleRoutes } from '@/routes/routeLoaders';
 import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
 
@@ -119,6 +120,15 @@ export default function MainLayout() {
   useEffect(() => {
     return prefetchRoleRoutes(role);
   }, [role]);
+
+  // Giữ Render BE luôn thức khi tab đang mở (ping nhẹ mỗi 4 phút)
+  useEffect(() => {
+    if (ENV.USE_MOCK) return undefined;
+    const id = setInterval(() => {
+      axiosClient.get('/auth/me').catch(() => {});
+    }, 4 * 60 * 1000);
+    return () => clearInterval(id);
+  }, []);
 
   const isSupportStaff = role === ROLES.RECEPTIONIST;
   const seenStorageKey = `sporthub_seen_support_ids_${user?.userId || user?.id || role || 'staff'}`;
