@@ -20,6 +20,10 @@ export const classesApi = {
     return unwrapData(res);
   },
 
+  activateSport: async (id) => {
+    await axiosClient.post(`/sports/${id}/activate`);
+  },
+
   deactivateSport: async (id) => {
     await axiosClient.post(`/sports/${id}/deactivate`);
   },

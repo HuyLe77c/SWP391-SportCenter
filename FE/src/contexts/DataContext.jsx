@@ -1360,14 +1360,53 @@ export function DataProvider({ children }) {
             ),
           }));
         } else {
-          const createdSport = await classesApi.createSport({
-            name: payload.name?.trim(),
-            description: payload.description?.trim() || null,
-          });
-          if (createdSport?.sportId) {
+          const cleanName = payload.name?.trim() || '';
+          const cleanDesc = payload.description?.trim() || null;
+          try {
+            const createdSport = await classesApi.createSport({
+              name: cleanName,
+              description: cleanDesc,
+            });
+            if (createdSport?.sportId) {
+              setState((prev) => ({
+                ...prev,
+                sports: [...prev.sports, mapSportDto(createdSport)],
+              }));
+            }
+          } catch (createErr) {
+            const isConflict =
+              createErr?.status === 409 ||
+              /tồn tại|already exists/i.test(createErr?.message || '');
+            if (!isConflict) throw createErr;
+
+            const allSports = await classesApi.getSports();
+            const inactiveMatch = Array.isArray(allSports)
+              ? allSports.find(
+                  (s) =>
+                    s.isActive === false &&
+                    s.name?.trim().toLowerCase() === cleanName.toLowerCase()
+                )
+              : null;
+            if (!inactiveMatch) throw createErr;
+
+            await classesApi.activateSport(inactiveMatch.sportId);
+            if (cleanDesc && cleanDesc !== (inactiveMatch.description || '')) {
+              await classesApi.updateSport(inactiveMatch.sportId, {
+                name: cleanName,
+                description: cleanDesc,
+              });
+            }
             setState((prev) => ({
               ...prev,
-              sports: [...prev.sports, mapSportDto(createdSport)],
+              sports: [
+                ...prev.sports,
+                {
+                  ...mapSportDto(inactiveMatch),
+                  name: cleanName,
+                  description: cleanDesc || inactiveMatch.description || '',
+                  isActive: true,
+                },
+              ],
             }));
           }
         }
