@@ -9,43 +9,45 @@ import LandingPage from '@/pages/public/LandingPage';
 import { ForbiddenPage, NotFoundPage } from '@/pages/public/ErrorPages';
 import LoginPage from '@/pages/auth/LoginPage';
 
-const ProfilePage = lazy(() => import('@/pages/profile/ProfilePage'));
-const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
-const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'));
-const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'));
+import { ROUTE_LOADERS } from '@/routes/routeLoaders';
+
+const ProfilePage = lazy(ROUTE_LOADERS.ProfilePage);
+const RegisterPage = lazy(ROUTE_LOADERS.RegisterPage);
+const ForgotPasswordPage = lazy(ROUTE_LOADERS.ForgotPasswordPage);
+const ResetPasswordPage = lazy(ROUTE_LOADERS.ResetPasswordPage);
 
 // Main Flow 1, 2, 3 (FE1 - Đã hoàn thiện)
-const ManagerDashboardPage = lazy(() => import('@/pages/manager/ManagerDashboardPage'));
-const ManagerUsersPage = lazy(() => import('@/pages/manager/ManagerUsersPage'));
-const ManagerPackagesPage = lazy(() => import('@/pages/manager/ManagerPackagesPage'));
-const ManagerClassesPage = lazy(() => import('@/pages/manager/ManagerClassesPage'));
-const ManagerRolesPage = lazy(() => import('@/pages/manager/ManagerRolesPage'));
-const ManagerAuditLogsPage = lazy(() => import('@/pages/manager/ManagerAuditLogsPage'));
-const MemberClassesPage = lazy(() => import('@/pages/member/MemberClassesPage'));
-const MemberSchedulePage = lazy(() => import('@/pages/member/MemberSchedulePage'));
-const MemberAiAssistantPage = lazy(() => import('@/pages/member/MemberAiAssistantPage'));
-const PaymentTransactionsPage = lazy(() => import('@/pages/payment/PaymentTransactionsPage'));
+const ManagerDashboardPage = lazy(ROUTE_LOADERS.ManagerDashboardPage);
+const ManagerUsersPage = lazy(ROUTE_LOADERS.ManagerUsersPage);
+const ManagerPackagesPage = lazy(ROUTE_LOADERS.ManagerPackagesPage);
+const ManagerClassesPage = lazy(ROUTE_LOADERS.ManagerClassesPage);
+const ManagerRolesPage = lazy(ROUTE_LOADERS.ManagerRolesPage);
+const ManagerAuditLogsPage = lazy(ROUTE_LOADERS.ManagerAuditLogsPage);
+const MemberClassesPage = lazy(ROUTE_LOADERS.MemberClassesPage);
+const MemberSchedulePage = lazy(ROUTE_LOADERS.MemberSchedulePage);
+const MemberAiAssistantPage = lazy(ROUTE_LOADERS.MemberAiAssistantPage);
+const PaymentTransactionsPage = lazy(ROUTE_LOADERS.PaymentTransactionsPage);
 
 // Flow 4 & 5: Coach Portal (FE1 - Đã hoàn thiện đủ 8 chức năng)
-const CoachSchedulePage = lazy(() => import('@/pages/coach/CoachSchedulePage'));
-const CoachStudentsPage = lazy(() => import('@/pages/coach/CoachStudentsPage'));
-const CoachPlansPage = lazy(() => import('@/pages/coach/CoachPlansPage'));
-const CoachAttendancePage = lazy(() => import('@/pages/coach/CoachAttendancePage'));
-const CoachResultsPage = lazy(() => import('@/pages/coach/CoachResultsPage'));
-const CoachAiRecommendPage = lazy(() => import('@/pages/coach/CoachAiRecommendPage'));
+const CoachSchedulePage = lazy(ROUTE_LOADERS.CoachSchedulePage);
+const CoachStudentsPage = lazy(ROUTE_LOADERS.CoachStudentsPage);
+const CoachPlansPage = lazy(ROUTE_LOADERS.CoachPlansPage);
+const CoachAttendancePage = lazy(ROUTE_LOADERS.CoachAttendancePage);
+const CoachResultsPage = lazy(ROUTE_LOADERS.CoachResultsPage);
+const CoachAiRecommendPage = lazy(ROUTE_LOADERS.CoachAiRecommendPage);
 
 // Member Portal (Hoàn thiện toàn bộ)
-const MemberPackagesPage = lazy(() => import('@/pages/member/MemberPackagesPage'));
-const MemberTrainingPage = lazy(() => import('@/pages/member/MemberTrainingPage'));
-const MemberHealthCalculatorPage = lazy(() => import('@/pages/member/MemberHealthCalculatorPage'));
-const MemberAutoPlannerPage = lazy(() => import('@/pages/member/MemberAutoPlannerPage'));
-const MemberNoticesPage = lazy(() => import('@/pages/member/MemberNoticesPage'));
+const MemberPackagesPage = lazy(ROUTE_LOADERS.MemberPackagesPage);
+const MemberTrainingPage = lazy(ROUTE_LOADERS.MemberTrainingPage);
+const MemberHealthCalculatorPage = lazy(ROUTE_LOADERS.MemberHealthCalculatorPage);
+const MemberAutoPlannerPage = lazy(ROUTE_LOADERS.MemberAutoPlannerPage);
+const MemberNoticesPage = lazy(ROUTE_LOADERS.MemberNoticesPage);
 
 // Receptionist Desk (Hoàn thiện toàn bộ)
-const ReceptionistMembersPage = lazy(() => import('@/pages/receptionist/ReceptionistMembersPage'));
-const ReceptionistCheckinPage = lazy(() => import('@/pages/receptionist/ReceptionistCheckinPage'));
-const ReceptionistBookingPage = lazy(() => import('@/pages/receptionist/ReceptionistBookingPage'));
-const ReceptionistSupportPage = lazy(() => import('@/pages/receptionist/ReceptionistSupportPage'));
+const ReceptionistMembersPage = lazy(ROUTE_LOADERS.ReceptionistMembersPage);
+const ReceptionistCheckinPage = lazy(ROUTE_LOADERS.ReceptionistCheckinPage);
+const ReceptionistBookingPage = lazy(ROUTE_LOADERS.ReceptionistBookingPage);
+const ReceptionistSupportPage = lazy(ROUTE_LOADERS.ReceptionistSupportPage);
 
 function PageLoader() {
   return (

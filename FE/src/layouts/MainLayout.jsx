@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Tag, Tooltip } from 'antd';
+import { Avatar, Badge, Button, Drawer, Dropdown, Empty, Popover, Segmented, Spin, Tag, Tooltip } from 'antd';
 import { notify } from '@/utils/notify';
 import {
   BarChart3,
@@ -38,6 +38,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { usePermission } from '@/hooks/usePermission';
 import { ROLES, ROLE_MENUS, ROLE_META, ROUTE_PERMISSION_MAP } from '@/constants/roles';
 import { ENV } from '@/config/env';
+import { prefetchRoleRoutes } from '@/routes/routeLoaders';
 import AiAssistantWidget from '@/components/ai/AiAssistantWidget';
 
 const ROLE_SECTION_TITLES = {
@@ -114,6 +115,10 @@ export default function MainLayout() {
   const [notifPopoverOpen, setNotifPopoverOpen] = useState(false);
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
   const [notifFilter, setNotifFilter] = useState('ALL');
+
+  useEffect(() => {
+    return prefetchRoleRoutes(role);
+  }, [role]);
 
   const isSupportStaff = role === ROLES.RECEPTIONIST;
   const seenStorageKey = `sporthub_seen_support_ids_${user?.userId || user?.id || role || 'staff'}`;
@@ -561,7 +566,15 @@ export default function MainLayout() {
 
         {/* Page Body */}
         <main className="workspace-content mx-auto w-full max-w-[1360px] flex-1 px-4 py-6 lg:px-7">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="flex min-h-[40vh] items-center justify-center">
+                <Spin size="large" />
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
 
