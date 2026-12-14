@@ -60,6 +60,9 @@ public sealed partial class BookingService
         if (ClassBookingError(course) is { } classError)
             return CourseBookingResult.Failure(classError.ErrorCode!, classError.Detail!);
 
+        if (course!.RegistrationType == RegistrationTypes.SingleSession)
+            return CourseBookingResult.Failure(BookingErrorCodes.RegistrationType, "This class only allows individual bookings.");
+
         var sessions = await db.ClassSessions
             .Where(s => s.ClassId == classId && s.StartAt > now && s.Status != ScheduleRules.Cancelled)
             .OrderBy(s => s.StartAt)

@@ -7,6 +7,7 @@ public sealed class ClassResponse
     public Guid SportId { get; init; }
     public string SportName { get; init; } = string.Empty;
     public bool SportIsActive { get; init; }
+    public required string RegistrationType { get; init; }
     public string ClassName { get; init; } = string.Empty;
     public string? Description { get; init; }
     public string? Level { get; init; }

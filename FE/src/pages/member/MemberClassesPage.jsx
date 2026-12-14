@@ -18,6 +18,7 @@ import { notify } from '@/utils/notify';
 import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users, Wand2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
+import { allowsCourse, allowsSingle, registrationLabels } from '@/utils/registrationType';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -131,11 +132,11 @@ export default function MemberClassesPage() {
   };
 
   const courseButton = (cls) => {
-    if (!bookCourse || !cls?.classId) return null;
+    if (!cls?.classId || !allowsCourse(cls)) return null;
     const upcoming = classes.filter((c) => c.classId === cls.classId && !c.isPast &&
       c.status !== 'Closed' && c.sessionStatus !== 'Cancelled');
     const remaining = upcoming.filter((c) => !myBookedClassIds.includes(c.id)).length;
-    if (upcoming.length < 2 || !remaining) return null;
+    if ((upcoming.length < 2 && allowsSingle(cls)) || !remaining) return null;
     return (
       <Popconfirm
         title={'Đăng ký cả khóa ' + cls.name + '?'}
@@ -145,7 +146,7 @@ export default function MemberClassesPage() {
         cancelText="Quay lại"
         overlayStyle={{ maxWidth: 360 }}
       >
-        <Button block className="mt-2" size="large" disabled={!hasActivePackage || Boolean(bookingCourseId)}
+        <Button block type={allowsSingle(cls) ? 'default' : 'primary'} className="mt-2" size="large" disabled={!hasActivePackage || Boolean(bookingCourseId)}
           loading={bookingCourseId === cls.classId}>
           Đăng ký cả khóa · {remaining} buổi mới
         </Button>
@@ -325,6 +326,7 @@ export default function MemberClassesPage() {
                   </div>
 
                   <h3 className="text-lg font-bold text-slate-900">{cls.name}</h3>
+                  <Tag color="blue" className="mt-1">{registrationLabels[cls.registrationType ?? 'Both']}</Tag>
 
                   <div className="mt-4 space-y-2 text-sm text-slate-600">
                     <div className="flex items-center gap-2">
@@ -391,7 +393,7 @@ export default function MemberClassesPage() {
                         Hủy đăng ký buổi này
                       </Button>
                     </Popconfirm>
-                  ) : (
+                  ) : allowsSingle(cls) && (
                     <Button
                       type="primary"
                       block

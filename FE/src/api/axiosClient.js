@@ -102,6 +102,7 @@ const ERROR_CODE_MESSAGES = {
   COACH_TIME_CONFLICT: 'Huấn luyện viên bị trùng lịch dạy trong khung giờ này.',
   COACH_NOT_AVAILABLE: 'Huấn luyện viên hiện không khả dụng trong khung giờ này.',
   COACH_ALREADY_ASSIGNED: 'Huấn luyện viên này đã được phân công cho buổi học.',
+  BOOKING_REGISTRATION_TYPE: 'Lớp không hỗ trợ hình thức đăng ký này. Vui lòng tải lại lịch lớp.',
   BOOKING_DUPLICATE: 'Bạn đã đăng ký lớp học này rồi.',
   BOOKING_TIME_CONFLICT: 'Lịch tập bị trùng với một lớp khác bạn đã đăng ký.',
   MEMBER_BLOCKED: 'Tài khoản hội viên này đang bị khóa, không thể thực hiện thao tác.',

@@ -103,6 +103,10 @@ public sealed class ClassSessionService(
                     .Where(sportClass => sportClass.ClassId == session.ClassId)
                     .Select(sportClass => sportClass.ClassNumber)
                     .FirstOrDefault() ?? string.Empty,
+                RegistrationType = db.Classes
+                    .Where(sportClass => sportClass.ClassId == session.ClassId)
+                    .Select(sportClass => sportClass.RegistrationType)
+                    .FirstOrDefault() ?? RegistrationTypes.Both,
                 ClassName = db.Classes
                     .Where(sportClass => sportClass.ClassId == session.ClassId)
                     .Select(sportClass => sportClass.ClassName)
@@ -1014,6 +1018,7 @@ public sealed class ClassSessionService(
             SessionId = session.SessionId,
             ClassId = session.ClassId,
             ClassNumber = sportClass?.ClassNumber ?? string.Empty,
+            RegistrationType = sportClass?.RegistrationType ?? RegistrationTypes.Both,
             ClassName = sportClass?.ClassName ?? string.Empty,
             SportId = sportClass?.SportId ?? Guid.Empty,
             SportName = sport?.Name ?? string.Empty,

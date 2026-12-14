@@ -61,6 +61,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
                 ClassName = item.ClassName,
                 Description = item.Description,
                 Level = item.Level,
+                RegistrationType = item.RegistrationType,
                 DefaultCapacity = item.MaxMembers,
                 DefaultDurationMinutes = item.DurationMinutes,
                 Status = item.Status,
@@ -145,6 +146,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
             ClassName = className,
             Description = description,
             Level = ScheduleRules.Trim(request.Level),
+            RegistrationType = request.RegistrationType,
             MaxMembers = request.DefaultCapacity,
             DurationMinutes = request.DefaultDurationMinutes,
             Status = ScheduleRules.Draft,
@@ -230,6 +232,12 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
         if (request.Level is not null)
         {
             sportClass.Level = ScheduleRules.Trim(request.Level);
+            changed = true;
+        }
+
+        if (request.RegistrationType is not null)
+        {
+            sportClass.RegistrationType = request.RegistrationType;
             changed = true;
         }
 
@@ -584,6 +592,7 @@ public sealed class ClassService(SportsCenterDbContext db, AuditWriter auditWrit
             ClassName = sportClass.ClassName,
             Description = sportClass.Description,
             Level = sportClass.Level,
+            RegistrationType = sportClass.RegistrationType,
             DefaultCapacity = sportClass.MaxMembers,
             DefaultDurationMinutes = sportClass.DurationMinutes,
             Status = sportClass.Status,

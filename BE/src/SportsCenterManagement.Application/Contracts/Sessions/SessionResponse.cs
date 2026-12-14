@@ -5,6 +5,7 @@ public sealed class SessionResponse
     public Guid SessionId { get; init; }
     public Guid ClassId { get; init; }
     public string ClassNumber { get; init; } = string.Empty;
+    public required string RegistrationType { get; init; }
     public string ClassName { get; init; } = string.Empty;
     public Guid SportId { get; init; }
     public string SportName { get; init; } = string.Empty;

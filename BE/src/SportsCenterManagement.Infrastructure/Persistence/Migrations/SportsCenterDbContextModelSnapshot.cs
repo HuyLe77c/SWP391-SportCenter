@@ -17,7 +17,7 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -1641,6 +1641,12 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.Property<int>("MaxMembers")
                         .HasColumnType("int");
 
+                    b.Property<string>("RegistrationType")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("varchar(16)")
+                        .HasDefaultValue("Both");
+
                     b.Property<Guid>("SportId")
                         .HasColumnType("uniqueidentifier");
 
@@ -1668,6 +1674,8 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Classes_Capacity", "MaxMembers > 0");
 
                             t.HasCheckConstraint("CK_Classes_Duration", "DurationMinutes > 0");
+
+                            t.HasCheckConstraint("CK_Classes_RegistrationType", "RegistrationType IN ('SingleSession','FullCourse','Both')");
 
                             t.HasCheckConstraint("CK_Classes_Status", "Status IN ('Draft','Published','Paused','Archived')");
                         });

@@ -32,6 +32,7 @@ import {
   Utensils,
   Wand2,
 } from 'lucide-react';
+import { allowsSingle } from '@/utils/registrationType';
 import PageHeader from '@/components/common/PageHeader';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
@@ -294,7 +295,7 @@ export default function MemberHealthCalculatorPage() {
   // Gợi ý lớp học đang mở (còn chỗ, chưa đăng ký) khớp mục tiêu từ dữ liệu thật
   const recommendedClasses = useMemo(() => {
     const openList = (classes || []).filter(
-      (c) => c.status === 'Open' && c.enrolled < c.capacity && !c.isPast
+      (c) => allowsSingle(c) && c.status === 'Open' && c.enrolled < c.capacity && !c.isPast
     );
     const keywords = goalMeta.sportKeywords;
 

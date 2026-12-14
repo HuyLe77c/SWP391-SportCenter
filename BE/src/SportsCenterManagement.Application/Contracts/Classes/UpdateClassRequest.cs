@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using SportsCenterManagement.Domain.Entities;
+
 namespace SportsCenterManagement.Application.Contracts.Classes;
 
 public sealed class UpdateClassRequest
@@ -12,6 +14,9 @@ public sealed class UpdateClassRequest
 
     [StringLength(50)]
     public string? Level { get; init; }
+
+    [AllowedValues(RegistrationTypes.SingleSession, RegistrationTypes.FullCourse, RegistrationTypes.Both, null)]
+    public string? RegistrationType { get; init; }
 
     [Range(1, 1000)]
     public int? DefaultCapacity { get; init; }

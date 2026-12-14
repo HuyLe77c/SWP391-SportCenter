@@ -13,6 +13,7 @@ public sealed class SportClassConfiguration : IEntityTypeConfiguration<SportClas
         {
             table.HasCheckConstraint("CK_Classes_Capacity", "MaxMembers > 0");
             table.HasCheckConstraint("CK_Classes_Duration", "DurationMinutes > 0");
+            table.HasCheckConstraint("CK_Classes_RegistrationType", "RegistrationType IN ('SingleSession','FullCourse','Both')");
             table.HasCheckConstraint("CK_Classes_Status", "Status IN ('Draft','Published','Paused','Archived')");
         });
         builder.HasKey(x => x.ClassId);
@@ -22,6 +23,7 @@ public sealed class SportClassConfiguration : IEntityTypeConfiguration<SportClas
         builder.Property(x => x.ClassName).HasColumnType("nvarchar(150)").IsRequired();
         builder.Property(x => x.Description).HasColumnType("nvarchar(2000)");
         builder.Property(x => x.Level).HasColumnType("nvarchar(50)");
+        builder.Property(x => x.RegistrationType).HasColumnType("varchar(16)").IsRequired().HasDefaultValue(RegistrationTypes.Both);
         builder.Property(x => x.MaxMembers).HasColumnType("int");
         builder.Property(x => x.DurationMinutes).HasColumnType("int");
         builder.Property(x => x.Status).HasColumnType("varchar(10)").IsRequired().HasDefaultValue("Draft");

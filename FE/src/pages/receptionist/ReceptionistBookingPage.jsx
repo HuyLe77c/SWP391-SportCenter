@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { classesApi } from '@/api';
+import { allowsSingle } from '@/utils/registrationType';
 import { ENV } from '@/config/env';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
@@ -145,6 +146,7 @@ export default function ReceptionistBookingPage() {
     if (!ENV.USE_MOCK && entitlement.data?.allowed !== true) {
       return `Hội viên "${selectedMember.fullName}" chưa đăng ký gói thành viên hợp lệ hoặc gói đã hết hạn. Vui lòng đăng ký/gia hạn gói trước!`;
     }
+    if (!allowsSingle(session)) return 'Lớp này chỉ cho phép hội viên đăng ký cả khóa.';
     if (status === 'Cancelled') return 'Buổi học này đã bị hủy, không thể đặt lớp.';
     if (status === 'Completed' || status === 'InProgress') {
       return 'Buổi học này đang diễn ra hoặc đã kết thúc, không thể đăng ký.';
@@ -421,11 +423,11 @@ export default function ReceptionistBookingPage() {
                             danger={!canBook}
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={Boolean(pending)}
+                            disabled={Boolean(pending) || !allowsSingle(cls)}
                             loading={pending?.sessionId === cls.id}
                             onClick={() => handleBookForMember(cls, blockReason)}
                           >
-                            Đặt lớp hộ
+                            {allowsSingle(cls) ? 'Đặt lớp hộ' : 'Chỉ đăng ký cả khóa'}
                           </Button>
                         )}
                       </div>

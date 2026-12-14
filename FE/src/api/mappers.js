@@ -146,6 +146,7 @@ export function mapSessionOrClassDto(session, fallbackClass = null) {
     code: session?.classNumber || fallbackClass?.classNumber || '',
     sessionId: session?.sessionId || null,
     sessionStatus: session?.status ?? null,
+    registrationType: session?.registrationType ?? fallbackClass?.registrationType ?? 'Both',
     classStatus: fallbackClass?.status ?? null,
     classId: session?.classId || fallbackClass?.classId,
     name: session?.className || fallbackClass?.className || 'Lớp tập',

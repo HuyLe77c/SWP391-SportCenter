@@ -86,6 +86,9 @@ public sealed partial class BookingService(
             return classError;
         }
 
+        if (sportClass!.RegistrationType == RegistrationTypes.FullCourse)
+            return BookingResult.Failure(BookingErrorCodes.RegistrationType, "This class requires full course registration.");
+
         // Checked before the membership allowance: retrying a booking the member already holds
         // must say duplicate, not spend or report the last credit.
         if (await db.Bookings.AnyAsync(
@@ -441,6 +444,7 @@ public sealed partial class BookingService(
             RemainingSeats = Math.Max(0, session.Capacity - confirmedCount),
             IsBookable = SessionBookingError(session, DateTime.UtcNow) is null
                 && ClassBookingError(sportClass) is null
+                && sportClass!.RegistrationType != RegistrationTypes.FullCourse
                 && SessionCapacityError(session, confirmedCount) is null,
         });
     }

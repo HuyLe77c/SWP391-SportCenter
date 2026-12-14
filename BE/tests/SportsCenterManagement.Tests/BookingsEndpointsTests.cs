@@ -474,6 +474,55 @@ public sealed class BookingsEndpointsTests
         Assert.Equal(new CourseBookingResponse(1, 1), await accepted.Content.ReadFromJsonAsync<CourseBookingResponse>());
     }
 
+    [Theory]
+    [InlineData("SingleSession", true, false)]
+    [InlineData("FullCourse", false, true)]
+    [InlineData("Both", true, true)]
+    public async Task RegistrationTypeControlsBothEndpoints(string mode, bool allowsSingle, bool allowsCourse)
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901111127", memberUser.Id);
+        using var client = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var sport = await CreateSportAsync(manager, "Registration test");
+        var created = await manager.PostAsJsonAsync("/api/v1/classes", new
+        {
+            sportId = sport.SportId, className = "Registration " + mode, registrationType = mode,
+            defaultCapacity = 10, defaultDurationMinutes = 60,
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var course = await created.Content.ReadFromJsonAsync<ClassResponse>();
+        Assert.Equal(mode, course!.RegistrationType);
+        var path = $"/api/v1/classes/{course.ClassId}";
+        (await manager.PostAsync(path + "/publish", null)).EnsureSuccessStatusCode();
+        var first = await CreateSessionAsync(manager, course.ClassId, Slot(2, 18));
+        await CreateSessionAsync(manager, course.ClassId, Slot(4, 18));
+        Assert.Equal(mode, first.RegistrationType);
+        var availability = await client.GetFromJsonAsync<SessionAvailabilityResponse>(
+            $"/api/v1/class-sessions/{first.SessionId}/availability");
+        Assert.Equal(allowsSingle, availability!.IsBookable);
+
+        var one = await BookAsync(client, first.SessionId);
+        Assert.Equal(allowsSingle ? HttpStatusCode.Created : HttpStatusCode.UnprocessableEntity, one.StatusCode);
+        if (!allowsSingle) Assert.Equal(BookingErrorCodes.RegistrationType, await CodeOfAsync(one));
+        var all = await client.PostAsync($"/api/v1/bookings/course/{course.ClassId}", null);
+        Assert.Equal(allowsCourse ? HttpStatusCode.OK : HttpStatusCode.UnprocessableEntity, all.StatusCode);
+        if (!allowsCourse) Assert.Equal(BookingErrorCodes.RegistrationType, await CodeOfAsync(all));
+
+        var invalid = await manager.PatchAsJsonAsync(path, new { registrationType = "Unknown" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var next = allowsSingle ? "FullCourse" : "SingleSession";
+        var updated = await manager.PatchAsJsonAsync(path, new { registrationType = next });
+        Assert.Equal(HttpStatusCode.OK, updated.StatusCode);
+        var session = await client.GetFromJsonAsync<SessionResponse>($"/api/v1/class-sessions/{first.SessionId}");
+        Assert.Equal(next, session!.RegistrationType);
+        var mine = await client.GetFromJsonAsync<BookingPageResponse>("/api/v1/bookings/my");
+        Assert.Equal(allowsCourse ? 2 : 1, mine!.TotalCount);
+    }
+
     private static async Task<Guid> CreateMembershipAsync(
         WebApplicationFactory<Program> factory,
         HttpClient manager,

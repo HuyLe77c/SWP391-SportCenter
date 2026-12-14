@@ -101,6 +101,7 @@ public sealed class BookingsController(IBookingService bookingService) : ApiCont
         BookingErrorCodes.AlreadyCancelled => StatusCodes.Status422UnprocessableEntity,
         BookingErrorCodes.CancellationExpired => StatusCodes.Status422UnprocessableEntity,
         BookingErrorCodes.SessionCancelled => StatusCodes.Status422UnprocessableEntity,
+        BookingErrorCodes.RegistrationType => StatusCodes.Status422UnprocessableEntity,
         BookingErrorCodes.SessionClosed => StatusCodes.Status422UnprocessableEntity,
         BookingErrorCodes.MembershipExpired => StatusCodes.Status422UnprocessableEntity,
         BookingErrorCodes.MembershipSuspended => StatusCodes.Status422UnprocessableEntity,

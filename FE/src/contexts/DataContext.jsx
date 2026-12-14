@@ -12,6 +12,7 @@ import {
   MOCK_USERS,
 } from '@/mocks/mockData';
 import { ROLES } from '@/constants/roles';
+import { allowsSingle, allowsCourse } from '@/utils/registrationType';
 import { ENV } from '@/config/env';
 import { useAuth, mapFeRoleToBackend } from '@/contexts/AuthContext';
 import {
@@ -1511,6 +1512,7 @@ export function DataProvider({ children }) {
           await classesApi.updateClass(targetClassId, {
             className: payload.name?.trim(),
             defaultCapacity: Number(payload.capacity || 20),
+            registrationType: payload.registrationType,
             defaultDurationMinutes: durationMinutes,
           });
           if (payload.sessionId) {
@@ -1550,6 +1552,7 @@ export function DataProvider({ children }) {
             sportId: payload.sportId,
             className: payload.name?.trim(),
             defaultCapacity: Number(payload.capacity || 20),
+            registrationType: payload.registrationType,
             defaultDurationMinutes: durationMinutes,
           });
           let completed = 0;
@@ -1639,7 +1642,11 @@ export function DataProvider({ children }) {
       };
 
       const nextClasses = exists
-        ? prev.classes.map((c) => (c.id === payload.id ? { ...c, ...enriched } : c))
+        ? prev.classes.map((c) => {
+            if (c.id === payload.id) return { ...c, ...enriched };
+            return payload.classId && c.classId === payload.classId
+              ? { ...c, registrationType: payload.registrationType } : c;
+          })
         : [
             ...Array.from({ length: schedule.length }, (_, index) => {
               const item = schedule.sessionAt(index);
@@ -1703,14 +1710,40 @@ export function DataProvider({ children }) {
 
   // ===================== FLOW 2: MEMBER CLASS BOOKING =====================
   const bookCourse = async (classId) => {
+    const course = state.classes.filter((c) => c.classId === classId);
+    if (course.some((c) => !allowsCourse(c))) throw new Error('Lớp chỉ cho phép đăng ký từng buổi.');
+    if (ENV.USE_MOCK) {
+      const booked = new Set(state.bookings.filter((b) => b.memberId === user.id && b.status === 'Confirmed')
+        .map((b) => b.classId));
+      const upcoming = course.filter((c) => c.status !== 'Closed' && (!c.startAt || dayjs(c.startAt).isAfter(dayjs())));
+      const pending = upcoming.filter((c) => !booked.has(c.id));
+      if (pending.some((c) => c.enrolled >= c.capacity || c.status === 'Full')) {
+        throw new Error('Có buổi đã đủ chỗ. Không có buổi mới nào được đặt.');
+      }
+      const ids = new Set(pending.map((c) => c.id));
+      const firstId = Math.max(Date.now(), ...state.bookings.map((b) => Number(b.id) || 0)) + 1;
+      const newBookings = pending.map((c, i) => ({
+        id: firstId + i, memberId: user.id, classId: c.id, courseId: classId, bookedAt: nowStr(), status: 'Confirmed',
+      }));
+      setState((prev) => ({
+        ...prev,
+        bookings: [...newBookings, ...prev.bookings],
+        classes: prev.classes.map((c) => ids.has(c.id)
+          ? { ...c, enrolled: c.enrolled + 1, status: c.enrolled + 1 >= c.capacity ? 'Full' : 'Open' } : c),
+      }));
+      return { createdCount: pending.length, alreadyBookedCount: upcoming.length - pending.length };
+    }
     const result = await classesApi.bookCourse(classId);
     await refreshSlice('bookings');
     return result;
   };
 
   const bookClass = async (memberId, classId) => {
+    const targetClass = state.classes.find((c) => c.id === classId || c.sessionId === classId);
+    if (targetClass && !allowsSingle(targetClass)) {
+      return { ok: false, message: 'Lớp này chỉ cho phép đăng ký cả khóa.' };
+    }
     if (!ENV.USE_MOCK) {
-      const targetClass = state.classes.find((c) => c.id === classId || c.sessionId === classId);
       const isStaffCaller = role === ROLES.RECEPTIONIST || role === ROLES.MANAGER;
       const sessionId = targetClass?.sessionId || (isStaffCaller ? classId : null);
       const member = state.users.find((u) => u.id === memberId || u.memberId === memberId);
@@ -1732,7 +1765,6 @@ export function DataProvider({ children }) {
     }
 
     const member = state.users.find((u) => u.id === memberId);
-    const targetClass = state.classes.find((c) => c.id === classId);
     if (!targetClass) return { ok: false, message: 'Không tìm thấy lớp học.' };
 
     if (role !== ROLES.RECEPTIONIST && member?.membershipExpiry && dayjs(member.membershipExpiry).isBefore(dayjs(), 'day')) {
@@ -2669,7 +2701,7 @@ export function DataProvider({ children }) {
         saveClass,
         deleteClass,
         bookClass,
-        bookCourse: ENV.USE_MOCK ? null : bookCourse,
+        bookCourse,
         cancelBooking,
         cancelBookingById,
         cancelBookingFromSupport,

@@ -32,6 +32,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import dayjs from 'dayjs';
+import { registrationLabels, registrationOptions } from '@/utils/registrationType';
 import { buildSchedule } from '@/utils/classSchedule';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
@@ -223,6 +224,7 @@ export default function ManagerClassesPage() {
     classForm.setFieldsValue({
       startDate: dayjs().isBefore(dayjs().hour(17).minute(50).second(0)) ? dayjs() : dayjs().add(1, 'day'),
       weeks: 1,
+      registrationType: 'Both',
       days: ['2', '4', '6'],
       startTime: '18:00',
       endTime: '19:00',
@@ -237,6 +239,7 @@ export default function ManagerClassesPage() {
     const matchedRoom = rooms.find((r) => r.id === record.roomId || r.name === record.roomName);
     classForm.setFieldsValue({
       ...record,
+      registrationType: record.registrationType ?? 'Both',
       roomId: matchedRoom ? matchedRoom.id : record.roomId,
       days: parseDayArray(record.dayOfWeek),
     });
@@ -366,6 +369,7 @@ export default function ManagerClassesPage() {
           <Tag color="cyan" className="mt-1 text-xs">
             {r.sportName}
           </Tag>
+          <p className="mt-1 text-xs text-slate-500">{registrationLabels[r.registrationType ?? 'Both']}</p>
         </div>
       ),
     },
@@ -809,6 +813,15 @@ export default function ManagerClassesPage() {
               <InputNumber className="w-full" min={1} max={100} />
             </Form.Item>
           </div>
+
+          <Form.Item
+            name="registrationType"
+            label="Hình thức đăng ký"
+            rules={[{ required: true, message: 'Chọn hình thức đăng ký' }]}
+            extra={editingClass ? 'Áp dụng cho toàn bộ lớp. Các lượt đã đặt vẫn được giữ.' : undefined}
+          >
+            <Select options={registrationOptions} />
+          </Form.Item>
 
           {!editingClass && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

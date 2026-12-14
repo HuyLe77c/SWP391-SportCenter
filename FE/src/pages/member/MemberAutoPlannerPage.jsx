@@ -30,6 +30,7 @@ import {
   Wand2,
   XCircle,
 } from 'lucide-react';
+import { allowsSingle } from '@/utils/registrationType';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
@@ -232,7 +233,7 @@ export default function MemberAutoPlannerPage() {
   // Thuật toán xếp lịch thông minh trên dữ liệu lớp thật đang mở
   const planResult = useMemo(() => {
     const allOpen = (classes || []).filter(
-      (c) => c.status === 'Open' && c.enrolled < c.capacity && !c.isPast && !bookedIdSet.has(c.id)
+      (c) => allowsSingle(c) && c.status === 'Open' && c.enrolled < c.capacity && !c.isPast && !bookedIdSet.has(c.id)
     );
 
     const eligible = allOpen.filter((cls) => {

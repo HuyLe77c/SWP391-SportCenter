@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using SportsCenterManagement.Domain.Entities;
+
 namespace SportsCenterManagement.Application.Contracts.Classes;
 
 public sealed class CreateClassRequest
@@ -19,6 +21,9 @@ public sealed class CreateClassRequest
 
     [StringLength(50)]
     public string? Level { get; init; }
+
+    [AllowedValues(RegistrationTypes.SingleSession, RegistrationTypes.FullCourse, RegistrationTypes.Both)]
+    public string RegistrationType { get; init; } = RegistrationTypes.Both;
 
     [Range(1, 1000)]
     public int DefaultCapacity { get; init; }
