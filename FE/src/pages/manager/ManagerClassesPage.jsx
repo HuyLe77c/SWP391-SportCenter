@@ -33,6 +33,7 @@ import {
 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { registrationLabels, registrationOptions } from '@/utils/registrationType';
+import { groupManagerClasses, isCancelled, matchesManagerClass } from '@/utils/managerClassGroups';
 import { buildSchedule } from '@/utils/classSchedule';
 import PageHeader from '@/components/common/PageHeader';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
@@ -187,20 +188,11 @@ export default function ManagerClassesPage() {
   const [editingRoom, setEditingRoom] = useState(null);
   const [roomForm] = Form.useForm();
 
-  const filteredClasses = useMemo(() => {
-    return classes.filter((c) => {
-      if (sportFilter !== 'ALL' && c.sportId !== sportFilter) return false;
-      if (keyword.trim()) {
-        const q = keyword.trim().toLowerCase();
-        const hit =
-          c.name?.toLowerCase().includes(q) ||
-          c.coachName?.toLowerCase().includes(q) ||
-          c.roomName?.toLowerCase().includes(q);
-        if (!hit) return false;
-      }
-      return true;
-    });
-  }, [classes, sportFilter, keyword]);
+  const classGroups = useMemo(() => groupManagerClasses(classes), [classes]);
+  const filteredClasses = useMemo(
+    () => classGroups.filter((group) => matchesManagerClass(group, sportFilter, keyword)),
+    [classGroups, sportFilter, keyword]
+  );
 
   const filteredTimetableClasses = useMemo(() => {
     const selectedRoomObj = rooms.find((r) => r.id === timetableRoom);
@@ -358,34 +350,37 @@ export default function ManagerClassesPage() {
     notify.success(`Đã xóa phòng tập "${room.name}".`);
   };
 
-  const classColumns = [
-    {
-      title: 'Lớp học & Bộ môn',
-      dataIndex: 'name',
-      key: 'name',
-      render: (name, r) => (
-        <div>
-          <p className="font-semibold text-slate-900">{name}</p>
-          <Tag color="cyan" className="mt-1 text-xs">
-            {r.sportName}
-          </Tag>
-          <p className="mt-1 text-xs text-slate-500">{registrationLabels[r.registrationType ?? 'Both']}</p>
-        </div>
-      ),
-    },
-    {
-      title: 'HLV & Phòng tập',
-      key: 'coachRoom',
-      render: (_, r) => (
-        <div>
-          <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
-            <UserCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-            {r.coachName}
-          </p>
-          <p className="mt-0.5 text-xs text-slate-500">{r.roomName}</p>
-        </div>
-      ),
-    },
+  const classInfoColumn = {
+    title: 'Lớp học & Bộ môn',
+    dataIndex: 'name',
+    key: 'name',
+    render: (name, r) => (
+      <div>
+        <p className="font-semibold text-slate-900">{name}</p>
+        <Tag color="cyan" className="mt-1 text-xs">
+          {r.sportName}
+        </Tag>
+        <p className="mt-1 text-xs text-slate-500">{registrationLabels[r.registrationType ?? 'Both']}</p>
+      </div>
+    ),
+  };
+
+  const coachColumn = {
+    title: 'HLV & Phòng tập',
+    key: 'coachRoom',
+    render: (_, r) => (
+      <div>
+        <p className="flex items-center gap-1.5 text-sm font-medium text-slate-800">
+          <UserCheck className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
+          {r.coachName}
+        </p>
+        <p className="mt-0.5 text-xs text-slate-500">{r.roomName}</p>
+      </div>
+    ),
+  };
+
+  const sessionColumns = [
+    coachColumn,
     {
       title: 'Lịch học',
       key: 'schedule',
@@ -437,7 +432,7 @@ export default function ManagerClassesPage() {
       key: 'status',
       align: 'center',
       width: 118,
-      render: (s) => (
+      render: (s, row) => isCancelled(row) ? <Tag>Đã hủy</Tag> : (
         <Tag color={s === 'Open' ? 'green' : s === 'Full' ? 'red' : 'default'} className="m-0">
           {s === 'Open' ? 'Đang mở' : s === 'Full' ? 'Đã đầy' : 'Tạm đóng'}
         </Tag>
@@ -448,7 +443,7 @@ export default function ManagerClassesPage() {
       key: 'actions',
       align: 'center',
       width: 165,
-      render: (_, r) => (
+      render: (_, r) => isCancelled(r) ? null : (
         <Space size="small">
           <Tooltip title="Chỉnh sửa thông tin lớp học & phân công HLV">
             <Button size="small" icon={<Pencil className="h-3.5 w-3.5" />} onClick={() => openEditClass(r)}>
@@ -456,23 +451,52 @@ export default function ManagerClassesPage() {
             </Button>
           </Tooltip>
           <Popconfirm
-            title="Xóa lớp học này?"
-            description="Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy."
+            title={r.sessionDate ? 'Hủy buổi ngày ' + r.sessionDate + '?' : 'Xóa lớp học này?'}
+            description={r.sessionDate ? 'Các buổi khác của lớp vẫn được giữ.' : 'Lịch đặt của học viên thuộc lớp này cũng sẽ bị hủy.'}
             onConfirm={async () => {
               const res = await deleteClass(r.id, actorName);
-              if (res?.ok !== false) notify.success(`Đã xóa lớp "${r.name}"`);
+              if (res?.ok !== false) notify.success(r.sessionDate ? 'Đã hủy buổi ' + r.sessionDate : `Đã xóa lớp "${r.name}"`);
             }}
-            okText="Xóa"
-            cancelText="Hủy"
+            okText={r.sessionDate ? 'Hủy buổi' : 'Xóa'}
+            cancelText="Quay lại"
             okButtonProps={{ danger: true }}
           >
-            <Tooltip title="Xóa lớp học">
+            <Tooltip title={r.sessionDate ? 'Hủy buổi học' : 'Xóa lớp học'}>
               <Button size="small" type="primary" danger icon={<Trash2 className="h-3.5 w-3.5" />} />
             </Tooltip>
           </Popconfirm>
         </Space>
       ),
     },
+  ];
+
+  const classColumns = [
+    classInfoColumn,
+    coachColumn,
+    {
+      title: 'Lịch học',
+      key: 'schedule',
+      render: (_, group) => (
+        <div>
+          <p className="text-sm font-medium">{group.days} · {group.time}</p>
+          <p className="mt-1 text-xs text-slate-500">{group.dates}</p>
+          {group.cancelled > 0 && <Tag className="mt-1">Đã hủy {group.cancelled} buổi</Tag>}
+        </div>
+      ),
+    },
+    {
+      title: 'Buổi tiếp theo',
+      key: 'next',
+      render: (_, { next, sessions, cancelled }) => next ? (
+        <div>
+          <p className="font-medium">{next.sessionDate || next.dayOfWeek} · {next.startTime}</p>
+          <p className="mt-1 text-xs text-slate-500">
+            {next.enrolled}/{next.capacity} học viên · {next.status === 'Closed' ? 'Tạm đóng' : next.enrolled >= next.capacity ? 'Đã đầy' : 'Đang mở'}
+          </p>
+        </div>
+      ) : <Tag>{cancelled === sessions.length ? 'Đã hủy' : 'Không còn buổi sắp tới'}</Tag>,
+    },
+    Table.EXPAND_COLUMN,
   ];
 
   const sportColumns = [
@@ -591,7 +615,7 @@ export default function ManagerClassesPage() {
       key: 'classes',
       label: (
         <span className="flex items-center gap-2">
-          <CalendarDays className="h-4 w-4" /> Lớp học & Phân công HLV ({classes.length})
+          <CalendarDays className="h-4 w-4" /> Lớp học & Phân công HLV ({classGroups.length})
         </span>
       ),
       children: (
@@ -624,6 +648,24 @@ export default function ManagerClassesPage() {
             rowKey="id"
             columns={classColumns}
             dataSource={filteredClasses}
+            expandable={{
+              columnTitle: 'Chi tiết',
+              columnWidth: 150,
+              expandIcon: ({ expanded, onExpand, record }) => (
+                <Button size="small" aria-expanded={expanded} onClick={(event) => onExpand(record, event)}>
+                  {expanded ? 'Thu gọn' : 'Xem ' + record.sessions.length + ' buổi'}
+                </Button>
+              ),
+              expandedRowRender: (group) => (
+                <Table
+                  rowKey="id"
+                  size="small"
+                  columns={sessionColumns}
+                  dataSource={group.sessions}
+                  pagination={{ pageSize: 6, showSizeChanger: false, hideOnSinglePage: true }}
+                />
+              ),
+            }}
             pagination={{ pageSize: 8, showSizeChanger: false }}
             scroll={{ x: 'max-content' }}
           />
