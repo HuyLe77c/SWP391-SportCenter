@@ -354,6 +354,7 @@ export default function ReceptionistSupportPage() {
           })}
           </div>
           <Pagination
+            simple
             current={Math.min(page, Math.max(1, Math.ceil(filteredTickets.length / 6)))}
             pageSize={6}
             total={filteredTickets.length}

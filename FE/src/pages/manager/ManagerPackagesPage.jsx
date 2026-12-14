@@ -227,6 +227,7 @@ export default function ManagerPackagesPage() {
           </div>
           {packages.length > 0 && (
             <Pagination
+              simple
               current={Math.min(page, Math.max(1, Math.ceil(packages.length / 6)))}
               pageSize={6}
               total={packages.length}
@@ -241,7 +242,7 @@ export default function ManagerPackagesPage() {
             rowKey="id"
             columns={columns}
             dataSource={packages}
-            pagination={{ pageSize: 8, showSizeChanger: false }}
+            pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
             scroll={{ x: 'max-content' }}
           />
         </Card>

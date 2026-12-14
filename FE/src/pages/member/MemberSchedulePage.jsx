@@ -462,7 +462,7 @@ export default function MemberSchedulePage() {
                   rowKey="id"
                   columns={historyColumns}
                   dataSource={historyBookings}
-                  pagination={{ pageSize: 8, showSizeChanger: false }}
+                  pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
                   scroll={{ x: 'max-content' }}
                   locale={{ emptyText: 'Chưa có buổi học nào đã diễn ra hoặc đã hủy.' }}
                 />

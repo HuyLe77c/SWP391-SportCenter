@@ -55,6 +55,8 @@ function buildSmartRecommendation({ studentName, goal, level, durationMins, sess
   const hasBackIssue = /lung|cot song|thoat vi|that lung/.test(notesNorm);
   const hasShoulderIssue = /vai|khuyu|co tay/.test(notesNorm);
 
+  const isFootball = /bong da|da bong|futsal|soccer/.test(goalNorm);
+  const isCourtSport = /cau long|tennis|pickleball|bong ro|bong chuyen|bong ban/.test(goalNorm);
   const isBoxing = /boxing|dam boc|muay|vo/.test(goalNorm);
   const isSwimming = /boi|thuy luc|ho boi/.test(goalNorm);
   const isRecovery = /phuc hoi|dau lung|vai gay|yoga|pilates|deo dai|van phong|gian co/.test(goalNorm);
@@ -69,7 +71,28 @@ function buildSmartRecommendation({ studentName, goal, level, durationMins, sess
   let focusSummary = '';
   let nutritionTip = 'Bổ sung đủ 1.6g–2g protein/kg thể trọng mỗi ngày, uống 500ml nước trước buổi tập 45 phút và ngủ tối thiểu 7 tiếng.';
 
-  if (isBoxing) {
+  if (isFootball) {
+    title = `AI Lộ trình Thể Lực & Tốc Độ Bóng Đá (${level}) — ${studentName}`;
+    focusSummary = 'Tăng tốc độ bứt phá, khả năng đổi hướng nhanh (Agility), sức mạnh chân trụ và sức bền lặp lại trên sân cỏ.';
+    exercises = [
+      { name: 'Chạy nâng cao đùi & Thang dây (Agility Ladder)', sets: 3, reps: '45 giây', note: 'Bước nhanh, giữ trọng tâm thấp và linh hoạt cổ chân' },
+      { name: hasKneeIssue ? 'Đạp xe biến tốc 20 giây nhanh / 40 giây chậm' : 'Bứt tốc 20m – 30m & Chạy ziczac qua cọc (Cone Drills)', sets: mult, reps: '6 lượt', note: 'Nghỉ 45 giây giữa các lượt để giữ tốc độ tối đa' },
+      { name: hasKneeIssue ? 'Glute Bridge một chân (Single-Leg)' : 'Bulgarian Split Squat / Single-Leg Squat', sets: mult, reps: '10 lần mỗi chân', note: 'Tăng lực sút và giữ thăng bằng chân trụ' },
+      { name: 'Copenhagen Plank / Plank xoay hông chống lệch', sets: 3, reps: '30 giây mỗi bên', note: 'Bảo vệ cơ khép háng và giảm nguy cơ chấn thương dây chằng' },
+      { name: 'Giãn cơ đùi sau, bắp chân & háng sau tập', sets: 2, reps: '5 phút', note: 'Giữ mỗi nhóm cơ 30 giây, hít thở đều' },
+    ];
+    nutritionTip = 'Nạp tinh bột phức trước trận/buổi tập 90 phút, bù nước + điện giải liên tục và bổ sung đạm phục hồi cơ chân.';
+  } else if (isCourtSport) {
+    title = `AI Lộ trình Phản Xạ & Sức Bền Sân Đấu (${level}) — ${studentName}`;
+    focusSummary = 'Phát triển bước di chuyển đa hướng, lực bật nhảy, sức mạnh cổ tay–vai và sức bền tim mạch khi thi đấu.';
+    exercises = [
+      { name: 'Shadow Footwork di chuyển 4 góc sân', sets: 3, reps: '45 giây', note: 'Giữ gót chân linh hoạt, hạ thấp trọng tâm khi đổi hướng' },
+      { name: hasKneeIssue ? 'Bước chùng nhẹ tại chỗ (Static Lunge)' : 'Lateral Lunge & Bật nhảy đổi chân', sets: mult, reps: '12 lần mỗi bên', note: 'Tăng lực bật và bảo vệ khớp gối khi phanh gấp' },
+      { name: hasShoulderIssue ? 'Xoay vai dây kháng lực nhẹ (External Rotation)' : 'Dumbbell Overhead & Rotational Press', sets: mult, reps: '12 lần', note: 'Tăng lực đánh/đập cầu và ổn định khớp vai' },
+      { name: 'Russian Twist & Plank chạm vai', sets: 3, reps: '30 giây', note: 'Tăng tốc độ xoay thân trên khi vung vợt/ném bóng' },
+    ];
+    nutritionTip = 'Bổ sung nước điện giải trong lúc tập và ăn đủ đạm + vitamin C để phục hồi gân khớp vai–gối.';
+  } else if (isBoxing) {
     title = `AI Lộ trình Boxing & Phản Xạ (${level}) — ${studentName}`;
     focusSummary = 'Phát triển tốc độ ra đòn, di chuyển chân (footwork), sức bền vai–core và khả năng đốt calo cường độ cao.';
     exercises = [

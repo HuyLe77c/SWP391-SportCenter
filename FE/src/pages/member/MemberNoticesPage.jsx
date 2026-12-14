@@ -322,6 +322,7 @@ export default function MemberNoticesPage() {
                     })}
                     </div>
                     <Pagination
+                      simple
                       current={Math.min(noticePage, Math.max(1, Math.ceil(filteredNotices.length / 6)))}
                       pageSize={6}
                       total={filteredNotices.length}
@@ -422,6 +423,7 @@ export default function MemberNoticesPage() {
                   })}
                   </div>
                   <Pagination
+                    simple
                     current={Math.min(ticketPage, Math.max(1, Math.ceil(myTickets.length / 6)))}
                     pageSize={6}
                     total={myTickets.length}

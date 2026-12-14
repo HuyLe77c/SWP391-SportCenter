@@ -589,28 +589,6 @@ function HeroSection({ activeMemberCount, onOpenTrial, onBookClass }) {
                   />
                 </svg>
               </div>
-
-              <div className="landing-float-b flex items-center justify-between gap-3 rounded-2xl border border-white/20 bg-[#080B12]/90 p-5 shadow-2xl">
-                <div className="min-w-0">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#2DD4BF]">
-                    <span className="h-2 w-2 animate-pulse rounded-full bg-[#2DD4BF]" />
-                    {currentCopy.spots}
-                  </span>
-                  <p className="mt-1 truncate text-sm font-extrabold text-white">
-                    {currentCopy.liveClass}
-                  </p>
-                  <p className="mt-0.5 flex items-center gap-1 text-xs text-[#D1D5DB]">
-                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#5EEAD4]" /> Đại học FPT University TP. Hồ Chí Minh
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={onBookClass}
-                  className="shrink-0 rounded-lg bg-white px-4 py-2 text-xs font-black uppercase text-[#080B12] transition hover:bg-gray-100"
-                >
-                  Giữ chỗ
-                </button>
-              </div>
             </div>
           </div>
         </div>

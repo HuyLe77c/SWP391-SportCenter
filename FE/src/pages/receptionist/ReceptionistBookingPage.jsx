@@ -438,6 +438,7 @@ export default function ReceptionistBookingPage() {
             )}
             {filteredClasses.length > 0 && (
               <Pagination
+                simple
                 current={visiblePage}
                 pageSize={PAGE_SIZE}
                 total={filteredClasses.length}

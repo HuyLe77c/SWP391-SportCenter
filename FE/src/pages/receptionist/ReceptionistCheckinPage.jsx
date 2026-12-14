@@ -531,7 +531,7 @@ export default function ReceptionistCheckinPage() {
           columns={checkinColumns}
           dataSource={todayCheckins}
           scroll={{ x: 'max-content' }}
-          pagination={{ pageSize: 8, showSizeChanger: false }}
+          pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
           locale={{ emptyText: 'Chưa có lượt check-in nào trong ngày hôm nay.' }}
         />
       </Card>

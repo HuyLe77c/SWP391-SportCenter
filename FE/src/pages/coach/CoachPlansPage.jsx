@@ -284,6 +284,7 @@ export default function CoachPlansPage() {
           ))}
           </div>
           <Pagination
+            simple
             current={Math.min(page, Math.max(1, Math.ceil(myPlans.length / 6)))}
             pageSize={6}
             total={myPlans.length}
