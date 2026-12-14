@@ -416,6 +416,7 @@ export default function MemberClassesPage() {
           })}
           </div>
           <Pagination
+            simple
             current={Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / 6)))}
             pageSize={6}
             total={filteredClasses.length}

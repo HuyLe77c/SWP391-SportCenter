@@ -342,7 +342,7 @@ export default function ManagerUsersPage() {
           rowKey="id"
           columns={columns}
           dataSource={filteredUsers}
-          pagination={{ pageSize: 8, showSizeChanger: false }}
+          pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
           scroll={{ x: 860 }}
         />
       </Card>

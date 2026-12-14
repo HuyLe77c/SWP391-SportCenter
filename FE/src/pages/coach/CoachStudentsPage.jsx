@@ -378,7 +378,7 @@ export default function CoachStudentsPage() {
                     rowKey="id"
                     columns={studentColumns}
                     dataSource={filteredStudents}
-                    pagination={{ pageSize: 8, showSizeChanger: false }}
+                    pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
                     scroll={{ x: 'max-content' }}
                   />
                 </>
@@ -396,7 +396,7 @@ export default function CoachStudentsPage() {
                   rowKey="id"
                   columns={msgColumns}
                   dataSource={myMessages}
-                  pagination={{ pageSize: 8, showSizeChanger: false }}
+                  pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
                   scroll={{ x: 'max-content' }}
                 />
               ),

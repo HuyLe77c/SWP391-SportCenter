@@ -561,7 +561,7 @@ export default function CoachAttendancePage() {
                       rowKey="bookingId"
                       columns={columns}
                       dataSource={draftRows}
-                      pagination={{ pageSize: 8, showSizeChanger: false }}
+                      pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
                       scroll={{ x: 'max-content' }}
                     />
                   )}
@@ -581,7 +581,7 @@ export default function CoachAttendancePage() {
                   loading={loadingHistory}
                   columns={historyColumns}
                   dataSource={myHistory}
-                  pagination={{ pageSize: 8, showSizeChanger: false }}
+                  pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
                   scroll={{ x: 'max-content' }}
                 />
               ),

@@ -662,11 +662,11 @@ export default function ManagerClassesPage() {
                   size="small"
                   columns={sessionColumns}
                   dataSource={group.sessions}
-                  pagination={{ pageSize: 6, showSizeChanger: false, hideOnSinglePage: true }}
+                  pagination={{ pageSize: 6, showSizeChanger: false, hideOnSinglePage: true, simple: true }}
                 />
               ),
             }}
-            pagination={{ pageSize: 8, showSizeChanger: false }}
+            pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
             scroll={{ x: 'max-content' }}
           />
         </>
@@ -763,7 +763,7 @@ export default function ManagerClassesPage() {
             rowKey="id"
             columns={sportColumns}
             dataSource={sports}
-            pagination={{ pageSize: 8, showSizeChanger: false }}
+            pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
           />
         </>
       ),
@@ -786,7 +786,7 @@ export default function ManagerClassesPage() {
             rowKey="id"
             columns={roomColumns}
             dataSource={rooms}
-            pagination={{ pageSize: 8, showSizeChanger: false }}
+            pagination={{ pageSize: 8, showSizeChanger: false, simple: true }}
           />
         </>
       ),

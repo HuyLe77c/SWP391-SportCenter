@@ -496,7 +496,7 @@ export default function ManagerDashboardPage() {
           rowKey="id"
           columns={txColumns}
           dataSource={filteredTransactions}
-          pagination={{ pageSize: 6, showSizeChanger: false }}
+          pagination={{ pageSize: 6, showSizeChanger: false, simple: true }}
           scroll={{ x: 'max-content' }}
         />
       </Card>

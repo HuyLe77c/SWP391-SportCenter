@@ -141,7 +141,7 @@ export default function ManagerAuditLogsPage() {
           rowKey="id"
           columns={columns}
           dataSource={filtered}
-          pagination={{ pageSize: 10, showSizeChanger: false }}
+          pagination={{ pageSize: 10, showSizeChanger: false, simple: true }}
           scroll={{ x: 'max-content' }}
         />
       </Card>
