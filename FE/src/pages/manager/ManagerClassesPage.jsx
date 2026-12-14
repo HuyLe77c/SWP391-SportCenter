@@ -814,7 +814,7 @@ export default function ManagerClassesPage() {
         okButtonProps={{ disabled: Boolean(scheduleConflict) || savingClass }}
         okText="Lưu lớp học"
         cancelText="Hủy"
-        width={620}
+        width={660}
       >
         <Form disabled={savingClass} form={classForm} layout="vertical" className="mt-4">
           <Form.Item name="name" label="Tên lớp học" rules={[{ required: true, message: 'Nhập tên lớp học' }]}>
@@ -881,7 +881,11 @@ export default function ManagerClassesPage() {
             label="Ngày học trong tuần"
             rules={[{ required: true, message: 'Chọn ít nhất 1 ngày trong tuần' }]}
           >
-            <Checkbox.Group options={WEEK_DAYS} disabled={Boolean(editingClass?.sessionDate)} />
+            <Checkbox.Group
+              options={WEEK_DAYS}
+              disabled={Boolean(editingClass?.sessionDate)}
+              className="!flex flex-wrap gap-x-2.5 gap-y-1.5"
+            />
           </Form.Item>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

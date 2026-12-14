@@ -294,7 +294,8 @@ export default function ManagerPackagesPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Form.Item
               name="maxClassesPerWeek"
-              label="Số lớp tối đa / tuần (99 = không giới hạn)"
+              label="Số lớp tối đa / tuần"
+              extra="Nhập 99 nếu không giới hạn"
               rules={[{ required: true }]}
             >
               <InputNumber className="w-full" min={1} max={99} />
