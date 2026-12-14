@@ -39,67 +39,145 @@ import { notify } from '@/utils/notify';
  * Bộ sinh gợi ý bài tập thông minh cá nhân hóa khi chạy Mock Mode
  * (Khi nối BE thật chỉ cần đổi VITE_USE_MOCK=false để gọi POST /api/ai/workout-recommendation)
  */
+function normalizeAiText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+}
+
 function buildSmartRecommendation({ studentName, goal, level, durationMins, sessionsPerWeek, healthNotes, historySummary }) {
-  const goalLower = (goal || '').toLowerCase();
-  const isFatLoss = goalLower.includes('giảm') || goalLower.includes('mỡ') || goalLower.includes('bền');
-  const isMuscle = goalLower.includes('cơ') || goalLower.includes('mạnh') || goalLower.includes('tăng');
-  const isRecovery = goalLower.includes('lưng') || goalLower.includes('phục hồi') || goalLower.includes('văn phòng');
+  const goalNorm = normalizeAiText(goal);
+  const notesNorm = normalizeAiText(healthNotes);
+
+  const hasKneeIssue = /goi|khop|chan|co chan/.test(notesNorm);
+  const hasBackIssue = /lung|cot song|thoat vi|that lung/.test(notesNorm);
+  const hasShoulderIssue = /vai|khuyu|co tay/.test(notesNorm);
+
+  const isBoxing = /boxing|dam boc|muay|vo/.test(goalNorm);
+  const isSwimming = /boi|thuy luc|ho boi/.test(goalNorm);
+  const isRecovery = /phuc hoi|dau lung|vai gay|yoga|pilates|deo dai|van phong|gian co/.test(goalNorm);
+  const isEndurance = /suc ben|tim mach|cardio|chay|vo2/.test(goalNorm) && !/giam mo|giam can/.test(goalNorm);
+  const isFatLoss = /giam|mo|dot|eo|beo|hiit/.test(goalNorm);
+  const isMuscle = /co|manh|tang|ta|gym|the hinh/.test(goalNorm);
 
   const mult = level === 'Nâng cao' ? 4 : level === 'Trung bình' ? 4 : 3;
 
   let title = `Lộ trình AI cá nhân hóa — ${studentName}`;
   let exercises = [];
   let focusSummary = '';
+  let nutritionTip = 'Bổ sung đủ 1.6g–2g protein/kg thể trọng mỗi ngày, uống 500ml nước trước buổi tập 45 phút và ngủ tối thiểu 7 tiếng.';
 
-  if (isFatLoss) {
-    title = `AI Lộ trình Đốt Mỡ & Sức Bền (${level}) — ${studentName}`;
-    focusSummary = 'Kết hợp HIIT tim mạch và bài tập đa khớp toàn thân nhằm tối ưu hiệu ứng đốt calo sau tập (EPOC).';
+  if (isBoxing) {
+    title = `AI Lộ trình Boxing & Phản Xạ (${level}) — ${studentName}`;
+    focusSummary = 'Phát triển tốc độ ra đòn, di chuyển chân (footwork), sức bền vai–core và khả năng đốt calo cường độ cao.';
     exercises = [
-      { name: 'Khởi động động & Jumping Jacks', sets: 2, reps: '3 phút', note: 'Làm nóng khớp vai, hông và cổ chân' },
-      { name: 'Chạy bộ biến tốc HIIT / Đạp xe', sets: mult, reps: '2 phút nhanh / 1 phút chậm', note: 'Duy trì vùng nhịp tim 70–80% HRmax' },
-      { name: 'Goblet Squat kết hợp Press', sets: mult, reps: '15 lần', note: 'Giữ lưng thẳng, thở ra khi đẩy tạ lên' },
-      { name: 'Kettlebell Swing / Mountain Climber', sets: mult, reps: '40 giây', note: 'Nghỉ 30 giây giữa mỗi hiệp' },
+      { name: 'Nhảy dây / Footwork khởi động', sets: 3, reps: '3 phút', note: 'Làm nóng cổ tay, vai và nhịp bước chân' },
+      { name: 'Shadow Boxing (Đánh gió kỹ thuật Jab-Cross-Hook)', sets: mult, reps: '3 phút', note: 'Giữ tay thủ cao, xoay hông khi ra đòn' },
+      { name: 'Đấm bao cát phối hợp Combo 1-2-3-2', sets: mult, reps: '3 phút / hiệp', note: 'Nghỉ 60 giây giữa mỗi hiệp' },
+      { name: 'Russian Twist & Plank xoay hông', sets: 3, reps: '20 lần', note: 'Tăng lực xoay thân cho cú đấm' },
+      { name: 'Giãn cơ vai & cẳng tay sau tập', sets: 2, reps: '4 phút', note: 'Thả lỏng cơ delta và khớp cổ tay' },
+    ];
+    nutritionTip = 'Bổ sung tinh bột chậm trước tập 60 phút để giữ sức suốt các hiệp đấu và bù điện giải ngay sau buổi tập.';
+  } else if (isSwimming) {
+    title = `AI Lộ trình Bơi Lội & Hô Hấp (${level}) — ${studentName}`;
+    focusSummary = 'Cải thiện kỹ thuật lướt nước, kiểm soát nhịp thở dưới nước và sức bền nhóm cơ lưng–vai toàn thân.';
+    exercises = [
+      { name: 'Khởi động vai, cổ tay & hông trên cạn', sets: 2, reps: '5 phút', note: 'Xoay khớp biên độ rộng chống chuột rút' },
+      { name: 'Bơi ếch / Sải nhịp đều (Warm-up Swim)', sets: 4, reps: '50m', note: 'Tập trung nhịp thở 3 nhịp lấy hơi 1 lần' },
+      { name: 'Đập chân với phao (Kickboard Drill)', sets: mult, reps: '50m', note: 'Giữ thân người thẳng nổi sát mặt nước' },
+      { name: 'Bơi biến tốc 25m nhanh / 25m thả lỏng', sets: mult, reps: '50m', note: 'Nghỉ 30–45 giây ở thành bể mỗi lượt' },
+      { name: 'Thả lỏng & giãn cơ lưng xô dưới nước', sets: 2, reps: '50m', note: 'Hạ nhịp tim từ từ về trạng thái nghỉ' },
+    ];
+    nutritionTip = 'Uống đủ nước dù tập dưới nước, ăn nhẹ chuối hoặc sữa chua trước bơi 45 phút và nạp đạm phục hồi sau bơi.';
+  } else if (isRecovery) {
+    title = `AI Lộ trình Phục Hồi Cột Sống & Mobility (${level}) — ${studentName}`;
+    focusSummary = 'Giải phóng áp lực vùng thắt lưng–cổ vai gáy, mở rộng biên độ khớp vai–hông và tăng sức bền cơ lõi an toàn.';
+    exercises = [
+      { name: 'Cat-Cow & Child Pose giãn cột sống', sets: 3, reps: '10 nhịp thở', note: 'Chuyển động chậm theo nhịp hít thở sâu' },
+      { name: 'Bird-Dog giữ thăng bằng', sets: 3, reps: '12 lần mỗi bên', note: 'Siết nhẹ bụng, giữ hông cân bằng' },
+      { name: 'Glute Bridge nâng hông', sets: mult, reps: '15 lần', note: 'Giữ đỉnh 2 giây để giảm tải lưng dưới' },
+      { name: 'Dead Bug ổn định Core', sets: 3, reps: '12 lần', note: 'Ép sát thắt lưng xuống thảm tập' },
+      { name: 'Wall Angel mở vai & lưng trên', sets: 3, reps: '12 lần', note: 'Cải thiện tư thế cho người ngồi nhiều' },
+    ];
+    nutritionTip = 'Tăng cường thực phẩm giàu Omega-3, vitamin D và uống đủ 2–2.5 lít nước/ngày để hỗ trợ phục hồi mô khớp.';
+  } else if (isEndurance) {
+    title = `AI Lộ trình Tăng Sức Bền & Tim Mạch (${level}) — ${studentName}`;
+    focusSummary = 'Nâng cao ngưỡng hiếu khí (VO2max), sức bền cơ bắp và khả năng duy trì nhịp độ ổn định trong thời gian dài.';
+    exercises = [
+      { name: 'Khởi động động toàn thân', sets: 2, reps: '4 phút', note: 'Nâng dần nhịp tim lên vùng khởi động' },
+      { name: hasKneeIssue ? 'Đạp xe kháng lực nhịp đều (Zone 2)' : 'Chạy bộ / Rowing nhịp đều (Zone 2)', sets: 1, reps: '20 phút', note: 'Duy trì nhịp tim 65–75% HRmax' },
+      { name: hasKneeIssue ? 'Glute Bridge & Kettlebell Swing nhẹ' : 'Walking Lunge & Bodyweight Squat', sets: mult, reps: '15 lần', note: 'Tập trung nhịp thở đều, không nín thở' },
+      { name: 'Farmer Walk / Plank bền bỉ', sets: mult, reps: '45 giây', note: 'Giữ thân người thẳng vững' },
+      { name: 'Thả lỏng & giãn cơ chân – hông', sets: 2, reps: '5 phút', note: 'Giảm tích tụ axit lactic' },
+    ];
+    nutritionTip = 'Ưu tiên tinh bột phức (yến mạch, gạo lứt, khoai lang) trước tập 90 phút và bù nước + điện giải sau buổi tập.';
+  } else if (isFatLoss) {
+    title = `AI Lộ trình Đốt Mỡ & Săn Chắc (${level}) — ${studentName}`;
+    focusSummary = 'Kết hợp bài tập đa khớp toàn thân và cardio ngắt quãng nhằm tối ưu lượng calo tiêu thụ và giữ khối cơ nạc.';
+    exercises = [
+      { name: 'Khởi động động toàn thân', sets: 2, reps: '3 phút', note: 'Làm nóng khớp vai, hông và cổ chân' },
+      { name: hasKneeIssue ? 'Đạp xe biến tốc HIIT (Ít áp lực gối)' : 'Chạy bộ biến tốc HIIT / Đạp xe', sets: mult, reps: '2 phút nhanh / 1 phút chậm', note: 'Duy trì vùng nhịp tim 70–80% HRmax' },
+      { name: hasKneeIssue ? 'Dumbbell Chest Press & Row luân phiên' : 'Goblet Squat kết hợp Press', sets: mult, reps: '15 lần', note: 'Giữ lưng thẳng, thở ra khi đẩy lực' },
+      { name: hasBackIssue ? 'Dead Bug & Pallof Press' : 'Kettlebell Swing / Mountain Climber', sets: mult, reps: '40 giây', note: 'Nghỉ 30 giây giữa mỗi hiệp' },
       { name: 'Plank luân phiên chạm vai', sets: 3, reps: '45 giây', note: 'Cố định hông, siết cơ bụng sâu' },
     ];
+    nutritionTip = 'Tạo thâm hụt 300–400 kcal/ngày, ưu tiên 1.8g protein/kg để giữ cơ khi siết mỡ và hạn chế đồ uống có đường.';
   } else if (isMuscle) {
-    title = `AI Lộ trình Tăng Cơ Nạc (${level}) — ${studentName}`;
+    title = `AI Lộ trình Tăng Cơ Nạc & Sức Mạnh (${level}) — ${studentName}`;
     focusSummary = 'Ưu tiên các bài tập phức hợp (Compound) tăng tiến tải trọng theo tuần, kết hợp cô lập nhóm cơ chính.';
     exercises = [
       { name: 'Khởi động dây kháng lực & Mobility', sets: 2, reps: '5 phút', note: 'Kích hoạt cơ vai sau và cơ mông' },
-      { name: 'Barbell Squat / Leg Press', sets: mult, reps: '8–10 lần', note: 'RPE 8/10, nghỉ 90 giây giữa hiệp' },
-      { name: 'Incline Dumbbell Press', sets: mult, reps: '10 lần', note: 'Hạ tạ chậm 3 giây kiểm soát lực' },
+      { name: hasKneeIssue ? 'Glute Bridge / Leg Curl (Bảo vệ gối)' : 'Barbell Squat / Leg Press', sets: mult, reps: '8–10 lần', note: 'RPE 8/10, nghỉ 90 giây giữa hiệp' },
+      { name: hasShoulderIssue ? 'Push-up góc nghiêng / Cable Fly nhẹ' : 'Incline Dumbbell Press', sets: mult, reps: '10 lần', note: 'Hạ tạ chậm 3 giây kiểm soát lực' },
       { name: 'Lat Pulldown / Pull-up hỗ trợ', sets: mult, reps: '10–12 lần', note: 'Ép chặt bả vai xuống khi kéo' },
-      { name: 'Romanian Deadlift (RDL)', sets: 3, reps: '10 lần', note: 'Cảm nhận căng cơ đùi sau, không gù lưng' },
+      { name: hasBackIssue ? 'Chest-Supported Row (An toàn lưng dưới)' : 'Romanian Deadlift (RDL)', sets: 3, reps: '10 lần', note: 'Kiểm soát chuyển động, không gù lưng' },
     ];
-  } else if (isRecovery) {
-    title = `AI Lộ trình Phục Hồi Cột Sống & Core (${level}) — ${studentName}`;
-    focusSummary = 'Tập trung giải phóng áp lực vùng thắt lưng, mở rộng biên độ khớp vai–hông và tăng sức bền cơ lõi.';
-    exercises = [
-      { name: 'Cat-Cow & Child Pose giãn cột sống', sets: 3, reps: '10 nhịp thở', note: 'Chuyển động chậm theo nhịp hít thở sâu' },
-      { name: 'Bird-Dog giữ thăng bằng', sets: 3, reps: '12 lần mỗi bên', note: 'Siết nhẹ bụng, không lệch hông' },
-      { name: 'Glute Bridge nâng hông', sets: mult, reps: '15 lần', note: 'Giữ đỉnh 2 giây để giảm tải lưng dưới' },
-      { name: 'Dead Bug ổn định Core', sets: 3, reps: '12 lần', note: 'Ép sát thắt lưng xuống thảm tập' },
-    ];
+    nutritionTip = 'Ăn dư nhẹ 250–300 kcal/ngày, nạp 1.8–2g protein/kg cân nặng và ngủ đủ 7–8 tiếng để tối ưu tổng hợp cơ.';
   } else {
     title = `AI Giáo án Thể Lực Toàn Diện (${level}) — ${studentName}`;
     focusSummary = 'Cân bằng sức mạnh cơ bắp, sức bền tim mạch và độ linh hoạt khớp theo tần suất tập hàng tuần.';
     exercises = [
-      { name: 'Bodyweight Squat & Lunges', sets: mult, reps: '14 lần', note: 'Kiểm soát trục đầu gối thẳng hàng mũi chân' },
-      { name: 'Push-up chuẩn kỹ thuật', sets: mult, reps: '12 lần', note: 'Khép khuỷu tay góc 45 độ' },
+      { name: hasKneeIssue ? 'Glute Bridge nâng hông' : 'Bodyweight Squat & Lunges', sets: mult, reps: '14 lần', note: 'Kiểm soát tư thế chuẩn kỹ thuật' },
+      { name: hasShoulderIssue ? 'Dumbbell Bicep Curl & Triceps Pushdown' : 'Push-up chuẩn kỹ thuật', sets: mult, reps: '12 lần', note: 'Khép khuỷu tay góc 45 độ' },
       { name: 'Dumbbell Row một tay', sets: mult, reps: '12 lần mỗi tay', note: 'Giữ thân người song song ổn định' },
-      { name: 'Rowing / Jump Rope Cardio', sets: 3, reps: '4 phút', note: 'Nhịp độ vừa phải giúp tăng sức bền' },
+      { name: hasKneeIssue ? 'Đạp xe nhẹ / Chèo thuyền' : 'Rowing / Jump Rope Cardio', sets: 3, reps: '4 phút', note: 'Nhịp độ vừa phải giúp tăng sức bền' },
     ];
   }
+
+  // Điều chỉnh số lượng bài theo thời lượng buổi tập
+  const mins = Number(durationMins || 60);
+  if (mins <= 40 && exercises.length > 4) {
+    exercises = exercises.slice(0, 4);
+  } else if (mins >= 75 && exercises.length < 6) {
+    exercises = [
+      ...exercises,
+      { name: 'Core & Giãn cơ phục hồi chuyên sâu', sets: 3, reps: '5 phút', note: 'Tối ưu phục hồi cho buổi tập thời lượng dài' },
+    ];
+  }
+
+  const splitHint =
+    Number(sessionsPerWeek || 3) >= 4
+      ? 'Chia lịch **Upper / Lower** hoặc **Push / Pull / Legs** để các nhóm cơ có ít nhất 48 giờ phục hồi.'
+      : 'Áp dụng lịch **Full-Body** xen kẽ ngày nghỉ để kích thích toàn thân hiệu quả.';
+
+  const safetyNotes = [
+    hasKneeIssue ? 'Đã tự động thay thế các bài gây áp lực mạnh lên khớp gối (Squat nặng/nhảy) bằng bài an toàn hơn.' : null,
+    hasBackIssue ? 'Đã loại bỏ bài tải nặng dọc cột sống, ưu tiên ổn định Core và lưng dưới.' : null,
+    hasShoulderIssue ? 'Đã điều chỉnh giảm tải khớp vai khi đẩy qua đầu.' : null,
+  ].filter(Boolean);
 
   const markdown = `### Phân tích lộ trình cho **${studentName}**
 - **Mục tiêu:** ${goal || 'Cải thiện thể lực toàn diện'}
 - **Trình độ & Tần suất:** ${level} · ${sessionsPerWeek} buổi/tuần · ${durationMins} phút/buổi
 - **Dựa trên lịch sử tập:** ${historySummary}
 ${healthNotes ? `- **Lưu ý thể trạng / chấn thương:** ${healthNotes}` : ''}
+${safetyNotes.length > 0 ? `- **Điều chỉnh an toàn từ AI:** ${safetyNotes.join(' ')}` : ''}
 
-**Chiến lược đề xuất:** ${focusSummary}
+**Chiến lược đề xuất:** ${focusSummary} ${splitHint}
 
-**Khuyến nghị dinh dưỡng & hồi phục:** Bổ sung đủ 1.6g–2g protein/kg thể trọng mỗi ngày, uống 500ml nước trước buổi tập 45 phút và ngủ tối thiểu 7 tiếng để cơ bắp hồi phục tối ưu.`;
+**Khuyến nghị dinh dưỡng & hồi phục:** ${nutritionTip}`;
 
   const detailExercises = exercises.map((item) => ({
     ...item,
