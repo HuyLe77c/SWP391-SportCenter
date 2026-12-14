@@ -26,10 +26,10 @@ public sealed class CashMembershipOperations(SportsCenterDbContext db, IMembersh
         string? ipAddress, string? idempotencyKey, CancellationToken cancellationToken = default)
         => ExecuteAsync($"/api/v1/memberships/{membershipId:D}/renew", request.PlanId, request.ReceivedAmount,
             request.ReceivedByEmployeeId, actorUserId, idempotencyKey,
-            () => memberships.RenewAsync(membershipId, request, actorUserId, ipAddress, cancellationToken), cancellationToken);
+            () => memberships.RenewAsync(membershipId, request, actorUserId, ipAddress, cancellationToken), cancellationToken, request.UpgradePrice);
 
     private async Task<MembershipResult> ExecuteAsync(string path, Guid planId, decimal? amount, Guid? receiverId,
-        string? actorUserId, string? key, Func<Task<MembershipResult>> operation, CancellationToken cancellationToken)
+        string? actorUserId, string? key, Func<Task<MembershipResult>> operation, CancellationToken cancellationToken, decimal? upgradePrice = null)
     {
         if (string.IsNullOrWhiteSpace(actorUserId))
             return MembershipResult.Failure(MembershipErrorCodes.Forbidden, "An authenticated cashier is required.");
@@ -54,6 +54,8 @@ public sealed class CashMembershipOperations(SportsCenterDbContext db, IMembersh
             PlanId = planId, ReceivedAmount = amount.Value.ToString("0.##", CultureInfo.InvariantCulture),
             ReceivedByEmployeeId = receiverId,
         }, JsonOptions));
+        if (upgradePrice.HasValue)
+            hash = IdempotencyStore.Hash(hash + ":upgrade:" + upgradePrice.Value.ToString(CultureInfo.InvariantCulture));
         var existing = await db.RequestKeys.SingleOrDefaultAsync(x => x.UserId == actorUserId && x.ApiPath == path
             && x.RequestKey == normalizedKey, cancellationToken);
         if (existing is not null)

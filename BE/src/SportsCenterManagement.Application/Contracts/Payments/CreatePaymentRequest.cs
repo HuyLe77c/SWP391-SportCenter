@@ -12,5 +12,8 @@ public sealed class CreatePaymentRequest
     public string? Method { get; init; }
 
     [JsonIgnore]
+    public bool IsUpgrade { get; init; }
+
+    [JsonIgnore]
     public Guid? RenewedFromMembershipId { get; init; }
 }

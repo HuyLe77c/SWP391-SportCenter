@@ -523,6 +523,47 @@ public sealed class BookingsEndpointsTests
         Assert.Equal(allowsCourse ? 2 : 1, mine!.TotalCount);
     }
 
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(1, false)]
+    public async Task UpgradePreservesBookingsAndRejectsInsufficientNewAllowance(int allowance, bool allowed)
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        var sourceId = await CreateMembershipAsync(factory, manager, managerUser.Id, "0901111128", memberUser.Id);
+        using var client = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var first = await CreateBookableSessionAsync(manager, 10, Slot(2, 18));
+        await CreateSessionAsync(manager, first.ClassId, Slot(4, 18));
+        (await client.PostAsync($"/api/v1/bookings/course/{first.ClassId}", null)).EnsureSuccessStatusCode();
+        var before = await client.GetFromJsonAsync<BookingPageResponse>("/api/v1/bookings/my");
+        Assert.Equal(2, before!.TotalCount);
+        var created = await manager.PostAsJsonAsync("/api/v1/plans", new
+        {
+            name = "Higher total price", price = 750000, durationValue = 1, durationUnit = "Month",
+            benefits = new[] { new { type = "GroupClass", value = allowance, unit = "Session", isUnlimited = false } },
+        });
+        var plan = await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<PlanResponse>();
+        var result = await manager.PostCashMembershipAsync($"/api/v1/memberships/{sourceId}/renew",
+            new { planId = plan!.PlanId, upgradePrice = plan.Price, receivedAmount = plan.Price });
+        var expectedId = sourceId;
+        if (allowed)
+        {
+            var upgraded = await result.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<MembershipResponse>();
+            expectedId = upgraded!.MembershipId;
+            Assert.NotEqual(sourceId, expectedId);
+        }
+        else
+        {
+            Assert.Equal("UPGRADE_UNAVAILABLE", await CodeOfAsync(result));
+        }
+        var after = await client.GetFromJsonAsync<BookingPageResponse>("/api/v1/bookings/my");
+        Assert.Equal(before.Items.Select(b => b.BookingId).Order(), after!.Items.Select(b => b.BookingId).Order());
+        Assert.All(after.Items, b => Assert.Equal(expectedId, b.MembershipId));
+    }
+
     private static async Task<Guid> CreateMembershipAsync(
         WebApplicationFactory<Program> factory,
         HttpClient manager,

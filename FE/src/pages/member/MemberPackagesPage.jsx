@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Progress, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
 import { useNavigate } from 'react-router-dom';
@@ -16,17 +16,26 @@ import PageHeader from '@/components/common/PageHeader';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
-import { formatDate, formatVND } from '@/utils/format';
+import { membershipColors, membershipLabels, membershipName, membershipBlockReason, canUpgrade, matchesPlan, planName } from '@/utils/membership';
+import { formatMembershipTime, formatDate, formatVND } from '@/utils/format';
 
 export default function MemberPackagesPage() {
-  const { packages, users, getMemberMembership, membershipSnapshot } = useData();
+  const { packages, users, getMemberMembership, membershipSnapshot, refreshFromApi } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [checkoutMode, setCheckoutMode] = useState('register');
   const [selectedPkgId, setSelectedPkgId] = useState(null);
+
+  // A receptionist can upgrade this account while the member tab is in the background.
+  useEffect(() => {
+    const refresh = () => {
+      if (!checkoutOpen) refreshFromApi({ silent: true });
+    };
+    window.addEventListener('focus', refresh);
+    return () => window.removeEventListener('focus', refresh);
+  }, [checkoutOpen, refreshFromApi]);
 
   const currentMember = useMemo(
     () => users.find((u) => u.id === user?.id) || user,
@@ -41,35 +50,10 @@ export default function MemberPackagesPage() {
   const membership = getMemberMembership(currentMember);
   const current = membership.selected;
 
-  const subscribedRecord = useMemo(() => {
-    const activeOrHeld = (membership.records || []).find((r) =>
-      ['Active', 'Suspended', 'Scheduled'].includes(r.status)
-    );
-    if (activeOrHeld) return activeOrHeld;
-    if (current && ['Active', 'Suspended', 'Scheduled'].includes(current.status)) {
-      return current;
-    }
-    return null;
-  }, [membership.records, current]);
-
-  const hasSubscribedPlan = Boolean(subscribedRecord);
-  const subscribedPlanName =
-    subscribedRecord?.planNameAtPurchase ||
-    subscribedRecord?.planName ||
-    membershipName(membership);
-
-  const subscribedPackage = useMemo(() => {
-    if (!subscribedRecord) return null;
-    return (
-      activePackages.find(
-        (pkg) =>
-          subscribedRecord.planId === pkg.id ||
-          (subscribedRecord.planName && subscribedRecord.planName === pkg.name) ||
-          (subscribedRecord.planNameAtPurchase &&
-            subscribedRecord.planNameAtPurchase === pkg.name)
-      ) || null
-    );
-  }, [activePackages, subscribedRecord]);
+  const { scheduled } = membership;
+  const blocked = membershipBlockReason(membership);
+  const hasSubscribedPlan = Boolean(current);
+  const history = membership.records.filter((r) => ['Expired', 'Cancelled'].includes(r.status));
 
   const baseMonthlyPrice = useMemo(() => {
     const monthly = activePackages.find((p) => p.durationDays <= 35);
@@ -88,16 +72,16 @@ export default function MemberPackagesPage() {
   const isExpired = membership.status === 'Expired';
 
   const openCheckout = (pkgId = null) => {
-    if (hasSubscribedPlan) return;
+    if (blocked || hasSubscribedPlan) return;
     setCheckoutMode('register');
     setSelectedPkgId(pkgId);
     setCheckoutOpen(true);
   };
 
   const openRenew = (pkgId = null) => {
-    if (!hasSubscribedPlan) return;
+    if (blocked || !hasSubscribedPlan) return;
     setCheckoutMode('renew');
-    setSelectedPkgId(pkgId || subscribedPackage?.id || null);
+    setSelectedPkgId(pkgId);
     setCheckoutOpen(true);
   };
 
@@ -118,21 +102,21 @@ export default function MemberPackagesPage() {
               <Button
                 type="primary"
                 icon={<RefreshCw className="h-4 w-4" />}
-                onClick={() => openRenew(subscribedPackage?.id)}
-                disabled={activePackages.length === 0}
+                onClick={() => openRenew()}
+                disabled={Boolean(blocked) || activePackages.length === 0}
                 className="!border-0 !bg-gradient-to-r !from-[#D97706] !to-[#F59E0B] !font-bold !text-white !shadow-sm !shadow-amber-600/25 hover:!from-[#B45309] hover:!to-[#D97706]"
               >
-                Gia hạn gói
+                {blocked || 'Gia hạn hoặc nâng cấp'}
               </Button>
             ) : (
               <Button
                 type="primary"
                 icon={<CreditCard className="h-4 w-4" />}
                 onClick={() => openCheckout()}
-                disabled={activePackages.length === 0}
+                disabled={Boolean(blocked) || activePackages.length === 0}
                 className="!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] !font-bold !text-white !shadow-sm !shadow-teal-700/20 hover:!from-[#115E59] hover:!to-[#0F766E] dark:!from-[#14B8A6] dark:!to-[#2DD4BF] dark:!text-[#042F2E] dark:hover:!from-[#2DD4BF] dark:hover:!to-[#5EEAD4]"
               >
-                Đăng ký gói mới
+                {blocked || 'Đăng ký gói mới'}
               </Button>
             )}
           </div>
@@ -175,12 +159,12 @@ export default function MemberPackagesPage() {
             {membershipName(membership)}
           </h2>
 
-          <p className="flex flex-wrap items-center gap-4 text-xs text-[#E5E7EB]">
+          {current && <p className="flex flex-wrap items-center gap-4 text-xs text-[#E5E7EB]">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="h-3.5 w-3.5 text-[#5EEAD4]" />
-              Hiệu lực đến: <strong>{formatDate(current?.endAt)}</strong>
+              Hiệu lực đến: <strong>{formatMembershipTime(current.endAt)}</strong>
             </span>
-          </p>
+          </p>}
         </div>
 
         {membership.status === 'Active' && daysLeft !== null && (
@@ -202,13 +186,28 @@ export default function MemberPackagesPage() {
         )}
       </div>
 
-      {membership.records.length > 1 && (
+      {scheduled && (
+        <Alert
+          className="mb-5"
+          type="info"
+          showIcon
+          message={<strong>Gói tiếp theo · {planName(scheduled)}</strong>}
+          description={
+            <div className="space-y-1">
+              <p>Chờ kích hoạt từ <strong>{formatMembershipTime(scheduled.startAt)}</strong> đến {formatMembershipTime(scheduled.endAt)}.</p>
+              {membership.status === 'Active' && <p>Bạn vẫn sử dụng quyền lợi của {planName(current)} đến khi gói hiện tại hết hạn.</p>}
+            </div>
+          }
+        />
+      )}
+
+      {history.length > 0 && (
         <Card size="small" title="Lịch sử gói tập" className="mb-5">
           <ul className="space-y-2">
-            {membership.records.map((record) => (
+            {history.map((record) => (
               <li key={record.membershipId} className="flex flex-wrap items-center gap-2">
                 <Tag color={membershipColors[record.status]}>{membershipLabels[record.status]}</Tag>
-                <span>{record.planName} · {formatDate(record.startAt)} – {formatDate(record.endAt)}</span>
+                <span>{record.planName} · {formatDate(record.startAt)} – {formatMembershipTime(record.cancelledAt || record.endAt)}{record.cancellationReason?.startsWith('Upgraded to ') ? ' · Đã nâng cấp' : ''}</span>
               </li>
             ))}
           </ul>
@@ -222,20 +221,17 @@ export default function MemberPackagesPage() {
             Danh sách các gói thành viên đang mở bán
           </h3>
           <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-            So sánh quyền lợi và chọn gói phù hợp để đăng ký gói mới
+            {hasSubscribedPlan ? 'So sánh tổng giá, thời hạn và quyền lợi trước khi nâng cấp.' : 'So sánh quyền lợi và chọn gói phù hợp để đăng ký gói mới'}
           </p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {activePackages.map((pkg) => {
-          const isCurrent =
-            hasSubscribedPlan &&
-            (subscribedRecord.planId === pkg.id ||
-              (subscribedRecord.planName && subscribedRecord.planName === pkg.name) ||
-              (subscribedRecord.planNameAtPurchase &&
-                subscribedRecord.planNameAtPurchase === pkg.name));
-          const isLockedByOther = hasSubscribedPlan && !isCurrent;
+          const isCurrent = matchesPlan(current, pkg);
+          const isNext = matchesPlan(scheduled, pkg);
+          const eligible = canUpgrade(current, pkg);
+          const isLockedByOther = blocked || (hasSubscribedPlan && !eligible);
           const months = Math.max(1, Math.round((pkg.durationDays || 30) / 30));
           const perMonth = Math.round(pkg.price / months);
           const savingPct =
@@ -269,8 +265,10 @@ export default function MemberPackagesPage() {
                   </h4>
                   {isCurrent ? (
                     <Tag color="cyan" className="m-0 font-semibold">
-                      Đang dùng
+                      {membership.status === 'Suspended' ? 'Tạm ngưng' : 'Đang dùng'}
                     </Tag>
+                  ) : isNext ? (
+                    <Tag color="blue" className="m-0">Chờ kích hoạt</Tag>
                   ) : savingPct > 0 ? (
                     <Tag color="green" className="m-0 font-semibold">
                       Tiết kiệm {savingPct}%
@@ -316,7 +314,15 @@ export default function MemberPackagesPage() {
               </div>
 
               <div className="mt-6">
-                {isCurrent ? (
+                {blocked ? (
+                  <Tooltip title={blocked}>
+                    <span className="block">
+                      <Button block disabled size="large" icon={<Lock className="h-4 w-4" />}>
+                        {isNext ? (isCurrent ? 'Đã gia hạn · Chờ kích hoạt' : 'Đã đăng ký · Chờ kích hoạt') : blocked}
+                      </Button>
+                    </span>
+                  </Tooltip>
+                ) : isCurrent ? (
                   <div className="space-y-2.5">
                     <Button
                       block
@@ -337,22 +343,14 @@ export default function MemberPackagesPage() {
                       Gia hạn gói này
                     </Button>
                   </div>
-                ) : isLockedByOther ? (
-                  <Tooltip
-                    title={`Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ được đăng ký 1 gói hoạt động tại một thời điểm.`}
-                  >
-                    <span className="block w-full">
-                      <Button
-                        block
-                        size="large"
-                        disabled
-                        icon={<Lock className="h-4 w-4" />}
-                        className="!h-11 !font-semibold"
-                      >
-                        Đã khóa (đang dùng gói khác)
-                      </Button>
-                    </span>
-                  </Tooltip>
+                ) : eligible ? (
+                  <Button block size="large" type="primary" onClick={() => openRenew(pkg.id)}>
+                    Nâng cấp ngay
+                  </Button>
+                ) : hasSubscribedPlan ? (
+                  <Button block disabled size="large">
+                    Đang dùng gói khác
+                  </Button>
                 ) : (
                   <Button
                     type="primary"

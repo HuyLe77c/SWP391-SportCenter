@@ -21,23 +21,50 @@ export const membershipColors = {
 };
 
 export function summarizeMemberships(records, loadStatus = 'Ready') {
-  if (loadStatus !== 'Ready') return { status: loadStatus, records: [] };
+  if (loadStatus !== 'Ready') return { status: loadStatus, records: [], selected: null, scheduled: null };
 
-  // The database allows at most one Active/Suspended membership per member.
-  const current = records.filter(({ status }) => status === 'Active' || status === 'Suspended');
-  const selected = records.length === 1 ? records[0] : current.length === 1 ? current[0] : null;
-  const statuses = new Set(records.map(({ status }) => status));
-  let status = selected?.status;
-  if (!selected) {
-    if (records.length === 0) status = 'None';
-    else if (statuses.size === 1) [status] = statuses;
-    else status = 'Multiple';
-  }
-  return { status: Object.hasOwn(membershipLabels, status) ? status : 'Unknown', selected, records };
+  const current = records.filter((r) => ['Active', 'Suspended'].includes(r.status));
+  const scheduled = records.filter((r) => r.status === 'Scheduled')
+    .sort((a, b) => Date.parse(a.startAt) - Date.parse(b.startAt))[0] ?? null;
+  // Only a current record can supply benefits or be the source of a renewal.
+  const selected = current.length === 1 ? current[0] : null;
+  const historyOnly = records.every((r) => ['Expired', 'Cancelled'].includes(r.status));
+  const status = selected?.status ?? (current.length > 1 ? 'Multiple'
+    : scheduled ? 'Scheduled'
+    : !records.length ? 'None'
+    : historyOnly ? (records.some((r) => r.status === 'Expired') ? 'Expired' : 'Cancelled')
+    : 'Unknown');
+  return { status, selected, scheduled, records };
+}
+
+export function membershipBlockReason({ status, scheduled }) {
+  if (scheduled) return 'Đã có gói chờ kích hoạt';
+  if (status === 'Suspended') return 'Cần khôi phục gói đang tạm ngưng';
+  if (status === 'Loading') return 'Đang tải thông tin gói';
+  if (!['None', 'Active', 'Expired', 'Cancelled'].includes(status)) return 'Cần xác minh trạng thái gói';
+  return '';
+}
+
+export function matchesPlan(record, plan) {
+  if (!record || !plan) return false;
+  return record.planId != null
+    ? record.planId === plan.id
+    : (record.planNameAtPurchase || record.planName) === plan.name;
+}
+
+export function planName(record) {
+  return record?.planNameAtPurchase || record?.planName || 'Gói thành viên';
 }
 
 export function membershipName({ status, selected, records }) {
-  if (selected?.planName) return selected.planName;
+  if (selected) return planName(selected);
+  if (status === 'Scheduled') return 'Chưa có gói đang hoạt động';
+  if (records.length === 1) return planName(records[0]);
   if (records.length > 1) return 'Xem lịch sử gói tập';
   return status === 'None' ? 'Chưa đăng ký gói' : membershipLabels[status];
+}
+
+export function canUpgrade(current, plan) {
+  return current?.status === 'Active' && Boolean(plan) && !matchesPlan(current, plan) &&
+    current.priceAtPurchase != null && Number(plan.price) > Number(current.priceAtPurchase);
 }

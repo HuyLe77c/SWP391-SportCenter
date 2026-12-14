@@ -5,12 +5,60 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SportsCenterManagement.Application.Contracts.Memberships;
 using SportsCenterManagement.Infrastructure.Persistence;
+using SportsCenterManagement.Domain.Entities;
 
 namespace SportsCenterManagement.Tests;
 
 public class CashMembershipIntegrityTests
 {
     protected virtual WebApplicationFactory<Program> CreateFactory() => TestApiFactory.Create();
+
+    [Theory]
+    [InlineData(200000, 200000, true)]
+    [InlineData(200000, 100000, false)]
+    [InlineData(50000, 50000, false)]
+    public async Task UpgradeRequiresConfirmedFullPriceForHigherPlan(int price, int confirmed, bool allowed)
+    {
+        using var factory = CreateFactory();
+        var data = await CashReceiverAuthorizationTests.SeedAsync(factory, "renew", "Receptionist");
+        var planId = Guid.NewGuid();
+        using (var scope = factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+            var current = await db.Memberships.SingleAsync();
+            current.Status = "Active";
+            current.StartAt = DateTime.UtcNow.AddDays(-1);
+            current.EndAt = DateTime.UtcNow.AddDays(20);
+            db.Plans.Add(new Plan
+            {
+                PlanId = planId, Code = "CASH-UP", Name = "Upgrade plan", Price = price, IsActive = true,
+                DurationValue = 1, DurationUnit = "Month", BenefitsJson = current.BenefitsAtPurchaseJson,
+            });
+            await db.SaveChangesAsync();
+        }
+        using var client = await TestApiFactory.ClientForAsync(factory, "actor@example.test", TestApiFactory.Password);
+        var path = $"/api/v1/memberships/{data.MembershipId}/renew";
+        var request = new { planId, receivedAmount = price, upgradePrice = confirmed };
+        var response = await client.PostCashMembershipAsync(path, request);
+        using var check = factory.Services.CreateScope();
+        var actual = check.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var active = await actual.Memberships.SingleAsync(m => m.Status == "Active");
+        if (!allowed)
+        {
+            Assert.False(response.IsSuccessStatusCode);
+            Assert.Equal(data.MembershipId, active.MembershipId);
+            Assert.Single(await actual.Payments.ToListAsync());
+            return;
+        }
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(planId, active.PlanId);
+        Assert.Equal(price, active.PriceAtPurchase);
+        var previous = await actual.Memberships.SingleAsync(m => m.MembershipId == data.MembershipId);
+        Assert.Equal("Cancelled", previous.Status);
+        Assert.Equal(previous.CancelledAt, active.StartAt);
+        Assert.Equal(active.StartAt.AddMonths(1), active.EndAt);
+        Assert.Equal(2, await actual.Payments.CountAsync());
+    }
 
     [Fact]
     public async Task DifferentKeysCannotBuyOverlappingSuccessorTermsForSameMembership()

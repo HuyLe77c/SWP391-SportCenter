@@ -26,8 +26,10 @@ public sealed class OnlineMembershipRenewalTests
             .UseSetting("SePay:AccountHolder", "SYNTHETIC CENTRE")
             .UseSetting("SePay:WebhookSecret", WebhookSecret));
 
-    [Fact]
-    public async Task MemberCanRenewActiveMembershipOnlineAndSettleViaSePayWebhook()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task MemberCanRenewActiveMembershipOnlineAndSettleViaSePayWebhook(bool upgrade)
     {
         using var factory = CreateFactory();
         var memberEmail = "renew-active@example.test";
@@ -103,12 +105,23 @@ public sealed class OnlineMembershipRenewalTests
 
             currentMembershipId = currentMembership.MembershipId;
             renewPlanId = plan.PlanId;
+            if (upgrade)
+            {
+                renewPlanId = Guid.NewGuid();
+                db.Plans.Add(new Plan
+                {
+                    PlanId = renewPlanId, Code = "VIP", Name = "VIP", Price = 400000m,
+                    DurationValue = 1, DurationUnit = "Year", BenefitsJson = plan.BenefitsJson, IsActive = true,
+                });
+                await db.SaveChangesAsync();
+            }
         }
 
+        decimal? upgradePrice = upgrade ? 400000m : null;
         using var memberClient = await TestApiFactory.ClientForAsync(factory, memberEmail, TestApiFactory.Password);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/memberships/{currentMembershipId}/renew-online")
         {
-            Content = JsonContent.Create(new { planId = renewPlanId, paymentMethod = "BankTransfer" }),
+            Content = JsonContent.Create(new { planId = renewPlanId, paymentMethod = "BankTransfer", upgradePrice }),
         };
         request.Headers.Add("Idempotency-Key", "renew-online-key-1");
 
@@ -119,13 +132,18 @@ public sealed class OnlineMembershipRenewalTests
         Assert.NotNull(payment);
         Assert.Equal("BankTransfer", payment.Method);
         Assert.Equal("SePay", payment.Provider);
-        Assert.Equal(250000m, payment.Amount);
+        Assert.Equal(upgradePrice ?? 250000m, payment.Amount);
+        using (var pendingScope = factory.Services.CreateScope())
+        {
+            var pending = pendingScope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+            Assert.Equal("Active", (await pending.Memberships.SingleAsync()).Status);
+        }
         Assert.NotNull(payment.PaymentInstructions);
 
         // Idempotent replay with same key returns the same checkout payment
         using var replayRequest = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/memberships/{currentMembershipId}/renew-online")
         {
-            Content = JsonContent.Create(new { planId = renewPlanId, paymentMethod = "BankTransfer" }),
+            Content = JsonContent.Create(new { planId = renewPlanId, paymentMethod = "BankTransfer", upgradePrice }),
         };
         replayRequest.Headers.Add("Idempotency-Key", "renew-online-key-1");
         var replayResponse = await memberClient.SendAsync(replayRequest);
@@ -148,9 +166,21 @@ public sealed class OnlineMembershipRenewalTests
         Assert.Equal(2, memberships.Count);
         var renewed = memberships[1];
         Assert.Equal(currentMembershipId, renewed.RenewedFromId);
-        Assert.Equal("Scheduled", renewed.Status);
-        Assert.Equal(currentEndAt, renewed.StartAt);
-        Assert.Equal(currentEndAt.AddMonths(1), renewed.EndAt);
+        if (upgrade)
+        {
+            Assert.Equal("Cancelled", memberships[0].Status);
+            Assert.Equal(memberships[0].CancelledAt, renewed.StartAt);
+            Assert.Equal("Active", renewed.Status);
+            Assert.Equal(renewPlanId, renewed.PlanId);
+            Assert.True(renewed.StartAt < currentEndAt);
+            Assert.Equal(renewed.StartAt.AddYears(1), renewed.EndAt);
+        }
+        else
+        {
+            Assert.Equal("Scheduled", renewed.Status);
+            Assert.Equal(currentEndAt, renewed.StartAt);
+            Assert.Equal(currentEndAt.AddMonths(1), renewed.EndAt);
+        }
         Assert.Equal(payment.PaymentId, renewed.PaymentId);
     }
 

@@ -118,6 +118,19 @@ public sealed class MembershipPurchaseService(
             return PaymentResult.Failure(PaymentErrorCodes.PaymentAmountInvalid, "The plan price must not be negative.");
         }
 
+        var upgrade = request.UpgradePrice.HasValue;
+        if (upgrade != MembershipUpgrade.RequiresConfirmation(current, plan) ||
+            (upgrade && request.UpgradePrice != plan.Price))
+            return PaymentResult.Failure("UPGRADE_CONFIRMATION_REQUIRED", "Confirm the upgrade at the full current price.");
+        if (upgrade)
+        {
+            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId, plan.Price,
+                plan.BenefitsJson, now, MembershipService.CalculateEndAt(now, plan.DurationValue, plan.DurationUnit),
+                cancellationToken);
+            if (reason is not null)
+                return PaymentResult.Failure("UPGRADE_UNAVAILABLE", reason);
+        }
+
         var order = new Order
         {
             OrderId = Guid.NewGuid(),
@@ -154,6 +167,7 @@ public sealed class MembershipPurchaseService(
                 OrderId = order.OrderId,
                 Method = request.PaymentMethod,
                 RenewedFromMembershipId = current.MembershipId,
+                IsUpgrade = upgrade,
             },
             userId,
             isStaff,

@@ -3,6 +3,9 @@ import dayjs from 'dayjs';
 export const formatVND = (amount) =>
   new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(Number(amount || 0));
 
+export const formatMembershipTime = (value) =>
+  value ? dayjs(value).format('HH:mm DD/MM/YYYY') : '—';
+
 export const formatDate = (dateStr) => {
   if (!dateStr) return '—';
   return dayjs(dateStr).isValid() ? dayjs(dateStr).format('DD/MM/YYYY') : dateStr;

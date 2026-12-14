@@ -505,7 +505,13 @@ public sealed class MembershipService(
         if (resolution.Employee is not { } receiver)
             return MembershipResult.Failure(MembershipErrorCodes.ReceiverRequired, "The signed-in account must have an active employee profile to receive cash.");
 
-        var startAt = current.Status is "Active" or "Suspended" ? current.EndAt : now;
+        var upgrade = request.UpgradePrice.HasValue;
+        if (upgrade != MembershipUpgrade.RequiresConfirmation(current, plan) ||
+            (upgrade && (request.UpgradePrice != plan.Price || request.ReceivedAmount != plan.Price)))
+            return MembershipResult.Failure("UPGRADE_CONFIRMATION_REQUIRED", "Confirm the upgrade at the full current price.");
+
+        var previous = JsonSerializer.Serialize(ToResponse(current), JsonOptions);
+        var startAt = !upgrade && (current.Status is "Active" or "Suspended") ? current.EndAt : now;
         if (startAt < now)
         {
             startAt = now;
@@ -568,6 +574,13 @@ public sealed class MembershipService(
             ? await db.Database.BeginTransactionAsync(cancellationToken)
             : null;
 
+        if (upgrade)
+        {
+            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId, plan.Price,
+                plan.BenefitsJson, now, endAt, cancellationToken, membership);
+            if (reason is not null)
+                return MembershipResult.Failure("UPGRADE_UNAVAILABLE", reason);
+        }
         db.Orders.Add(order);
         db.Payments.Add(payment);
         db.Memberships.Add(membership);
@@ -590,12 +603,12 @@ public sealed class MembershipService(
         var response = ToResponse(membership);
         await auditWriter.TryWriteAsync(
             actorUserId,
-            "RenewMembership",
+            upgrade ? "UpgradeMembership" : "RenewMembership",
             "Membership",
             membership.MembershipId,
-            $"Membership renewed from {current.MembershipNumber}.",
+            $"Membership {(upgrade ? "upgraded" : "renewed")} from {current.MembershipNumber}.",
             ipAddress,
-            JsonSerializer.Serialize(ToResponse(current), JsonOptions),
+            previous,
             JsonSerializer.Serialize(response, JsonOptions),
             cancellationToken);
 
@@ -983,7 +996,7 @@ public sealed class MembershipService(
                 member => member.MemberId == memberId && member.UserId == actorUserId,
                 cancellationToken);
 
-    private static DateTime CalculateEndAt(DateTime startAt, int durationValue, string durationUnit)
+    internal static DateTime CalculateEndAt(DateTime startAt, int durationValue, string durationUnit)
         => durationUnit switch
         {
             "Month" => startAt.AddMonths(durationValue),

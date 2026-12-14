@@ -24,14 +24,15 @@ import {
   UserPlus,
   Users,
 } from 'lucide-react';
+import UpgradeNotice from '@/components/payment/UpgradeNotice';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
-import { formatDate, formatVND } from '@/utils/format';
+import { formatMembershipTime, formatDate, formatVND } from '@/utils/format';
 import { ENV } from '@/config/env';
-import { membershipColors, membershipLabels, membershipName } from '@/utils/membership';
+import { membershipColors, membershipLabels, membershipName, membershipBlockReason, canUpgrade, matchesPlan, planName } from '@/utils/membership';
 import { classesApi } from '@/api/classesApi';
 import { createIdempotencyKey } from '@/api/axiosClient';
 import { notify } from '@/utils/notify';
@@ -100,7 +101,13 @@ export default function ReceptionistMembersPage() {
     return () => controller.abort();
   }, [detailMemberId]);
 
-  const purchase = renewMember?.membership.status === 'None';
+  const currentPlan = renewMember?.membership.selected;
+  const purchase = !currentPlan;
+  const targetId = Form.useWatch('packageId', renewForm);
+  const targetPlan = activePackages.find((plan) => plan.id === targetId);
+  const upgrading = canUpgrade(currentPlan, targetPlan);
+  const memberAction = (member) => membershipBlockReason(member.membership) ||
+    (member.membership.selected ? 'Gia hạn / Nâng cấp' : 'Đăng ký gói');
 
   const searchedMembers = useMemo(() => {
     const query = keyword.trim().toLowerCase();
@@ -246,18 +253,36 @@ export default function ReceptionistMembersPage() {
   };
 
   const openRenewModal = (member) => {
+    if (membershipBlockReason(member.membership)) return;
     setRenewMember(member);
     renewForm.resetFields();
     renewForm.setFieldsValue({
-      packageId: (activePackages.find((pkg) => pkg.id === member.membership.selected?.planId) || activePackages[0])?.id,
-      membershipId: member.membership.selected?.membershipId,
+      packageId: (member.membership.selected
+        ? activePackages.find((pkg) => matchesPlan(member.membership.selected, pkg))
+        : activePackages[0])?.id,
     });
   };
 
   const handleRenewSubmit = async () => {
     const values = await renewForm.validateFields().catch(() => null);
     if (!values || !renewMember || cashBusy.current) return;
-    if (!ENV.USE_MOCK && (!renewMember.memberId || (!purchase && !values.membershipId))) {
+    if (!targetPlan || targetPlan.id !== values.packageId ||
+        (!purchase && !matchesPlan(currentPlan, targetPlan) && !upgrading)) {
+      notify.error('Vui lòng chọn lại gói tập.');
+      return;
+    }
+    if (upgrading && Number(values.receivedAmount) !== targetPlan.price) {
+      notify.error('Số tiền thực nhận phải bằng toàn bộ giá gói mới.');
+      return;
+    }
+    const latest = members.find((m) => m.id === renewMember.id);
+    const membershipId = renewMember.membership.selected?.membershipId;
+    if (!latest || membershipBlockReason(latest.membership) ||
+        latest.membership.selected?.membershipId !== membershipId) {
+      notify.error('Trạng thái gói đã thay đổi. Vui lòng mở lại hồ sơ hội viên.');
+      return;
+    }
+    if (!ENV.USE_MOCK && (!renewMember.memberId || (!purchase && !membershipId))) {
       notify.error('Chưa xác định được hội viên hoặc gói cần gia hạn.');
       return;
     }
@@ -279,7 +304,8 @@ export default function ReceptionistMembersPage() {
         : await collectCash({
             memberId: renewMember.memberId,
             memberName: renewMember.fullName,
-            membershipId: purchase ? undefined : values.membershipId,
+            membershipId: purchase ? undefined : membershipId,
+            upgradePrice: upgrading ? targetPlan.price : undefined,
             planId: values.packageId,
             receivedAmount: values.receivedAmount,
             key: createIdempotencyKey('counter-membership'),
@@ -289,7 +315,7 @@ export default function ReceptionistMembersPage() {
         return;
       }
 
-      notify.success(purchase ? 'Đã đăng ký gói tập.' : 'Đã gia hạn gói tập.');
+      notify.success(upgrading ? 'Đã nâng cấp. Gói mới có hiệu lực ngay.' : purchase ? 'Đã đăng ký gói tập.' : 'Đã gia hạn gói tập.');
       setRenewMember(null);
     } finally {
       cashBusy.current = false;
@@ -362,6 +388,11 @@ export default function ReceptionistMembersPage() {
           >
             Hạn: {formatDate(r.membership.selected?.endAt)}
           </p>
+          {r.membership.scheduled && (
+            <p className="text-xs text-blue-600 dark:text-blue-300">
+              Chờ kích hoạt · {planName(r.membership.scheduled)} · {formatMembershipTime(r.membership.scheduled.startAt)}
+            </p>
+          )}
         </div>
       ),
     },
@@ -389,15 +420,15 @@ export default function ReceptionistMembersPage() {
           >
             Chi tiết
           </Button>
-          {(r.membership.status === 'None' || r.membership.records.some((record) => record.membershipId)) && (
+          {r.membership.status !== 'Loading' && (
             <Button
               size="small"
               type="primary"
-              disabled={r.status === 'Locked'}
+              disabled={r.status === 'Locked' || Boolean(membershipBlockReason(r.membership))}
               icon={<CreditCard className="h-3.5 w-3.5" />}
               onClick={() => openRenewModal(r)}
             >
-              {r.membership.status === 'None' ? 'Đăng ký gói' : 'Gia hạn'}
+              {memberAction(r)}
             </Button>
           )}
         </Space>
@@ -519,9 +550,7 @@ export default function ReceptionistMembersPage() {
               size="small"
               disabled={
                 detailMember.status === 'Locked' ||
-                ['Loading', 'Error'].includes(detailMember.membership.status) ||
-                (detailMember.membership.status !== 'None' &&
-                  !detailMember.membership.records.some((record) => record.membershipId))
+                Boolean(membershipBlockReason(detailMember.membership))
               }
               onClick={() => {
                 const target = detailMember;
@@ -529,7 +558,7 @@ export default function ReceptionistMembersPage() {
                 openRenewModal(target);
               }}
             >
-              {detailMember.membership.status === 'None' ? 'Đăng ký gói' : 'Gia hạn gói'}
+              {memberAction(detailMember)}
             </Button>
           )
         }
@@ -724,8 +753,9 @@ export default function ReceptionistMembersPage() {
         open={Boolean(renewMember)}
         onCancel={savingMembership ? undefined : () => setRenewMember(null)}
         onOk={handleRenewSubmit}
-        title={renewMember ? `${purchase ? 'Đăng ký' : 'Gia hạn'} gói tại quầy — ${renewMember.fullName}` : ''}
-        okText="Xác nhận thu tiền mặt"
+        title={renewMember ? `${purchase ? 'Đăng ký' : upgrading ? 'Nâng cấp' : 'Gia hạn'} gói tại quầy — ${renewMember.fullName}` : ''}
+        okText={upgrading ? 'Xác nhận thu tiền và nâng cấp ngay' : 'Xác nhận thu tiền mặt'}
+        okButtonProps={{ disabled: !targetPlan || Boolean(pendingCash) }}
         confirmLoading={savingMembership}
         cancelText="Hủy"
       >
@@ -735,7 +765,7 @@ export default function ReceptionistMembersPage() {
             layout="vertical"
             requiredMark={false}
             onValuesChange={(changed) => {
-              if ('packageId' in changed || 'membershipId' in changed) {
+              if ('packageId' in changed) {
                 renewForm.setFieldValue('receivedAmount', undefined);
               }
             }}
@@ -748,18 +778,6 @@ export default function ReceptionistMembersPage() {
                 <strong>Hạn hiện tại:</strong> {formatDate(renewMember.membership.selected?.endAt)}
               </p>
             </div>
-            {!purchase && (
-              <Form.Item
-                name="membershipId"
-                label="Gói cần gia hạn"
-                rules={[{ required: true, message: 'Vui lòng chọn bản ghi gói cần gia hạn' }]}
-              >
-                <Select options={renewMember.membership.records.map((record) => ({
-                  value: record.membershipId,
-                  label: `${record.planName} · ${membershipLabels[record.status]} · ${formatDate(record.endAt)}`,
-                }))} />
-              </Form.Item>
-            )}
             <Form.Item
               name="packageId"
               label="Chọn gói tập"
@@ -768,10 +786,12 @@ export default function ReceptionistMembersPage() {
               <Select
                 options={activePackages.map((p) => ({
                   value: p.id,
+                  disabled: !purchase && !matchesPlan(currentPlan, p) && !canUpgrade(currentPlan, p),
                   label: `${p.name} — ${formatVND(p.price)} (${p.durationDays} ngày)`,
                 }))}
               />
             </Form.Item>
+            {upgrading && <UpgradeNotice current={currentPlan} target={targetPlan} />}
             {!ENV.USE_MOCK && (
               <Form.Item name="receivedAmount" label="Số tiền thực nhận (VND)" rules={cashAmountRules} preserve={false}>
                 <InputNumber className="w-full" min={0} stringMode />

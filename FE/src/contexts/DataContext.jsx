@@ -690,7 +690,7 @@ export function DataProvider({ children }) {
         } else if (role === ROLES.MEMBER) {
           const activeMembership =
             myMembershipsRes.status === 'fulfilled' && Array.isArray(myMembershipsRes.value)
-              ? myMembershipsRes.value.find((m) => m.status === 'Active') || myMembershipsRes.value[0]
+              ? summarizeMemberships(myMembershipsRes.value).selected
               : null;
           const currentUser = userRef.current;
           const selfUser = currentUser
@@ -1901,10 +1901,10 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 3: PAYMENTS & INVOICES =====================
-  const saveMembershipAtCounter = async ({ memberId, membershipId, planId, receivedAmount, key }) => {
+  const saveMembershipAtCounter = async ({ memberId, membershipId, planId, receivedAmount, key, upgradePrice }) => {
     let data;
     try {
-      const payload = { planId, receivedAmount };
+      const payload = { planId, receivedAmount, upgradePrice };
       data = membershipId
         ? await plansApi.renewMembership(membershipId, payload, key)
         : await paymentsApi.purchaseMemberMembershipAtCounter(memberId, payload, key);
@@ -1918,6 +1918,7 @@ export function DataProvider({ children }) {
   const startOnlineMembershipPayment = async ({
     planId,
     membershipId = null,
+    upgradePrice,
     isRenew = false,
     paymentMethod = 'BankTransfer',
   }) => {
@@ -1930,7 +1931,7 @@ export function DataProvider({ children }) {
       }
       const payment =
         isRenew && membershipId
-          ? await plansApi.renewMembershipOnline(membershipId, { planId, paymentMethod })
+          ? await plansApi.renewMembershipOnline(membershipId, { planId, paymentMethod, upgradePrice })
           : await plansApi.purchaseMembership({ planId, paymentMethod });
       await refreshFromApi();
       return { ok: true, ...mapPaymentDto(payment) };

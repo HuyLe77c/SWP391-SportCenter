@@ -8,6 +8,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { paymentsApi } from '@/api/paymentsApi';
 import { mapPaymentDto } from '@/api/mappers';
 import { ENV } from '@/config/env';
+import UpgradeNotice from './UpgradeNotice';
+import { canUpgrade, membershipBlockReason, matchesPlan, planName } from '@/utils/membership';
 import { formatDate, formatVND } from '@/utils/format';
 
 const PAYMENT_METHODS = [
@@ -65,41 +67,14 @@ export default function OnlineCheckoutModal({
   );
 
   const membership = getMemberMembership(currentMember);
-  const subscribedRecord = useMemo(() => {
-    const activeOrHeld = (membership.records || []).find((r) =>
-      ['Active', 'Suspended', 'Scheduled'].includes(r.status)
-    );
-    if (activeOrHeld) return activeOrHeld;
-    if (membership.selected && ['Active', 'Suspended', 'Scheduled'].includes(membership.selected.status)) {
-      return membership.selected;
-    }
-    return null;
-  }, [membership.records, membership.selected]);
-  const renewableRecord = useMemo(
-    () => subscribedRecord || membership.selected || (membership.records || [])[0] || null,
-    [subscribedRecord, membership.selected, membership.records]
-  );
+  const subscribedRecord = membership.selected;
   const hasSubscribedPlan = Boolean(subscribedRecord);
-  const subscribedPlanName =
-    subscribedRecord?.planNameAtPurchase ||
-    subscribedRecord?.planName ||
-    currentMember?.membershipPackage ||
-    'gói hiện tại';
-
-  const subscribedPkg = useMemo(() => {
-    if (!renewableRecord) return null;
-    return (
-      activePackages.find(
-        (pkg) =>
-          renewableRecord.planId === pkg.id ||
-          (renewableRecord.planName && renewableRecord.planName === pkg.name) ||
-          (renewableRecord.planNameAtPurchase && renewableRecord.planNameAtPurchase === pkg.name)
-      ) || null
-    );
-  }, [activePackages, renewableRecord]);
-
-  const isRenew = mode === 'renew' || (!purchaseOnly && hasSubscribedPlan);
-  const blockDuplicateRegister = !isRenew && hasSubscribedPlan;
+  const subscribedPlanName = planName(subscribedRecord);
+  const subscribedPkg = activePackages.find((pkg) => matchesPlan(subscribedRecord, pkg));
+  const isRenew = hasSubscribedPlan && (mode === 'renew' || !purchaseOnly);
+  const blockedReason = membershipBlockReason(membership) ||
+    (!isRenew && hasSubscribedPlan ? 'Bạn đã có gói thành viên. Vui lòng quản lý gói tại trang Gói thành viên.' : '');
+  const blockDuplicateRegister = Boolean(blockedReason);
 
   const [step, setStep] = useState(0);
   const [selectedPkgId, setSelectedPkgId] = useState(null);
@@ -118,6 +93,7 @@ export default function OnlineCheckoutModal({
   const [qrLoadError, setQrLoadError] = useState(false);
   const bankCreateAttemptedRef = useRef(false);
   const prevOpenRef = useRef(false);
+  const confirmedUpgrade = useRef(null);
   const onCloseRef = useRef(onClose);
   const onSuccessRef = useRef(onSuccess);
   onCloseRef.current = onClose;
@@ -126,9 +102,10 @@ export default function OnlineCheckoutModal({
   useEffect(() => {
     if (open && !prevOpenRef.current) {
       const initialPkgId = isRenew
-        ? preselectedPackageId || subscribedPkg?.id || activePackages[0]?.id || null
+        ? preselectedPackageId || subscribedPkg?.id || null
         : preselectedPackageId || activePackages[0]?.id || null;
-      setStep(initialPkgId && (preselectedPackageId || isRenew) ? 1 : 0);
+      setStep(initialPkgId && preselectedPackageId ? 1 : 0);
+      confirmedUpgrade.current = null;
       setSelectedPkgId(initialPkgId);
       setMethod('Quét mã VietQR');
       setCardNumber('');
@@ -160,15 +137,18 @@ export default function OnlineCheckoutModal({
     [activePackages, selectedPkgId]
   );
 
+  const upgrading = isRenew && canUpgrade(subscribedRecord, selectedPkg);
+  const invalidChoice = isRenew && !matchesPlan(subscribedRecord, selectedPkg) && !upgrading;
+
   // Refs để effect không phụ thuộc vào biến khai báo sau (tránh TDZ khi build production)
   const selectedPkgRef = useRef(selectedPkg);
   const startOnlineRef = useRef(startOnlineMembershipPayment);
   const isRenewRef = useRef(isRenew);
-  const renewableRecordRef = useRef(renewableRecord);
+  const currentRecordRef = useRef(subscribedRecord);
   selectedPkgRef.current = selectedPkg;
   startOnlineRef.current = startOnlineMembershipPayment;
   isRenewRef.current = isRenew;
-  renewableRecordRef.current = renewableRecord;
+  currentRecordRef.current = subscribedRecord;
 
   const handleRetryCreateQr = useCallback(() => {
     setBankPayment(null);
@@ -182,11 +162,16 @@ export default function OnlineCheckoutModal({
   // Tạo đơn thanh toán BankTransfer (SePay) qua POST /memberships/purchase hoặc POST /memberships/{id}/renew-online
   // ngay khi hiển thị bước QR để nhận đúng thông tin thụ hưởng + mã tham chiếu + expiresAt từ backend.
   useEffect(() => {
-    if (!open || step !== 2 || method !== 'Quét mã VietQR') return undefined;
+    if (blockDuplicateRegister || !open || step !== 2 || method !== 'Quét mã VietQR') return undefined;
     const sp = selectedPkgRef.current;
     const renew = isRenewRef.current;
-    const targetMembershipId = renewableRecordRef.current?.membershipId || null;
+    const targetMembershipId = currentRecordRef.current?.membershipId || null;
     if (ENV.USE_MOCK || !sp || bankPayment || bankLoading) return undefined;
+    if (renew && (!targetMembershipId || (confirmedUpgrade.current &&
+        (targetMembershipId !== confirmedUpgrade.current.membershipId || sp.id !== confirmedUpgrade.current.planId)))) {
+      setBankError('Gói hiện tại đã thay đổi. Vui lòng mở lại cửa sổ thanh toán.');
+      return undefined;
+    }
     if (bankCreateAttemptedRef.current) return undefined;
     bankCreateAttemptedRef.current = true;
     let cancelled = false;
@@ -197,6 +182,7 @@ export default function OnlineCheckoutModal({
         const created = await startOnlineRef.current({
           planId: sp.id,
           membershipId: renew ? targetMembershipId : null,
+          upgradePrice: confirmedUpgrade.current?.price,
           isRenew: renew && Boolean(targetMembershipId),
           paymentMethod: 'BankTransfer',
         });
@@ -225,7 +211,7 @@ export default function OnlineCheckoutModal({
       bankCreateAttemptedRef.current = false;
       setBankLoading(false);
     };
-  }, [open, step, method, bankPayment, bankRetryKey]);
+  }, [open, step, method, bankPayment, bankRetryKey, blockDuplicateRegister]);
 
   const bankExpiresAt = bankPayment?.raw?.expiresAt || null;
 
@@ -269,7 +255,7 @@ export default function OnlineCheckoutModal({
           await refreshFromApi();
           if (cancelled) return;
           notify.success(
-            isRenewRef.current
+            confirmedUpgrade.current ? 'Thanh toán thành công. Gói mới đã có hiệu lực.' : isRenewRef.current
               ? `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được gia hạn.`
               : `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được kích hoạt.`
           );
@@ -301,19 +287,17 @@ export default function OnlineCheckoutModal({
   const previewExpiry = useMemo(() => {
     if (!selectedPkg) return '—';
     const base =
-      currentExpiryRaw && dayjs(currentExpiryRaw).isAfter(dayjs())
+      !upgrading && currentExpiryRaw && dayjs(currentExpiryRaw).isAfter(dayjs())
         ? dayjs(currentExpiryRaw)
         : dayjs();
     return base.add(selectedPkg.durationDays, 'day').format('DD/MM/YYYY');
-  }, [selectedPkg, currentExpiryRaw]);
+  }, [selectedPkg, currentExpiryRaw, upgrading]);
 
   const isQrExpired = !ENV.USE_MOCK && remainingSeconds === 0;
 
   const handlePayNow = async () => {
     if (blockDuplicateRegister) {
-      notify.error(
-        `Bạn đang đăng ký gói "${subscribedPlanName}". Mỗi hội viên chỉ được sử dụng 1 gói hoạt động tại một thời điểm.`
-      );
+      notify.error(blockedReason);
       return;
     }
     if (!selectedPkg) {
@@ -332,7 +316,7 @@ export default function OnlineCheckoutModal({
         if (latest?.status === 'Succeeded') {
           const mapped = mapPaymentDto(latest);
           notify.success(
-            isRenew
+            confirmedUpgrade.current ? 'Nâng cấp thành công. Gói mới đã có hiệu lực.' : isRenew
               ? `Gia hạn thành công! Gói "${selectedPkg.name}" đã được gia hạn đến ${previewExpiry}.`
               : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt.`
           );
@@ -346,7 +330,7 @@ export default function OnlineCheckoutModal({
           return;
         }
         notify.info(
-          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ tự động ${isRenew ? 'gia hạn' : 'kích hoạt'} gói ngay khi nhận được xác nhận từ ngân hàng.`
+          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ tự động ${upgrading ? 'nâng cấp' : isRenew ? 'gia hạn' : 'kích hoạt'} gói ngay khi nhận được xác nhận từ ngân hàng.`
         );
         onClose?.();
         onSuccess?.(bankPayment);
@@ -423,7 +407,7 @@ export default function OnlineCheckoutModal({
           )}
           <span className="font-bold text-slate-900">
             {isRenew
-              ? 'Gia hạn gói thành viên'
+              ? (step === 0 ? 'Gia hạn hoặc nâng cấp' : upgrading ? 'Nâng cấp gói thành viên' : 'Gia hạn gói thành viên')
               : purchaseOnly
                 ? 'Đăng ký gói tập'
                 : 'Đăng ký / Gia hạn gói tập & Thanh toán Online'}
@@ -443,32 +427,25 @@ export default function OnlineCheckoutModal({
           ]}
         />
 
+        {blockedReason && <Alert type="warning" showIcon message={blockedReason} />}
         {/* BƯỚC 1: CHỌN GÓI */}
         {step === 0 && (
           <div className="space-y-4">
-            {blockDuplicateRegister ? (
-              <Alert
-                type="warning"
-                showIcon
-                className="rounded-xl"
-                message={`Bạn đang đăng ký gói "${subscribedPlanName}".`}
-                description="Mỗi hội viên chỉ được đăng ký 1 gói hoạt động tại một thời điểm."
-              />
-            ) : (
+            {!blockDuplicateRegister && (
               <Alert
                 type="info"
                 showIcon
                 className="rounded-xl"
                 message={
                   isRenew
-                    ? `Gia hạn gói hiện tại: ${subscribedPlanName} (Hạn hiện tại: ${formatDate(currentExpiryRaw)})`
+                    ? `Gói hiện tại: ${subscribedPlanName} (Hạn hiện tại: ${formatDate(currentExpiryRaw)})`
                     : purchaseOnly
                       ? 'Chọn gói tập muốn đăng ký.'
                       : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentExpiryRaw)})`
                 }
                 description={
                   isRenew
-                    ? 'Thời hạn gia hạn sẽ được cộng dồn trực tiếp vào ngày hết hạn hiện tại của bạn.'
+                    ? 'Gia hạn cùng gói sẽ nối tiếp kỳ hiện tại. Nâng cấp lên gói có tổng giá cao hơn sẽ thay thế gói cũ ngay khi thanh toán thành công.'
                     : undefined
                 }
               />
@@ -477,12 +454,8 @@ export default function OnlineCheckoutModal({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {activePackages.map((pkg) => {
                 const isSelected = pkg.id === selectedPkgId;
-                const isCurrent =
-                  hasSubscribedPlan &&
-                  (subscribedRecord?.planId === pkg.id ||
-                    subscribedRecord?.planName === pkg.name ||
-                    subscribedRecord?.planNameAtPurchase === pkg.name);
-                const disabledCard = blockDuplicateRegister || (isRenew && subscribedPkg && !isCurrent);
+                const isCurrent = matchesPlan(subscribedRecord, pkg);
+                const disabledCard = blockDuplicateRegister || (isRenew && !isCurrent && !canUpgrade(subscribedRecord, pkg));
                 return (
                   <button
                     type="button"
@@ -490,13 +463,11 @@ export default function OnlineCheckoutModal({
                     disabled={disabledCard}
                     onClick={() => !disabledCard && setSelectedPkgId(pkg.id)}
                     className={`rounded-2xl border-2 p-4 text-left transition ${
-                      isCurrent
+                      isSelected && !disabledCard
                         ? 'border-emerald-600 bg-emerald-50/70 shadow-sm'
                         : disabledCard
                           ? 'border-slate-200 bg-slate-50 opacity-55 cursor-not-allowed'
-                          : isSelected
-                            ? 'border-emerald-500 bg-emerald-50/50 shadow-sm'
-                            : 'border-slate-200 bg-white hover:border-slate-300'
+                          : 'border-slate-200 bg-white hover:border-slate-300'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -523,7 +494,7 @@ export default function OnlineCheckoutModal({
               <Button
                 type="primary"
                 size="large"
-                disabled={!selectedPkg || blockDuplicateRegister}
+                disabled={!selectedPkg || blockDuplicateRegister || invalidChoice}
                 onClick={() => setStep(1)}
                 className={
                   !selectedPkg || blockDuplicateRegister
@@ -545,11 +516,11 @@ export default function OnlineCheckoutModal({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <p className="text-xs text-slate-400">
-                    {isRenew ? 'Gói cần gia hạn' : 'Gói đã chọn'}
+                    {upgrading ? 'Gói nâng cấp' : isRenew ? 'Gói cần gia hạn' : 'Gói đã chọn'}
                   </p>
                   <p className="text-base font-bold">{selectedPkg.name}</p>
                   <p className="mt-0.5 text-xs text-emerald-400">
-                    {isRenew ? (
+                    {upgrading ? 'Kỳ mới bắt đầu ngay sau khi thanh toán thành công.' : isRenew ? (
                       <>
                         Hạn hiện tại: <strong>{formatDate(currentExpiryRaw)}</strong> · Dự kiến sau gia hạn (+{selectedPkg.durationDays} ngày):{' '}
                         <strong>{previewExpiry}</strong>
@@ -570,6 +541,8 @@ export default function OnlineCheckoutModal({
               </div>
             </div>
 
+            {upgrading && <UpgradeNotice current={subscribedRecord} target={selectedPkg} />}
+            {invalidChoice && <Alert type="warning" showIcon message="Vui lòng chọn lại gói phù hợp." />}
             {/* Chọn phương thức thanh toán */}
             <div>
               <p className="mb-2.5 text-sm font-semibold text-slate-800">
@@ -623,15 +596,20 @@ export default function OnlineCheckoutModal({
               <Button
                 type="primary"
                 size="large"
-                disabled={blockDuplicateRegister || !method}
-                onClick={() => setStep(2)}
+                disabled={blockDuplicateRegister || invalidChoice || !method}
+                onClick={() => {
+                  confirmedUpgrade.current = upgrading
+                    ? { price: selectedPkg.price, membershipId: subscribedRecord.membershipId, planId: selectedPkg.id }
+                    : null;
+                  setStep(2);
+                }}
                 className={
                   isRenew
                     ? '!border-0 !bg-gradient-to-r !from-[#D97706] !to-[#F59E0B] px-6 !font-bold !text-white hover:!from-[#B45309] hover:!to-[#D97706]'
                     : '!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] px-6 !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]'
                 }
               >
-                Xác nhận phương thức
+                {upgrading ? 'Xác nhận nâng cấp và tạo mã thanh toán' : 'Xác nhận phương thức'}
               </Button>
             </div>
           </div>
@@ -650,7 +628,7 @@ export default function OnlineCheckoutModal({
                   <span className="text-xs text-slate-300">{selectedPkg.name}</span>
                 </div>
                 <p className="mt-1.5 text-xs text-emerald-400">
-                  {isRenew ? (
+                  {upgrading ? 'Nâng cấp ngay khi thanh toán thành công · Không bảo lưu thời gian cũ' : isRenew ? (
                     <>
                       Gia hạn +{selectedPkg.durationDays} ngày · Dự kiến đến <strong>{previewExpiry}</strong>
                     </>
@@ -914,7 +892,7 @@ export default function OnlineCheckoutModal({
                   ? 'Đang kiểm tra...'
                   : method === 'Quét mã VietQR'
                     ? isRenew
-                      ? `Tôi đã chuyển khoản — Gia hạn (${formatVND(selectedPkg.price)})`
+                      ? `Tôi đã chuyển khoản — ${upgrading ? 'Nâng cấp' : 'Gia hạn'} (${formatVND(selectedPkg.price)})`
                       : `Tôi đã chuyển khoản (${formatVND(selectedPkg.price)})`
                     : isRenew
                       ? `Xác nhận gia hạn (${formatVND(selectedPkg.price)})`

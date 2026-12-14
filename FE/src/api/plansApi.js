@@ -55,12 +55,12 @@ export const plansApi = {
 
   renewMembershipOnline: async (
     membershipId,
-    { planId, paymentMethod = 'BankTransfer' } = {},
+    { planId, paymentMethod = 'BankTransfer', upgradePrice } = {},
     key = createIdempotencyKey('renew-online')
   ) => {
     const res = await axiosClient.post(
       `/memberships/${membershipId}/renew-online`,
-      { ...(planId ? { planId } : {}), paymentMethod },
+      { ...(planId ? { planId } : {}), paymentMethod, upgradePrice },
       { headers: { 'Idempotency-Key': key } }
     );
     return unwrapData(res);

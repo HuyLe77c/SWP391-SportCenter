@@ -111,6 +111,8 @@ const ERROR_CODE_MESSAGES = {
   MEMBERSHIP_EXPIRED: 'Gói thành viên của bạn đã hết hạn. Vui lòng gia hạn gói trước khi đặt lớp!',
   MEMBERSHIP_SUSPENDED: 'Gói thành viên của bạn đang tạm dừng, không thể đặt lớp.',
   MEMBERSHIP_CANCELLED: 'Gói thành viên của bạn đã bị hủy. Vui lòng đăng ký gói mới.',
+  UPGRADE_CONFIRMATION_REQUIRED: 'Giá hoặc gói hiện tại đã thay đổi. Vui lòng kiểm tra lại trước khi nâng cấp.',
+  UPGRADE_UNAVAILABLE: 'Không thể nâng cấp. Hãy kiểm tra trạng thái gói và quyền lợi cho các buổi lớp nhóm hoặc PT đã đặt.',
   MEMBERSHIP_ALREADY_ACTIVE: 'Hội viên hiện đã có gói thành viên đang hoạt động.',
   ORDER_ALREADY_PAID: 'Đơn hàng này đã được thanh toán.',
   PAYMENT_AMOUNT_MISMATCH: 'Số tiền xác nhận không khớp với giá trị đơn hàng.',

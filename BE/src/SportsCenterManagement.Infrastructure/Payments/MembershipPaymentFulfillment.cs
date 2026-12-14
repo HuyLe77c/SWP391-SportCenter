@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Payments;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Persistence;
+using SportsCenterManagement.Infrastructure.Memberships;
 
 namespace SportsCenterManagement.Infrastructure.Payments;
 
@@ -42,6 +43,7 @@ public static class MembershipPaymentFulfillment
         string status;
         Guid? renewedFromId = snapshot.RenewedFromMembershipId;
 
+        Membership? upgradeSource = null;
         if (renewedFromId is { } sourceId)
         {
             var current = await db.Memberships.FirstOrDefaultAsync(
@@ -55,16 +57,25 @@ public static class MembershipPaymentFulfillment
                     cancellationToken))
                 return new(null, PaymentErrorCodes.MembershipAlreadyActive, "This membership already has a current or scheduled renewal.");
 
-            // Start after the latest membership that still counts. This keeps a
-            // single Active row per member when an older Expired plan is renewed
-            // while a newer Active/Scheduled plan exists.
-            var latestEnd = await db.Memberships
-                .AsNoTracking()
-                .Where(x => x.MemberId == order.MemberId
-                    && (x.Status == "Active" || x.Status == "Suspended" || x.Status == "Scheduled" || x.MembershipId == sourceId))
-                .MaxAsync(x => (DateTime?)x.EndAt, cancellationToken);
-            startAt = latestEnd is { } end && end > activationUtc ? end : activationUtc;
-            status = startAt > activationUtc ? "Scheduled" : "Active";
+            if (snapshot.IsUpgrade)
+            {
+                upgradeSource = current;
+                startAt = activationUtc;
+                status = "Active";
+            }
+            else
+            {
+                // Start after the latest membership that still counts. This keeps a
+                // single Active row per member when an older Expired plan is renewed
+                // while a newer Active/Scheduled plan exists.
+                var latestEnd = await db.Memberships
+                    .AsNoTracking()
+                    .Where(x => x.MemberId == order.MemberId
+                        && (x.Status == "Active" || x.Status == "Suspended" || x.Status == "Scheduled" || x.MembershipId == sourceId))
+                    .MaxAsync(x => (DateTime?)x.EndAt, cancellationToken);
+                startAt = latestEnd is { } end && end > activationUtc ? end : activationUtc;
+                status = startAt > activationUtc ? "Scheduled" : "Active";
+            }
             endAt = CalculateEndAt(startAt, snapshot.DurationValue, snapshot.DurationUnit);
         }
         else
@@ -86,6 +97,12 @@ public static class MembershipPaymentFulfillment
             StartAt = startAt, EndAt = endAt,
             Status = status, CreatedAt = activationUtc, CreatedBy = actorUserId,
         };
+        if (upgradeSource is not null)
+        {
+            var reason = await MembershipUpgrade.PrepareAsync(db, upgradeSource, snapshot.PlanId,
+                snapshot.Amount, snapshot.BenefitsJson, activationUtc, endAt, cancellationToken, member);
+            if (reason is not null) return new(null, "UPGRADE_UNAVAILABLE", reason);
+        }
         return new(member);
     }
 
