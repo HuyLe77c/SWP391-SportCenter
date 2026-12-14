@@ -162,7 +162,7 @@ function buildSmartRecommendation({ studentName, goal, level, durationMins, sess
       ? 'Chia lịch **Upper / Lower** hoặc **Push / Pull / Legs** để các nhóm cơ có ít nhất 48 giờ phục hồi.'
       : 'Áp dụng lịch **Full-Body** xen kẽ ngày nghỉ để kích thích toàn thân hiệu quả.';
 
-  const safetyNotes = [
+  const adjustmentNotes = [
     hasKneeIssue ? 'Đã tự động thay thế các bài gây áp lực mạnh lên khớp gối (Squat nặng/nhảy) bằng bài an toàn hơn.' : null,
     hasBackIssue ? 'Đã loại bỏ bài tải nặng dọc cột sống, ưu tiên ổn định Core và lưng dưới.' : null,
     hasShoulderIssue ? 'Đã điều chỉnh giảm tải khớp vai khi đẩy qua đầu.' : null,
@@ -173,7 +173,7 @@ function buildSmartRecommendation({ studentName, goal, level, durationMins, sess
 - **Trình độ & Tần suất:** ${level} · ${sessionsPerWeek} buổi/tuần · ${durationMins} phút/buổi
 - **Dựa trên lịch sử tập:** ${historySummary}
 ${healthNotes ? `- **Lưu ý thể trạng / chấn thương:** ${healthNotes}` : ''}
-${safetyNotes.length > 0 ? `- **Điều chỉnh an toàn từ AI:** ${safetyNotes.join(' ')}` : ''}
+${adjustmentNotes.length > 0 ? `- **Điều chỉnh an toàn từ AI:** ${adjustmentNotes.join(' ')}` : ''}
 
 **Chiến lược đề xuất:** ${focusSummary} ${splitHint}
 
