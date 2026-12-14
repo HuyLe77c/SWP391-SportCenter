@@ -352,6 +352,7 @@ export default function CoachAiRecommendPage() {
       const student = myStudents.find((s) => s.id === values.studentId);
       setLoading(true);
       setApplied(false);
+      setSuggestion(null);
 
       if (!ENV.USE_MOCK) {
         try {
@@ -372,12 +373,9 @@ export default function CoachAiRecommendPage() {
           notify.success('AI đã tạo xong gợi ý bài tập cá nhân hóa!');
           return;
         } catch (apiErr) {
-          // Nếu BE chưa triển khai /api/v1/ai/workout-recommendation (404), fallback sang bộ gợi ý thông minh dùng dữ liệu thật từ DB
-          if (apiErr?.status && apiErr.status !== 404 && apiErr.status !== 503) {
-            setLoading(false);
-            notify.error(apiErr.message || 'Không thể kết nối dịch vụ AI.');
-            return;
-          }
+          setLoading(false);
+          notify.error(apiErr.message || 'Dịch vụ AI hiện chưa sẵn sàng. Vui lòng thử lại sau.');
+          return;
         }
       }
 
@@ -393,7 +391,7 @@ export default function CoachAiRecommendPage() {
       });
       setSuggestion({ ...generated, targetId: student?.id, targetName: student?.fullName });
       setLoading(false);
-      notify.success('AI đã tạo xong gợi ý bài tập cá nhân hóa!');
+      notify.success('Đã tạo giáo án mẫu để xem thử giao diện.');
     } catch {
       setLoading(false);
     }
@@ -444,6 +442,9 @@ export default function CoachAiRecommendPage() {
             className="rounded-2xl border-slate-200/80 shadow-sm"
           >
             <Form form={form} layout="vertical">
+              {ENV.USE_MOCK && (
+                <Alert type="warning" showIcon className="mb-4" message="Chế độ xem thử: giáo án mẫu theo từ khóa, chưa được AI cá nhân hóa." />
+              )}
               <Form.Item
                 name="studentId"
                 label="Chọn học viên"
@@ -470,10 +471,10 @@ export default function CoachAiRecommendPage() {
 
               <Form.Item
                 name="goal"
-                label="Mục tiêu tập luyện"
+                label="Bộ môn và mục tiêu tập luyện"
                 rules={[{ required: true, message: 'Nhập mục tiêu tập luyện' }]}
               >
-                <Input.TextArea rows={2} placeholder="VD: Giảm 5kg mỡ, tăng sức bền, phục hồi đau lưng..." />
+                <Input.TextArea maxLength={300} showCount rows={3} placeholder="VD: Cầu lông, mới chơi 2 tháng, muốn cải thiện di chuyển cuối sân và đỡ giao cầu; tập để thi đấu phong trào sau 8 tuần." />
               </Form.Item>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -494,8 +495,8 @@ export default function CoachAiRecommendPage() {
                 </Form.Item>
               </div>
 
-              <Form.Item name="healthNotes" label="Lưu ý chấn thương / thiết bị (tùy chọn)">
-                <Input placeholder="VD: Tránh nhảy cao do đau gối nhẹ, có sẵn tạ đơn..." />
+              <Form.Item name="healthNotes" label="Tình trạng hiện tại, chấn thương và điều kiện tập (tùy chọn)">
+                <Input.TextArea maxLength={500} showCount rows={3} placeholder="VD: Đau gối khi nhảy, nghỉ tập 2 tháng; có sân và vợt, không có tạ; tập một mình. Ghi rõ động tác gây đau, kinh nghiệm và mức vận động hiện tại." />
               </Form.Item>
 
               <Button

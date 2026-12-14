@@ -20,7 +20,7 @@ export const aiApi = {
    */
   recommendWorkout: async (payload) => {
     const res = await axiosClient.post('/ai/workout-recommendation', payload, {
-      timeout: 30000,
+      timeout: 70000,
     });
     return unwrapData(res);
   },
