@@ -29,6 +29,9 @@ public sealed class FinanceSqlSpecificationTests : IAsyncLifetime
         var schema = await File.ReadAllTextAsync(Path.Combine(root, "database/ApprovedSchema.sql"));
         schema = schema.Replace("SportsCenterManagement", databaseName, StringComparison.Ordinal);
         await ExecuteBatchesAsync(master, Regex.Replace(schema, @"^:.*$", "", RegexOptions.Multiline));
+        var catalogPatch = await File.ReadAllTextAsync(Path.Combine(root, "database/20261215_ClassRegistrationAndPriority.sql"));
+        await ExecuteBatchesAsync(connectionString, catalogPatch);
+        await ExecuteBatchesAsync(connectionString, catalogPatch);
         // The additive patch is deliberately absent during the RED reproduction.
         var patch = Path.Combine(root, "database/NotificationIdempotency.sql");
         if (File.Exists(patch))

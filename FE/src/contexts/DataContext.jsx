@@ -301,6 +301,11 @@ export function DataProvider({ children }) {
   userRef.current = user;
   const [state, setState] = useState(getInitialState);
   const [apiLoading, setApiLoading] = useState(false);
+  // A stale list response must never undo a successful acknowledgement.
+  const mergeNotifications = (previous, incoming) => {
+    const readIds = new Set(previous.filter(n => n.read).map(n => n.id));
+    return incoming.map(mapNotificationDto).map(n => readIds.has(n.id) ? { ...n, read: true } : n);
+  };
   const refreshSequence = useRef(0);
   const cancellationsInFlight = useRef(new Set());
   const membershipScope = isAuthenticated ? `${role}:${user?.userId}` : null;
@@ -529,7 +534,7 @@ export function DataProvider({ children }) {
                 }
               : {}),
             ...(hasNotifications
-              ? { notifications: notificationsRes.value.map(mapNotificationDto) }
+              ? { notifications: mergeNotifications(prev.notifications ?? [], notificationsRes.value) }
               : {}),
           }));
         }
@@ -598,6 +603,13 @@ export function DataProvider({ children }) {
       ]);
 
       if (sequence !== refreshSequence.current) return;
+      const collectionErrors = Object.entries({
+        users: membersRes, employees: employeesRes, auditLogs: auditRes, payments: paymentsRes,
+        memberships: allMembershipsRes, notifications: notificationsRes, support: supportRes,
+        plans: plansRes, sessions: sessionsRes, classes: classesRes, students: coachStudentsRes,
+        workoutPlans: workoutPlansRes, workoutResults: workoutResultsRes, bookings: bookingsRes,
+        myMemberships: myMembershipsRes, attendance: myAttendanceRes,
+      }).filter(([, result]) => result.status === 'rejected').map(([key]) => key);
       // Với vai trò Coach, tải thêm danh sách booking của từng buổi học được phân công để hiển thị đúng học viên ở /coach/students, /coach/plans, /coach/attendance, /coach/results
       let coachSessionBookings = null;
       if (role === ROLES.COACH && sessionsRes.status === 'fulfilled' && Array.isArray(sessionsRes.value)) {
@@ -608,6 +620,12 @@ export function DataProvider({ children }) {
             const results = await Promise.allSettled(
               sessionIds.slice(i, i + 6).map((sid) => classesApi.getSessionBookings(sid))
             );
+            if (sequence !== refreshSequence.current) return;
+            if (results.some(result => result.status === 'rejected')) {
+              collectionErrors.push('bookings');
+              coachSessionBookings = null;
+              break;
+            }
             for (const result of results) {
               if (result.status === 'fulfilled') coachSessionBookings.push(...result.value);
             }
@@ -617,8 +635,10 @@ export function DataProvider({ children }) {
         }
       }
 
+      if (sequence !== refreshSequence.current) return;
+      if (collectionErrors.length) notify.error('Một số danh sách chưa tải đủ. Vui lòng tải lại trước khi thao tác.');
       setState((prev) => {
-        const next = { ...prev };
+        const next = { ...prev, collectionErrors };
         if (role === ROLES.RECEPTIONIST || role === ROLES.MEMBER) {
           const result = role === ROLES.MEMBER ? myMembershipsRes : allMembershipsRes;
           const byMember = new Map();
@@ -704,7 +724,7 @@ export function DataProvider({ children }) {
         }
 
         if (notificationsRes.status === 'fulfilled' && Array.isArray(notificationsRes.value)) {
-          next.notifications = notificationsRes.value.map(mapNotificationDto);
+          next.notifications = mergeNotifications(prev.notifications ?? [], notificationsRes.value);
         }
 
         // Users theo từng vai trò
@@ -720,7 +740,7 @@ export function DataProvider({ children }) {
                     membershipId: ms.membershipId,
                     membershipPlanId: ms.planId,
                     membershipPackage: ms.planNameAtPurchase || ms.planName || null,
-                    membershipExpiry: ms.endAt ? dayjs(ms.endAt).format('YYYY-MM-DD') : null,
+                    membershipExpiry: ms.endAt ?? null,
                     membershipStatus: ms.status,
                   };
                 })
@@ -986,30 +1006,7 @@ export function DataProvider({ children }) {
             }
           }
 
-          // Nếu Admin chọn gói thành viên và hội viên chưa có gói Active -> gán/mua gói qua BE để tự tính ngày hết hạn
           const targetMemberId = createdDto?.memberId || payload.memberId;
-          const selectedPlan = payload.membershipPlanId
-            ? state.packages.find((p) => p.id === payload.membershipPlanId)
-            : payload.membershipPackage
-              ? state.packages.find((p) => p.name === payload.membershipPackage)
-              : null;
-
-          if (
-            targetMemberId &&
-            selectedPlan &&
-            (!existingUser?.membershipPlanId || existingUser.membershipStatus !== 'Active')
-          ) {
-            try {
-              await paymentsApi.purchaseMemberMembershipAtCounter(targetMemberId, {
-                planId: selectedPlan.id,
-                receivedAmount: Number(selectedPlan.price),
-              });
-            } catch (msErr) {
-              warningMsg = warningMsg
-                ? `${warningMsg} | Chưa kích hoạt được gói: ${msErr.message}`
-                : `Đã lưu tài khoản nhưng chưa kích hoạt được gói tập: ${msErr.message}`;
-            }
-          }
 
           // Đồng bộ thay đổi trạng thái Active/Locked nếu sửa trực tiếp trong Modal
           if (existingUser && payload.status && payload.status !== existingUser.status) {
@@ -2664,9 +2661,14 @@ export function DataProvider({ children }) {
     return { ok: true, sentCount: 1, failedCount: 0 };
   };
 
-  const markNotificationRead = (notificationId) => {
+  const markNotificationRead = async (notificationId) => {
     if (!ENV.USE_MOCK) {
-      reportsApi.markNotificationRead(notificationId).catch(() => {});
+      try {
+        await reportsApi.markNotificationRead(notificationId);
+      } catch (error) {
+        notify.error(error.message || 'Không thể đánh dấu đã đọc. Vui lòng thử lại.');
+        return false;
+      }
     }
     setState((prev) => ({
       ...prev,
@@ -2676,13 +2678,19 @@ export function DataProvider({ children }) {
     }));
   };
 
-  const markAllNotificationsRead = () => {
+  const markAllNotificationsRead = async () => {
+    const visible = new Set(state.notifications.map(n => n.id));
     if (!ENV.USE_MOCK) {
-      reportsApi.markAllNotificationsRead().catch(() => {});
+      try {
+        await reportsApi.markAllNotificationsRead();
+      } catch (error) {
+        notify.error(error.message || 'Không thể đánh dấu đã đọc. Vui lòng thử lại.');
+        return false;
+      }
     }
     setState((prev) => ({
       ...prev,
-      notifications: (prev.notifications || []).map((n) => ({ ...n, read: true })),
+      notifications: (prev.notifications || []).map(n => visible.has(n.id) ? { ...n, read: true } : n),
     }));
   };
 

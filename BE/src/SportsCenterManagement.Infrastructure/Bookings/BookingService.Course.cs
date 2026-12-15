@@ -82,7 +82,7 @@ public sealed partial class BookingService
 
         // One active membership must cover now through the last new session.
         var choice = await ResolveMembershipAsync(member, null, course!.SportId, now,
-            pending[^1].Session.StartAt, ct, pending.Length);
+            pending[^1].Session.StartAt, ct, pending.Select(row => row.Session.StartAt).ToArray());
         if (choice.Failure is { } failure)
             return CourseBookingResult.Failure(failure.ErrorCode!, failure.Detail!);
 

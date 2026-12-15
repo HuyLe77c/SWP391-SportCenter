@@ -37,7 +37,11 @@ internal static class MembershipUpgrade
         bool Covers(string type, int count)
         {
             var benefit = MembershipAccess.FindBenefit(benefits, type);
-            return count == 0 || benefit?.IsUnlimited == true || (benefit?.Value ?? 0) >= count;
+            if (count == 0 || benefit?.IsUnlimited == true) return true;
+            if (type == MembershipUsage.GroupClassBenefit && benefit?.WeeklyLimit is int limit)
+                return (benefit.Value is null || benefit.Value >= count) &&
+                    groups.GroupBy(g => MembershipUsage.WeekStart(g.StartAt)).All(g => g.Count() <= limit);
+            return (benefit?.Value ?? 0) >= count;
         }
         if (groups.Any(g => g.StartAt > endAt) || personal.Any(p => p.StartAt > endAt) ||
             !Covers(MembershipUsage.GroupClassBenefit, groups.Count) ||

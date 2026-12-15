@@ -1,4 +1,4 @@
-import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const reportsApi = {
   getDashboard: async (params = {}) => {
@@ -27,7 +27,8 @@ export const reportsApi = {
   },
 
   // Audit logs
-  getAuditLogs: async (params = { page: 1, pageSize: 100 }) => {
+  getAuditLogs: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/audit-logs', { params });
     const res = await axiosClient.get('/audit-logs', { params });
     return unwrapList(res);
   },
@@ -49,7 +50,8 @@ export const reportsApi = {
   },
 
   // Notifications
-  getNotifications: async (params = { page: 1, pageSize: 50 }) => {
+  getNotifications: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/notifications', { params });
     const res = await axiosClient.get('/notifications', { params });
     return unwrapList(res);
   },

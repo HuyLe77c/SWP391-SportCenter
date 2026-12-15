@@ -826,7 +826,7 @@ export default function MemberHealthCalculatorPage() {
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
                       {termLabel(pkg)} ·{' '}
-                      {classLabel(pkg.maxClassesPerWeek)}
+                      {classLabel(pkg.maxClassesPerWeek, pkg)}
                     </p>
                     <ul className="mt-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                       {pkg.reasons.map((reason) => (

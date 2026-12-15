@@ -1,0 +1,8 @@
+Test run for BE\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+Results File: %TEMP%\sportfix-qa-final\final.trx
+
+Passed!  - Failed:     0, Passed:   663, Skipped:     0, Total:   663, Duration: 3 m 32 s - SportsCenterManagement.Tests.dll (net10.0)
+
+Attachments:
+  %TEMP%\sportfix-qa-final\eda93591-00c9-43de-97b1-79cad887e649\coverage.cobertura.xml

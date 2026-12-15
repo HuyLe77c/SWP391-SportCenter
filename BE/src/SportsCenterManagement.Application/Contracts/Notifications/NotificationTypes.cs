@@ -21,6 +21,8 @@ public static class NotificationTypes
     public const string WorkoutPlanShared = "NOTI-013";
     public const string CoachMessage = "NOTI-014";
 
+    public const string SupportReplyReceived = "NOTI-015";
+
     public static readonly string[] All =
     [
         AccountCreated,
@@ -37,5 +39,6 @@ public static class NotificationTypes
         SupportRequestCreated,
         WorkoutPlanShared,
         CoachMessage,
+        SupportReplyReceived,
     ];
 }

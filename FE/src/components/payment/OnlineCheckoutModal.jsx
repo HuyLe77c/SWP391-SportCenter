@@ -1,4 +1,4 @@
-import { classLabel, termLabel } from '@/utils/plan';
+import { addPlanTerm, classLabel, termLabel } from '@/utils/plan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Divider, Input, Modal, Radio, Spin, Steps, Tag } from 'antd';
 import { notify } from '@/utils/notify';
@@ -254,8 +254,7 @@ export default function OnlineCheckoutModal({
       !upgrading && currentExpiryRaw && dayjs(currentExpiryRaw).isAfter(dayjs())
         ? dayjs(currentExpiryRaw)
         : dayjs();
-    const calendarTerm = ['Month', 'Year'].includes(selectedPkg.term);
-    return base.add(calendarTerm ? 1 : selectedPkg.durationDays, calendarTerm ? selectedPkg.term : 'day').format('DD/MM/YYYY');
+    return addPlanTerm(base, selectedPkg).format('HH:mm DD/MM/YYYY');
   }, [selectedPkg, currentExpiryRaw, upgrading]);
 
   const isQrExpired = !ENV.USE_MOCK && remainingSeconds === 0;
@@ -306,10 +305,10 @@ export default function OnlineCheckoutModal({
       } else {
         notify.success(
           isRenew
-            ? `Gia hạn thành công! Gói "${selectedPkg.name}" được gia hạn đến ${previewExpiry}.`
+            ? `Gia hạn thành công! Gói "${selectedPkg.name}" đã được gia hạn. Xem hạn mới trong Gói thành viên.`
             : purchaseOnly
               ? 'Đã hoàn tất giao dịch đăng ký gói.'
-              : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt đến ${previewExpiry}.`
+              : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt. Xem thời hạn trong Gói thành viên.`
         );
       }
       onClose?.();
@@ -408,7 +407,7 @@ export default function OnlineCheckoutModal({
                     <p className="mt-1.5 text-xl font-extrabold text-emerald-600">{formatVND(pkg.price)}</p>
                     <Tag color="blue" className="mt-1.5 text-xs">
                       Bậc {pkg.priority ?? 1} · {termLabel(pkg)} ·{' '}
-                      {classLabel(pkg.maxClassesPerWeek)}
+                      {classLabel(pkg.maxClassesPerWeek, pkg)}
                     </Tag>
                     <p className="mt-2 line-clamp-2 text-xs text-slate-500">{pkg.description}</p>
                   </button>
@@ -456,7 +455,7 @@ export default function OnlineCheckoutModal({
                       'Thời hạn do hệ thống xác nhận khi kích hoạt gói.'
                     ) : (
                       <>
-                        Hạn sử dụng sau khi thanh toán: <strong>{previewExpiry}</strong>
+                        Dự kiến hết hiệu lực lúc: <strong>{previewExpiry}</strong>
                       </>
                     )}
                   </p>

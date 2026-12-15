@@ -1,0 +1,11 @@
+  Determining projects to restore...
+  All projects are up-to-date for restore.
+  SportsCenterManagement.Domain -> BE\src\SportsCenterManagement.Domain\bin\Debug\net10.0\SportsCenterManagement.Domain.dll
+  SportsCenterManagement.Application -> BE\src\SportsCenterManagement.Application\bin\Debug\net10.0\SportsCenterManagement.Application.dll
+  SportsCenterManagement.Infrastructure -> BE\src\SportsCenterManagement.Infrastructure\bin\Debug\net10.0\SportsCenterManagement.Infrastructure.dll
+  SportsCenterManagement.Api -> BE\src\SportsCenterManagement.Api\bin\Debug\net10.0\SportsCenterManagement.Api.dll
+  SportsCenterManagement.Tests -> BE\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll
+Test run for BE\tests\SportsCenterManagement.Tests\bin\Debug\net10.0\SportsCenterManagement.Tests.dll (.NETCoreApp,Version=v10.0)
+A total of 1 test files matched the specified pattern.
+
+Passed!  - Failed:     0, Passed:     5, Skipped:     0, Total:     5, Duration: 25 s - SportsCenterManagement.Tests.dll (net10.0)

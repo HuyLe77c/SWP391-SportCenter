@@ -71,6 +71,9 @@ BEGIN
     CREATE INDEX IX_Sessions_Room ON dbo.ClassSessions(RoomId, StartAt, EndAt);
 END;
 ");
+        var catalogPatch = await File.ReadAllTextAsync(Path.Combine(root, "database/20261215_ClassRegistrationAndPriority.sql"));
+        await ExecuteBatchesAsync(connectionString, catalogPatch);
+        await ExecuteBatchesAsync(connectionString, catalogPatch);
         factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder => builder
             .ConfigureLogging(logging => logging.AddProvider(new AuditLogProvider(output)))
             .UseEnvironment("Development")

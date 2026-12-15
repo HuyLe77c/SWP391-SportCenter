@@ -312,7 +312,7 @@ export default function MemberPackagesPage() {
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                     <span>
-                      {classLabel(pkg.maxClassesPerWeek)}
+                      {classLabel(pkg.maxClassesPerWeek, pkg)}
                     </span>
                   </li>
                   <li className="flex items-center gap-2">

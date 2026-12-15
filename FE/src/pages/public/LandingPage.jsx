@@ -1237,7 +1237,7 @@ export default function LandingPage() {
                     <ul className="mt-6 space-y-2.5 text-xs">
                       {[
                         `Thời hạn sử dụng liên tục ${termLabel(pkg)}`,
-                        classLabel(pkg.maxClassesPerWeek),
+                        classLabel(pkg.maxClassesPerWeek, pkg),
                         'Đặt lịch & quản lý tiến độ cùng AI SportHub 24/7',
                       ].map((perk) => (
                         <li key={perk} className="flex items-center gap-2 font-medium">

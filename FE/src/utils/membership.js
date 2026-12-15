@@ -73,5 +73,5 @@ export function canUpgrade(current, plan) {
 export function excludesGroupClasses(record) {
   if (!Array.isArray(record?.benefits)) return false;
   return !record.benefits.some((b) =>
-    b.type?.toLowerCase() === 'groupclass' && (b.isUnlimited || Number(b.value) > 0));
+    b.type?.toLowerCase() === 'groupclass' && (b.isUnlimited || (b.value == null ? Number(b.weeklyLimit) > 0 : Number(b.value) > 0)));
 }

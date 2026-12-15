@@ -1,3 +1,4 @@
+import { centreTime } from '../utils/centreTime';
 import dayjs from 'dayjs';
 import {
   translateAuditAction,
@@ -78,21 +79,14 @@ export function mapEmployeeDto(e) {
 }
 
 export function mapPlanDto(p) {
-  let durationDays = Number(p.durationValue || 30);
-  const unit = String(p.durationUnit || '').toLowerCase();
-  if (unit === 'month' || unit === 'months') durationDays = Number(p.durationValue || 1) * 30;
-  if (unit === 'year' || unit === 'years') durationDays = Number(p.durationValue || 1) * 365;
-  if (unit === 'week' || unit === 'weeks') durationDays = Number(p.durationValue || 1) * 7;
+  const today = dayjs().startOf('day');
+  const durationDays = today.add(p.durationValue, p.durationUnit).diff(today, 'day');
 
   const groupBenefit = Array.isArray(p.benefits)
     ? p.benefits.find((b) => String(b.type || '').toLowerCase() === 'groupclass')
     : null;
-  const weeks = Math.max(1, Math.round(durationDays / 7));
-  const maxClassesPerWeek = groupBenefit?.isUnlimited
-    ? 99
-    : Number(groupBenefit?.value) > 0
-      ? Math.max(1, Math.round(Number(groupBenefit.value) / weeks))
-      : 0;
+  const maxClassesPerWeek = !groupBenefit ? 0
+    : groupBenefit.isUnlimited ? 99 : groupBenefit.weeklyLimit ?? null;
 
   return {
     id: p.planId,
@@ -102,6 +96,9 @@ export function mapPlanDto(p) {
     name: p.name,
     price: Number(p.price || 0),
     durationDays,
+    durationValue: p.durationValue,
+    durationUnit: p.durationUnit,
+    totalClasses: groupBenefit?.isUnlimited ? null : groupBenefit?.value ?? null,
     maxClassesPerWeek,
     description: p.description || '',
     status: p.isActive ? 'Active' : 'Inactive',
@@ -196,7 +193,7 @@ export function mapPaymentDto(p) {
     amount: p.amount,
     method: paymentMethodLabel(p.method),
     status: p.status === 'Succeeded' ? 'Paid' : p.status || 'Unknown',
-    createdAt: p.paidAt || p.createdAt ? dayjs(p.paidAt || p.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    createdAt: centreTime(p.paidAt || p.createdAt),
     cashier: p.receivedByName || 'Hệ thống',
     receiptCode: p.receiptCode || '',
     raw: p,
@@ -223,7 +220,7 @@ export function mapAuditLogDto(a) {
     module: mapAuditRecordTypeToModule(a.recordType),
     recordType: a.recordType || '',
     ipAddress: a.ipAddress || '',
-    timestamp: a.createdAt ? dayjs(a.createdAt).format('YYYY-MM-DD HH:mm') : '',
+    timestamp: centreTime(a.createdAt),
     detail: translateAuditDetail(a.reason),
     raw: a,
   };
@@ -244,6 +241,7 @@ const NOTI_TYPE_TO_GROUP = {
   'noti-012': 'system',
   'noti-013': 'coach',
   'noti-014': 'coach',
+  'noti-015': 'system',
 };
 
 function mapNotificationType(rawType, rawCategory) {

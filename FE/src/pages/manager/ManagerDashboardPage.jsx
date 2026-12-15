@@ -1,3 +1,4 @@
+import { centreTime } from '@/utils/centreTime';
 import { useEffect, useMemo, useState } from 'react';
 import { Button, Card, Col, Row, Segmented, Spin, Table, Tag } from 'antd';
 import dayjs from 'dayjs';
@@ -32,7 +33,7 @@ import { exportToCsv, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 export default function ManagerDashboardPage() {
-  const { users, packages, classes, transactions, revenueSeries } = useData();
+  const { users, packages, classes, transactions, revenueSeries, collectionErrors = [] } = useData();
   const { isDark } = useTheme();
   const [period, setPeriod] = useState('6M');
   const [dateRange, setDateRange] = useState(null);
@@ -46,7 +47,7 @@ export default function ManagerDashboardPage() {
         to: dateRange[1].format('YYYY-MM-DD'),
       };
     }
-    const today = dayjs();
+    const today = dayjs(centreTime(new Date()));
     const start =
       period === '1M'
         ? today.startOf('month')
@@ -63,6 +64,7 @@ export default function ManagerDashboardPage() {
     if (ENV.USE_MOCK) return undefined;
     let cancelled = false;
     setReportsLoading(true);
+    setLiveReports(null);
     Promise.allSettled([
       reportsApi.getDashboard(reportWindow),
       reportsApi.getRevenueReport(reportWindow),
@@ -72,6 +74,7 @@ export default function ManagerDashboardPage() {
       .then(([dashRes, revRes, clsRes, memRes]) => {
         if (cancelled) return;
         setLiveReports({
+          period: reportWindow,
           dashboard: dashRes.status === 'fulfilled' ? dashRes.value : null,
           revenue: revRes.status === 'fulfilled' ? revRes.value : null,
           classes: clsRes.status === 'fulfilled' ? clsRes.value : null,
@@ -133,18 +136,17 @@ export default function ManagerDashboardPage() {
     return revenueSeries;
   }, [liveReports, revenueSeries, period]);
 
-  const filteredTransactions = useMemo(() => {
-    const start = dateRange?.[0];
-    const end = dateRange?.[1];
-    if (!start && !end) return transactions;
-    return transactions.filter((t) => {
-      const d = dayjs(t.createdAt);
-      if (!d.isValid()) return false;
-      if (start && d.isBefore(start, 'day')) return false;
-      if (end && d.isAfter(end, 'day')) return false;
-      return true;
-    });
-  }, [transactions, dateRange]);
+  const filteredTransactions = useMemo(() => transactions.filter((t) => {
+    const date = t.createdAt?.slice(0, 10);
+    return date >= reportWindow.from && date <= reportWindow.to;
+  }), [transactions, reportWindow]);
+
+  const unavailable = !ENV.USE_MOCK && (
+    !Array.isArray(liveReports?.revenue?.rows) ||
+    liveReports?.period !== reportWindow || !liveReports.dashboard || !liveReports.revenue ||
+    !liveReports.classes || !liveReports.members || collectionErrors.includes('payments') ||
+    collectionErrors.includes('plans')
+  );
 
   const totalRevenueInPeriod =
     !ENV.USE_MOCK && liveReports?.revenue
@@ -189,7 +191,8 @@ export default function ManagerDashboardPage() {
         : 0;
 
   const classOccupancyData = useMemo(() => {
-    if (!ENV.USE_MOCK && Array.isArray(liveReports?.classes?.byClass) && liveReports.classes.byClass.length > 0) {
+    if (!ENV.USE_MOCK) {
+      if (!Array.isArray(liveReports?.classes?.byClass)) return [];
       return liveReports.classes.byClass.map((c) => ({
         name: c.className.length > 18 ? `${c.className.slice(0, 18)}…` : c.className,
         enrolled: Number(c.confirmedBookings || 0),
@@ -276,7 +279,7 @@ export default function ManagerDashboardPage() {
         title="Tổng quan Trung tâm & Báo cáo Thống kê"
         subtitle="Báo cáo số lượng thành viên, tình trạng đăng ký lớp và doanh thu theo thời gian"
         extra={
-          <Button type="primary" icon={<Download className="h-4 w-4" />} disabled={reportsLoading} onClick={handleExportReport}>
+          <Button type="primary" icon={<Download className="h-4 w-4" />} disabled={reportsLoading || unavailable} onClick={handleExportReport}>
             Xuất báo cáo CSV
           </Button>
         }
@@ -303,17 +306,20 @@ export default function ManagerDashboardPage() {
         </div>
       </div>
 
+      {unavailable ? (
+        reportsLoading ? <Spin /> : <div role="alert">Chưa tải đủ báo cáo trong kỳ. Vui lòng chọn lại kỳ hoặc tải lại trang.</div>
+      ) : <>
       {/* KPI Row */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
-          title="Tổng doanh thu trong kỳ"
+          title="Thực thu trong kỳ"
           value={formatVND(totalRevenueInPeriod)}
           subtitle={`${succeededPaymentCount} giao dịch đã thanh toán (${reportWindow.from} → ${reportWindow.to})`}
           icon={TrendingUp}
           accent="emerald"
         />
         <StatCard
-          title="Tổng hội viên hoạt động"
+          title="Số gói đang hoạt động"
           value={activeMembersByPackages}
           subtitle={
             newMembersInPeriod !== null
@@ -343,7 +349,7 @@ export default function ManagerDashboardPage() {
       <Row gutter={[16, 16]} className="mb-6">
         <Col xs={24} lg={12}>
           <Card
-            title={<span className="font-bold text-slate-800">Doanh thu theo thời gian</span>}
+            title={<span className="font-bold text-slate-800">Thực thu theo thời gian</span>}
             className="rounded-2xl border-slate-200/80 shadow-sm"
           >
             <div className="h-72 w-full">
@@ -393,7 +399,7 @@ export default function ManagerDashboardPage() {
 
         <Col xs={24} lg={12}>
           <Card
-            title={<span className="font-bold text-slate-800">Số lượng thành viên & Lượt đăng ký lớp theo thời gian</span>}
+            title={<span className="font-bold text-slate-800">{ENV.USE_MOCK ? 'Thành viên và lượt đăng ký lớp' : 'Giao dịch thành công và đơn hàng phát sinh'}</span>}
             className="rounded-2xl border-slate-200/80 shadow-sm"
           >
             <div className="h-72 w-full">
@@ -465,7 +471,7 @@ export default function ManagerDashboardPage() {
 
         <Col xs={24} lg={10}>
           <Card
-            title={<span className="font-bold text-slate-800">Cơ cấu hội viên theo Gói tập</span>}
+            title={<span className="font-bold text-slate-800">Cơ cấu hội viên theo gói hiện tại</span>}
             className="rounded-2xl border-slate-200/80 shadow-sm"
           >
             <div className="h-72 w-full">
@@ -512,6 +518,7 @@ export default function ManagerDashboardPage() {
           scroll={{ x: 'max-content' }}
         />
       </Card>
+      </>}
     </div>
   );
 }

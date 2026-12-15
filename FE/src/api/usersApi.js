@@ -2,7 +2,8 @@ import axiosClient, { fetchAllPages, unwrapData, unwrapList } from './axiosClien
 
 export const usersApi = {
   // Members
-  getMembers: async (params = { page: 1, pageSize: 100 }) => {
+  getMembers: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/members', { params });
     const res = await axiosClient.get('/members', { params });
     return unwrapList(res);
   },
@@ -49,7 +50,8 @@ export const usersApi = {
   },
 
   // Employees (Manager, Coach, Receptionist)
-  getEmployees: async (params = { page: 1, pageSize: 100 }) => {
+  getEmployees: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/employees', { params });
     const res = await axiosClient.get('/employees', { params });
     return unwrapList(res);
   },
@@ -75,7 +77,8 @@ export const usersApi = {
   },
 
   // Coaches directory
-  getCoaches: async (params = { page: 1, pageSize: 100 }) => {
+  getCoaches: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/coaches', { params });
     const res = await axiosClient.get('/coaches', { params });
     return unwrapList(res);
   },

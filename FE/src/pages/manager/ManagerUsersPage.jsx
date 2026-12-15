@@ -1,3 +1,5 @@
+import ProfilePayment from '@/components/payment/ProfilePayment';
+import { addPlanTerm, termLabel } from '@/utils/plan';
 import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import {
@@ -24,11 +26,11 @@ import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
-import { formatDate } from '@/utils/format';
+import { exportToCsv, formatDate, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 export default function ManagerUsersPage() {
-  const { users, packages, saveUser, toggleUserStatus } = useData();
+  const { collectionErrors = [], refreshFromApi, users, packages, saveUser, toggleUserStatus } = useData();
   const { user: currentUser } = useAuth();
 
   const [roleFilter, setRoleFilter] = useState('ALL');
@@ -37,6 +39,7 @@ export default function ManagerUsersPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [detailUser, setDetailUser] = useState(null);
+  const [payment, setPayment] = useState(null);
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
@@ -50,10 +53,10 @@ export default function ManagerUsersPage() {
 
   const computedExpiryText = useMemo(() => {
     if (editingUser?.membershipExpiry && editingUser?.membershipPlanId === selectedPlanId) {
-      return formatDate(editingUser.membershipExpiry);
+      return dayjs(editingUser.membershipExpiry).utcOffset(420).format('HH:mm DD/MM/YYYY');
     }
     if (!selectedPlan) return 'Tự động tính khi chọn gói';
-    return dayjs().add(Number(selectedPlan.durationDays || 30), 'day').format('DD/MM/YYYY');
+    return addPlanTerm(dayjs(), selectedPlan).format('HH:mm DD/MM/YYYY');
   }, [editingUser, selectedPlanId, selectedPlan]);
 
   // Không cho phép Manager tạo thêm Manager khác hoặc nâng role người khác lên Manager
@@ -99,7 +102,7 @@ export default function ManagerUsersPage() {
     setEditingUser(record);
     form.setFieldsValue({
       ...record,
-      membershipPlanId: record.membershipPlanId || packages.find((p) => p.name === record.membershipPackage)?.id,
+      membershipPlanId: ['Active', 'Suspended', 'Scheduled'].includes(record.membershipStatus) ? record.membershipPlanId : undefined,
     });
     setModalOpen(true);
   };
@@ -107,15 +110,9 @@ export default function ManagerUsersPage() {
   const handleSubmit = async () => {
     try {
       const values = await form.validateFields();
-      const matchedPlan = packages.find((p) => p.id === values.membershipPlanId);
-      const submitPayload = {
-        ...(editingUser || {}),
-        ...values,
-        membershipPackage: matchedPlan?.name || editingUser?.membershipPackage || null,
-        membershipExpiry: matchedPlan
-          ? dayjs().add(Number(matchedPlan.durationDays || 30), 'day').format('YYYY-MM-DD')
-          : editingUser?.membershipExpiry || null,
-      };
+      const { membershipPlanId, ...profile } = values;
+      const matchedPlan = packages.find((p) => p.id === membershipPlanId);
+      const submitPayload = { ...(editingUser || {}), ...profile };
       setSaving(true);
       const res = await saveUser(submitPayload, `${currentUser?.fullName} (${currentUser?.role})`);
       if (res && !res.ok) {
@@ -126,6 +123,11 @@ export default function ManagerUsersPage() {
         notify.warning(res.warning);
       } else {
         notify.success(editingUser ? 'Đã cập nhật thông tin tài khoản!' : 'Đã thêm tài khoản mới thành công!');
+      }
+      const memberId = res?.data?.memberId || editingUser?.memberId || res?.data?.id;
+      if (matchedPlan && values.role === ROLES.MEMBER && memberId &&
+          !['Active', 'Suspended', 'Scheduled'].includes(editingUser?.membershipStatus)) {
+        setPayment({ memberId, name: values.fullName, plan: matchedPlan });
       }
       setModalOpen(false);
       form.resetFields();
@@ -203,7 +205,7 @@ export default function ManagerUsersPage() {
           return record.membershipPackage ? (
             <div>
               <p className="text-sm font-medium text-slate-800">{record.membershipPackage}</p>
-              <p className="text-xs text-slate-500">Hạn: {formatDate(record.membershipExpiry)}</p>
+              <p className="text-xs text-slate-500">{record.membershipExpiry ? 'Hết hiệu lực lúc ' + dayjs(record.membershipExpiry).utcOffset(420).format('HH:mm DD/MM/YYYY') : 'Chưa rõ hạn gói'}</p>
             </div>
           ) : (
             <span className="text-xs text-slate-400">Chưa đăng ký gói</span>
@@ -295,15 +297,27 @@ export default function ManagerUsersPage() {
     },
   ];
 
+  if (["users","employees","memberships"].some(key => collectionErrors.includes(key))) {
+    return <div role="alert">Không tải đủ dữ liệu. <Button onClick={() => refreshFromApi()}>Thử lại</Button></div>;
+  }
+
   return (
     <div>
       <PageHeader
         title="Quản lý Thành viên, HLV & Nhân viên"
         subtitle="Quản lý toàn bộ tài khoản thành viên, huấn luyện viên và nhân sự trung tâm"
         extra={
+          <div className="flex gap-2">
+          <Button size="large" disabled={!filteredUsers.length} onClick={() => exportToCsv(
+            'SportHub_Tai-khoan_' + dayjs().format('YYYY-MM-DD_HHmm') + '.csv',
+            ['STT', 'Họ tên', 'Vai trò', 'Trạng thái', 'Gói thành viên', 'Hạn gói'],
+            filteredUsers.map((u, i) => [i + 1, u.fullName, ROLE_META[u.role]?.label || u.role,
+              u.status === 'Active' ? 'Hoạt động' : 'Đã khóa', u.membershipPackage || '', formatDate(u.membershipExpiry)])
+          )}>Xuất CSV</Button>
           <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
             Thêm tài khoản
           </Button>
+          </div>
         }
       />
 
@@ -450,16 +464,16 @@ export default function ManagerUsersPage() {
 
           {selectedRole === ROLES.MEMBER && (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Form.Item name="membershipPlanId" label="Gói thành viên">
+              <Form.Item name="membershipPlanId" label="Gói thành viên" extra="Lưu hồ sơ không thu tiền. Gói mới cần xác nhận riêng.">
                 <Select
                   allowClear
-                  disabled={Boolean(editingUser?.membershipPlanId && editingUser?.membershipStatus === 'Active')}
+                  disabled={Boolean(editingUser?.membershipPlanId && ['Active', 'Suspended', 'Scheduled'].includes(editingUser?.membershipStatus))}
                   placeholder="Chọn gói thành viên (tùy chọn)"
                   options={packages
                     .filter((p) => p.status === 'Active' || p.id === editingUser?.membershipPlanId)
                     .map((p) => ({
                       value: p.id,
-                      label: `${p.name} (${p.durationDays} ngày)`,
+                      label: `${p.name} · ${termLabel(p)} · ${formatVND(p.price)}`,
                     }))}
                 />
               </Form.Item>
@@ -473,6 +487,8 @@ export default function ManagerUsersPage() {
           )}
         </Form>
       </Modal>
+
+      {payment && <ProfilePayment intent={payment} onClose={() => setPayment(null)} />}
 
       {/* Drawer xem chi tiết */}
       <Drawer

@@ -1,3 +1,4 @@
+using SportsCenterManagement.Infrastructure.Memberships;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SportsCenterManagement.Application.Contracts.Notifications;
@@ -632,6 +633,35 @@ public sealed class ClassSessionService(
         }
 
         var before = JsonSerializer.Serialize(await ToResponseAsync(session, cancellationToken));
+        var reservations = await db.Bookings.AsNoTracking()
+            .Where(b => b.SessionId == sessionId && b.Status == ScheduleRules.Confirmed)
+            .Select(b => new { b.MemberId, b.MembershipId }).ToListAsync(cancellationToken);
+        if (reservations.Count > 0)
+        {
+            var members = reservations.Select(r => r.MemberId).ToArray();
+            var overlaps = await (from b in db.Bookings
+                join other in db.ClassSessions on b.SessionId equals other.SessionId
+                where members.Contains(b.MemberId) && b.Status == ScheduleRules.Confirmed &&
+                    other.SessionId != sessionId && other.Status != ScheduleRules.Cancelled &&
+                    other.StartAt < endAt && other.EndAt > startAt
+                select b.BookingId).AnyAsync(cancellationToken);
+            if (overlaps || await db.PTSessions.AnyAsync(p => members.Contains(p.MemberId) &&
+                (p.Status == ScheduleRules.Confirmed || p.Status == ScheduleRules.InProgress) &&
+                p.StartAt < endAt && p.EndAt > startAt, cancellationToken))
+                return SessionResult.Failure(SessionErrorCodes.HasBookings, "Lịch mới trùng giờ tập của học viên.");
+
+            var ids = reservations.Select(r => r.MembershipId).ToArray();
+            var memberships = await db.Memberships.AsNoTracking()
+                .Where(m => ids.Contains(m.MembershipId)).ToListAsync(cancellationToken);
+            foreach (var membership in memberships)
+            {
+                var benefit = MembershipAccess.FindBenefit(MembershipAccess.Benefits(membership), MembershipUsage.GroupClassBenefit);
+                if (startAt < membership.StartAt || startAt >= membership.EndAt ||
+                    (benefit?.WeeklyLimit is int limit && !await MembershipUsage.FitsWeeksAsync(
+                        db, membership.MembershipId, [startAt], limit, cancellationToken, sessionId)))
+                    return SessionResult.Failure(SessionErrorCodes.HasBookings, "Lịch mới vượt thời hạn hoặc hạn mức tuần của học viên.");
+            }
+        }
         session.StartAt = startAt;
         session.EndAt = endAt;
 

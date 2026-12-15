@@ -9,6 +9,14 @@ namespace SportsCenterManagement.Tests;
 
 public sealed partial class SqlSePayCheckoutTests
 {
+    private static string BeforeSePay(SportsCenterDbContext db)
+    {
+        var migrations = db.Database.GetMigrations().ToList();
+        var index = migrations.FindIndex(id => id.EndsWith("_AddSePayPayments", StringComparison.Ordinal));
+        Assert.True(index > 0, "AddSePayPayments and its predecessor must exist.");
+        return migrations[index - 1];
+    }
+
     [Fact]
     public async Task SqlConstraintsRejectFakeOnlineReceiverAndPolicyRestoresOnEmptyRollback()
     {
@@ -20,7 +28,7 @@ public sealed partial class SqlSePayCheckoutTests
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlRawAsync("UPDATE dbo.Payments SET Provider = NULL WHERE Method = 'BankTransfer'"));
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.Database.ExecuteSqlRawAsync("UPDATE dbo.Payments SET Status = 'Succeeded', PaidAt = SYSUTCDATETIME() WHERE Method = 'BankTransfer'"));
         await db.Database.ExecuteSqlRawAsync("DELETE dbo.ChangeHistory WHERE RecordType = 'Payment'; DELETE dbo.Payments WHERE Method = 'BankTransfer'; INSERT dbo.Settings(Name,ValueJson) VALUES(N'paymentPolicy', {0})", "{\"methods\":[\"Cash\",\"BankTransfer\"],\"currency\":\"VND\"}");
-        var previous = db.Database.GetMigrations().Reverse().Skip(2).First();
+        var previous = BeforeSePay(db);
         await db.GetService<IMigrator>().MigrateAsync(previous);
         var policy = await db.Settings.AsNoTracking().SingleAsync(x => x.Name == "paymentPolicy");
         Assert.DoesNotContain("BankTransfer", policy.ValueJson, StringComparison.Ordinal);
@@ -82,7 +90,7 @@ public sealed partial class SqlSePayCheckoutTests
         await CheckoutAsync(factory, seed.UserId, seed.OrderId);
         using var scope = factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
-        var previous = db.Database.GetMigrations().Reverse().Skip(2).First();
+        var previous = BeforeSePay(db);
         await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => db.GetService<IMigrator>().MigrateAsync(previous));
         Assert.Equal("BankTransfer", (await db.Payments.SingleAsync()).Method);
         Assert.False(db.Database.HasPendingModelChanges());

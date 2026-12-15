@@ -1,0 +1,5 @@
+
+✖ saving a profile never submits a payment (5.8107ms)
+✖ weekly cap is explicit and not a synthetic term total (0.415ms)
+✖ calendar terms use the actual end of month (0.5107ms)
+ℹ fail 3

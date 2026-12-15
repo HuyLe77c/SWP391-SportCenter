@@ -5,7 +5,8 @@ const getBooking = async (id, signal) =>
 
 export const classesApi = {
   // Sports
-  getSports: async (params = { page: 1, pageSize: 100 }) => {
+  getSports: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/sports', { params });
     const res = await axiosClient.get('/sports', { params });
     return unwrapList(res);
   },
@@ -29,7 +30,8 @@ export const classesApi = {
   },
 
   // Rooms (RoomsController: /api/v1/rooms)
-  getRooms: async (params = { page: 1, pageSize: 100 }) => {
+  getRooms: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/rooms', { params });
     const res = await axiosClient.get('/rooms', { params });
     return unwrapList(res);
   },
@@ -62,7 +64,8 @@ export const classesApi = {
   },
 
   // Classes
-  getClasses: async (params = { page: 1, pageSize: 100 }) => {
+  getClasses: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/classes', { params });
     const res = await axiosClient.get('/classes', { params });
     return unwrapList(res);
   },
@@ -88,7 +91,8 @@ export const classesApi = {
   },
 
   // Class Sessions
-  getClassSessions: async (params = { page: 1, pageSize: 100 }) => {
+  getClassSessions: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/class-sessions', { params });
     const res = await axiosClient.get('/class-sessions', { params });
     return unwrapList(res);
   },
@@ -132,7 +136,8 @@ export const classesApi = {
   // Member & Coach Bookings
   getAllMyBookings: () => fetchAllPages('/bookings/my'),
 
-  getMyBookings: async (params = { page: 1, pageSize: 100 }) => {
+  getMyBookings: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/bookings/my', { params });
     const res = await axiosClient.get('/bookings/my', { params });
     return unwrapList(res);
   },

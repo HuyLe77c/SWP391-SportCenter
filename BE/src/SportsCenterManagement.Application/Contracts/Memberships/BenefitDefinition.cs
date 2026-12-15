@@ -14,6 +14,11 @@ public sealed class BenefitDefinition
     [Range(0, 10000)]
     public int? Value { get; init; }
 
+    // Optional independent cap per Monday-Sunday week in centre time.
+    // Existing snapshots without this field retain their original total allowance.
+    [Range(1, 10000)]
+    public int? WeeklyLimit { get; init; }
+
     [StringLength(20)]
     public string? Unit { get; init; }
 

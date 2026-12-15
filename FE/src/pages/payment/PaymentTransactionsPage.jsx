@@ -1,3 +1,4 @@
+import { termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -49,7 +50,7 @@ const PAYMENT_STATUSES = {
 };
 
 export default function PaymentTransactionsPage() {
-  const { transactions, users, packages, createTransaction, confirmTransactionPaid } = useData();
+  const { collectionErrors = [], refreshFromApi, transactions, users, packages, createTransaction, confirmTransactionPaid } = useData();
   const { user, role } = useAuth();
 
   const isStaff = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
@@ -372,6 +373,10 @@ export default function PaymentTransactionsPage() {
     },
   ];
 
+  if (["payments"].some(key => collectionErrors.includes(key))) {
+    return <div role="alert">Không tải đủ dữ liệu. <Button onClick={() => refreshFromApi()}>Thử lại</Button></div>;
+  }
+
   return (
     <div>
       <div className="no-print">
@@ -534,7 +539,7 @@ export default function PaymentTransactionsPage() {
                 .filter((p) => p.status === 'Active')
                 .map((p) => ({
                   value: p.id,
-                  label: `${p.name} — ${formatVND(p.price)} (${p.durationDays} ngày)`,
+                  label: `${p.name} — ${formatVND(p.price)} (${termLabel(p)})`,
                 }))}
             />
           </Form.Item>

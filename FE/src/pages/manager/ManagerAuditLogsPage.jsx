@@ -20,7 +20,7 @@ const MODULE_COLORS = {
 };
 
 export default function ManagerAuditLogsPage() {
-  const { auditLogs } = useData();
+  const { collectionErrors = [], refreshFromApi, auditLogs } = useData();
   const [moduleFilter, setModuleFilter] = useState('ALL');
   const [keyword, setKeyword] = useState('');
   const [dateRange, setDateRange] = useState(null);
@@ -86,17 +86,19 @@ export default function ManagerAuditLogsPage() {
       render: (action, record) => (
         <div>
           <p className="font-semibold text-slate-900">{action}</p>
-          {(record.detail || record.ipAddress) && (
+          {record.detail && (
             <p className="mt-0.5 text-xs text-slate-500">
               {record.detail}
-              {record.detail && record.ipAddress ? ' · ' : ''}
-              {record.ipAddress ? `IP: ${record.ipAddress}` : ''}
             </p>
           )}
         </div>
       ),
     },
   ];
+
+  if (["auditLogs"].some(key => collectionErrors.includes(key))) {
+    return <div role="alert">Không tải đủ dữ liệu. <Button onClick={() => refreshFromApi()}>Thử lại</Button></div>;
+  }
 
   return (
     <div>

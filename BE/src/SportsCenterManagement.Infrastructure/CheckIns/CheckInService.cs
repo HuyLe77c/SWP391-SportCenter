@@ -216,7 +216,7 @@ public sealed class CheckInService(SportsCenterDbContext db, AuditWriter auditWr
         if (groupClass is null)
             return CheckInResult.Failure(CheckInErrorCodes.BenefitInvalid, "The membership does not include group classes.");
 
-        if (!groupClass.IsUnlimited)
+        if (!groupClass.IsUnlimited && (groupClass.Value.HasValue || groupClass.WeeklyLimit is null))
         {
             var allowance = groupClass.Value ?? 0;
             var committed = await MembershipUsage.CommittedAsync(db, membership.MembershipId, groupClass.Type, cancellationToken);

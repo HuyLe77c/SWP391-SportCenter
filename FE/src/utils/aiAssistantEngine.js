@@ -70,8 +70,8 @@ export function buildContextAwareReply(question, ctx) {
       const lines = activePackages
         .map(
           (p) =>
-            `- **${p.name}** — **${formatVND(p.price)}** (${p.durationDays} ngày, ${
-              p.maxClassesPerWeek >= 99 ? 'không giới hạn lớp/tuần' : `tối đa ${p.maxClassesPerWeek} lớp/tuần`
+            `- **${p.name}** — **${formatVND(p.price)}** (${termLabel(p)}, ${
+              classLabel(p.maxClassesPerWeek, p)
             })${p.description ? `: ${p.description}` : ''}`
         )
         .join('\n');
@@ -155,7 +155,7 @@ export function buildContextAwareReply(question, ctx) {
       .map(
         (p) =>
           `- **${p.name}** — **${formatVND(p.price)}** (${termLabel(p)} · Bậc ${p.priority ?? 1}, ${
-            classLabel(p.maxClassesPerWeek)
+            classLabel(p.maxClassesPerWeek, p)
           })${p.description ? `: ${p.description}` : ''}`
       )
       .join('\n');

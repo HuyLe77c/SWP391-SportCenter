@@ -24,7 +24,8 @@ export const plansApi = {
   },
 
   // Memberships
-  getMemberships: async (params = { page: 1, pageSize: 100 }) => {
+  getMemberships: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/memberships', { params });
     const res = await axiosClient.get('/memberships', { params });
     return unwrapList(res);
   },

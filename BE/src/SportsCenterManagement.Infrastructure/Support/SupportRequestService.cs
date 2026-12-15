@@ -458,9 +458,10 @@ public sealed class SupportRequestService(
 
         var isMember = await IsRequestOwnerAsync(supportRequest, actor, cancellationToken);
         var now = DateTime.UtcNow;
+        var replyId = Guid.NewGuid();
         db.Messages.Add(new Message
         {
-            MessageId = Guid.NewGuid(),
+            MessageId = replyId,
             MessageType = "SupportReply",
             ParentMessageId = supportRequest.MessageId,
             SenderUserId = actor.UserId,
@@ -490,6 +491,19 @@ public sealed class SupportRequestService(
             return SupportRequestResults.Failure<SupportRequestResponse>(
                 SupportErrorCodes.ConcurrencyConflict,
                 "The support request was changed by someone else. Reload it and try again.");
+        }
+
+        if (!isMember)
+        {
+            var recipient = await db.Members.AsNoTracking()
+                .Where(m => m.MemberId == supportRequest.MemberId)
+                .Select(m => m.UserId)
+                .SingleOrDefaultAsync(cancellationToken);
+            await notifications.TryPublishAsync(
+                recipient, NotificationTypes.SupportReplyReceived,
+                "Phản hồi từ bộ phận hỗ trợ",
+                $"Yêu cầu {supportRequest.Code} có phản hồi mới. Vui lòng mở mục Hỗ trợ để xem.",
+                "SupportReply", replyId, cancellationToken);
         }
 
         await auditWriter.TryWriteAsync(

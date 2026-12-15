@@ -117,3 +117,9 @@ Mở trình duyệt tại: `http://localhost:5173`
 - Trước khi bắt đầu code mỗi ngày, chạy `git pull origin dev`.
 - Sau khi làm xong 1 màn hình và chạy thử `npm run build` không lỗi, tạo Pull Request merge vào `dev`.
 - Chỉ merge `dev` → `main` khi cả team đã test ổn định.
+
+## Gói tập, thanh toán và dữ liệu phân trang
+
+Trong FE, dùng `npm ci`, `node --test tests/*.test.js` và `npm run build`. Chạy QA tích hợp với VITE_USE_MOCK=false và VITE_API_BASE_URL trỏ đến API QA riêng. Cập nhật BE trước FE để máy chủ hiểu weeklyLimit. Khi sửa hồ sơ, chỉ gửi dữ liệu hồ sơ. Thu tiền là thao tác riêng có số thực nhận và khóa chống gửi trùng. Khi chưa biết kết quả, đối chiếu lịch sử và dùng lại khóa cũ.
+
+Giữ durationValue và durationUnit khi tính hạn. Mốc hết hiệu lực chính thức lấy từ endAt. Hạn mức tuần và tổng lượt cả kỳ là hai quyền độc lập. Những màn hình cần danh sách đầy đủ phải kiểm tra metadata phân trang, lỗi giữa chừng không được coi là danh sách rỗng. Truyền page rõ ràng khi chỉ cần một trang.

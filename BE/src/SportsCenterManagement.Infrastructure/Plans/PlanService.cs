@@ -326,6 +326,14 @@ public sealed class PlanService(SportsCenterDbContext db, AuditWriter auditWrite
                 return false;
             }
 
+            if (benefit.WeeklyLimit is not null && (benefit.WeeklyLimit is < 1 or > 10000 ||
+                benefit.IsUnlimited || !string.Equals(benefit.Type, "GroupClass", StringComparison.OrdinalIgnoreCase)))
+            {
+                json = "[]";
+                detail = "WeeklyLimit requires a limited GroupClass benefit and a positive limit.";
+                return false;
+            }
+
             if (!benefit.IsUnlimited && benefit.Value is < 0)
             {
                 json = "[]";

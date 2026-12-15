@@ -1,3 +1,5 @@
+import ProfilePayment from '@/components/payment/ProfilePayment';
+import { validCash } from '@/utils/plan';
 import { termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -9,6 +11,7 @@ import {
   Drawer,
   Form,
   Input,
+  InputNumber,
   Modal,
   Select,
   Space,
@@ -46,6 +49,7 @@ export default function ReceptionistMembersPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [detailId, setDetailId] = useState(null);
 
+  const [payment, setPayment] = useState(null);
   const [createOpen, setCreateOpen] = useState(false);
   const [renewMember, setRenewMember] = useState(null);
   const [createForm] = Form.useForm();
@@ -217,26 +221,9 @@ export default function ReceptionistMembersPage() {
         return;
       }
 
-      if (pkg && createdMemberId) {
-        const txRes = ENV.USE_MOCK
-          ? await createTransaction({
-              memberId: createdMemberId, packageId: pkg.id, amount: pkg.price, status: 'Paid',
-            }, actorName)
-          : await collectCash({
-            memberId: createdMemberId,
-            memberName: values.fullName.trim(),
-            planId: pkg.id,
-            receivedAmount: pkg.price,
-            key: createIdempotencyKey('counter-membership'),
-          });
-        if (txRes && txRes.ok === false) {
-          notify.warning(`Đã tạo hội viên. Thu tiền: ${txRes.message || 'chưa xác nhận được kết quả.'}`);
-          setCreateOpen(false);
-          return;
-        }
-      }
-
-      notify.success(`Đã đăng ký hội viên "${values.fullName}"${pkg && createdMemberId ? ' và đăng ký gói tập' : ''} thành công!`);
+      if (pkg && createdMemberId) setPayment({ memberId: createdMemberId, name: values.fullName, plan: pkg });
+      if (savedRes.warning) notify.warning(savedRes.warning);
+      else notify.success('Đã lưu hồ sơ hội viên.');
       setCreateOpen(false);
     } catch {
       // Form validation displays field errors.
@@ -297,7 +284,7 @@ export default function ReceptionistMembersPage() {
             membershipId: purchase ? undefined : membershipId,
             upgradePrice: upgrading ? targetPlan.price : undefined,
             planId: values.packageId,
-            receivedAmount: targetPlan.price,
+            receivedAmount: values.receivedAmount,
             key: createIdempotencyKey('counter-membership'),
           });
       if (!result?.ok) {
@@ -718,6 +705,7 @@ export default function ReceptionistMembersPage() {
             label="Chọn gói thành viên đăng ký kèm"
           >
             <Select
+              allowClear
               options={activePackages.map((p) => ({
                 value: p.id,
                 label: `${p.name} — ${formatVND(p.price)} (${termLabel(p)} · Bậc ${p.priority ?? 1})`,
@@ -727,7 +715,7 @@ export default function ReceptionistMembersPage() {
           {selectedCreatePlan && (() => {
             const createPkg = activePackages.find((p) => p.id === selectedCreatePlan);
             return createPkg ? (
-              <Form.Item label="Số tiền thu tại quầy">
+              <Form.Item label="Phải thu sau khi lưu hồ sơ (xác nhận riêng)">
                 <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
                   {formatVND(createPkg.price)}
                 </span>
@@ -740,6 +728,7 @@ export default function ReceptionistMembersPage() {
         </Form>
       </Modal>
 
+      {payment && <ProfilePayment intent={payment} onClose={() => setPayment(null)} />}
       {/* Renew Package at Desk Modal */}
       <Modal
         open={Boolean(renewMember)}
@@ -754,6 +743,9 @@ export default function ReceptionistMembersPage() {
         {renewMember && (
           <Form
             form={renewForm}
+            onValuesChange={(changes) => {
+              if ('packageId' in changes) renewForm.setFieldValue('receivedAmount', null);
+            }}
             layout="vertical"
             requiredMark={false}
           >
@@ -780,10 +772,10 @@ export default function ReceptionistMembersPage() {
             </Form.Item>
             {upgrading && <UpgradeNotice current={currentPlan} target={targetPlan} />}
             {targetPlan && (
-              <Form.Item label="Số tiền thu tại quầy">
-                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
-                  {formatVND(targetPlan.price)}
-                </span>
+              <Form.Item name="receivedAmount" label={'Tiền thực nhận · Phải thu ' + formatVND(targetPlan.price)}
+                rules={[{ validator: (_, value) => validCash(value, targetPlan.price)
+                  ? Promise.resolve() : Promise.reject(new Error('Nhập đúng số tiền thực nhận bằng giá gói.')) }]}>
+                <InputNumber min={0} className="w-full" placeholder="Nhập số tiền thực nhận (VND)" />
               </Form.Item>
             )}
             <Form.Item label="Phương thức thanh toán">

@@ -139,6 +139,13 @@ public sealed class SupportRequestsEndpointsTests
             new { body = "Thank you, the receipt code is RC-20261201-F50D0E." });
         Assert.Equal(HttpStatusCode.OK, memberReply.StatusCode);
 
+        var repliesForOwner = await member.GetFromJsonAsync<NotificationPageResponse>(
+            "/api/v1/notifications?type=NOTI-015");
+        Assert.Equal(1, repliesForOwner!.TotalCount);
+        var repliesForStaff = await reception.GetFromJsonAsync<NotificationPageResponse>(
+            "/api/v1/notifications?type=NOTI-015");
+        Assert.Equal(0, repliesForStaff!.TotalCount);
+
         var withReplies = await memberReply.Content.ReadFromJsonAsync<SupportRequestResponse>();
         Assert.Equal(2, withReplies!.ReplyCount);
         Assert.Equal(2, withReplies.Replies.Count);

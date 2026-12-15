@@ -1,0 +1,52 @@
+vite v6.4.6 building for production...
+transforming...
+✓ 3794 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         1.08 kB │ gzip:   0.57 kB
+dist/assets/ProfilePage-BeK2x9j7.css                    1.97 kB │ gzip:   0.66 kB
+dist/assets/PaymentTransactionsPage-BFnv7zBN.css        2.87 kB │ gzip:   1.05 kB
+dist/assets/index-DySV7sxp.css                         90.39 kB │ gzip:  14.95 kB
+dist/assets/PageHeader-C4G7IQ5e.js                      0.68 kB │ gzip:   0.40 kB
+dist/assets/UpgradeNotice-WwDnG1-W.js                   0.80 kB │ gzip:   0.54 kB
+dist/assets/authApi-DYk84gMh.js                         0.99 kB │ gzip:   0.35 kB
+dist/assets/DateRangeFilter-8v6Ps7Ba.js                 1.09 kB │ gzip:   0.50 kB
+dist/assets/StatCard-D1EXMUr-.js                        1.96 kB │ gzip:   0.83 kB
+dist/assets/ProfilePayment-Dw0glwdk.js                  2.16 kB │ gzip:   1.25 kB
+dist/assets/ManagerAuditLogsPage-h7u7u11U.js            3.60 kB │ gzip:   1.82 kB
+dist/assets/ManagerRolesPage-CUVWnyz-.js                4.32 kB │ gzip:   2.14 kB
+dist/assets/ForgotPasswordPage-u-WgVzys.js              5.74 kB │ gzip:   2.39 kB
+dist/assets/ResetPasswordPage-RiGGWx26.js               5.86 kB │ gzip:   2.39 kB
+dist/assets/MemberAiAssistantPage-DuFnvKbQ.js           6.02 kB │ gzip:   2.74 kB
+dist/assets/ManagerPackagesPage-jOaWOnjE.js             8.27 kB │ gzip:   3.23 kB
+dist/assets/CoachSchedulePage-DOJYI9GX.js               8.35 kB │ gzip:   3.09 kB
+dist/assets/MemberTrainingPage-CMYUF0iF.js              8.70 kB │ gzip:   3.03 kB
+dist/assets/RegisterPage-w3urNzXs.js                    9.72 kB │ gzip:   3.49 kB
+dist/assets/CoachResultsPage-C-_rRbZq.js                9.84 kB │ gzip:   3.81 kB
+dist/assets/MemberPackagesPage-D5YdB-RL.js             10.51 kB │ gzip:   3.85 kB
+dist/assets/CoachAttendancePage-CGnNLbDI.js            11.15 kB │ gzip:   4.00 kB
+dist/assets/CoachPlansPage-BMJ3NOrg.js                 11.53 kB │ gzip:   3.96 kB
+dist/assets/CoachStudentsPage-CdAhuJHU.js              11.67 kB │ gzip:   4.28 kB
+dist/assets/ReceptionistSupportPage-Bc1BPk8R.js        11.67 kB │ gzip:   4.28 kB
+dist/assets/ManagerDashboardPage-CzdbIYei.js           12.37 kB │ gzip:   4.49 kB
+dist/assets/MemberClassesPage-Dl4-0V1u.js              12.95 kB │ gzip:   4.82 kB
+dist/assets/MemberNoticesPage-DhESLIm4.js              13.16 kB │ gzip:   4.24 kB
+dist/assets/ManagerUsersPage-rZqpOIcB.js               13.29 kB │ gzip:   4.87 kB
+dist/assets/ProfilePage-DOZnkMnv.js                    15.86 kB │ gzip:   6.12 kB
+dist/assets/ReceptionistBookingPage-CmdKivVw.js        16.98 kB │ gzip:   6.38 kB
+dist/assets/ReceptionistMembersPage-BVBNXQ4J.js        17.88 kB │ gzip:   6.34 kB
+dist/assets/WeeklyTimetable-C_oSV6Vr.js                19.06 kB │ gzip:   5.97 kB
+dist/assets/PaymentTransactionsPage-BDLr4Y45.js        19.27 kB │ gzip:   6.52 kB
+dist/assets/OnlineCheckoutModal-BQTlxvyH.js            21.47 kB │ gzip:   6.56 kB
+dist/assets/ManagerClassesPage-D-crwM5r.js             23.30 kB │ gzip:   7.47 kB
+dist/assets/MemberAutoPlannerPage-D83mdB-V.js          24.14 kB │ gzip:   8.30 kB
+dist/assets/MemberHealthCalculatorPage-FjfVLYoY.js     26.96 kB │ gzip:   8.67 kB
+dist/assets/CoachAiRecommendPage-CKQWXE8z.js           27.56 kB │ gzip:   9.80 kB
+dist/assets/vendor-icons-CgpF8kky.js                   36.05 kB │ gzip:   7.02 kB
+dist/assets/MemberSchedulePage-C-4sjLIG.js             48.05 kB │ gzip:  17.24 kB
+dist/assets/vendor-react-CE1xQGc6.js                  164.15 kB │ gzip:  53.73 kB
+dist/assets/ReceptionistCheckinPage-BTylSjqi.js       355.99 kB │ gzip: 106.97 kB
+dist/assets/index-BawM3hmt.js                         417.25 kB │ gzip: 129.45 kB
+dist/assets/vendor-charts-DITGaeLf.js                 443.86 kB │ gzip: 117.58 kB
+dist/assets/vendor-antd-fIu4m2gz.js                 1,205.48 kB │ gzip: 375.31 kB
+✓ built in 7.42s

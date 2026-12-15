@@ -1,0 +1,37 @@
+auth/login 200      http://localhost:5173
+members 201  Active
+members 409 MEMBER_ALREADY_EXISTS 409
+members 400 VALIDATION_ERROR 400
+members 200    100 112
+members 200    12 112
+audit-logs 200    100 112
+audit-logs 200    12 112
+plans 400 VALIDATION_ERROR 400
+plans 201
+Manager members 112 audit 113 plans 1
+reports/revenue 200
+Revenue 0 0
+Profile only true null
+reports/revenue 200
+Revenue 0 0
+Profile with plan, no amount true null
+reports/revenue 200
+Revenue 0 0
+Collection errors []
+Counter false 409 PAYMENT_AMOUNT_MISMATCH
+reports/revenue 200
+Revenue 0 0
+Counter true
+reports/revenue 200
+Revenue 150000 1
+Counter true
+reports/revenue 200
+Revenue 150000 1
+memberships 200    1 1
+Membership count 1
+reports/members 200
+Reported members 112
+members 200    100 112
+audit-logs 200    100 115
+memberships 200    1 1
+Manager after 112 115

@@ -543,3 +543,11 @@ Direct cash membership purchase and renewal now require `receivedAmount` and the
 ## SePay bank-transfer payments
 
 BankTransfer/SePay is implemented alongside Cash and disabled by default. See [API contract](docs/api/sepay-payments.md) and [setup/reconciliation](docs/sepay-operations.md). Only authenticated, matching bank-transfer webhooks settle online payments and activate memberships; Cash Confirmation cannot settle them. Review the AddSePayPayments migration before enabling. Existing Cash-only descriptions above refer to the legacy baseline, which this additive upgrade extends. No online renewal or automated refund is provided in this release.
+
+## Cập nhật hợp đồng và kiểm thử tháng 12/2026
+
+- Với DB do EF quản lý, đặt SPORTS_MIGRATION_SQL trỏ đến SQL Server QA riêng. Từ BE chạy `dotnet ef database update --project src/SportsCenterManagement.Infrastructure --startup-project src/SportsCenterManagement.Api`. Kiểm tra DB đích trước khi chạy. Hai migration cuối bổ sung RegistrationType và Priority.
+- Với DB tạo bằng SQL, xem [hướng dẫn tương thích](../QA-FIX-REPORT/DATABASE-CHANGES.md). ApprovedSchema là mốc lịch sử. CloudDeploySchema dành cho DB trống.
+- GroupClass có thêm weeklyLimit tùy chọn, độc lập với value của toàn kỳ. Tuần bắt đầu thứ Hai theo giờ Việt Nam. POST /api/v1/bookings/course/{classId} kiểm tra mọi tuần trước khi ghi. Không suy diễn hạn mức tuần cho hợp đồng cũ.
+- NOTI-015 báo cho chủ phiếu khi nhân viên phản hồi, theo từng mã phản hồi. Không chép nội dung trao đổi vào thông báo.
+- Mặc định test so sánh OpenAPI với docs/api/openapi.json. Chỉ khi đổi hợp đồng có chủ đích, đặt SPORTS_EXPORT_OPENAPI=1 cho test SwaggerSnapshotIsExportedFromRunningApi rồi bỏ biến và kiểm tra diff. Để kiểm thử SQL, đặt SPORTS_AUDIT_SQL trỏ đến instance QA riêng có quyền tạo DB kiểm thử, chạy `dotnet test SportsCenterManagement.sln --collect:"XPlat Code Coverage"`.

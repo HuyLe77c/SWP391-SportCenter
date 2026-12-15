@@ -1,7 +1,8 @@
-import axiosClient, { createIdempotencyKey, unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { fetchAllPages, createIdempotencyKey, unwrapData, unwrapList } from './axiosClient';
 
 export const paymentsApi = {
-  getPayments: async (params = { page: 1, pageSize: 100 }) => {
+  getPayments: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/payments', { params });
     const res = await axiosClient.get('/payments', { params });
     return unwrapList(res);
   },

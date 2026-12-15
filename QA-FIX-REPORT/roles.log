@@ -1,0 +1,48 @@
+auth/login 200      http://localhost:5173
+members 201  Active
+members/f0885c88-70f8-f111-aa85-f0025d2b78c5/account 200  Active
+employees 201  Active
+employees 201  Active
+Chrome Coach /coach/schedule
+auth/login 200      http://localhost:5173
+Chrome Receptionist /receptionist/members
+auth/login 200      http://localhost:5173
+Chrome Member /member/schedule
+auth/login 200      http://localhost:5173
+Chrome Manager /manager/dashboard
+auth/login 200      http://localhost:5173
+support-requests 201  Open
+ticket visible to desk
+support-requests/6a17c594-49a7-4391-bad7-7ed3a7b27d24/assign 200  InProgress
+support-requests/6a17c594-49a7-4391-bad7-7ed3a7b27d24/replies 200  InProgress
+support-requests/6a17c594-49a7-4391-bad7-7ed3a7b27d24 200  InProgress
+notifications/unread-count 200
+unread before 1
+Member 500 /api/v1/notifications
+mark response 500
+notifications/unread-count 200
+failed acknowledgement did not mark read
+mark response 200
+notifications/unread-count 200
+read-all persisted after reload
+support-requests/6a17c594-49a7-4391-bad7-7ed3a7b27d24/status 200  Closed
+plans 201
+reports/revenue 200
+members/f0885c88-70f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+reports/revenue 200
+receipts/9156d65f-932c-498b-943d-21c2783a2a4e 200   130000
+membership + receipt + response loss replay OK
+sports 201
+classes 201  Draft
+classes/232ce17a-c46e-40f5-b046-fd24046070ea/publish 200  Published
+class-sessions 201  Open
+class-sessions 201  Open
+bookings 201  Confirmed
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422
+bookings/e474938e-0671-4ac3-8eb9-def6ddba9cf9/cancel 200  Cancelled
+bookings 201  Confirmed
+weekly limit cancellation and rebooking OK
+class-sessions/6418fe0c-3552-4756-a1f1-e065c75f38ef/reschedule 409 COACH_TIME_CONFLICT 409
+class-sessions/6418fe0c-3552-4756-a1f1-e065c75f38ef/reschedule 200  Full
+notifications 200    1 1
+schedule conflict, move and notification OK

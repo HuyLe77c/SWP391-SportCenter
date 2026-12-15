@@ -1,4 +1,4 @@
-import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const coachApi = {
   getCoachSchedule: async (coachId, params = {}) => {
@@ -6,13 +6,15 @@ export const coachApi = {
     return unwrapData(res);
   },
 
-  getMyStudents: async (params = { page: 1, pageSize: 100 }) => {
+  getMyStudents: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/coaches/me/students', { params });
     const res = await axiosClient.get('/coaches/me/students', { params });
     return unwrapList(res);
   },
 
   // Attendance
-  getMyAttendanceHistory: async (params = { page: 1, pageSize: 100 }) => {
+  getMyAttendanceHistory: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/attendances/my', { params });
     const res = await axiosClient.get('/attendances/my', { params });
     return unwrapList(res);
   },
@@ -43,7 +45,8 @@ export const coachApi = {
   },
 
   // Workout Plans
-  getWorkoutPlans: async (params = { page: 1, pageSize: 100 }) => {
+  getWorkoutPlans: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/workout-plans', { params });
     const res = await axiosClient.get('/workout-plans', { params });
     return unwrapList(res);
   },
@@ -68,7 +71,8 @@ export const coachApi = {
   },
 
   // Workout Results
-  getWorkoutResults: async (params = { page: 1, pageSize: 100 }) => {
+  getWorkoutResults: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/workout-results', { params });
     const res = await axiosClient.get('/workout-results', { params });
     return unwrapList(res);
   },
@@ -78,7 +82,8 @@ export const coachApi = {
     return unwrapData(res);
   },
 
-  getExercises: async (params = { page: 1, pageSize: 100 }) => {
+  getExercises: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/exercises', { params });
     const res = await axiosClient.get('/exercises', { params });
     return unwrapList(res);
   },

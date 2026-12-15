@@ -88,8 +88,8 @@ export default function MemberNoticesPage() {
     );
   }, [supportTickets, user]);
 
-  const handleMarkAll = () => {
-    markAllNotificationsRead();
+  const handleMarkAll = async () => {
+    if (await markAllNotificationsRead() === false) return;
     notify.success('Đã đánh dấu toàn bộ thông báo là đã đọc.');
   };
 

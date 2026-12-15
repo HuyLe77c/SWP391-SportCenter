@@ -448,6 +448,30 @@ public sealed class BookingsEndpointsTests
     }
 
     [Fact]
+    public async Task WeeklyQuotaRejectsCourseAtomically()
+    {
+        using var factory = TestApiFactory.Create();
+        var managerUser = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+
+        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901111124", memberUser.Id,
+            benefits: [new { type = "GroupClass", value = 10, weeklyLimit = 1, unit = "Session", isUnlimited = false }]);
+        using var client = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var first = await CreateBookableSessionAsync(manager, 1, Slot(1, 18));
+        await CreateSessionAsync(manager, first.ClassId, Slot(1, 20), 1);
+
+        var response = await client.PostAsync($"/api/v1/bookings/course/{first.ClassId}", null);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
+        Assert.Equal(BookingErrorCodes.InsufficientCredit, await CodeOfAsync(response));
+        var mine = await client.GetFromJsonAsync<BookingPageResponse>("/api/v1/bookings/my");
+        Assert.Equal(0, mine!.TotalCount);
+        var availability = await client.GetFromJsonAsync<SessionAvailabilityResponse>(
+            $"/api/v1/class-sessions/{first.SessionId}/availability");
+        Assert.Equal(1, availability!.RemainingSeats);
+    }
+
+    [Fact]
     public async Task FullLastSessionPreventsPartialCourseAndExistingBookingIsPreserved()
     {
         using var factory = TestApiFactory.Create();

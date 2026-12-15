@@ -1,0 +1,50 @@
+auth/login 200      http://localhost:5173
+members 201  Active
+members/c2ca661e-72f8-f111-aa85-f0025d2b78c5/account 200  Active
+employees 201  Active
+employees 201  Active
+Chrome Coach /coach/schedule
+auth/login 200      http://localhost:5173
+Chrome Receptionist /receptionist/members
+auth/login 200      http://localhost:5173
+Chrome Member /member/schedule
+auth/login 200      http://localhost:5173
+Chrome Manager /manager/dashboard
+auth/login 200      http://localhost:5173
+support-requests 201  Open
+ticket visible to desk
+support-requests/8c6c852d-ddb3-413a-8781-cb28e2d8b263/assign 200  InProgress
+support-requests/8c6c852d-ddb3-413a-8781-cb28e2d8b263/replies 200  InProgress
+support-requests/8c6c852d-ddb3-413a-8781-cb28e2d8b263 200  InProgress
+notifications/unread-count 200
+unread before 1
+Member 500 /api/v1/notifications
+mark response 500
+notifications/unread-count 200
+failed acknowledgement did not mark read
+mark response 200
+notifications/unread-count 200
+read-all persisted after reload
+support-requests/8c6c852d-ddb3-413a-8781-cb28e2d8b263/status 200  Closed
+plans 201
+reports/revenue 200
+members/c2ca661e-72f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+reports/revenue 200
+receipts/a4e2f239-0ea3-48f2-ac92-8764b9ba2841 200   130000
+membership + receipt + response loss replay OK
+sports 201
+classes 201  Draft
+classes/49e305cf-b823-43ec-9ed3-6a468f710d1c/publish 200  Published
+class-sessions 201  Open
+class-sessions 201  Open
+bookings 201  Confirmed
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422
+bookings/b0a026d9-f760-46ab-9d2e-7a35fbba8fc2/cancel 200  Cancelled
+bookings 201  Confirmed
+weekly limit cancellation and rebooking OK
+class-sessions/812f55ec-9588-44a6-951a-11b16e51826d/reschedule 409 COACH_TIME_CONFLICT 409
+class-sessions/812f55ec-9588-44a6-951a-11b16e51826d/reschedule 200  Full
+notifications 200    1 1
+Coach THỨ 2 1 21/12/2026 THỨ 4 1 23/12/2026 23/12/2026 true
+Member THỨ 4 1 23/12/2026 23/12/2026 true
+schedule conflict, move and notification OK

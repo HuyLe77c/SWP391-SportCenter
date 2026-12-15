@@ -1,0 +1,12 @@
+auth/login 200      http://localhost:5173
+login OK
+Members CSV 112
+search OK
+Audit CSV 115
+reports/revenue 200
+reports/revenue 200
+profile save no payment OK
+reports/revenue 200
+explicit payment OK
+reports/revenue 200
+reload OK

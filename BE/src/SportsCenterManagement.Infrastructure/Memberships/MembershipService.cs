@@ -409,7 +409,7 @@ public sealed class MembershipService(
             };
         }
 
-        if (!benefit.IsUnlimited)
+        if (!benefit.IsUnlimited && (benefit.Value.HasValue || benefit.WeeklyLimit is null))
         {
             var allowance = benefit.Value ?? 0;
             var used = await MembershipUsage.CommittedAsync(

@@ -1,4 +1,4 @@
-import axiosClient, { unwrapData, unwrapList } from './axiosClient';
+import axiosClient, { fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const frontDeskApi = {
   // Check-ins (CheckInsController: /api/v1/check-ins)
@@ -17,7 +17,8 @@ export const frontDeskApi = {
   },
 
   // Support Requests (SupportRequestsController: /api/v1/support-requests)
-  getSupportRequests: async (params = { page: 1, pageSize: 100 }) => {
+  getSupportRequests: async (params = {}) => {
+    if (params.page == null) return fetchAllPages('/support-requests', { params });
     const res = await axiosClient.get('/support-requests', { params });
     return unwrapList(res);
   },

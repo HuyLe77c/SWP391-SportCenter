@@ -1,0 +1,45 @@
+auth/login 200      http://localhost:5173
+members 201  Active
+members/db63129c-71f8-f111-aa85-f0025d2b78c5/account 200  Active
+employees 201  Active
+employees 201  Active
+auth/login 200      http://localhost:5173
+auth/login 200      http://localhost:5173
+auth/login 200      http://localhost:5173
+plans 201
+members/db63129c-71f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+sports 201
+classes 201  Draft
+classes/7c17fcec-f0a2-4d1c-a0e1-93d1b5b47507/publish 200  Published
+class-sessions 201  Open
+bookings 201  Confirmed
+coaches/me/students 200    1 1
+check-ins 200  Present
+class-sessions/668f2f06-1b9d-418d-82ea-6edd639dd9b1/attendance 422 CLASS_SESSION_CLOSED 422
+class-sessions/668f2f06-1b9d-418d-82ea-6edd639dd9b1/attendance 409 ATTENDANCE_DUPLICATE 409
+coach update 200
+class-sessions/668f2f06-1b9d-418d-82ea-6edd639dd9b1/attendance 200
+workout-plans 201  Active
+workout-results 201  Complete
+workout-results 200    1 1
+attendances/my 200    1 1
+training attendance and history OK
+members 201  Active
+members/c346c8a8-71f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+class-sessions 201  Open
+bookings 201  Confirmed
+bookings 409 CLASS_SESSION_FULL 409
+last seat OK
+plans 201
+members 201  Active
+members/ca46c8a8-71f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+class-sessions 201  Open
+bookings 422 MEMBERSHIP_BENEFIT_INVALID 422
+check-ins 404 CHECKIN_BOOKING_NOT_FOUND 404
+gym, booking-only check-in policy OK
+members 201  Active
+members/ce46c8a8-71f8-f111-aa85-f0025d2b78c5/memberships 201  Active
+bookings 422 MEMBERSHIP_EXPIRED 422
+memberships/49c7f6a4-0571-45a4-b6fd-392ad26de5a2/renew 201  Active
+bookings 201  Confirmed
+expired, renew, book OK

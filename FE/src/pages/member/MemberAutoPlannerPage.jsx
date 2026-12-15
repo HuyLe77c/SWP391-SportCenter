@@ -624,7 +624,7 @@ export default function MemberAutoPlannerPage() {
                 <p className="mt-1 text-[11px] text-slate-500">
                   Gói hiện tại ({currentPkg.name}):{' '}
                   <strong>
-                    {classLabel(currentPkg.maxClassesPerWeek)}
+                    {classLabel(currentPkg.maxClassesPerWeek, currentPkg)}
                   </strong>
                 </p>
               )}

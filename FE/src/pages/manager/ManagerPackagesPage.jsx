@@ -1,4 +1,5 @@
-import { termOptions, termLabel, classLabel } from '@/utils/plan';
+import dayjs from 'dayjs';
+import { addPlanTerm, termOptions, termLabel, classLabel } from '@/utils/plan';
 import { useState } from 'react';
 import {
   Button,
@@ -49,7 +50,8 @@ export default function ManagerPackagesPage() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      values.durationDays = values.term === 'Year' ? 365 : values.term === 'Month' ? 30 : editingPkg.durationDays;
+      const today = dayjs().startOf('day');
+      values.durationDays = values.term === 'Legacy' ? editingPkg.durationDays : addPlanTerm(today, values).diff(today, 'day');
       setSaving(true);
       const res = await savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
       if (res && !res.ok) {
@@ -210,7 +212,7 @@ export default function ManagerPackagesPage() {
                       </span>
                       <span className="flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        {classLabel(pkg.maxClassesPerWeek)}
+                        {classLabel(pkg.maxClassesPerWeek, pkg)}
                       </span>
                     </div>
                   </div>
@@ -303,8 +305,8 @@ export default function ManagerPackagesPage() {
             <Form.Item
               name="maxClassesPerWeek"
               label="Số buổi học tối đa / tuần"
-              extra="0 = chỉ tập gym · 99 = không giới hạn"
-              rules={[{ required: true }]}
+              rules={[{ required: !editingPkg?.totalClasses || editingPkg.maxClassesPerWeek != null }]}
+              extra={editingPkg?.totalClasses ? 'Giữ nguyên hạn mức để bảo toàn tổng số buổi cũ. Đổi hạn mức sẽ thay bằng quy định theo tuần.' : '0 = chỉ tập gym · 99 = không giới hạn'}
             >
               <InputNumber className="w-full" min={0} max={99} precision={0} />
             </Form.Item>

@@ -1,3 +1,4 @@
+import { readAllPages } from '../utils/pagination';
 import axios from 'axios';
 import { ENV } from '@/config/env';
 
@@ -56,23 +57,20 @@ export function unwrapList(payload) {
   return [];
 }
 
-export async function fetchAllPages(path, { params, signal } = {}) {
-  const items = [];
-  let page = 1;
-  let totalPages;
-  do {
+const collectionIds = {
+  '/members': 'memberId', '/memberships': 'membershipId', '/payments': 'paymentId',
+  '/audit-logs': 'changeId', '/employees': 'employeeId', '/notifications': 'notificationId',
+  '/classes': 'classId', '/class-sessions': 'sessionId', '/support-requests': 'supportRequestId',
+  '/coaches': 'coachId', '/plans': 'planId', '/bookings/my': 'bookingId',
+  '/workout-plans': 'workoutPlanId', '/workout-results': 'workoutResultId',
+};
+
+export function fetchAllPages(path, { params, signal } = {}) {
+  return readAllPages(async (page) => {
     const payload = await axiosClient.get(path, { params: { ...params, page, pageSize: 100 }, signal });
     const data = unwrapData(payload);
-    const response = Array.isArray(data) ? { ...payload.meta, items: data } : data;
-    if (!Array.isArray(response?.items) || response.page !== page ||
-        !Number.isInteger(response.totalPages) || response.totalPages < 0) {
-      throw new Error('Dữ liệu phân trang từ máy chủ không hợp lệ.');
-    }
-    items.push(...response.items);
-    totalPages = response.totalPages;
-    page += 1;
-  } while (page <= totalPages);
-  return items;
+    return Array.isArray(data) ? { ...payload.meta, items: data } : data;
+  }, collectionIds[path]);
 }
 
 const ERROR_CODE_MESSAGES = {
@@ -125,6 +123,9 @@ const ERROR_CODE_MESSAGES = {
 function extractProblemMessage(error) {
   const data = error?.response?.data;
   if (data && typeof data === 'object') {
+    if (data.code === 'MEMBERSHIP_INSUFFICIENT_CREDIT' && data.detail?.startsWith?.('Đã vượt giới hạn')) {
+      return data.detail;
+    }
     if (data.code && ERROR_CODE_MESSAGES[data.code]) {
       return ERROR_CODE_MESSAGES[data.code];
     }

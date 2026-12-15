@@ -80,7 +80,14 @@ public sealed class ApiContractReadinessTests
         {
             if(!File.Exists(Path.Combine(root.FullName,"SportsCenterManagement.sln"))) continue;
             var folder=Path.Combine(root.FullName,"docs/api");Directory.CreateDirectory(folder);
-            await File.WriteAllTextAsync(Path.Combine(folder,"openapi.json"),json);return;
+            var snapshot = Path.Combine(folder, "openapi.json");
+            if (Environment.GetEnvironmentVariable("SPORTS_EXPORT_OPENAPI") == "1")
+                await File.WriteAllTextAsync(snapshot, json);
+            var published = await File.ReadAllTextAsync(snapshot);
+            Assert.True(System.Text.Json.Nodes.JsonNode.DeepEquals(
+                System.Text.Json.Nodes.JsonNode.Parse(published), System.Text.Json.Nodes.JsonNode.Parse(json)),
+                "OpenAPI is stale. Run this test explicitly with SPORTS_EXPORT_OPENAPI=1.");
+            return;
         }
         Assert.Fail("Repository root not found for API handoff artifact.");
     }

@@ -507,7 +507,7 @@ public sealed partial class BookingService(
         DateTime now,
         DateTime sessionStartAt,
         CancellationToken cancellationToken,
-        int requiredSessions = 1)
+        DateTime[]? courseStarts = null)
     {
         var access = await MembershipAccess.ResolveAsync(
             db,
@@ -533,7 +533,14 @@ public sealed partial class BookingService(
                 "The membership does not include group classes.");
         }
 
-        if (!groupClass.IsUnlimited)
+        var requiredSessions = courseStarts?.Length ?? 1;
+        if (groupClass.WeeklyLimit is int limit &&
+            !await MembershipUsage.FitsWeeksAsync(db, membership.MembershipId,
+                courseStarts ?? [sessionStartAt], limit, cancellationToken))
+            return MembershipChoice.Rejected(BookingErrorCodes.InsufficientCredit,
+                $"Đã vượt giới hạn {limit} buổi mỗi tuần (thứ Hai đến Chủ nhật).");
+
+        if (!groupClass.IsUnlimited && (groupClass.Value.HasValue || groupClass.WeeklyLimit is null))
         {
             var allowance = groupClass.Value ?? 0;
             if (allowance <= 0)

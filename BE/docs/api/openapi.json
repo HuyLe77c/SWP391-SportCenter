@@ -2851,6 +2851,133 @@
         }
       }
     },
+    "/api/v1/bookings/course/{classId}": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "parameters": [
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/bookings/my": {
       "get": {
         "tags": [
@@ -20066,6 +20193,78 @@
           "note": {
             "type": "string",
             "nullable": true
+          },
+          "muscleGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "equipment": {
+            "type": "string",
+            "nullable": true
+          },
+          "intensity": {
+            "type": "string",
+            "nullable": true
+          },
+          "rest": {
+            "type": "string",
+            "nullable": true
+          },
+          "tempo": {
+            "type": "string",
+            "nullable": true
+          },
+          "technique": {
+            "type": "string",
+            "nullable": true
+          },
+          "commonMistake": {
+            "type": "string",
+            "nullable": true
+          },
+          "progression": {
+            "type": "string",
+            "nullable": true
+          },
+          "alternative": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AiSessionPhase": {
+        "type": "object",
+        "properties": {
+          "phase": {
+            "type": "string",
+            "nullable": true
+          },
+          "minutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "AiWeekProgression": {
+        "type": "object",
+        "properties": {
+          "week": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "focus": {
+            "type": "string",
+            "nullable": true
+          },
+          "loadAdjustment": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -20145,6 +20344,39 @@
             "items": {
               "$ref": "#/components/schemas/AiExerciseSuggestion"
             },
+            "nullable": true
+          },
+          "sessionStructure": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiSessionPhase"
+            },
+            "nullable": true
+          },
+          "weeklyProgression": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AiWeekProgression"
+            },
+            "nullable": true
+          },
+          "safetyNotes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "recoveryTips": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "estimatedCalories": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           }
         },
@@ -20416,6 +20648,13 @@
           "value": {
             "maximum": 10000,
             "minimum": 0,
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "weeklyLimit": {
+            "maximum": 10000,
+            "minimum": 1,
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -21014,6 +21253,9 @@
         "additionalProperties": false
       },
       "ClassResponse": {
+        "required": [
+          "registrationType"
+        ],
         "type": "object",
         "properties": {
           "classId": {
@@ -21034,6 +21276,10 @@
           },
           "sportIsActive": {
             "type": "boolean"
+          },
+          "registrationType": {
+            "type": "string",
+            "nullable": true
           },
           "className": {
             "type": "string",
@@ -21573,6 +21819,20 @@
         },
         "additionalProperties": false
       },
+      "CourseBookingResponse": {
+        "type": "object",
+        "properties": {
+          "createdCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alreadyBookedCount": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "CreateBookingRequest": {
         "required": [
           "sessionId"
@@ -21627,6 +21887,10 @@
           "level": {
             "maxLength": 50,
             "minLength": 0,
+            "type": "string",
+            "nullable": true
+          },
+          "registrationType": {
             "type": "string",
             "nullable": true
           },
@@ -21907,6 +22171,12 @@
             "minimum": 0,
             "type": "number",
             "format": "double"
+          },
+          "priority": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32"
           },
           "durationValue": {
             "maximum": 3650,
@@ -23657,6 +23927,10 @@
             "type": "number",
             "format": "double"
           },
+          "priority": {
+            "type": "integer",
+            "format": "int32"
+          },
           "durationValue": {
             "type": "integer",
             "format": "int32"
@@ -24147,6 +24421,11 @@
         ],
         "type": "object",
         "properties": {
+          "upgradePrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "receivedAmount": {
             "maximum": 9999999999999999.99,
             "minimum": 0,
@@ -24803,6 +25082,9 @@
         "additionalProperties": false
       },
       "SessionResponse": {
+        "required": [
+          "registrationType"
+        ],
         "type": "object",
         "properties": {
           "sessionId": {
@@ -24814,6 +25096,10 @@
             "format": "uuid"
           },
           "classNumber": {
+            "type": "string",
+            "nullable": true
+          },
+          "registrationType": {
             "type": "string",
             "nullable": true
           },
@@ -24968,6 +25254,11 @@
       "StartMembershipRenewalRequest": {
         "type": "object",
         "properties": {
+          "upgradePrice": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "planId": {
             "type": "string",
             "format": "uuid",
@@ -25207,6 +25498,10 @@
             "type": "string",
             "nullable": true
           },
+          "registrationType": {
+            "type": "string",
+            "nullable": true
+          },
           "defaultCapacity": {
             "maximum": 1000,
             "minimum": 1,
@@ -25366,6 +25661,13 @@
             "minimum": 0,
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "priority": {
+            "maximum": 2147483647,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           },
           "durationValue": {
