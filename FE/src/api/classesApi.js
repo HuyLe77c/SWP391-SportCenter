@@ -160,10 +160,8 @@ export const classesApi = {
     return bookings;
   },
 
-  getSessionBookings: async (sessionId, params = { page: 1, pageSize: 100 }) => {
-    const res = await axiosClient.get(`/class-sessions/${sessionId}/bookings`, { params });
-    return unwrapList(res);
-  },
+  getSessionBookings: (sessionId, params) =>
+    fetchAllPages(`/class-sessions/${sessionId}/bookings`, { params }),
 
   bookCourse: async (classId) =>
     unwrapData(await axiosClient.post('/bookings/course/' + classId)),

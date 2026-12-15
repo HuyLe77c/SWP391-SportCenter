@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Button, Card, Empty, Input, Modal, Pagination, Progress, Select, Spin, Tag } from 'antd';
+import { Alert, Button, Card, Checkbox, Empty, Input, Modal, Pagination, Progress, Select, Spin, Tag } from 'antd';
 import {
   CalendarCheck,
   Clock,
   MapPin,
   Plus,
+  RotateCcw,
   Search,
   Trash2,
   UserCheck,
@@ -13,6 +14,8 @@ import dayjs from 'dayjs';
 import { classesApi } from '@/api';
 import { allowsSingle } from '@/utils/registrationType';
 import { ENV } from '@/config/env';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
+import { filterFrontDeskSchedule } from '@/utils/frontDeskSchedule';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { ROLES } from '@/constants/roles';
@@ -23,6 +26,7 @@ import { translateEntitlementReason } from '@/utils/viTranslator';
 import { notify } from '@/utils/notify';
 
 const PAGE_SIZE = 8;
+const DEFAULT_FILTERS = { keyword: '', sort: 'upcoming', availability: 'all', hideBooked: false };
 const sessionLabels = {
   Scheduled: 'Chưa mở đăng ký',
   Open: 'Đang mở đăng ký',
@@ -43,8 +47,8 @@ export default function ReceptionistBookingPage() {
   );
 
   const [selectedMemberId, setSelectedMemberId] = useState(null);
-  const [keyword, setKeyword] = useState('');
-  const [sportFilter, setSportFilter] = useState('ALL');
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [bookingPage, setBookingPage] = useState(1);
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
   const [memberBookings, setMemberBookings] = useState(null);
@@ -78,7 +82,7 @@ export default function ReceptionistBookingPage() {
   const currentBookings = memberBookings?.memberId === memberId && memberBookings?.revision === revision
     ? memberBookings
     : null;
-  const bookingRows = ENV.USE_MOCK
+  const bookingRows = useMemo(() => ENV.USE_MOCK
     ? bookings.filter((booking) => booking.memberId === selectedMember?.id && booking.status === 'Confirmed')
         .map((booking) => {
           const session = classes.find((item) => item.id === booking.classId);
@@ -86,25 +90,23 @@ export default function ReceptionistBookingPage() {
             className: session?.name, startAt: session?.startTime, endAt: session?.endTime,
             location: session?.roomName };
         })
-    : currentBookings?.rows || [];
+    : currentBookings?.rows || [], [bookings, selectedMember?.id, classes, currentBookings]);
   const bookingsLoading = !ENV.USE_MOCK && Boolean(memberId) && !currentBookings;
 
-  const filteredClasses = useMemo(() => {
-    return classes.filter((c) => {
-      if (!ENV.USE_MOCK && !c.sessionId) return false;
-      if (sportFilter !== 'ALL' && c.sportId !== sportFilter) return false;
-      if (keyword.trim()) {
-        const q = keyword.trim().toLowerCase();
-        const hit =
-          c.name?.toLowerCase().includes(q) ||
-          c.coachName?.toLowerCase().includes(q) ||
-          c.sportName?.toLowerCase().includes(q);
-        if (!hit) return false;
-      }
-      return true;
-    });
-  }, [classes, sportFilter, keyword]);
+  const sessions = useMemo(() => classes.filter((c) => ENV.USE_MOCK || c.sessionId), [classes]);
+  const coaches = useMemo(() => [...new Map(sessions.filter((c) => c.coachId != null)
+    .map((c) => [c.coachId, { value: c.coachId, label: c.coachName }])).values()]
+    .sort((a, b) => a.label.localeCompare(b.label, 'vi')), [sessions]);
 
+  const changeFilters = (patch) => {
+    setFilters((prev) => ({ ...prev, ...patch }));
+    setPage(1);
+    setBookingPage(1);
+  };
+  const { classes: filteredClasses, bookings: filteredBookings, bookedIds } =
+    useMemo(() => filterFrontDeskSchedule(sessions, bookingRows, filters), [sessions, bookingRows, filters]);
+  const currentBookingPage = Math.min(bookingPage, Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE)));
+  const visibleBookings = filteredBookings.slice((currentBookingPage - 1) * PAGE_SIZE, currentBookingPage * PAGE_SIZE);
   const visiblePage = Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / PAGE_SIZE)));
   const visibleClasses = filteredClasses.slice((visiblePage - 1) * PAGE_SIZE, visiblePage * PAGE_SIZE);
   const sessionKey = visibleClasses.map((session) => session.sessionId).join(',');
@@ -218,6 +220,42 @@ export default function ReceptionistBookingPage() {
         subtitle="Chọn hội viên ở cột trái và thao tác đăng ký hoặc hủy chỗ lớp học hộ tại quầy (tự động kiểm tra trùng giờ & hạn gói)"
       />
 
+      <Card className="mb-5 rounded-xl">
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="font-bold">Lọc lịch học và lượt đặt</h3>
+          <Button type="text" icon={<RotateCcw className="h-4 w-4" />} onClick={() => {
+            setFilters(DEFAULT_FILTERS);
+            setPage(1);
+            setBookingPage(1);
+          }}>Đặt lại bộ lọc</Button>
+        </div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <Input allowClear prefix={<Search className="h-4 w-4 text-slate-400" />}
+            aria-label="Tìm lớp hoặc lượt đặt" placeholder="Tên lớp, phòng, mã đặt…"
+            value={filters.keyword} onChange={(e) => changeFilters({ keyword: e.target.value })} />
+          <Select allowClear showSearch optionFilterProp="label" aria-label="Bộ môn"
+            placeholder="Tất cả bộ môn" value={filters.sport} onChange={(sport) => changeFilters({ sport })}
+            options={sports.map((s) => ({ value: s.id, label: s.name }))} />
+          <Select allowClear showSearch optionFilterProp="label" aria-label="Huấn luyện viên"
+            placeholder="Tất cả HLV" value={filters.coach} onChange={(coach) => changeFilters({ coach })}
+            options={coaches} />
+          <Select aria-label="Sắp xếp lịch học" value={filters.sort} onChange={(sort) => changeFilters({ sort })}
+            options={[
+              { value: 'upcoming', label: 'Ưu tiên buổi sắp tới' },
+              { value: 'asc', label: 'Ngày học tăng dần' },
+              { value: 'desc', label: 'Ngày học giảm dần' },
+              { value: 'name', label: 'Tên lớp A – Z' },
+            ]} />
+        </div>
+        {!ENV.USE_MOCK && (
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <DateRangeFilter value={filters.dates} onChange={(dates) => changeFilters({ dates })} />
+            <Button onClick={() => changeFilters({ dates: [dayjs(), dayjs()] })}>Hôm nay</Button>
+            <Button onClick={() => changeFilters({ dates: [dayjs(), dayjs().add(6, 'day')] })}>7 ngày tới</Button>
+          </div>
+        )}
+      </Card>
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* LEFT COLUMN: Member Selector & Currently Booked Classes */}
         <div className="lg:col-span-5">
@@ -229,7 +267,7 @@ export default function ReceptionistBookingPage() {
               showSearch
               optionFilterProp="label"
               value={selectedMember?.id}
-              onChange={setSelectedMemberId}
+              onChange={(id) => { setSelectedMemberId(id); setPage(1); setBookingPage(1); }}
               className="mb-4 w-full"
               size="large"
               placeholder="Chọn hội viên..."
@@ -257,18 +295,19 @@ export default function ReceptionistBookingPage() {
             )}
 
             <h4 className="mb-3 text-xs font-bold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
-              Các lớp hội viên đã đăng ký ({bookingRows.length})
+              Buổi đã đăng ký ({filteredBookings.length}/{bookingRows.length})
             </h4>
 
             {bookingsLoading && <Spin tip="Đang tải lượt đặt…"><div className="py-8" /></Spin>}
             {currentBookings?.error && (
               <Alert type="error" showIcon message="Không tải được lượt đặt" description={currentBookings.error} />
             )}
-            {!bookingsLoading && !currentBookings?.error && bookingRows.length === 0 && (
-              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description="Hội viên chưa có lượt đặt đã xác nhận" />
+            {!bookingsLoading && !currentBookings?.error && filteredBookings.length === 0 && (
+              <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={!selectedMember ? 'Chọn hội viên để xem lịch đã đặt'
+                : bookingRows.length ? 'Không có lượt đặt phù hợp với bộ lọc' : 'Hội viên chưa có lượt đặt đã xác nhận'} />
             )}
             <div className="space-y-2.5">
-              {bookingRows.map((booking) => (
+              {visibleBookings.map((booking) => (
                 <div
                   key={booking.bookingId}
                   className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 dark:border-[#242938] dark:bg-[#141822]"
@@ -297,6 +336,10 @@ export default function ReceptionistBookingPage() {
                 </div>
               ))}
             </div>
+            {filteredBookings.length > PAGE_SIZE && (
+              <Pagination simple className="mt-4" current={currentBookingPage} pageSize={PAGE_SIZE}
+                total={filteredBookings.length} showSizeChanger={false} onChange={setBookingPage} />
+            )}
           </Card>
         </div>
 
@@ -310,24 +353,20 @@ export default function ReceptionistBookingPage() {
             }
             className="rounded-xl"
           >
-            <div className="mb-4 flex flex-col gap-2.5 sm:flex-row">
-              <Input
-                allowClear
-                prefix={<Search className="h-4 w-4 text-[#9CA3AF]" />}
-                placeholder="Tìm tên lớp, bộ môn hoặc HLV..."
-                value={keyword}
-                onChange={(e) => { setKeyword(e.target.value); setPage(1); }}
-                className="flex-1"
-              />
-              <Select
-                value={sportFilter}
-                onChange={(value) => { setSportFilter(value); setPage(1); }}
-                style={{ width: 190 }}
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <Select className="w-full sm:w-52" aria-label="Tình trạng lớp để đặt hộ"
+                value={filters.availability} onChange={(availability) => { setFilters({ ...filters, availability }); setPage(1); }}
                 options={[
-                  { value: 'ALL', label: 'Tất cả bộ môn' },
-                  ...sports.map((s) => ({ value: s.id, label: s.name })),
-                ]}
-              />
+                  { value: 'all', label: 'Tất cả buổi học' },
+                  { value: 'open', label: 'Còn chỗ · Đặt từng buổi' },
+                  { value: 'full', label: 'Đã đủ sĩ số' },
+                  { value: 'course', label: 'Chỉ đăng ký cả khóa' },
+                ]} />
+              <Checkbox checked={filters.hideBooked} disabled={!selectedMember}
+                onChange={(e) => { setFilters({ ...filters, hideBooked: e.target.checked }); setPage(1); }}>
+                Ẩn buổi đã đặt
+              </Checkbox>
+              <span className="ml-auto text-xs text-slate-500">{filteredClasses.length} buổi</span>
             </div>
 
             {filteredClasses.length === 0 ? (
@@ -335,7 +374,7 @@ export default function ReceptionistBookingPage() {
             ) : (
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {visibleClasses.map((cls) => {
-                  const isBooked = bookingRows.some((booking) => booking.sessionId === (cls.sessionId ?? cls.id));
+                  const isBooked = bookedIds.has(cls.sessionId ?? cls.id);
                   const result = availability?.get(cls.sessionId);
                   const data = result?.data;
                   const rawStatus = ENV.USE_MOCK ? cls.status : data ? data.status : cls.sessionStatus;
@@ -424,7 +463,7 @@ export default function ReceptionistBookingPage() {
                             danger={!canBook}
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={Boolean(pending) || !allowsSingle(cls)}
+                            disabled={Boolean(pending) || !allowsSingle(cls) || bookingsLoading}
                             loading={pending?.sessionId === cls.id}
                             onClick={() => handleBookForMember(cls, blockReason)}
                           >

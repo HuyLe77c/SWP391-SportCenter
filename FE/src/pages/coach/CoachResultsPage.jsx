@@ -21,6 +21,7 @@ import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ENV } from '@/config/env';
+import { buildResultRoster, resultOptions } from '@/utils/resultRoster';
 import { formatDate } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
@@ -41,7 +42,15 @@ export default function CoachResultsPage() {
   const [saving, setSaving] = useState(false);
   const [form] = Form.useForm();
 
-  const myClasses = useMemo(() => classes.filter((c) => c.coachId === user?.id), [classes, user]);
+  const memberId = Form.useWatch('memberId', form);
+  const classId = Form.useWatch('classId', form);
+  const myClasses = useMemo(() => {
+    const coachId = user?.employeeId ?? user?.id;
+    return classes.filter((c) => coachId != null && (c.coachId === coachId ||
+      c.raw?.coaches?.some((coach) => (coach.coachId ?? coach.employeeId) === coachId)));
+  }, [classes, user]);
+  const roster = useMemo(() => buildResultRoster(myClasses, bookings, users), [myClasses, bookings, users]);
+  const options = useMemo(() => resultOptions(roster, memberId, classId), [roster, memberId, classId]);
 
   const myStudents = useMemo(() => {
     const myClassIds = myClasses.map((c) => c.id);
@@ -91,8 +100,6 @@ export default function CoachResultsPage() {
     setEditingResult(null);
     form.resetFields();
     form.setFieldsValue({
-      memberId: myStudents[0]?.id,
-      classId: myClasses[0]?.id,
       date: dayjs(),
       durationMins: 60,
       caloriesBurned: 450,
@@ -115,8 +122,12 @@ export default function CoachResultsPage() {
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
-      const member = myStudents.find((s) => s.id === values.memberId);
-      const cls = myClasses.find((c) => c.id === values.classId);
+      const member = roster.members.get(values.memberId);
+      const cls = roster.classes.get(values.classId);
+      if (!member || !cls?.members.has(values.memberId)) {
+        form.setFields([{ name: 'classId', errors: ['Học viên không có đăng ký hợp lệ trong lớp này. Vui lòng chọn lại.'] }]);
+        return;
+      }
 
       setSaving(true);
       const res = await saveTrainingResult(
@@ -287,10 +298,23 @@ export default function CoachResultsPage() {
         <Form form={form} layout="vertical" className="mt-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Form.Item name="memberId" label="Học viên" rules={[{ required: true, message: 'Chọn học viên' }]}>
-              <Select options={myStudents.map((s) => ({ value: s.id, label: s.fullName }))} />
+              <Select
+                allowClear showSearch optionFilterProp="label"
+                placeholder="Chọn học viên"
+                notFoundContent="Không có học viên phù hợp"
+                options={options.students.map((s) => ({ value: s.id, label: s.fullName }))}
+              />
             </Form.Item>
             <Form.Item name="classId" label="Lớp học" rules={[{ required: true, message: 'Chọn lớp' }]}>
-              <Select options={myClasses.map((c) => ({ value: c.id, label: c.name }))} />
+              <Select
+                allowClear showSearch optionFilterProp="label"
+                placeholder="Chọn lớp học"
+                notFoundContent="Không có lớp phù hợp"
+                options={options.classes.map((c) => ({
+                  value: c.id,
+                  label: c.code ? c.name + ' · ' + c.code : c.name,
+                }))}
+              />
             </Form.Item>
             <Form.Item name="date" label="Ngày tập" rules={[{ required: true }]}>
               <DatePicker format="DD/MM/YYYY" className="w-full" />
