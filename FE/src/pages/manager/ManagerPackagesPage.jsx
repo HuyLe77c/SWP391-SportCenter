@@ -178,18 +178,19 @@ export default function ManagerPackagesPage() {
             return (
               <Card
                 key={pkg.id}
-                className={`flex flex-col justify-between rounded-2xl border shadow-sm transition hover:shadow-md ${
+                styles={{ body: { display: 'flex', flexDirection: 'column', flex: 1 } }}
+                className={`flex min-w-0 flex-col rounded-2xl border shadow-sm transition hover:shadow-md ${
                   isActive ? 'border-slate-200/90 bg-white' : 'border-dashed border-slate-300 bg-slate-50/70 opacity-85'
                 }`}
               >
-                <div>
+                <div className="flex-1">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                         <CreditCard className="h-5 w-5" />
                       </div>
-                      <div>
-                        <h3 className="text-base font-bold text-slate-900">{pkg.name}</h3>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-base font-bold text-slate-900" title={pkg.name}>{pkg.name}</h3>
                         <Tag color={isActive ? 'green' : 'default'} className="mt-0.5 text-[11px]">
                           {isActive ? 'Đang mở bán' : 'Tạm ngưng'}
                         </Tag>
@@ -202,7 +203,7 @@ export default function ManagerPackagesPage() {
                     <p className="text-3xl font-extrabold tracking-tight text-emerald-600">
                       {formatVND(pkg.price)}
                     </p>
-                    <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
+                    <div className="mt-2 flex flex-col gap-2 text-xs text-slate-600">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-sky-500" />
                         Bậc {pkg.priority ?? 1} · Thời hạn: <strong>{termLabel(pkg)}</strong>
@@ -214,10 +215,10 @@ export default function ManagerPackagesPage() {
                     </div>
                   </div>
 
-                  <p className="min-h-[44px] text-sm text-slate-600">{pkg.description}</p>
+                  <p className="min-h-[44px] break-words text-sm text-slate-600">{pkg.description}</p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-slate-100 pt-4">
                   <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                     <Users className="h-4 w-4 text-slate-400" />
                     {pkg.activeMembers} hội viên đang sử dụng

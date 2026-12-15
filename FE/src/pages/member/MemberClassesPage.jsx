@@ -407,7 +407,9 @@ export default function MemberClassesPage() {
                       {isFull
                         ? 'Lớp đã đầy'
                         : !hasActivePackage
-                          ? 'Cần gói tập đang hoạt động'
+                          ? membership.status === 'None'
+                            ? 'Cần đăng ký gói thành viên'
+                            : 'Cần gói tập đang hoạt động'
                           : gymOnly ? 'Gói không bao gồm lớp' : 'Đăng ký buổi này'}
                     </Button>
                   )}
