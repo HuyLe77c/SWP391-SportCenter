@@ -3,7 +3,6 @@ import {
   Alert,
   Button,
   Card,
-  Divider,
   Form,
   Input,
   InputNumber,
@@ -17,7 +16,6 @@ import {
 import dayjs from 'dayjs';
 import { notify } from '@/utils/notify';
 import {
-  Activity,
   CheckCircle2,
   CreditCard,
   Download,
@@ -30,13 +28,15 @@ import {
 } from 'lucide-react';
 import PageHeader from '@/components/common/PageHeader';
 import StatCard from '@/components/common/StatCard';
+import PaymentReceipt from '@/components/payment/PaymentReceipt';
 import OnlineCheckoutModal from '@/components/payment/OnlineCheckoutModal';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES } from '@/constants/roles';
-import { exportToCsv, formatDate, formatVND } from '@/utils/format';
+import { exportToCsv, formatMembershipTime, formatVND } from '@/utils/format';
 import { paymentsApi } from '@/api/paymentsApi';
-import { mapPaymentDto, paymentMethodLabel } from '@/api/mappers';
+import { useTransferStatus } from '@/components/payment/useTransferStatus';
+import { paymentMethodLabel } from '@/api/mappers';
 import { ENV } from '@/config/env';
 
 const PAYMENT_STATUSES = {
@@ -49,7 +49,7 @@ const PAYMENT_STATUSES = {
 };
 
 export default function PaymentTransactionsPage() {
-  const { transactions, users, packages, createTransaction, confirmTransactionPaid, refreshFromApi } = useData();
+  const { transactions, users, packages, createTransaction, confirmTransactionPaid } = useData();
   const { user, role } = useAuth();
 
   const isStaff = role === ROLES.MANAGER || role === ROLES.RECEPTIONIST;
@@ -65,10 +65,7 @@ export default function PaymentTransactionsPage() {
   const [payTx, setPayTx] = useState(null);
   const [payTxLoading, setPayTxLoading] = useState(false);
   const [payTxQrError, setPayTxQrError] = useState(false);
-  const [checkingPayTx, setCheckingPayTx] = useState(false);
   const [payMethod, setPayMethod] = useState('Quét mã VietQR');
-  const payTxRequestIdRef = useRef(0);
-  const payTxOpenRef = useRef(false);
   const [form] = Form.useForm();
   const [cashTarget, setCashTarget] = useState(null);
   const [receivedAmount, setReceivedAmount] = useState(null);
@@ -86,7 +83,7 @@ export default function PaymentTransactionsPage() {
   const openReceipt = async (transaction) => {
     if (transaction?.status !== 'Paid') return;
     if (ENV.USE_MOCK) {
-      setInvoiceTx(transaction);
+      setInvoiceTx({ ...transaction, paidAt: transaction.createdAt, isTest: true });
       return;
     }
     if (!transaction.paymentId) {
@@ -109,7 +106,9 @@ export default function PaymentTransactionsPage() {
       setInvoiceTx({
         id: receipt.receiptCode,
         memberName: receipt.memberName,
-        createdAt: formatDate(receipt.issuedAt),
+        createdAt: formatMembershipTime(receipt.issuedAt),
+        paidAt: formatMembershipTime(receipt.paidAt),
+        paymentNumber: receipt.paymentNumber || transaction.id,
         method: paymentMethodLabel(receipt.method),
         status: 'Paid',
         itemName: receipt.orderNumber ? `Đơn hàng ${receipt.orderNumber}` : 'Thanh toán dịch vụ',
@@ -199,58 +198,30 @@ export default function PaymentTransactionsPage() {
   };
 
   const closePayTxModal = () => {
-    payTxOpenRef.current = false;
-    payTxRequestIdRef.current += 1;
     setPayTx(null);
     setPayTxLoading(false);
     setPayTxQrError(false);
   };
 
-  const handleOpenPendingPayment = async (record) => {
-    payTxOpenRef.current = true;
-    const reqId = ++payTxRequestIdRef.current;
+  const handleOpenPendingPayment = (record) => {
     setPayTxQrError(false);
+    setPayTxLoading(!ENV.USE_MOCK);
     setPayTx(record);
-    if (ENV.USE_MOCK || !record?.paymentId) return;
-    setPayTxLoading(true);
-    try {
-      const latest = await paymentsApi.getPaymentById(record.paymentId);
-      if (!payTxOpenRef.current || reqId !== payTxRequestIdRef.current) return;
-      if (latest) {
-        setPayTx(mapPaymentDto(latest));
-      }
-    } catch {
-      // Giữ nguyên dữ liệu hiện có nếu không gọi lại được
-    } finally {
-      if (reqId === payTxRequestIdRef.current) {
-        setPayTxLoading(false);
-      }
-    }
   };
 
-  const handleCheckPendingPaymentStatus = async () => {
-    if (!payTx?.paymentId) return;
-    setCheckingPayTx(true);
-    try {
-      const latest = await paymentsApi.getPaymentById(payTx.paymentId);
-      await refreshFromApi();
-      if (latest?.status === 'Succeeded') {
-        notify.success(`Giao dịch ${payTx.id} đã được xác nhận thanh toán thành công!`);
-        closePayTxModal();
-        return;
-      }
-      if (latest && ['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
-        notify.warning(`Giao dịch ${payTx.id} đã chuyển trạng thái: ${PAYMENT_STATUSES[latest.status]?.label || latest.status}.`);
-        closePayTxModal();
-        return;
-      }
-      notify.info(`Giao dịch ${payTx.id} vẫn đang chờ xác nhận chuyển khoản từ ngân hàng.`);
-    } catch (err) {
-      notify.error(err?.message || 'Không kiểm tra được trạng thái giao dịch.');
-    } finally {
-      setCheckingPayTx(false);
+  const transferWarning = useTransferStatus(payTx?.paymentId, (tx) => {
+    setPayTxLoading(false);
+    if (tx.status === 'Pending') {
+      setPayTx(tx);
+      return;
     }
-  };
+    closePayTxModal();
+    if (tx.status === 'Paid') {
+      notify.success('Đã nhận thanh toán cho giao dịch ' + tx.id + '.');
+    } else {
+      notify.warning('Trạng thái giao dịch ' + tx.id + ' · ' + PAYMENT_STATUSES[tx.status].label);
+    }
+  });
 
   const handleConfirmPaid = async (transaction, methodOverride, actualAmount) => {
     if (!transaction || writeInProgress.current) return;
@@ -278,17 +249,22 @@ export default function PaymentTransactionsPage() {
 
   const handleExportCsv = () => {
     exportToCsv(
-      'sporthub-transactions.csv',
-      ['Mã hóa đơn', 'Thành viên', 'Nội dung', 'Số tiền', 'Phương thức', 'Trạng thái', 'Thời gian', 'Thu ngân'],
-      visibleTransactions.map((t) => [
+      `SportHub_Giao-dich_${dayjs().format('YYYY-MM-DD_HHmm')}.csv`,
+      ['STT', 'Mã giao dịch', 'Số biên nhận', 'Thời gian tạo', 'Thời gian thanh toán',
+        'Hội viên', 'Nội dung', 'Phương thức', 'Trạng thái', 'Số tiền (VND)', 'Người thu tiền', 'Giao dịch thử nghiệm'],
+      visibleTransactions.map((t, i) => [
+        i + 1,
         t.id,
+        t.receiptCode || (ENV.USE_MOCK && t.status === 'Paid' ? t.id : ''),
+        t.raw?.createdAt ? dayjs(t.raw.createdAt).format('YYYY-MM-DD HH:mm') : t.createdAt,
+        t.raw?.paidAt ? dayjs(t.raw.paidAt).format('YYYY-MM-DD HH:mm') : '',
         t.memberName,
         t.itemName,
-        t.amount,
         t.method,
-        t.status,
-        t.createdAt,
-        t.cashier,
+        PAYMENT_STATUSES[t.status]?.label || PAYMENT_STATUSES.Unknown.label,
+        t.amount,
+        t.raw ? t.raw.receivedByName : t.cashier,
+        ENV.USE_MOCK || t.raw?.isTest ? 'Có' : 'Không',
       ])
     );
     notify.success(`Đã xuất ${visibleTransactions.length} giao dịch ra file CSV!`);
@@ -408,7 +384,7 @@ export default function PaymentTransactionsPage() {
           }
           extra={
             <Space>
-              <Button icon={<Download className="h-4 w-4" />} onClick={handleExportCsv}>
+              <Button icon={<Download className="h-4 w-4" />} disabled={!visibleTransactions.length} onClick={handleExportCsv}>
                 Xuất CSV
               </Button>
               {isStaff ? (
@@ -619,11 +595,13 @@ export default function PaymentTransactionsPage() {
         open={Boolean(payTx)}
         title={`Thanh toán hóa đơn ${payTx?.id || ''}`}
         onCancel={closePayTxModal}
-        onOk={() => (ENV.USE_MOCK ? handleConfirmPaid(payTx, payMethod) : handleCheckPendingPaymentStatus())}
-        confirmLoading={ENV.USE_MOCK ? writing : checkingPayTx}
-        okText={ENV.USE_MOCK ? 'Xác nhận đã chuyển khoản' : 'Kiểm tra trạng thái thanh toán'}
+        onOk={ENV.USE_MOCK ? () => handleConfirmPaid(payTx, payMethod) : undefined}
+        okButtonProps={{ hidden: !ENV.USE_MOCK }}
+        confirmLoading={writing}
+        okText="Xác nhận đã chuyển khoản"
         cancelText="Đóng"
       >
+        {transferWarning && <Alert showIcon type="warning" message={transferWarning} />}
         {payTx && (
           <div className="space-y-4 pt-2">
             <div className="rounded-xl bg-emerald-50 p-4 text-center">
@@ -707,7 +685,7 @@ export default function PaymentTransactionsPage() {
                 type="warning"
                 showIcon
                 message="Không tìm thấy thông tin mã VietQR cho giao dịch này"
-                description="Giao dịch có thể đã hết hạn hoặc không hỗ trợ quét mã VietQR. Vui lòng tạo đơn thanh toán mới."
+                description="Nếu bạn đã chuyển khoản, không chuyển lại. Hãy liên hệ lễ tân để kiểm tra giao dịch."
               />
             )}
           </div>
@@ -749,7 +727,8 @@ export default function PaymentTransactionsPage() {
       <Modal
         open={Boolean(invoiceTx)}
         onCancel={() => setInvoiceTx(null)}
-        width={640}
+        width={760}
+        closable={false}
         footer={[
           <Button key="close" className="no-print" onClick={() => setInvoiceTx(null)}>
             Đóng
@@ -765,77 +744,7 @@ export default function PaymentTransactionsPage() {
           </Button>,
         ]}
       >
-        {invoiceTx && (
-          <div className="p-2 sm:p-4">
-            <div className="flex items-start justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111827] text-white dark:bg-[#14B8A6] dark:text-[#080B12]">
-                  <Activity className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-lg font-extrabold tracking-[0.06em] text-[#111827] dark:text-white">SPORTHUB</h2>
-                  <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">Hệ thống Trung tâm Thể thao Enterprise</p>
-                </div>
-              </div>
-              <div className="text-right">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#2DD4BF]">Biên nhận thu tiền nội bộ</p>
-                <p className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">#{invoiceTx.id}</p>
-              </div>
-            </div>
-
-            <Divider className="my-4" />
-
-            <div className="grid grid-cols-2 gap-4 text-sm">
-              <div>
-                <p className="text-xs text-slate-400">Khách hàng / Hội viên</p>
-                <p className="font-bold text-slate-900">{invoiceTx.memberName}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-slate-400">Ngày phát hành</p>
-                <p className="font-semibold text-slate-800">{invoiceTx.createdAt}</p>
-              </div>
-              <div>
-                <p className="text-xs text-slate-400">Phương thức thanh toán</p>
-                <p className="font-medium text-slate-800">{invoiceTx.method}</p>
-              </div>
-              <div className="text-right">
-                <p className="text-xs text-slate-400">Trạng thái</p>
-                <Tag color={invoiceTx.status === 'Paid' ? 'green' : 'gold'} className="mr-0">
-                  {invoiceTx.status === 'Paid' ? 'ĐÃ THANH TOÁN' : 'CHỜ THANH TOÁN'}
-                </Tag>
-              </div>
-            </div>
-
-            <div className="my-5 overflow-hidden rounded-xl border border-slate-200">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                  <tr>
-                    <th className="px-4 py-2.5">Mô tả dịch vụ / Gói tập</th>
-                    <th className="px-4 py-2.5 text-right">Thành tiền</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr className="border-t border-slate-200">
-                    <td className="px-4 py-3 font-medium text-slate-800">{invoiceTx.itemName}</td>
-                    <td className="px-4 py-3 text-right font-bold text-slate-900">
-                      {formatVND(invoiceTx.amount)}
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex items-center justify-between rounded-xl bg-slate-900 px-4 py-3 text-white">
-              <span className="text-sm font-medium">Tổng thanh toán</span>
-              <span className="text-xl font-extrabold text-emerald-400">{formatVND(invoiceTx.amount)}</span>
-            </div>
-
-            <div className="mt-5 flex items-center justify-between text-xs text-slate-500">
-              <span>Nhân viên lập phiếu: <strong>{invoiceTx.cashier || '—'}</strong></span>
-              <span>{invoiceTx.isTest ? 'Giao dịch thử nghiệm' : 'Chứng từ thu tiền nội bộ'}</span>
-            </div>
-          </div>
-        )}
+        {invoiceTx && <PaymentReceipt tx={invoiceTx} />}
       </Modal>
     </div>
   );

@@ -6,8 +6,7 @@ import dayjs from 'dayjs';
 import { CheckCircle2, Clock, CreditCard, Landmark, QrCode, RefreshCw, Sparkles } from 'lucide-react';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
-import { paymentsApi } from '@/api/paymentsApi';
-import { mapPaymentDto } from '@/api/mappers';
+import { useTransferStatus } from './useTransferStatus';
 import { ENV } from '@/config/env';
 import UpgradeNotice from './UpgradeNotice';
 import { canUpgrade, membershipBlockReason, matchesPlan, planName } from '@/utils/membership';
@@ -52,7 +51,6 @@ export default function OnlineCheckoutModal({
     users,
     createTransaction,
     startOnlineMembershipPayment,
-    refreshFromApi,
     getMemberMembership,
   } = useData();
   const { user } = useAuth();
@@ -167,7 +165,7 @@ export default function OnlineCheckoutModal({
     const sp = selectedPkgRef.current;
     const renew = isRenewRef.current;
     const targetMembershipId = currentRecordRef.current?.membershipId || null;
-    if (ENV.USE_MOCK || !sp || bankPayment || bankLoading) return undefined;
+    if (ENV.USE_MOCK || !sp || bankPayment || bankLoading || bankError) return undefined;
     if (renew && (!targetMembershipId || (confirmedUpgrade.current &&
         (targetMembershipId !== confirmedUpgrade.current.membershipId || sp.id !== confirmedUpgrade.current.planId)))) {
       setBankError('Gói hiện tại đã thay đổi. Vui lòng mở lại cửa sổ thanh toán.');
@@ -212,7 +210,7 @@ export default function OnlineCheckoutModal({
       bankCreateAttemptedRef.current = false;
       setBankLoading(false);
     };
-  }, [open, step, method, bankPayment, bankRetryKey, blockDuplicateRegister]);
+  }, [open, step, method, bankPayment, bankRetryKey, blockDuplicateRegister, bankError]);
 
   const bankExpiresAt = bankPayment?.raw?.expiresAt || null;
 
@@ -231,57 +229,22 @@ export default function OnlineCheckoutModal({
     return () => clearInterval(timer);
   }, [open, step, bankExpiresAt]);
 
-  // Polling GET /payments/{id} mỗi 5s khi đang chờ webhook SePay xác nhận thanh toán
-  useEffect(() => {
-    if (
-      !open ||
-      step !== 2 ||
-      method !== 'Quét mã VietQR' ||
-      ENV.USE_MOCK ||
-      !bankPayment?.paymentId ||
-      bankPayment.status === 'Paid'
-    ) {
-      return undefined;
-    }
-    let cancelled = false;
-    let inFlight = false;
-    const poll = async () => {
-      if (inFlight || cancelled) return;
-      inFlight = true;
-      try {
-        const latest = await paymentsApi.getPaymentById(bankPayment.paymentId);
-        if (cancelled || !latest) return;
-        if (latest.status === 'Succeeded') {
-          const mapped = mapPaymentDto(latest);
-          await refreshFromApi();
-          if (cancelled) return;
-          notify.success(
-            confirmedUpgrade.current ? 'Thanh toán thành công. Gói mới đã có hiệu lực.' : isRenewRef.current
-              ? `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được gia hạn.`
-              : `Thanh toán thành công! Gói "${selectedPkgRef.current?.name || ''}" đã được kích hoạt.`
-          );
-          onCloseRef.current?.();
-          onSuccessRef.current?.(mapped);
-        } else if (['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
-          setBankError(
-            latest.status === 'Expired'
-              ? 'Mã thanh toán VietQR đã hết hạn. Vui lòng tạo lại mã mới để tiếp tục.'
-              : 'Giao dịch đã bị hủy hoặc thất bại. Vui lòng tạo lại giao dịch mới.'
-          );
-          setBankPayment(null);
-        }
-      } catch {
-        // Bỏ qua lỗi mạng tạm thời trong lúc polling nền
-      } finally {
-        inFlight = false;
+  const transferWarning = useTransferStatus(
+    open && step === 2 && method === 'Quét mã VietQR' ? bankPayment?.paymentId : null,
+    (tx) => {
+      if (tx.status === 'Pending') return;
+      if (tx.status === 'Paid') {
+        notify.success('Đã nhận thanh toán. Hệ thống đang đồng bộ gói thành viên.');
+        onCloseRef.current?.();
+        onSuccessRef.current?.(tx);
+      } else {
+        setBankError(tx.status === 'Expired'
+          ? 'Mã VietQR đã hết hạn. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi tạo mã mới.'
+          : 'Giao dịch đã bị hủy hoặc thất bại. Nếu đã chuyển tiền, vui lòng liên hệ lễ tân.');
+        setBankPayment(null);
       }
-    };
-    const interval = setInterval(poll, 5000);
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
-  }, [open, step, method, bankPayment?.paymentId, bankPayment?.status, refreshFromApi]);
+    }
+  );
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
@@ -717,12 +680,13 @@ export default function OnlineCheckoutModal({
               </div>
             ) : (
               <div className="space-y-3">
+                {transferWarning && <Alert showIcon type="warning" message={transferWarning} />}
                 {!ENV.USE_MOCK && bankError ? (
                   <Alert
                     type="error"
                     showIcon
                     className="rounded-2xl"
-                    message="Không thể khởi tạo mã chuyển khoản VietQR"
+                    message="Thông báo thanh toán VietQR"
                     description={bankError}
                     action={
                       <Button size="small" type="primary" danger onClick={handleRetryCreateQr}>
@@ -741,7 +705,7 @@ export default function OnlineCheckoutModal({
                     showIcon
                     className="rounded-2xl"
                     message={isQrExpired ? 'Mã thanh toán VietQR đã hết hạn' : 'Chưa nhận được thông tin chuyển khoản từ máy chủ'}
-                    description="Vui lòng bấm tạo lại mã mới để nhận đúng thông tin tài khoản thụ hưởng và mã tham chiếu."
+                    description="Nếu đã chuyển tiền, không chuyển lại. Hãy kiểm tra lịch sử thanh toán hoặc liên hệ lễ tân."
                     action={
                       <Button size="small" type="primary" onClick={handleRetryCreateQr}>
                         Tạo lại mã VietQR

@@ -1,3 +1,4 @@
+import { mergePayment, missingMembershipPayment } from '@/utils/transfer';
 import { planTerms, termLabel } from '@/utils/plan';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
@@ -307,6 +308,53 @@ export function DataProvider({ children }) {
     ? state.membershipSnapshot
     : null;
 
+  const recordTransfer = useCallback((tx) => {
+    setState((prev) => ({ ...prev, transactions: mergePayment(prev.transactions, tx) }));
+  }, []);
+
+  const unmatchedPayment = !ENV.USE_MOCK && role === ROLES.MEMBER && membershipSnapshot
+    ? missingMembershipPayment(state.transactions, membershipSnapshot.ownRecords ?? [], user?.memberId)
+    : null;
+  const unmatchedId = unmatchedPayment?.paymentId;
+
+  // The payment and membership endpoints can be read on opposite sides of a settlement.
+  // Retry only the member's own records, never another purchase or activation.
+  useEffect(() => {
+    if (!unmatchedId) return;
+    const controller = new AbortController();
+    let timer;
+    let attempt = 0;
+    const retry = async () => {
+      try {
+        const records = await plansApi.getMyMemberships(controller.signal);
+        if (controller.signal.aborted) return;
+        if (records.some((r) => r.paymentId === unmatchedId && r.memberId === user.memberId)) {
+          const current = summarizeMemberships(records).selected;
+          setState((prev) => {
+            if (prev.membershipSnapshot?.scope !== membershipScope) return prev;
+            return {
+              ...prev,
+              membershipSnapshot: {
+                ...prev.membershipSnapshot, status: 'Ready', error: null, ownRecords: records,
+                byMember: new Map([[user.memberId, records]]),
+              },
+              users: prev.users.map((u) => u.memberId === user.memberId ? {
+                ...u, membershipPackage: current?.planName ?? null,
+                membershipExpiry: current?.endAt ? dayjs(current.endAt).format('YYYY-MM-DD') : null,
+              } : u),
+            };
+          });
+          return;
+        }
+      } catch {
+        // Keep the reconciliation warning visible while the service is unavailable.
+      }
+      if (!controller.signal.aborted && ++attempt < 6) timer = setTimeout(retry, 5000);
+    };
+    retry();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, [unmatchedId, membershipScope, user?.memberId]);
+
   const getMemberMembership = useCallback((member) => {
     if (ENV.USE_MOCK) {
       const plan = state.packages.find((p) => p.id === member?.membershipPlanId || p.name === member?.membershipPackage);
@@ -320,14 +368,15 @@ export function DataProvider({ children }) {
       }] : []);
     }
     const records = membershipSnapshot?.ownRecords ?? membershipSnapshot?.byMember.get(member?.memberId) ?? [];
-    return summarizeMemberships(
+    const summary = summarizeMemberships(
       records.map((record) => ({
         ...record,
         priority: state.packages.find((pkg) => pkg.id === record.planId)?.priority,
       })),
       membershipSnapshot?.status || 'Loading',
     );
-  }, [membershipSnapshot, state.packages]);
+    return unmatchedPayment ? { ...summary, unmatchedPayment } : summary;
+  }, [membershipSnapshot, state.packages, unmatchedPayment]);
 
   useEffect(() => {
     if (!ENV.USE_MOCK) return;
@@ -720,7 +769,14 @@ export function DataProvider({ children }) {
         }
 
         if (paymentsRes.status === 'fulfilled' && Array.isArray(paymentsRes.value)) {
-          next.transactions = paymentsRes.value.map(mapPaymentDto);
+          const transactions = paymentsRes.value.map(mapPaymentDto);
+          // A slower list request can still show Pending after the detail endpoint has settled.
+          const paid = new Map(prev.transactions.filter((tx) => tx.status === 'Paid')
+            .map((tx) => [tx.paymentId, tx]));
+          next.transactions = transactions.map((tx) =>
+            tx.status === 'Pending' && paid.get(tx.paymentId)?.memberId === tx.memberId
+              ? paid.get(tx.paymentId) ?? tx : tx
+          );
         }
         if (auditRes.status === 'fulfilled' && Array.isArray(auditRes.value)) {
           next.auditLogs = auditRes.value.map(mapAuditLogDto);
@@ -1181,23 +1237,16 @@ export function DataProvider({ children }) {
         };
         if (payload.id) {
           const { code: _code, ...patchDto } = dto;
-          await plansApi.updatePlan(payload.id, patchDto);
-          setState((prev) => ({
-            ...prev,
-            packages: prev.packages.map((p) =>
-              p.id === payload.id
-                ? {
-                    ...p,
-                    name: dto.name,
-                    description: dto.description,
-                    price: dto.price,
-                    durationDays,
-                    maxClassesPerWeek: Number(payload.maxClassesPerWeek || 5),
-                    status: dto.isActive ? 'Active' : 'Inactive',
-                  }
-                : p
-            ),
-          }));
+          const updatedPlan = await plansApi.updatePlan(payload.id, patchDto);
+          if (updatedPlan?.planId) {
+            const mapped = mapPlanDto(updatedPlan);
+            setState((prev) => ({
+              ...prev,
+              packages: prev.packages
+                .map((pkg) => pkg.id === mapped.id ? { ...mapped, activeMembers: pkg.activeMembers } : pkg)
+                .sort((a, b) => a.priority - b.priority),
+            }));
+          }
         } else {
           const createdPlan = await plansApi.createPlan(dto);
           if (createdPlan?.planId) {
@@ -2144,8 +2193,9 @@ export function DataProvider({ children }) {
         isRenew && membershipId
           ? await plansApi.renewMembershipOnline(membershipId, { planId, paymentMethod, upgradePrice })
           : await plansApi.purchaseMembership({ planId, paymentMethod });
-      await refreshFromApi();
-      return { ok: true, ...mapPaymentDto(payment) };
+      const transfer = mapPaymentDto(payment);
+      recordTransfer(transfer);
+      return { ok: true, ...transfer };
     } catch (err) {
       return {
         ok: false,
@@ -2959,6 +3009,7 @@ export function DataProvider({ children }) {
         membershipSnapshot,
         saveMembershipAtCounter,
         startOnlineMembershipPayment,
+        recordTransfer,
         syncRolePermissionsToApi,
         resetMockStore,
       }}

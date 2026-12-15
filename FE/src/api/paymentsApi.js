@@ -6,8 +6,8 @@ export const paymentsApi = {
     return unwrapList(res);
   },
 
-  getPaymentById: async (id) => {
-    const res = await axiosClient.get(`/payments/${id}`);
+  getPaymentById: async (id, signal) => {
+    const res = await axiosClient.get(`/payments/${id}`, { signal, timeout: 15000, params: { _: Date.now() } });
     return unwrapData(res);
   },
 

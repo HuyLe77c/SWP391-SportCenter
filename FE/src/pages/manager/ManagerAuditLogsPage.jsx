@@ -50,9 +50,9 @@ export default function ManagerAuditLogsPage() {
 
   const handleExport = () => {
     exportToCsv(
-      'sporthub-audit-logs.csv',
-      ['Thời gian', 'Người thực hiện', 'Phân hệ', 'Hành động', 'Chi tiết'],
-      filtered.map((l) => [l.timestamp, l.actor, l.module, l.action, l.detail])
+      `SportHub_Nhat-ky-hoat-dong_${dayjs().format('YYYY-MM-DD_HHmm')}.csv`,
+      ['STT', 'Thời gian', 'Người thực hiện', 'Phân hệ', 'Hành động', 'Chi tiết'],
+      filtered.map((l, i) => [i + 1, l.timestamp, l.actor, AUDIT_MODULE_LABELS_VI[l.module] || l.module, l.action, l.detail])
     );
     notify.success(`Đã xuất ${filtered.length} bản ghi lịch sử thao tác ra file CSV!`);
   };
@@ -104,7 +104,7 @@ export default function ManagerAuditLogsPage() {
         title="Lịch sử thao tác hệ thống"
         subtitle="Tự động ghi nhận mọi thao tác quan trọng về tài khoản, gói tập, lịch học, phân quyền và thanh toán"
         extra={
-          <Button type="primary" ghost icon={<Download className="h-4 w-4" />} onClick={handleExport}>
+          <Button type="primary" ghost icon={<Download className="h-4 w-4" />} disabled={!filtered.length} onClick={handleExport}>
             Xuất CSV
           </Button>
         }

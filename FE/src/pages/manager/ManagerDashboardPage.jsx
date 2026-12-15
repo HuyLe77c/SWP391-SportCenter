@@ -215,14 +215,26 @@ export default function ManagerDashboardPage() {
   );
 
   const handleExportReport = () => {
+    const report = liveReports?.revenue;
+    if (!ENV.USE_MOCK && !Array.isArray(report?.rows)) {
+      notify.error('Chưa tải được báo cáo doanh thu. Vui lòng thử lại.');
+      return;
+    }
+    const rows = ENV.USE_MOCK
+      ? chartSeries.map((r) => [r.month, r.revenue, r.members, r.bookings])
+      : report.rows.map((r) => [r.date, r.salesCount, r.salesAmount, r.succeededCount, r.collectedAmount]);
+    if (!rows.length) {
+      notify.info('Không có dữ liệu trong kỳ đã chọn.');
+      return;
+    }
     exportToCsv(
-      `sporthub-report-${reportWindow.from}_${reportWindow.to}.csv`,
+      `SportHub_Doanh-thu_${reportWindow.from}_${reportWindow.to}.csv`,
       ENV.USE_MOCK
-        ? ['Tháng', 'Doanh thu (VNĐ)', 'Số hội viên', 'Lượt đăng ký lớp']
-        : ['Ngày', 'Doanh thu thực thu (VNĐ)', 'Giao dịch thành công', 'Đơn phát sinh'],
-      chartSeries.map((item) => [item.month, item.revenue ?? 0, item.members ?? 0, item.bookings ?? 0])
+        ? ['Tháng', 'Doanh thu (VND)', 'Số hội viên', 'Lượt đăng ký lớp']
+        : ['Ngày', 'Số đơn phát sinh', 'Doanh số theo ngày tạo đơn (VND)', 'Số giao dịch thành công', 'Thực thu theo ngày thanh toán (VND)'],
+      rows
     );
-    notify.success(`Đã xuất file báo cáo sporthub-report-${reportWindow.from}_${reportWindow.to}.csv thành công!`);
+    notify.success(`Đã xuất báo cáo doanh thu gồm ${rows.length} dòng.`);
   };
 
   const txColumns = [
@@ -264,7 +276,7 @@ export default function ManagerDashboardPage() {
         title="Tổng quan Trung tâm & Báo cáo Thống kê"
         subtitle="Báo cáo số lượng thành viên, tình trạng đăng ký lớp và doanh thu theo thời gian"
         extra={
-          <Button type="primary" icon={<Download className="h-4 w-4" />} onClick={handleExportReport}>
+          <Button type="primary" icon={<Download className="h-4 w-4" />} disabled={reportsLoading} onClick={handleExportReport}>
             Xuất báo cáo CSV
           </Button>
         }

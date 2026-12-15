@@ -37,7 +37,8 @@ export function summarizeMemberships(records, loadStatus = 'Ready') {
   return { status, selected, scheduled, records };
 }
 
-export function membershipBlockReason({ status, scheduled }) {
+export function membershipBlockReason({ status, scheduled, unmatchedPayment }) {
+  if (unmatchedPayment) return 'Đã thanh toán · Chờ đồng bộ gói';
   if (scheduled) return 'Đã có gói chờ kích hoạt';
   if (status === 'Suspended') return 'Cần khôi phục gói đang tạm ngưng';
   if (status === 'Loading') return 'Đang tải thông tin gói';

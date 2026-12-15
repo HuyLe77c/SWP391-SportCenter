@@ -134,6 +134,16 @@ export default function MemberPackagesPage() {
         />
       )}
 
+      {membership.unmatchedPayment && (
+        <Alert
+          className="mb-5" type="warning" showIcon
+          message="Đã nhận thanh toán, đang chờ xác nhận gói thành viên"
+          description={<>Giao dịch <strong>{membership.unmatchedPayment.id}</strong> chưa có gói tương ứng.
+            Vui lòng không chuyển tiền lại. Nếu tình trạng này kéo dài, hãy cung cấp mã giao dịch cho lễ tân để đối soát.</>}
+          action={<Button onClick={() => refreshFromApi({ silent: true })}>Tải lại gói</Button>}
+        />
+      )}
+
       {membership.status === 'Error' && (
         <Alert className="mb-5" type="error" showIcon message="Không tải được gói tập"
           description={membershipSnapshot?.error} />
@@ -149,7 +159,7 @@ export default function MemberPackagesPage() {
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             <Tag color={membershipColors[membership.status]}>
-              {membershipLabels[membership.status]}
+              {membership.unmatchedPayment && !current ? 'Đã thanh toán' : membershipLabels[membership.status]}
             </Tag>
             <span className="text-xs text-[#CCFBF1]">
               Hội viên: <strong>{currentMember?.fullName}</strong>
@@ -157,7 +167,7 @@ export default function MemberPackagesPage() {
           </div>
 
           <h2 className="text-2xl font-black tracking-tight text-white">
-            {membershipName(membership)}
+            {membership.unmatchedPayment && !current ? 'Đang chờ đồng bộ gói' : membershipName(membership)}
           </h2>
 
           {current && <p className="flex flex-wrap items-center gap-4 text-xs text-[#E5E7EB]">

@@ -31,7 +31,7 @@ export const plansApi = {
 
   getAllMemberships: () => fetchAllPages('/memberships'),
 
-  getMyMemberships: () => fetchAllPages('/memberships/my'),
+  getMyMemberships: (signal) => fetchAllPages('/memberships/my', { signal, params: { _: Date.now() } }),
 
   getEntitlement: async (memberId, benefitType, signal) => {
     const res = await axiosClient.get(`/members/${memberId}/entitlement`, {

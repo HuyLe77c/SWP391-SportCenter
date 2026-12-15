@@ -11,16 +11,19 @@ export const formatDate = (dateStr) => {
   return dayjs(dateStr).isValid() ? dayjs(dateStr).format('DD/MM/YYYY') : dateStr;
 };
 
+function csvCell(value) {
+  let text = String(value ?? '');
+  // Preserve numeric amounts while keeping spreadsheet formulas in text fields inert.
+  if (typeof value === 'string' && /^\s*[=+@-]/.test(text)) text = "'" + text;
+  return /[",\r\n]/.test(text) ? '"' + text.replaceAll('"', '""') + '"' : text;
+}
+
+export function buildCsv(headers, rows) {
+  return '\uFEFF' + [headers, ...rows].map((row) => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+
 export const exportToCsv = (filename, headers, rows) => {
-  const escapeCell = (val) => {
-    const str = String(val ?? '');
-    if (str.includes(',') || str.includes('"') || str.includes('\n')) {
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-    return str;
-  };
-  const csvLines = [headers.map(escapeCell).join(','), ...rows.map((r) => r.map(escapeCell).join(','))];
-  const blob = new Blob(['\uFEFF' + csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob([buildCsv(headers, rows)], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
