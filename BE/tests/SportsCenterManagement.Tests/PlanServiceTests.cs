@@ -43,6 +43,26 @@ public sealed class PlanServiceTests
     }
 
     [Fact]
+    public async Task ManagerCanChangeTierWithoutChangingPriceOrGymAccess()
+    {
+        await using var provider = BuildProvider();
+        var service = provider.GetRequiredService<IPlanService>();
+        var created = await service.CreateAsync(new CreatePlanRequest
+        {
+            Name = "Basic", Priority = 3, Price = 100000m, DurationValue = 1, DurationUnit = "Year",
+            Benefits = [new BenefitDefinition { Type = "GymAccess", IsUnlimited = true }],
+        }, "manager-id", null);
+        Assert.Equal(3, created.Plan!.Priority);
+        var updated = await service.UpdateAsync(created.Plan.PlanId,
+            new UpdatePlanRequest { Priority = 1 }, "manager-id", null);
+        Assert.True(updated.Succeeded);
+        var saved = (await service.GetAsync(created.Plan.PlanId)).Plan!;
+        Assert.Equal(1, saved.Priority);
+        Assert.Equal(100000m, saved.Price);
+        Assert.Equal("GymAccess", Assert.Single(saved.Benefits).Type);
+    }
+
+    [Fact]
     public async Task CreateRejectsDuplicateCode()
     {
         await using var provider = BuildProvider();

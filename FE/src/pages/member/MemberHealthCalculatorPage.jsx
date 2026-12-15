@@ -1,3 +1,5 @@
+import { excludesGroupClasses } from '@/utils/membership';
+import { classLabel, termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -178,6 +180,7 @@ export default function MemberHealthCalculatorPage() {
   );
 
   const membership = getMemberMembership(currentMember);
+  const gymOnly = excludesGroupClasses(membership.selected);
   const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
 
   const myBookedClassIds = useMemo(
@@ -279,10 +282,10 @@ export default function MemberHealthCalculatorPage() {
 
         if (metrics.estWeeks >= 8 && Number(pkg.durationDays || 30) >= 90) {
           score += 18;
-          reasons.push(`Thời hạn ${pkg.durationDays} ngày đủ theo trọn lộ trình ~${metrics.estWeeks} tuần`);
+          reasons.push(`Thời hạn ${termLabel(pkg)} đủ theo trọn lộ trình ~${metrics.estWeeks} tuần`);
         } else if (Number(pkg.durationDays || 30) >= 30) {
           score += 10;
-          reasons.push(`Chu kỳ ${pkg.durationDays} ngày linh hoạt`);
+          reasons.push(`Chu kỳ ${termLabel(pkg)} linh hoạt`);
         }
 
         const pricePerDay = Math.round(Number(pkg.price || 0) / Math.max(1, Number(pkg.durationDays || 30)));
@@ -822,8 +825,8 @@ export default function MemberHealthCalculatorPage() {
                       {formatVND(pkg.price)}
                     </p>
                     <p className="mt-0.5 text-xs text-slate-500">
-                      {pkg.durationDays} ngày ·{' '}
-                      {pkg.maxClassesPerWeek >= 99 ? 'Không giới hạn lớp' : `${pkg.maxClassesPerWeek} lớp/tuần`}
+                      {termLabel(pkg)} ·{' '}
+                      {classLabel(pkg.maxClassesPerWeek)}
                     </p>
                     <ul className="mt-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                       {pkg.reasons.map((reason) => (
@@ -916,10 +919,10 @@ export default function MemberHealthCalculatorPage() {
                     <Button
                       type="primary"
                       loading={bookingClassId === cls.id}
-                      disabled={!hasActivePackage}
+                      disabled={gymOnly || !hasActivePackage}
                       onClick={() => handleQuickBook(cls)}
                     >
-                      {hasActivePackage ? 'Đặt lớp ngay' : 'Cần gói tập'}
+                      {gymOnly ? 'Gói không bao gồm lớp' : hasActivePackage ? 'Đặt lớp ngay' : 'Cần gói tập'}
                     </Button>
                   )}
                 </div>

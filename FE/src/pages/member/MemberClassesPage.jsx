@@ -1,3 +1,4 @@
+import { excludesGroupClasses } from '@/utils/membership';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -87,6 +88,7 @@ export default function MemberClassesPage() {
     });
   }, [classes, sportFilter, availabilityFilter, myBookedClassIds, keyword]);
 
+  const gymOnly = excludesGroupClasses(membership.selected);
   const hasActivePackage =
     membership.status === 'Active' ||
     (membership.status === 'Loading' && Boolean(currentMember?.membershipPackage) && !isExpired);
@@ -146,7 +148,7 @@ export default function MemberClassesPage() {
         cancelText="Quay lại"
         overlayStyle={{ maxWidth: 360 }}
       >
-        <Button block type={allowsSingle(cls) ? 'default' : 'primary'} className="mt-2" size="large" disabled={!hasActivePackage || Boolean(bookingCourseId)}
+        <Button block type={allowsSingle(cls) ? 'default' : 'primary'} className="mt-2" size="large" disabled={gymOnly || !hasActivePackage || Boolean(bookingCourseId)}
           loading={bookingCourseId === cls.classId}>
           Đăng ký cả khóa · {remaining} buổi mới
         </Button>
@@ -227,7 +229,7 @@ export default function MemberClassesPage() {
                   : 'Bạn chưa đăng ký gói thành viên nào'
         }
         description={
-          isSuspended
+          gymOnly ? 'Gói hiện tại chỉ cho phép tập gym. Hãy chọn gói có quyền học nhóm để đăng ký lớp.' : isSuspended
             ? 'Bạn tạm thời không thể đăng ký lớp mới khi gói đang tạm ngưng. Vui lòng liên hệ lễ tân để mở lại.'
             : isExpired || isCancelled
               ? 'Vui lòng gia hạn hoặc đăng ký gói mới tại mục Gói thành viên để tiếp tục đặt lớp.'
@@ -398,7 +400,7 @@ export default function MemberClassesPage() {
                       type="primary"
                       block
                       size="large"
-                      disabled={isFull || !hasActivePackage}
+                      disabled={isFull || gymOnly || !hasActivePackage}
                       onClick={() => handleBook(cls.id)}
                       className="font-semibold"
                     >
@@ -406,7 +408,7 @@ export default function MemberClassesPage() {
                         ? 'Lớp đã đầy'
                         : !hasActivePackage
                           ? 'Cần gói tập đang hoạt động'
-                          : 'Đăng ký buổi này'}
+                          : gymOnly ? 'Gói không bao gồm lớp' : 'Đăng ký buổi này'}
                     </Button>
                   )}
                   {courseButton(cls)}

@@ -1,3 +1,4 @@
+import { planTerms, termLabel } from '@/utils/plan';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import dayjs from 'dayjs';
 import {
@@ -308,18 +309,25 @@ export function DataProvider({ children }) {
 
   const getMemberMembership = useCallback((member) => {
     if (ENV.USE_MOCK) {
+      const plan = state.packages.find((p) => p.id === member?.membershipPlanId || p.name === member?.membershipPackage);
       return summarizeMemberships(member?.membershipPackage ? [{
         planId: member.membershipPlanId,
+        priority: plan?.priority ?? 1,
+        benefits: plan?.maxClassesPerWeek === 0 ? [] : undefined,
         planName: member.membershipPackage,
         endAt: member.membershipExpiry,
         status: member.membershipStatus,
       }] : []);
     }
+    const records = membershipSnapshot?.ownRecords ?? membershipSnapshot?.byMember.get(member?.memberId) ?? [];
     return summarizeMemberships(
-      membershipSnapshot?.ownRecords ?? membershipSnapshot?.byMember.get(member?.memberId) ?? [],
+      records.map((record) => ({
+        ...record,
+        priority: state.packages.find((pkg) => pkg.id === record.planId)?.priority,
+      })),
       membershipSnapshot?.status || 'Loading',
     );
-  }, [membershipSnapshot]);
+  }, [membershipSnapshot, state.packages]);
 
   useEffect(() => {
     if (!ENV.USE_MOCK) return;
@@ -412,7 +420,7 @@ export function DataProvider({ children }) {
                 ? { ...mapped, activeMembers: prevCount }
                 : mapped;
             });
-            return { ...prev, packages: nextPackages };
+            return { ...prev, packages: nextPackages.sort((a, b) => a.priority - b.priority) };
           });
         }
       } else if (kind === 'workoutPlans') {
@@ -614,7 +622,7 @@ export function DataProvider({ children }) {
             const mapped = mapPlanDto(p);
             const realCount = activeCountByPlanId.get(mapped.id);
             return realCount !== undefined ? { ...mapped, activeMembers: realCount } : mapped;
-          });
+          }).sort((a, b) => a.priority - b.priority);
         }
         if (sportsRes.status === 'fulfilled' && Array.isArray(sportsRes.value)) {
           next.sports = sportsRes.value.filter((s) => s.isActive !== false).map(mapSportDto);
@@ -1162,36 +1170,13 @@ export function DataProvider({ children }) {
   const savePackage = async (payload, actorName) => {
     if (!ENV.USE_MOCK) {
       try {
-        const durationDays = Number(payload.durationDays || 30);
-        const weeks = Math.max(1, Math.round(durationDays / 7));
-        const maxClasses = Number(payload.maxClassesPerWeek || 99);
         const existingPkg = payload.id ? state.packages.find((p) => p.id === payload.id) : null;
-        const preservedBenefits = Array.isArray(existingPkg?.raw?.benefits)
-          ? existingPkg.raw.benefits
-              .filter((b) => String(b.type || '').toLowerCase() !== 'groupclass')
-              .map((b) => ({
-                type: b.type,
-                isUnlimited: Boolean(b.isUnlimited),
-                value: b.isUnlimited ? null : b.value ?? null,
-                unit: b.isUnlimited ? null : b.unit ?? null,
-                description: b.description || null,
-              }))
-          : [];
-        const groupClassBenefit = {
-          type: 'GroupClass',
-          isUnlimited: maxClasses >= 99,
-          value: maxClasses >= 99 ? null : maxClasses * weeks,
-          unit: maxClasses >= 99 ? null : 'sessions',
-          description: maxClasses >= 99 ? 'Lớp nhóm không giới hạn' : `${maxClasses} lớp/tuần`,
-        };
         const dto = {
           code: payload.code || `PLAN-${Date.now().toString().slice(-6)}`,
           name: payload.name?.trim(),
           description: payload.description?.trim() || null,
           price: Number(payload.price),
-          durationValue: durationDays,
-          durationUnit: 'Day',
-          benefits: [...preservedBenefits, groupClassBenefit],
+          ...planTerms(payload, existingPkg),
           isActive: payload.status !== 'Inactive',
         };
         if (payload.id) {
@@ -1251,7 +1236,7 @@ export function DataProvider({ children }) {
           actorName,
           exists ? `Cập nhật gói tập ${payload.name}` : `Tạo gói tập mới ${payload.name}`,
           'Membership',
-          `Học phí: ${Number(payload.price).toLocaleString('vi-VN')}đ | ${payload.durationDays} ngày`
+          `Giá gói: ${Number(payload.price).toLocaleString('vi-VN')}đ | ${termLabel(payload)}`
         ),
       };
     });

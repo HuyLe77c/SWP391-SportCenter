@@ -124,7 +124,7 @@ public sealed class MembershipPurchaseService(
             return PaymentResult.Failure("UPGRADE_CONFIRMATION_REQUIRED", "Confirm the upgrade at the full current price.");
         if (upgrade)
         {
-            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId, plan.Price,
+            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId,
                 plan.BenefitsJson, now, MembershipService.CalculateEndAt(now, plan.DurationValue, plan.DurationUnit),
                 cancellationToken);
             if (reason is not null)

@@ -576,7 +576,7 @@ public sealed class MembershipService(
 
         if (upgrade)
         {
-            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId, plan.Price,
+            var reason = await MembershipUpgrade.PrepareAsync(db, current, plan.PlanId,
                 plan.BenefitsJson, now, endAt, cancellationToken, membership);
             if (reason is not null)
                 return MembershipResult.Failure("UPGRADE_UNAVAILABLE", reason);

@@ -66,5 +66,11 @@ export function membershipName({ status, selected, records }) {
 
 export function canUpgrade(current, plan) {
   return current?.status === 'Active' && Boolean(plan) && !matchesPlan(current, plan) &&
-    current.priceAtPurchase != null && Number(plan.price) > Number(current.priceAtPurchase);
+    current.priority >= 1 && Number(plan.priority) > Number(current.priority);
+}
+
+export function excludesGroupClasses(record) {
+  if (!Array.isArray(record?.benefits)) return false;
+  return !record.benefits.some((b) =>
+    b.type?.toLowerCase() === 'groupclass' && (b.isUnlimited || Number(b.value) > 0));
 }

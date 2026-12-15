@@ -1,3 +1,5 @@
+import { excludesGroupClasses } from '@/utils/membership';
+import { classLabel } from '@/utils/plan';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -178,6 +180,7 @@ export default function MemberAutoPlannerPage() {
   );
 
   const membership = getMemberMembership(currentMember);
+  const gymOnly = excludesGroupClasses(membership.selected);
   const hasActivePackage = membership?.status === 'Active' || membership?.status === 'ExpiringSoon';
   const currentPkg = useMemo(() => {
     const rec = membership?.selected;
@@ -621,9 +624,7 @@ export default function MemberAutoPlannerPage() {
                 <p className="mt-1 text-[11px] text-slate-500">
                   Gói hiện tại ({currentPkg.name}):{' '}
                   <strong>
-                    {currentPkg.maxClassesPerWeek >= 99
-                      ? 'Không giới hạn lớp/tuần'
-                      : `tối đa ${currentPkg.maxClassesPerWeek} lớp/tuần`}
+                    {classLabel(currentPkg.maxClassesPerWeek)}
                   </strong>
                 </p>
               )}
@@ -873,11 +874,11 @@ export default function MemberAutoPlannerPage() {
                 type="primary"
                 size="large"
                 loading={bookingInProgress}
-                disabled={selectedItems.length === 0 || !hasActivePackage}
+                disabled={selectedItems.length === 0 || gymOnly || !hasActivePackage}
                 icon={<CalendarCheck className="h-4 w-4" />}
                 onClick={handleBookAll}
               >
-                {hasActivePackage
+                {gymOnly ? 'Gói không bao gồm lớp' : hasActivePackage
                   ? `Đăng ký trọn bộ ${selectedItems.length} buổi (1 chạm)`
                   : 'Cần gói tập để đăng ký'}
               </Button>

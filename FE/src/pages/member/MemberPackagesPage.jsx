@@ -1,3 +1,4 @@
+import { classLabel, termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Progress, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
@@ -221,7 +222,7 @@ export default function MemberPackagesPage() {
             Danh sách các gói thành viên đang mở bán
           </h3>
           <p className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-            {hasSubscribedPlan ? 'So sánh tổng giá, thời hạn và quyền lợi trước khi nâng cấp.' : 'So sánh quyền lợi và chọn gói phù hợp để đăng ký gói mới'}
+            {hasSubscribedPlan ? 'Bạn có thể nâng cấp lên gói có bậc cao hơn, bất kể giá gói.' : 'So sánh quyền lợi và chọn gói phù hợp để đăng ký gói mới'}
           </p>
         </div>
       </div>
@@ -281,7 +282,7 @@ export default function MemberPackagesPage() {
                     {formatVND(pkg.price)}
                   </span>
                   <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
-                    / {pkg.durationDays} ngày
+                    / {termLabel(pkg)} · Bậc {pkg.priority ?? 1}
                   </span>
                 </div>
 
@@ -296,14 +297,12 @@ export default function MemberPackagesPage() {
                 <ul className="mt-4 space-y-2 border-t border-[#F1F3F5] pt-4 text-xs text-[#374151] dark:border-[#1E2330] dark:text-[#D1D5DB]">
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
-                    <span>Sử dụng liên tục trong {pkg.durationDays} ngày</span>
+                    <span>Sử dụng liên tục trong {termLabel(pkg)}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Check className="h-4 w-4 shrink-0 text-[#0F766E] dark:text-[#2DD4BF]" />
                     <span>
-                      {pkg.maxClassesPerWeek >= 99
-                        ? 'Không giới hạn số lớp nhóm / tuần'
-                        : `Tham gia tối đa ${pkg.maxClassesPerWeek} lớp nhóm / tuần`}
+                      {classLabel(pkg.maxClassesPerWeek)}
                     </span>
                   </li>
                   <li className="flex items-center gap-2">
@@ -349,7 +348,7 @@ export default function MemberPackagesPage() {
                   </Button>
                 ) : hasSubscribedPlan ? (
                   <Button block disabled size="large">
-                    Đang dùng gói khác
+                    Chỉ nâng cấp lên bậc cao hơn
                   </Button>
                 ) : (
                   <Button

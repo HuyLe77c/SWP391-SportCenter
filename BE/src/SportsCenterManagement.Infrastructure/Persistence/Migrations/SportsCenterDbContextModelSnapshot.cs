@@ -1355,6 +1355,11 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("datetime2(3)");
 
@@ -1381,6 +1386,8 @@ namespace SportsCenterManagement.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_Plans_Duration", "DurationValue > 0 AND DurationUnit IN ('Day','Month','Year')");
 
                             t.HasCheckConstraint("CK_Plans_Price", "Price >= 0");
+
+                            t.HasCheckConstraint("CK_Plans_Priority", "Priority >= 1");
                         });
                 });
 

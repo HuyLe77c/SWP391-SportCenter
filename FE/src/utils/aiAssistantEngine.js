@@ -1,3 +1,4 @@
+import { classLabel, termLabel } from '@/utils/plan';
 import dayjs from 'dayjs';
 import { formatDate, formatVND } from '@/utils/format';
 
@@ -153,8 +154,8 @@ export function buildContextAwareReply(question, ctx) {
     const lines = activePackages
       .map(
         (p) =>
-          `- **${p.name}** — **${formatVND(p.price)}** (${p.durationDays} ngày, ${
-            p.maxClassesPerWeek >= 99 ? 'không giới hạn lớp/tuần' : `tối đa ${p.maxClassesPerWeek} lớp/tuần`
+          `- **${p.name}** — **${formatVND(p.price)}** (${termLabel(p)} · Bậc ${p.priority ?? 1}, ${
+            classLabel(p.maxClassesPerWeek)
           })${p.description ? `: ${p.description}` : ''}`
       )
       .join('\n');

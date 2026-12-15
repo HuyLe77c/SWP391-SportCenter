@@ -14,10 +14,11 @@ public class CashMembershipIntegrityTests
     protected virtual WebApplicationFactory<Program> CreateFactory() => TestApiFactory.Create();
 
     [Theory]
-    [InlineData(200000, 200000, true)]
-    [InlineData(200000, 100000, false)]
-    [InlineData(50000, 50000, false)]
-    public async Task UpgradeRequiresConfirmedFullPriceForHigherPlan(int price, int confirmed, bool allowed)
+    [InlineData(200000, 200000, 2, true)]
+    [InlineData(200000, 100000, 2, false)]
+    [InlineData(50000, 50000, 2, true)]
+    [InlineData(200000, 200000, 1, false)]
+    public async Task UpgradeRequiresConfirmedFullPriceForHigherPlan(int price, int confirmed, int priority, bool allowed)
     {
         using var factory = CreateFactory();
         var data = await CashReceiverAuthorizationTests.SeedAsync(factory, "renew", "Receptionist");
@@ -31,7 +32,7 @@ public class CashMembershipIntegrityTests
             current.EndAt = DateTime.UtcNow.AddDays(20);
             db.Plans.Add(new Plan
             {
-                PlanId = planId, Code = "CASH-UP", Name = "Upgrade plan", Price = price, IsActive = true,
+                PlanId = planId, Code = "CASH-UP", Priority = priority, Name = "Upgrade plan", Price = price, IsActive = true,
                 DurationValue = 1, DurationUnit = "Month", BenefitsJson = current.BenefitsAtPurchaseJson,
             });
             await db.SaveChangesAsync();

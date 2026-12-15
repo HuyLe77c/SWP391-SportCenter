@@ -11,6 +11,7 @@ public sealed class PlanConfiguration : IEntityTypeConfiguration<Plan>
     {
         builder.ToTable("Plans", "dbo", table =>
         {
+            table.HasCheckConstraint("CK_Plans_Priority", "Priority >= 1");
             table.HasCheckConstraint("CK_Plans_Price", "Price >= 0");
             table.HasCheckConstraint("CK_Plans_Duration", "DurationValue > 0 AND DurationUnit IN ('Day','Month','Year')");
             table.HasCheckConstraint("CK_Plans_Dates", "EffectiveTo IS NULL OR EffectiveFrom IS NULL OR EffectiveTo > EffectiveFrom");
@@ -22,6 +23,7 @@ public sealed class PlanConfiguration : IEntityTypeConfiguration<Plan>
         builder.Property(x => x.Name).HasColumnType("nvarchar(150)").IsRequired();
         builder.Property(x => x.Description).HasColumnType("nvarchar(1000)");
         builder.Property(x => x.Price).HasColumnType("decimal(18,2)");
+        builder.Property(x => x.Priority).HasDefaultValue(1);
         builder.Property(x => x.DurationValue).HasColumnType("int");
         builder.Property(x => x.DurationUnit).HasColumnType("varchar(5)").IsRequired();
         builder.Property(x => x.BenefitsJson).HasColumnType("nvarchar(max)").IsRequired();

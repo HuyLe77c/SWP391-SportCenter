@@ -88,16 +88,16 @@ export function mapPlanDto(p) {
     ? p.benefits.find((b) => String(b.type || '').toLowerCase() === 'groupclass')
     : null;
   const weeks = Math.max(1, Math.round(durationDays / 7));
-  const maxClassesPerWeek = groupBenefit
-    ? groupBenefit.isUnlimited
-      ? 99
-      : groupBenefit.value != null
-        ? Math.max(1, Math.round(Number(groupBenefit.value) / weeks))
-        : 99
-    : 0;
+  const maxClassesPerWeek = groupBenefit?.isUnlimited
+    ? 99
+    : Number(groupBenefit?.value) > 0
+      ? Math.max(1, Math.round(Number(groupBenefit.value) / weeks))
+      : 0;
 
   return {
     id: p.planId,
+    priority: p.priority ?? 1,
+    term: Number(p.durationValue) === 1 && ['Month', 'Year'].includes(p.durationUnit) ? p.durationUnit : 'Legacy',
     code: p.code,
     name: p.name,
     price: Number(p.price || 0),

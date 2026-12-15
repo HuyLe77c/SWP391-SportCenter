@@ -111,6 +111,10 @@ public sealed class BookingsEndpointsTests
 
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);
         Assert.Equal(BookingErrorCodes.BenefitInvalid, await CodeOfAsync(response));
+
+        var course = await memberClient.PostAsync($"/api/v1/bookings/course/{session.ClassId}", null);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, course.StatusCode);
+        Assert.Equal(BookingErrorCodes.BenefitInvalid, await CodeOfAsync(course));
     }
 
     [Fact]
@@ -542,7 +546,7 @@ public sealed class BookingsEndpointsTests
         Assert.Equal(2, before!.TotalCount);
         var created = await manager.PostAsJsonAsync("/api/v1/plans", new
         {
-            name = "Higher total price", price = 750000, durationValue = 1, durationUnit = "Month",
+            name = "Higher tier", priority = 2, price = 750000, durationValue = 1, durationUnit = "Month",
             benefits = new[] { new { type = "GroupClass", value = allowance, unit = "Session", isUnlimited = false } },
         });
         var plan = await created.EnsureSuccessStatusCode().Content.ReadFromJsonAsync<PlanResponse>();

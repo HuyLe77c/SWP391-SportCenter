@@ -9,7 +9,7 @@ import { notify } from '@/utils/notify';
 
 const MODULES = [
   { key: 'users', name: 'Quản lý Thành viên & Nhân sự', desc: 'Xem, tạo, cập nhật và khóa tài khoản' },
-  { key: 'packages', name: 'Gói thành viên & Học phí', desc: 'Quản lý gói tập, đăng ký & gia hạn gói cho hội viên' },
+  { key: 'packages', name: 'Gói thành viên & Giá gói', desc: 'Quản lý gói tập, đăng ký & gia hạn gói cho hội viên' },
   { key: 'classes', name: 'Lớp học, Phòng tập & Lịch', desc: 'Quản lý bộ môn, lớp học, buổi học và phân công HLV' },
   { key: 'operations', name: 'Vận hành Đặt lớp, Check-in & Hỗ trợ', desc: 'Đặt/hủy lớp, check-in tại quầy, điểm danh và hỗ trợ hội viên' },
   { key: 'coach', name: 'Không gian Huấn luyện viên', desc: 'Quản lý giáo án tập luyện, đánh giá và kết quả buổi tập' },

@@ -10,15 +10,17 @@ namespace SportsCenterManagement.Infrastructure.Memberships;
 internal static class MembershipUpgrade
 {
     public static bool RequiresConfirmation(Membership source, Plan target) =>
-        source.Status == "Active" && source.PlanId != target.PlanId && target.Price > source.PriceAtPurchase;
+        source.Status == "Active" && source.PlanId != target.PlanId;
 
     // With no replacement this only checks eligibility before creating the payment.
     public static async Task<string?> PrepareAsync(SportsCenterDbContext db, Membership source,
-        Guid planId, decimal price, string benefitsJson, DateTime now, DateTime endAt,
+        Guid planId, string benefitsJson, DateTime now, DateTime endAt,
         CancellationToken ct, Membership? replacement = null)
     {
         if (source.Status != "Active" || source.StartAt > now || source.EndAt <= now ||
-            source.PlanId == planId || price <= source.PriceAtPurchase ||
+            source.PlanId == planId ||
+            !await db.Plans.AnyAsync(target => target.PlanId == planId &&
+                db.Plans.Any(current => current.PlanId == source.PlanId && current.Priority < target.Priority), ct) ||
             await db.Memberships.AnyAsync(m => m.MemberId == source.MemberId && m.Status == "Scheduled", ct))
             return "The active plan cannot be upgraded to this plan.";
 

@@ -7,6 +7,8 @@ public sealed class Plan
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
     public decimal Price { get; set; }
+    public int Priority { get; set; } = 1;
+
     public int DurationValue { get; set; }
     public string DurationUnit { get; set; } = string.Empty;
     public string BenefitsJson { get; set; } = string.Empty;

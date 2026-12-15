@@ -1,3 +1,4 @@
+import { termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -719,7 +720,7 @@ export default function ReceptionistMembersPage() {
             <Select
               options={activePackages.map((p) => ({
                 value: p.id,
-                label: `${p.name} — ${formatVND(p.price)} (${p.durationDays} ngày)`,
+                label: `${p.name} — ${formatVND(p.price)} (${termLabel(p)} · Bậc ${p.priority ?? 1})`,
               }))}
             />
           </Form.Item>
@@ -773,7 +774,7 @@ export default function ReceptionistMembersPage() {
                 options={activePackages.map((p) => ({
                   value: p.id,
                   disabled: !purchase && !matchesPlan(currentPlan, p) && !canUpgrade(currentPlan, p),
-                  label: `${p.name} — ${formatVND(p.price)} (${p.durationDays} ngày)`,
+                  label: `${p.name} — ${formatVND(p.price)} (${termLabel(p)} · Bậc ${p.priority ?? 1})`,
                 }))}
               />
             </Form.Item>

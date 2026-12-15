@@ -39,12 +39,14 @@ test('past memberships never become the source of a new purchase', () => {
   assert.equal(membershipBlockReason(summary), '');
 });
 
-test('upgrades compare total price and require a different plan', () => {
-  const current = { ...pro, priceAtPurchase: 10000 };
-  const higher = { id: 'vip', price: 20000, durationDays: 365 };
+test('upgrade uses manager tiers independently of price or duration', () => {
+  const current = { ...pro, priority: 2, priceAtPurchase: 10000 };
+  const higher = { id: 'vip', priority: 3, price: 5000, durationDays: 365 };
   assert.ok(canUpgrade(current, higher));
-  assert.equal(canUpgrade(current, { ...higher, price: 10000 }), false);
-  assert.equal(canUpgrade(current, { ...higher, price: 9000 }), false);
+  for (const priority of [1, 2, undefined]) {
+    assert.equal(canUpgrade(current, { ...higher, priority, price: 20000 }), false);
+  }
+  assert.equal(canUpgrade({ ...pro }, higher), false);
   assert.equal(canUpgrade(current, { ...higher, id: 'pro' }), false);
   assert.equal(canUpgrade({ ...current, status: 'Suspended' }, higher), false);
 });

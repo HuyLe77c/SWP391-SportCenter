@@ -1,3 +1,4 @@
+import { classLabel, termLabel } from '@/utils/plan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Form, Input, Modal, Select, Tooltip } from 'antd';
 import { useNavigate } from 'react-router-dom';
@@ -1213,7 +1214,7 @@ export default function LandingPage() {
                           isFeatured ? 'text-[#CCFBF1]' : 'text-[#6B7280] dark:text-[#9CA3AF]'
                         }`}
                       >
-                        / {pkg.durationDays} ngày
+                        / {termLabel(pkg)}
                       </span>
                     </div>
 
@@ -1235,10 +1236,8 @@ export default function LandingPage() {
 
                     <ul className="mt-6 space-y-2.5 text-xs">
                       {[
-                        `Thời hạn sử dụng liên tục ${pkg.durationDays} ngày`,
-                        pkg.maxClassesPerWeek >= 99
-                          ? 'Không giới hạn số lớp học nhóm mỗi tuần'
-                          : `Tham gia tối đa ${pkg.maxClassesPerWeek} lớp học nhóm / tuần`,
+                        `Thời hạn sử dụng liên tục ${termLabel(pkg)}`,
+                        classLabel(pkg.maxClassesPerWeek),
                         'Đặt lịch & quản lý tiến độ cùng AI SportHub 24/7',
                       ].map((perk) => (
                         <li key={perk} className="flex items-center gap-2 font-medium">

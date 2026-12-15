@@ -110,14 +110,14 @@ public sealed class OnlineMembershipRenewalTests
                 renewPlanId = Guid.NewGuid();
                 db.Plans.Add(new Plan
                 {
-                    PlanId = renewPlanId, Code = "VIP", Name = "VIP", Price = 400000m,
+                    PlanId = renewPlanId, Code = "VIP", Name = "VIP", Priority = 2, Price = 150000m,
                     DurationValue = 1, DurationUnit = "Year", BenefitsJson = plan.BenefitsJson, IsActive = true,
                 });
                 await db.SaveChangesAsync();
             }
         }
 
-        decimal? upgradePrice = upgrade ? 400000m : null;
+        decimal? upgradePrice = upgrade ? 150000m : null;
         using var memberClient = await TestApiFactory.ClientForAsync(factory, memberEmail, TestApiFactory.Password);
         using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/v1/memberships/{currentMembershipId}/renew-online")
         {

@@ -1,3 +1,4 @@
+import { termOptions, termLabel, classLabel } from '@/utils/plan';
 import { useState } from 'react';
 import {
   Button,
@@ -35,19 +36,20 @@ export default function ManagerPackagesPage() {
   const openCreate = () => {
     setEditingPkg(null);
     form.resetFields();
-    form.setFieldsValue({ durationDays: 30, maxClassesPerWeek: 5, status: 'Active' });
+    form.setFieldsValue({ term: 'Month', priority: 1, maxClassesPerWeek: 5, status: 'Active' });
     setModalOpen(true);
   };
 
   const openEdit = (pkg) => {
     setEditingPkg(pkg);
-    form.setFieldsValue(pkg);
+    form.setFieldsValue({ ...pkg, term: pkg.term ?? 'Legacy', priority: pkg.priority ?? 1 });
     setModalOpen(true);
   };
 
   const handleSave = async () => {
     try {
       const values = await form.validateFields();
+      values.durationDays = values.term === 'Year' ? 365 : values.term === 'Month' ? 30 : editingPkg.durationDays;
       setSaving(true);
       const res = await savePackage(editingPkg ? { ...editingPkg, ...values } : values, `${user?.fullName} (${user?.role})`);
       if (res && !res.ok) {
@@ -87,7 +89,7 @@ export default function ManagerPackagesPage() {
       ),
     },
     {
-      title: 'Học phí',
+      title: 'Giá gói',
       dataIndex: 'price',
       key: 'price',
       width: 135,
@@ -98,14 +100,19 @@ export default function ManagerPackagesPage() {
       dataIndex: 'durationDays',
       key: 'durationDays',
       width: 95,
-      render: (d) => <Tag color="blue">{d} ngày</Tag>,
+      render: (_, pkg) => <Tag color="blue">{termLabel(pkg)}</Tag>,
+    },
+    {
+      title: 'Bậc',
+      dataIndex: 'priority',
+      render: (priority) => priority ?? 1,
     },
     {
       title: 'Lớp/tuần',
       dataIndex: 'maxClassesPerWeek',
       key: 'maxClassesPerWeek',
       width: 115,
-      render: (n) => (n >= 99 ? 'Không giới hạn' : `${n} lớp/tuần`),
+      render: classLabel,
     },
     {
       title: 'Hội viên',
@@ -139,8 +146,8 @@ export default function ManagerPackagesPage() {
   return (
     <div>
       <PageHeader
-        title="Quản lý Gói thành viên & Học phí"
-        subtitle="Thiết lập các gói tập, mức học phí, thời hạn sử dụng và quyền lợi học viên"
+        title="Quản lý Gói thành viên & Giá gói"
+        subtitle="Thiết lập giá, bậc gói, thời hạn và quyền lợi hội viên"
         extra={
           <Space>
             <Segmented
@@ -198,13 +205,11 @@ export default function ManagerPackagesPage() {
                     <div className="mt-2 flex flex-wrap gap-3 text-xs text-slate-600">
                       <span className="flex items-center gap-1">
                         <Calendar className="h-3.5 w-3.5 text-sky-500" />
-                        Thời hạn: <strong>{pkg.durationDays} ngày</strong>
+                        Bậc {pkg.priority ?? 1} · Thời hạn: <strong>{termLabel(pkg)}</strong>
                       </span>
                       <span className="flex items-center gap-1">
                         <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
-                        {pkg.maxClassesPerWeek >= 99
-                          ? 'Không giới hạn lớp'
-                          : `Tối đa ${pkg.maxClassesPerWeek} lớp/tuần`}
+                        {classLabel(pkg.maxClassesPerWeek)}
                       </span>
                     </div>
                   </div>
@@ -263,14 +268,14 @@ export default function ManagerPackagesPage() {
             label="Tên gói thành viên"
             rules={[{ required: true, message: 'Vui lòng nhập tên gói' }]}
           >
-            <Input placeholder="VD: Gói Pro 6 Tháng" />
+            <Input placeholder="VD: Gói Basic 1 tháng" />
           </Form.Item>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Form.Item
               name="price"
-              label="Học phí (VNĐ)"
-              rules={[{ required: true, message: 'Vui lòng nhập học phí' }]}
+              label="Giá gói (VNĐ)"
+              rules={[{ required: true, message: 'Vui lòng nhập giá gói' }]}
             >
               <InputNumber
                 className="w-full"
@@ -283,22 +288,24 @@ export default function ManagerPackagesPage() {
             </Form.Item>
 
             <Form.Item
-              name="durationDays"
-              label="Thời hạn (ngày)"
-              rules={[{ required: true, message: 'Nhập số ngày sử dụng' }]}
+              name="term"
+              label="Thời hạn"
+              rules={[{ required: true, message: 'Chọn thời hạn' }]}
             >
-              <InputNumber className="w-full" min={1} max={1095} />
+              <Select options={editingPkg && (!editingPkg.term || editingPkg.term === 'Legacy')
+                ? [{ value: 'Legacy', label: termLabel(editingPkg) + ' (hiện tại)' }, ...termOptions]
+                : termOptions} />
             </Form.Item>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Form.Item
               name="maxClassesPerWeek"
-              label="Số lớp tối đa / tuần"
-              extra="Nhập 99 nếu không giới hạn"
+              label="Số buổi học tối đa / tuần"
+              extra="0 = chỉ tập gym · 99 = không giới hạn"
               rules={[{ required: true }]}
             >
-              <InputNumber className="w-full" min={1} max={99} />
+              <InputNumber className="w-full" min={0} max={99} precision={0} />
             </Form.Item>
 
             <Form.Item name="status" label="Trạng thái mở bán">
@@ -310,6 +317,21 @@ export default function ManagerPackagesPage() {
               />
             </Form.Item>
           </div>
+
+          <Form.Item
+            name="priority"
+            label="Bậc gói (Priority)"
+            rules={[{ required: true, message: 'Nhập bậc gói' }]}
+            extra="Số lớn hơn là bậc cao hơn. Chỉ được nâng cấp lên bậc cao hơn."
+          >
+            <InputNumber className="w-full" min={1} max={2147483647} precision={0} />
+          </Form.Item>
+          {packages.some((p) => p.id !== editingPkg?.id) && (
+            <div className="mb-4 max-h-24 overflow-y-auto text-sm">
+              {packages.filter((p) => p.id !== editingPkg?.id)
+                .map((p) => <Tag key={p.id} className="mb-1">Bậc {p.priority ?? 1} · {p.name}</Tag>)}
+            </div>
+          )}
 
           <Form.Item
             name="description"

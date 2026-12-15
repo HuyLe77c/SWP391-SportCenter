@@ -100,7 +100,7 @@ public static class MembershipPaymentFulfillment
         if (upgradeSource is not null)
         {
             var reason = await MembershipUpgrade.PrepareAsync(db, upgradeSource, snapshot.PlanId,
-                snapshot.Amount, snapshot.BenefitsJson, activationUtc, endAt, cancellationToken, member);
+                snapshot.BenefitsJson, activationUtc, endAt, cancellationToken, member);
             if (reason is not null) return new(null, "UPGRADE_UNAVAILABLE", reason);
         }
         return new(member);

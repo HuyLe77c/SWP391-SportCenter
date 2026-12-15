@@ -17,6 +17,9 @@ public sealed class CreatePlanRequest
     [Range(0, 999999999)]
     public decimal Price { get; init; }
 
+    [Range(1, int.MaxValue)]
+    public int Priority { get; init; } = 1;
+
     [Range(1, 3650)]
     public int DurationValue { get; init; }
 

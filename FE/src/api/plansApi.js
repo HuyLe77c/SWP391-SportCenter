@@ -1,10 +1,7 @@
 import axiosClient, { createIdempotencyKey, fetchAllPages, unwrapData, unwrapList } from './axiosClient';
 
 export const plansApi = {
-  getPlans: async (params = { page: 1, pageSize: 100 }) => {
-    const res = await axiosClient.get('/plans', { params });
-    return unwrapList(res);
-  },
+  getPlans: (params) => fetchAllPages('/plans', { params }),
 
   getPlanById: async (id) => {
     const res = await axiosClient.get(`/plans/${id}`);

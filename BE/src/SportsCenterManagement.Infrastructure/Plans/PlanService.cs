@@ -120,6 +120,7 @@ public sealed class PlanService(SportsCenterDbContext db, AuditWriter auditWrite
             Name = name,
             Description = Trim(request.Description),
             Price = request.Price,
+            Priority = request.Priority,
             DurationValue = request.DurationValue,
             DurationUnit = unit,
             BenefitsJson = benefitsJson,
@@ -220,6 +221,12 @@ public sealed class PlanService(SportsCenterDbContext db, AuditWriter auditWrite
         if (request.Description is not null)
         {
             plan.Description = Trim(request.Description);
+            changed = true;
+        }
+
+        if (request.Priority is { } priority)
+        {
+            plan.Priority = priority;
             changed = true;
         }
 
@@ -394,6 +401,7 @@ public sealed class PlanService(SportsCenterDbContext db, AuditWriter auditWrite
         Name = plan.Name,
         Description = plan.Description,
         Price = plan.Price,
+        Priority = plan.Priority,
         DurationValue = plan.DurationValue,
         DurationUnit = plan.DurationUnit,
         Benefits = ParseBenefits(plan.BenefitsJson),

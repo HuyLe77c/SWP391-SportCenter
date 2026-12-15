@@ -1,3 +1,4 @@
+import { classLabel, termLabel } from '@/utils/plan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Divider, Input, Modal, Radio, Spin, Steps, Tag } from 'antd';
 import { notify } from '@/utils/notify';
@@ -290,12 +291,13 @@ export default function OnlineCheckoutModal({
       !upgrading && currentExpiryRaw && dayjs(currentExpiryRaw).isAfter(dayjs())
         ? dayjs(currentExpiryRaw)
         : dayjs();
-    return base.add(selectedPkg.durationDays, 'day').format('DD/MM/YYYY');
+    const calendarTerm = ['Month', 'Year'].includes(selectedPkg.term);
+    return base.add(calendarTerm ? 1 : selectedPkg.durationDays, calendarTerm ? selectedPkg.term : 'day').format('DD/MM/YYYY');
   }, [selectedPkg, currentExpiryRaw, upgrading]);
 
   const isQrExpired = !ENV.USE_MOCK && remainingSeconds === 0;
 
-  const handlePayNow = async () => {
+  const handleMockPayment = async () => {
     if (blockDuplicateRegister) {
       notify.error(blockedReason);
       return;
@@ -304,44 +306,6 @@ export default function OnlineCheckoutModal({
       notify.warning('Vui lòng chọn gói thành viên trước khi thanh toán.');
       return;
     }
-    if (!ENV.USE_MOCK && method === 'Quét mã VietQR') {
-      if (bankLoading || !bankPayment?.paymentId) {
-        notify.warning('Vui lòng chờ mã VietQR khởi tạo xong trước khi xác nhận.');
-        return;
-      }
-      setProcessing(true);
-      try {
-        const latest = await paymentsApi.getPaymentById(bankPayment.paymentId);
-        await refreshFromApi();
-        if (latest?.status === 'Succeeded') {
-          const mapped = mapPaymentDto(latest);
-          notify.success(
-            confirmedUpgrade.current ? 'Nâng cấp thành công. Gói mới đã có hiệu lực.' : isRenew
-              ? `Gia hạn thành công! Gói "${selectedPkg.name}" đã được gia hạn đến ${previewExpiry}.`
-              : `Thanh toán thành công! Gói "${selectedPkg.name}" đã được kích hoạt.`
-          );
-          onClose?.();
-          onSuccess?.(mapped);
-          return;
-        }
-        if (latest && ['Expired', 'Failed', 'Cancelled'].includes(latest.status)) {
-          setBankError('Mã thanh toán đã hết hạn hoặc không còn hiệu lực. Vui lòng tạo lại mã mới.');
-          setBankPayment(null);
-          return;
-        }
-        notify.info(
-          `Đã ghi nhận đơn ${bankPayment.id}. Hệ thống sẽ tự động ${upgrading ? 'nâng cấp' : isRenew ? 'gia hạn' : 'kích hoạt'} gói ngay khi nhận được xác nhận từ ngân hàng.`
-        );
-        onClose?.();
-        onSuccess?.(bankPayment);
-      } catch (err) {
-        notify.error(err?.message || 'Không kiểm tra được trạng thái thanh toán. Vui lòng thử lại.');
-      } finally {
-        setProcessing(false);
-      }
-      return;
-    }
-
     if (
       (method === 'Thẻ quốc tế / Visa' || method === 'Thẻ nội địa') &&
       (!cardNumber.trim() || !cardHolder.trim())
@@ -445,7 +409,7 @@ export default function OnlineCheckoutModal({
                 }
                 description={
                   isRenew
-                    ? 'Gia hạn cùng gói sẽ nối tiếp kỳ hiện tại. Nâng cấp lên gói có tổng giá cao hơn sẽ thay thế gói cũ ngay khi thanh toán thành công.'
+                    ? 'Gia hạn cùng gói sẽ nối tiếp kỳ hiện tại. Nâng cấp lên gói có bậc cao hơn sẽ thay thế gói cũ ngay khi thanh toán thành công.'
                     : undefined
                 }
               />
@@ -480,8 +444,8 @@ export default function OnlineCheckoutModal({
                     </div>
                     <p className="mt-1.5 text-xl font-extrabold text-emerald-600">{formatVND(pkg.price)}</p>
                     <Tag color="blue" className="mt-1.5 text-xs">
-                      Thời hạn {pkg.durationDays} ngày ·{' '}
-                      {pkg.maxClassesPerWeek >= 99 ? 'Không giới hạn lớp' : `${pkg.maxClassesPerWeek} lớp/tuần`}
+                      Bậc {pkg.priority ?? 1} · {termLabel(pkg)} ·{' '}
+                      {classLabel(pkg.maxClassesPerWeek)}
                     </Tag>
                     <p className="mt-2 line-clamp-2 text-xs text-slate-500">{pkg.description}</p>
                   </button>
@@ -522,7 +486,7 @@ export default function OnlineCheckoutModal({
                   <p className="mt-0.5 text-xs text-emerald-400">
                     {upgrading ? 'Kỳ mới bắt đầu ngay sau khi thanh toán thành công.' : isRenew ? (
                       <>
-                        Hạn hiện tại: <strong>{formatDate(currentExpiryRaw)}</strong> · Dự kiến sau gia hạn (+{selectedPkg.durationDays} ngày):{' '}
+                        Hạn hiện tại: <strong>{formatDate(currentExpiryRaw)}</strong> · Dự kiến sau gia hạn (+{termLabel(selectedPkg)}):{' '}
                         <strong>{previewExpiry}</strong>
                       </>
                     ) : purchaseOnly ? (
@@ -630,10 +594,10 @@ export default function OnlineCheckoutModal({
                 <p className="mt-1.5 text-xs text-emerald-400">
                   {upgrading ? 'Nâng cấp ngay khi thanh toán thành công · Không bảo lưu thời gian cũ' : isRenew ? (
                     <>
-                      Gia hạn +{selectedPkg.durationDays} ngày · Dự kiến đến <strong>{previewExpiry}</strong>
+                      Gia hạn +{termLabel(selectedPkg)} · Dự kiến đến <strong>{previewExpiry}</strong>
                     </>
                   ) : (
-                    'Hoàn tất thông tin bên dưới để xác nhận thanh toán.'
+                    ENV.USE_MOCK ? 'Hoàn tất thông tin bên dưới để xác nhận thanh toán.' : 'Gói sẽ tự động kích hoạt khi ngân hàng xác nhận chuyển khoản.'
                   )}
                 </p>
               </div>
@@ -870,34 +834,22 @@ export default function OnlineCheckoutModal({
               >
                 Đổi phương thức
               </Button>
-              <Button
-                type="primary"
-                size="large"
-                loading={processing}
-                disabled={
-                  blockDuplicateRegister ||
-                  bankLoading ||
-                  (!ENV.USE_MOCK &&
-                    method === 'Quét mã VietQR' &&
-                    (Boolean(bankError) || !bankPayment?.paymentId || isQrExpired))
-                }
-                onClick={handlePayNow}
-                className={
-                  isRenew
-                    ? '!border-0 !bg-gradient-to-r !from-[#D97706] !to-[#F59E0B] px-6 !font-bold !text-white hover:!from-[#B45309] hover:!to-[#D97706]'
-                    : '!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] px-6 !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]'
-                }
-              >
-                {processing
-                  ? 'Đang kiểm tra...'
-                  : method === 'Quét mã VietQR'
-                    ? isRenew
-                      ? `Tôi đã chuyển khoản — ${upgrading ? 'Nâng cấp' : 'Gia hạn'} (${formatVND(selectedPkg.price)})`
-                      : `Tôi đã chuyển khoản (${formatVND(selectedPkg.price)})`
-                    : isRenew
-                      ? `Xác nhận gia hạn (${formatVND(selectedPkg.price)})`
-                      : `Thanh toán ${formatVND(selectedPkg.price)}`}
-              </Button>
+              {ENV.USE_MOCK && (
+                <Button
+                  type="primary"
+                  size="large"
+                  loading={processing}
+                  disabled={blockDuplicateRegister}
+                  onClick={handleMockPayment}
+                  className={
+                    isRenew
+                      ? '!border-0 !bg-gradient-to-r !from-[#D97706] !to-[#F59E0B] px-6 !font-bold !text-white hover:!from-[#B45309] hover:!to-[#D97706]'
+                      : '!border-0 !bg-gradient-to-r !from-[#0F766E] !to-[#0D9488] px-6 !font-bold !text-white hover:!from-[#115E59] hover:!to-[#0F766E]'
+                  }
+                >
+                  {isRenew ? 'Xác nhận gia hạn' : 'Thanh toán'} ({formatVND(selectedPkg.price)})
+                </Button>
+              )}
             </div>
           </div>
         )}
