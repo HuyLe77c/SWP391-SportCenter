@@ -1,0 +1,16 @@
+K:\pro\.payment-verification\bin\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.deps.json
+K:\pro\.payment-verification\bin\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.dll
+K:\pro\.payment-verification\bin\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.pdb
+K:\pro\.payment-verification\bin\SportsCenterManagement.Application\debug\SportsCenterManagement.Domain.dll
+K:\pro\.payment-verification\bin\SportsCenterManagement.Application\debug\SportsCenterManagement.Domain.pdb
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.csproj.AssemblyReference.cache
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.GeneratedMSBuildEditorConfig.editorconfig
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.AssemblyInfoInputs.cache
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.AssemblyInfo.cs
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.csproj.CoreCompileInputs.cache
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.sourcelink.json
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCe.2D45235B.Up2Date
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.dll
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\refint\SportsCenterManagement.Application.dll
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\SportsCenterManagement.Application.pdb
+K:\pro\.payment-verification\obj\SportsCenterManagement.Application\debug\ref\SportsCenterManagement.Application.dll

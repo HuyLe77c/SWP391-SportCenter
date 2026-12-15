@@ -15,7 +15,7 @@ using SportsCenterManagement.Infrastructure.Scheduling;
 
 namespace SportsCenterManagement.Infrastructure.Payments.SePay;
 
-public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePayOptions> options, NotificationPublisher notifications) : ISePayPaymentService
+public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePayOptions> options, NotificationPublisher notifications, PaymentStatusNotifier? statusNotifier = null) : ISePayPaymentService
 {
     private static readonly TimeZoneInfo BankTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
 
@@ -36,7 +36,11 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
                 await db.SaveChangesAsync(cancellationToken);
             }
             if (transaction is not null) await transaction.CommitAsync(cancellationToken);
-            if (existing.Disposition == "Applied" && existing.PaymentId is { } prior) await NotifyAsync(prior, cancellationToken);
+            if (existing.Disposition == "Applied" && existing.PaymentId is { } prior)
+            {
+                statusNotifier?.Publish(prior);
+                await NotifyAsync(prior, cancellationToken);
+            }
             return new(true, existing.Disposition);
         }
         var local = DateTime.ParseExact(request.TransactionDate, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture, DateTimeStyles.None);
@@ -137,7 +141,11 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
             db.ChangeTracker.Clear();
             return new(false);
         }
-        if (disposition == "Applied" && payment is not null) await NotifyAsync(payment.PaymentId, cancellationToken);
+        if (disposition == "Applied" && payment is not null)
+        {
+            statusNotifier?.Publish(payment.PaymentId);
+            await NotifyAsync(payment.PaymentId, cancellationToken);
+        }
         return new(true, disposition);
     }
 

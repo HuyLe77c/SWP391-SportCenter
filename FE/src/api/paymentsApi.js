@@ -7,8 +7,10 @@ export const paymentsApi = {
     return unwrapList(res);
   },
 
-  getPaymentById: async (id, signal) => {
-    const res = await axiosClient.get(`/payments/${id}`, { signal, timeout: 15000, params: { _: Date.now() } });
+  getPaymentById: async (id, signal, waitForChange = false) => {
+    const res = await axiosClient.get(`/payments/${id}${waitForChange ? '/changes' : ''}`, {
+      signal, timeout: waitForChange ? 25000 : 15000, params: { _: Date.now() },
+    });
     return unwrapData(res);
   },
 

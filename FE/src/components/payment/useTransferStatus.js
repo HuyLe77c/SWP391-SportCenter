@@ -16,29 +16,36 @@ export function useTransferStatus(paymentId, onUpdate) {
     const controller = new AbortController();
     let busy = false;
     let finished = false;
+    let retryDelay = 1000;
+    let waitForChange = true;
     let timer;
     const check = async () => {
       if (busy || finished || controller.signal.aborted || document.hidden) return;
       clearTimeout(timer);
       busy = true;
       try {
-        const dto = await paymentsApi.getPaymentById(paymentId, controller.signal);
+        const dto = await paymentsApi.getPaymentById(paymentId, controller.signal, waitForChange);
         if (controller.signal.aborted) return;
         if (dto?.paymentId !== paymentId || !['Pending', 'Succeeded', 'Failed', 'Expired', 'Cancelled'].includes(dto.status)) {
           throw new Error('Invalid payment response');
         }
         setWarning('');
+        retryDelay = waitForChange ? 0 : 1000;
         const tx = mapPaymentDto(dto);
         finished = tx.status !== 'Pending';
         if (finished) recordTransfer(tx);
         callback.current(tx);
       } catch {
+        // Older API deployments and proxies can still use ordinary polling.
+        waitForChange = false;
+        retryDelay = Math.min(Math.max(retryDelay, 1000) * 2, 15000);
         if (!controller.signal.aborted) {
           setWarning('Chưa kiểm tra được giao dịch. Hệ thống sẽ thử lại. Nếu đã chuyển tiền, vui lòng không chuyển thêm.');
         }
       } finally {
         busy = false;
-        if (!finished && !controller.signal.aborted) timer = setTimeout(check, 5000);
+        // Reconnect long polling immediately; back off when the API is unavailable.
+        if (!finished && !controller.signal.aborted) timer = setTimeout(check, retryDelay);
       }
     };
     check();

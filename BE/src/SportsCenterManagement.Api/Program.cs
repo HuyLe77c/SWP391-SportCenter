@@ -552,6 +552,7 @@ builder.Services.AddScoped<IOrderService, OrderService>();
 
 
 builder.Services.AddScoped<IPaymentService, PaymentService>();
+builder.Services.AddSingleton<PaymentStatusNotifier>();
 builder.Services.AddOptions<SePayOptions>().Bind(builder.Configuration.GetSection("SePay")).ValidateOnStart();
 builder.Services.AddSingleton<IValidateOptions<SePayOptions>, SePayOptionsValidator>();
 builder.Services.AddSingleton<SePaySignatureValidator>();

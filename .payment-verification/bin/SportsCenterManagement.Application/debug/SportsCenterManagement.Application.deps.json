@@ -1,0 +1,39 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "SportsCenterManagement.Application/1.0.0": {
+        "dependencies": {
+          "SportsCenterManagement.Domain": "1.0.0"
+        },
+        "runtime": {
+          "SportsCenterManagement.Application.dll": {}
+        }
+      },
+      "SportsCenterManagement.Domain/1.0.0": {
+        "runtime": {
+          "SportsCenterManagement.Domain.dll": {
+            "assemblyVersion": "1.0.0.0",
+            "fileVersion": "1.0.0.0"
+          }
+        }
+      }
+    }
+  },
+  "libraries": {
+    "SportsCenterManagement.Application/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "SportsCenterManagement.Domain/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
