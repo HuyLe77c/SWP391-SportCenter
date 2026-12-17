@@ -662,6 +662,12 @@ public sealed class ClassSessionService(
                     return SessionResult.Failure(SessionErrorCodes.HasBookings, "Lịch mới vượt thời hạn hoặc hạn mức tuần của học viên.");
             }
         }
+        // Replaying an already applied move must not publish a second event.
+        if (session.StartAt == startAt && session.EndAt == endAt)
+        {
+            return SessionResult.Success(await ToResponseAsync(session, cancellationToken));
+        }
+
         session.StartAt = startAt;
         session.EndAt = endAt;
 
@@ -677,7 +683,7 @@ public sealed class ClassSessionService(
         }
 
         var response = await ToResponseAsync(session, cancellationToken);
-        await auditWriter.TryWriteAsync(
+        var changeId = await auditWriter.TryWriteAsync(
             actorUserId,
             "RescheduleClassSession",
             "ClassSession",
@@ -696,8 +702,8 @@ public sealed class ClassSessionService(
                 NotificationTypes.SessionRescheduled,
                 "Class session moved",
                 $"A class session you booked moved to {CentreTime.LocalDate(session.StartAt):yyyy-MM-dd} at {session.StartAt.Add(CentreTime.Offset):HH:mm}.",
-                "ClassSession",
-                session.SessionId,
+                changeId.HasValue ? "ChangeHistory" : "ClassSession",
+                changeId,
                 cancellationToken);
         }
 

@@ -1,0 +1,41 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+members 201  Active    
+plans 201      
+members/7fa233b1-b3f9-f111-aa86-c73ba2f29c89/memberships 201  Active    
+reports/revenue 200      
+memberships 200    1 1 
+Expired 2026-11-17T00:49:28.709Z
+Initial Tự động tính khi chọn gói
+Selected previous plan 07:49 17/11/2026
+reports/revenue 200      
+reports/revenue 200      
+Revenue delta 150000
+memberships 200    2 2 
+Memberships [
+  [ 'Active', '2026-12-17T00:49:30.259Z', '2027-01-17T00:49:30.259Z' ],
+  [ 'Expired', '2026-10-17T00:49:28.709Z', '2026-11-17T00:49:28.709Z' ]
+]
+Stored end date correct 17/01/2027
+After reload 07:49 17/01/2027
+node : node:internal/modules/run_main:107
+At line:2 char:432
++ ... epurchase'){node --import ./QA-FINAL-FIX-REPORT/redirect.mjs "QA-RECH ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Preview differs from stored membership
+    at file:///C:/Users/Huy/Downloads/SWP391-SportCenter/QA-RECHECK-7026/repurchase.mjs:96:9 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

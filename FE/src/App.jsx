@@ -1,7 +1,7 @@
 import { BrowserRouter } from 'react-router-dom';
 import { App as AntdApp, ConfigProvider, theme as antdTheme } from 'antd';
 import viVN from 'antd/locale/vi_VN';
-import { AuthProvider } from '@/contexts/AuthContext';
+import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { DataProvider } from '@/contexts/DataContext';
 import { ThemeProvider, useTheme } from '@/contexts/ThemeContext';
 import AppRoutes from '@/routes/AppRoutes';
@@ -75,15 +75,21 @@ function ThemedApp() {
       <AntdApp>
         <NotifyBridge />
         <AuthProvider>
-          <DataProvider>
+          <AccountData>
             <BrowserRouter>
               <AppRoutes />
             </BrowserRouter>
-          </DataProvider>
+          </AccountData>
         </AuthProvider>
       </AntdApp>
     </ConfigProvider>
   );
+}
+
+// Drop pending requests and cached lists together when the account changes.
+function AccountData({ children }) {
+  const { user, role } = useAuth();
+  return <DataProvider key={role + ':' + (user?.userId ?? user?.id ?? 'guest')}>{children}</DataProvider>;
 }
 
 export default function App() {

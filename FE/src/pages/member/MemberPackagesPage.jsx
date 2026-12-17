@@ -1,4 +1,4 @@
-import { classLabel, termLabel } from '@/utils/plan';
+import { purchasedClassLabel, classLabel, termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useState } from 'react';
 import { Alert, Button, Card, Progress, Tag, Tooltip } from 'antd';
 import dayjs from 'dayjs';
@@ -173,6 +173,7 @@ export default function MemberPackagesPage() {
           {current && <p className="flex flex-wrap items-center gap-4 text-xs text-[#E5E7EB]">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays className="h-3.5 w-3.5 text-[#5EEAD4]" />
+              {current.benefits && <span className="mr-2">{purchasedClassLabel(current)} · </span>}
               Hiệu lực đến: <strong>{formatMembershipTime(current.endAt)}</strong>
             </span>
           </p>}

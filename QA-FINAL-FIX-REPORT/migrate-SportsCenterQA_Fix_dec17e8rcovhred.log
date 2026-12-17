@@ -1,0 +1,9 @@
+﻿QA_database MigrationId
+----------- -----------
+SportsCenterQA_Fix_dec17e8rcovhred 20261202185643_InitialApprovedSchema
+SportsCenterQA_Fix_dec17e8rcovhred 20261202190000_NotificationEventUniqueness
+SportsCenterQA_Fix_dec17e8rcovhred 20261207031344_AddRooms
+SportsCenterQA_Fix_dec17e8rcovhred 20261207045249_AddSePayPayments
+SportsCenterQA_Fix_dec17e8rcovhred 20261208072500_AddClassSessionRoomId
+SportsCenterQA_Fix_dec17e8rcovhred 20261214013252_AddClassRegistrationType
+SportsCenterQA_Fix_dec17e8rcovhred 20261215003745_AddPlanPriority

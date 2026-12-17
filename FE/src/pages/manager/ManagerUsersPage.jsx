@@ -1,5 +1,5 @@
 import ProfilePayment from '@/components/payment/ProfilePayment';
-import { addPlanTerm, termLabel } from '@/utils/plan';
+import { expiryPreview, keepsContract, termLabel } from '@/utils/plan';
 import { useMemo, useState } from 'react';
 import dayjs from 'dayjs';
 import {
@@ -26,7 +26,7 @@ import StatCard from '@/components/common/StatCard';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { ROLES, ROLE_META } from '@/constants/roles';
-import { exportToCsv, formatDate, formatVND } from '@/utils/format';
+import { exportToCsv, formatMembershipTime, formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
 
 export default function ManagerUsersPage() {
@@ -51,13 +51,8 @@ export default function ManagerUsersPage() {
     [packages, selectedPlanId]
   );
 
-  const computedExpiryText = useMemo(() => {
-    if (editingUser?.membershipExpiry && editingUser?.membershipPlanId === selectedPlanId) {
-      return dayjs(editingUser.membershipExpiry).utcOffset(420).format('HH:mm DD/MM/YYYY');
-    }
-    if (!selectedPlan) return 'Tự động tính khi chọn gói';
-    return addPlanTerm(dayjs(), selectedPlan).format('HH:mm DD/MM/YYYY');
-  }, [editingUser, selectedPlanId, selectedPlan]);
+  const viewingContract = keepsContract(editingUser?.membershipStatus);
+  const computedExpiryText = expiryPreview(selectedPlan, editingUser, 'profile');
 
   // Không cho phép Manager tạo thêm Manager khác hoặc nâng role người khác lên Manager
   const assignableRoles = useMemo(
@@ -102,7 +97,7 @@ export default function ManagerUsersPage() {
     setEditingUser(record);
     form.setFieldsValue({
       ...record,
-      membershipPlanId: ['Active', 'Suspended', 'Scheduled'].includes(record.membershipStatus) ? record.membershipPlanId : undefined,
+      membershipPlanId: keepsContract(record.membershipStatus) ? record.membershipPlanId : undefined,
     });
     setModalOpen(true);
   };
@@ -126,7 +121,7 @@ export default function ManagerUsersPage() {
       }
       const memberId = res?.data?.memberId || editingUser?.memberId || res?.data?.id;
       if (matchedPlan && values.role === ROLES.MEMBER && memberId &&
-          !['Active', 'Suspended', 'Scheduled'].includes(editingUser?.membershipStatus)) {
+          !viewingContract) {
         setPayment({ memberId, name: values.fullName, plan: matchedPlan });
       }
       setModalOpen(false);
@@ -312,7 +307,7 @@ export default function ManagerUsersPage() {
             'SportHub_Tai-khoan_' + dayjs().format('YYYY-MM-DD_HHmm') + '.csv',
             ['STT', 'Họ tên', 'Vai trò', 'Trạng thái', 'Gói thành viên', 'Hạn gói'],
             filteredUsers.map((u, i) => [i + 1, u.fullName, ROLE_META[u.role]?.label || u.role,
-              u.status === 'Active' ? 'Hoạt động' : 'Đã khóa', u.membershipPackage || '', formatDate(u.membershipExpiry)])
+              u.status === 'Active' ? 'Hoạt động' : 'Đã khóa', u.membershipPackage || '', formatMembershipTime(u.membershipExpiry)])
           )}>Xuất CSV</Button>
           <Button type="primary" size="large" icon={<Plus className="h-4 w-4" />} onClick={openCreateModal}>
             Thêm tài khoản
@@ -467,7 +462,7 @@ export default function ManagerUsersPage() {
               <Form.Item name="membershipPlanId" label="Gói thành viên" extra="Lưu hồ sơ không thu tiền. Gói mới cần xác nhận riêng.">
                 <Select
                   allowClear
-                  disabled={Boolean(editingUser?.membershipPlanId && ['Active', 'Suspended', 'Scheduled'].includes(editingUser?.membershipStatus))}
+                  disabled={viewingContract}
                   placeholder="Chọn gói thành viên (tùy chọn)"
                   options={packages
                     .filter((p) => p.status === 'Active' || p.id === editingUser?.membershipPlanId)
@@ -477,7 +472,7 @@ export default function ManagerUsersPage() {
                     }))}
                 />
               </Form.Item>
-              <Form.Item label="Ngày hết hạn dự kiến (tự động)">
+              <Form.Item label={viewingContract ? 'Hạn hợp đồng hiện có' : 'Ngày hết hạn dự kiến (tự động)'}>
                 <Input value={computedExpiryText} readOnly disabled />
               </Form.Item>
               <Form.Item name="goal" label="Mục tiêu tập luyện" className="sm:col-span-2">
@@ -530,7 +525,7 @@ export default function ManagerUsersPage() {
                     {detailUser.membershipPackage || 'Chưa đăng ký'}
                   </Descriptions.Item>
                   <Descriptions.Item label="Hạn sử dụng">
-                    {formatDate(detailUser.membershipExpiry)}
+                    {formatMembershipTime(detailUser.membershipExpiry)}
                   </Descriptions.Item>
                   <Descriptions.Item label="Mục tiêu tập luyện">
                     {detailUser.goal || 'Chưa cập nhật'}

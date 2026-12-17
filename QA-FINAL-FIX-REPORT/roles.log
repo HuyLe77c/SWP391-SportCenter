@@ -1,0 +1,48 @@
+﻿auth/login 200      http://localhost:5173
+members 201  Active    
+members/8048f933-b7f9-f111-aa86-c73ba2f29c89/account 200  Active    
+employees 201  Active    
+employees 201  Active    
+Chrome Coach /coach/schedule
+auth/login 200      http://localhost:5173
+Chrome Receptionist /receptionist/members
+auth/login 200      http://localhost:5173
+Chrome Member /member/schedule
+auth/login 200      http://localhost:5173
+Chrome Manager /manager/dashboard
+auth/login 200      http://localhost:5173
+support-requests 201  Open    
+ticket visible to desk
+support-requests/6eaeaca2-010d-4717-a9de-1bc989d4646a/assign 200  InProgress    
+support-requests/6eaeaca2-010d-4717-a9de-1bc989d4646a/replies 200  InProgress    
+support-requests/6eaeaca2-010d-4717-a9de-1bc989d4646a 200  InProgress    
+notifications/unread-count 200      
+unread before 1
+Member 500 /api/v1/notifications
+mark response 500
+notifications/unread-count 200      
+failed acknowledgement did not mark read
+mark response 200
+notifications/unread-count 200      
+read-all persisted after reload
+support-requests/6eaeaca2-010d-4717-a9de-1bc989d4646a/status 200  Closed    
+plans 201      
+reports/revenue 200      
+members/8048f933-b7f9-f111-aa86-c73ba2f29c89/memberships 201  Active    
+reports/revenue 200      
+receipts/9111a234-6c65-4551-a32f-70ead79ef024 200   130000   
+membership + receipt + response loss replay OK
+sports 201      
+classes 201  Draft    
+classes/d2e186ce-cc08-41af-ba49-70b386e15e94/publish 200  Published    
+class-sessions 201  Open    
+class-sessions 201  Open    
+bookings 201  Confirmed    
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422    
+bookings/af5e294c-3293-4338-8bb6-ea46a3151886/cancel 200  Cancelled    
+bookings 201  Confirmed    
+weekly limit cancellation and rebooking OK
+class-sessions/acebb377-f98c-4db6-977b-19e36ce0132f/reschedule 409 COACH_TIME_CONFLICT 409    
+class-sessions/acebb377-f98c-4db6-977b-19e36ce0132f/reschedule 200  Full    
+notifications 200    1 1 
+schedule conflict, move and notification OK

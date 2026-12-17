@@ -1,0 +1,11 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+slow response ignored 2026-06-17
+[
+  '0 giao dịch đã thanh toán (2020-01-01 → 2020-01-02)',
+  '0 giao dịch đã thanh toán'
+]
+empty dashboard shows zero
+payments 200    3 3 
+payment date 17/12/2026
+keyword + paid + date range CSV OK

@@ -1,3 +1,4 @@
+import { classRights } from '../utils/plan';
 import { centreTime } from '../utils/centreTime';
 import dayjs from 'dayjs';
 import {
@@ -82,12 +83,6 @@ export function mapPlanDto(p) {
   const today = dayjs().startOf('day');
   const durationDays = today.add(p.durationValue, p.durationUnit).diff(today, 'day');
 
-  const groupBenefit = Array.isArray(p.benefits)
-    ? p.benefits.find((b) => String(b.type || '').toLowerCase() === 'groupclass')
-    : null;
-  const maxClassesPerWeek = !groupBenefit ? 0
-    : groupBenefit.isUnlimited ? 99 : groupBenefit.weeklyLimit ?? null;
-
   return {
     id: p.planId,
     priority: p.priority ?? 1,
@@ -98,8 +93,7 @@ export function mapPlanDto(p) {
     durationDays,
     durationValue: p.durationValue,
     durationUnit: p.durationUnit,
-    totalClasses: groupBenefit?.isUnlimited ? null : groupBenefit?.value ?? null,
-    maxClassesPerWeek,
+    ...classRights(p.benefits),
     description: p.description || '',
     status: p.isActive ? 'Active' : 'Inactive',
     activeMembers: p.activeMemberCount || 0,

@@ -1,0 +1,22 @@
+﻿auth/login 200      http://localhost:5173
+members 201  Active    
+members/4625173a-b7f9-f111-aa86-c73ba2f29c89/account 200  Active    
+employees 201  Active    
+employees 201  Active    
+Chrome Coach /coach/schedule
+auth/login 200      http://localhost:5173
+Chrome Receptionist /receptionist/members
+auth/login 200      http://localhost:5173
+Chrome Member /member/schedule
+auth/login 200      http://localhost:5173
+Chrome Manager /manager/dashboard
+auth/login 200      http://localhost:5173
+reports/members 200      
+members 200    14 114 
+dashboard and receptionist total + page 2 search 114
+manager page 2 search + export OK
+Manager 500 /api/v1/reports
+Manager 500 /api/v1/reports
+dashboard API error, export disabled OK
+audit API and CSV 138 138
+mobile empty filter OK

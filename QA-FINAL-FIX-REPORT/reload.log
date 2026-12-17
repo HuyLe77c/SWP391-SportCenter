@@ -1,0 +1,21 @@
+﻿auth/login 200      http://localhost:5173
+members 201  Active    
+members/9e7cc4af-b6f9-f111-aa86-c73ba2f29c89/account 200  Active    
+employees 201  Active    
+employees 201  Active    
+Chrome Coach /coach/schedule
+Chrome Receptionist /receptionist/members
+Chrome Member /member/schedule
+Chrome Manager /manager/dashboard
+plans 201      
+reports/revenue 200      
+reports/revenue 200      
+memberships 200    0 0 
+Manager profile created, payment dismissed, no membership or revenue
+reports/revenue 200      
+memberships 200    0 0 
+Receptionist profile created, payment dismissed, no membership or revenue
+reports/revenue 200      
+memberships 200    1 1 
+reports/revenue 200      
+Reload while payment response pending: one submit, one membership, one increase

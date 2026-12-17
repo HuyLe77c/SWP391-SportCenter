@@ -9,6 +9,8 @@ using SportsCenterManagement.Application.Contracts.Ai;
 using SportsCenterManagement.Application.Interfaces;
 using SportsCenterManagement.Domain.Entities;
 using SportsCenterManagement.Infrastructure.Persistence;
+using SportsCenterManagement.Infrastructure.Memberships;
+using SportsCenterManagement.Infrastructure.Plans;
 using SportsCenterManagement.Infrastructure.Scheduling;
 
 namespace SportsCenterManagement.Infrastructure.Ai;
@@ -333,12 +335,14 @@ public sealed partial class AiAssistantService(
         builder.AppendLine(CultureInfo.InvariantCulture, $"- Hội viên: {member.FullName}");
         builder.AppendLine(CultureInfo.InvariantCulture, $"- Trạng thái hội viên: {member.Status}");
 
+        builder.AppendLine("Hạn mức là quyền theo hợp đồng, không phải số lượt còn lại. Không suy ra số buổi/tuần từ tổng kỳ. Chỉ dùng quyền của hợp đồng Active còn hiệu lực để tư vấn đặt lớp.");
         var membership = await db.Memberships
             .AsNoTracking()
             .Where(item => item.MemberId == member.MemberId
                 && (item.Status == "Active" || item.Status == "Suspended" || item.Status == "Scheduled"))
-            .OrderByDescending(item => item.EndAt)
-            .Select(item => new { item.PlanNameAtPurchase, item.Status, item.StartAt, item.EndAt })
+            .OrderBy(item => item.Status == "Scheduled" ? 1 : 0)
+            .ThenBy(item => item.StartAt)
+            .Select(item => new { item.PlanNameAtPurchase, item.Status, item.StartAt, item.EndAt, item.BenefitsAtPurchaseJson })
             .FirstOrDefaultAsync(cancellationToken);
         if (membership is null)
         {
@@ -351,7 +355,7 @@ public sealed partial class AiAssistantService(
                 CultureInfo.InvariantCulture,
                 $"- Gói: {membership.PlanNameAtPurchase} ({membership.Status}); "
                 + $"hiệu lực {LocalDate(membership.StartAt)} đến {LocalDate(membership.EndAt)}; "
-                + $"còn {daysLeft} ngày.");
+                + $"còn {daysLeft} ngày. Quyền khi mua: {ClassAllowance(membership.BenefitsAtPurchaseJson)}.");
         }
 
         var bookings = await (
@@ -491,7 +495,7 @@ public sealed partial class AiAssistantService(
                 && (item.EffectiveFrom == null || item.EffectiveFrom <= now)
                 && (item.EffectiveTo == null || item.EffectiveTo > now))
             .OrderBy(item => item.Price)
-            .Select(item => new { item.Name, item.Price, item.DurationValue, item.DurationUnit })
+            .Select(item => new { item.Name, item.Price, item.DurationValue, item.DurationUnit, item.BenefitsJson, item.Priority })
             .Take(8)
             .ToListAsync(cancellationToken);
         if (plans.Count > 0)
@@ -501,11 +505,26 @@ public sealed partial class AiAssistantService(
             {
                 builder.AppendLine(
                     CultureInfo.InvariantCulture,
-                    $"  + {item.Name}: {Vnd(item.Price)}, {item.DurationValue} {item.DurationUnit}.");
+                    $"  + {item.Name}: bậc {item.Priority}, {Vnd(item.Price)}, {item.DurationValue} {item.DurationUnit}. {ClassAllowance(item.BenefitsJson)}.");
             }
         }
 
         return builder.ToString();
+    }
+
+    private static string ClassAllowance(string json)
+    {
+        var benefits = PlanService.ParseBenefits(json);
+        var group = MembershipAccess.FindBenefit(benefits, "GroupClass");
+        if (group?.IsUnlimited == true) return "Không giới hạn lớp";
+        if (group is null || group.Value is <= 0 || (group.Value is null && group.WeeklyLimit is null))
+            return MembershipAccess.FindBenefit(benefits, "GymAccess") is null
+                ? "Không có quyền đăng ký lớp" : "Có quyền tập gym, không đăng ký lớp";
+
+        var limits = new List<string>();
+        if (group.Value is int total) limits.Add($"{total} buổi/kỳ");
+        if (group.WeeklyLimit is int weekly) limits.Add($"tối đa {weekly} buổi/tuần");
+        return string.Join(", ", limits);
     }
 
     private async Task<string> BuildCoachContextAsync(Guid coachId, Member member, CancellationToken cancellationToken)

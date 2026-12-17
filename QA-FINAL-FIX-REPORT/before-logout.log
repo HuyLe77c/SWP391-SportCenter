@@ -1,0 +1,58 @@
+﻿auth/login 200      http://localhost:5173
+members 201  Active    
+members/b3816e32-b6f9-f111-aa86-c73ba2f29c89/account 200  Active    
+employees 201  Active    
+employees 201  Active    
+Chrome Coach /coach/schedule
+Chrome Receptionist /receptionist/members
+Chrome Member /member/schedule
+Chrome Manager /manager/dashboard
+plans 201      
+reports/revenue 200      
+reports/revenue 200      
+memberships 200    0 0 
+Manager profile created, payment dismissed, no membership or revenue
+reports/revenue 200      
+memberships 200    0 0 
+Receptionist profile created, payment dismissed, no membership or revenue
+submit 1
+reports/revenue 200      
+submit 2
+reports/revenue 200      
+reports/revenue 200      
+double click, offline before commit, retry same key, response loss and reload OK
+orders 201  PendingPayment    
+payments 201  Pending 149000   
+reports/revenue 200      
+memberships 200    1 1 
+concurrent cash confirmation [ 200, 200 ] one new membership, one increase
+notifications/unread-count 200      
+Member 500 /api/v1/notifications
+notifications/unread-count 200      
+notifications/unread-count 200      
+notifications/unread-count 200      
+single notice failure, retry, F5 OK
+Manager 500 /api/v1/members
+page 2 failure prevents partial export and retry works
+Manager /manager/dashboard [] []
+reports/revenue 200      
+same request after relogin OK 201
+relogin OK Manager 1400
+Coach /login [ 'Vui lòng nhập email', 'Vui lòng nhập mật khẩu' ] []
+node : node:internal/modules/run_main:107
+At line:23 char:91
++ ... IX_QA_DB+='suite'; node QA-FINAL-FIX-REPORT/extended.mjs 2>&1 | Out-F ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+    at C:\Users\Huy\Downloads\SWP391-SportCenter\QA-FINAL-FIX-REPORT\extended.mjs:194:21 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.18.0

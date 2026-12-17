@@ -306,9 +306,9 @@ export default function ManagerPackagesPage() {
               name="maxClassesPerWeek"
               label="Số buổi học tối đa / tuần"
               rules={[{ required: !editingPkg?.totalClasses || editingPkg.maxClassesPerWeek != null }]}
-              extra={editingPkg?.totalClasses ? 'Giữ nguyên hạn mức để bảo toàn tổng số buổi cũ. Đổi hạn mức sẽ thay bằng quy định theo tuần.' : '0 = chỉ tập gym · 99 = không giới hạn'}
+              extra={editingPkg?.totalClasses ? 'Đổi hạn mức tuần vẫn giữ tổng lượt trong kỳ. 99 bỏ giới hạn tuần. 0 chuyển sang chỉ tập gym.' : '0 = chỉ tập gym · 99 = không giới hạn'}
             >
-              <InputNumber className="w-full" min={0} max={99} precision={0} />
+              <InputNumber className="w-full" min={0} max={Math.max(99, editingPkg?.maxClassesPerWeek ?? 0)} precision={0} />
             </Form.Item>
 
             <Form.Item name="status" label="Trạng thái mở bán">

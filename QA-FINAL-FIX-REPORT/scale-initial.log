@@ -1,0 +1,32 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+reports/members 200      
+reports/members 200      
+members 1002 all 1000 exported in 2543 ms, first table in 1652 ms
+members 201  Active    
+changed row count on page 2 detected
+slow response ignored 2026-06-17
+node : node:internal/modules/run_main:107
+At line:11 char:88
++ ... SPORTFIX_QA_DB+='red';node QA-FINAL-FIX-REPORT/scale.mjs 2>&1 | Out-F ...
++                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(body.includes('0 giao dịch đã thanh toán') && body.includes('2020-01-01'))
+
+    at file:///C:/Users/Huy/Downloads/SWP391-SportCenter/QA-FINAL-FIX-REPORT/scale.mjs:94:9 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

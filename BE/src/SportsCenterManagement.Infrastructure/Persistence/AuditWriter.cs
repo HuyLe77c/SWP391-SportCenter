@@ -6,7 +6,7 @@ namespace SportsCenterManagement.Infrastructure.Persistence;
 
 public sealed partial class AuditWriter(SportsCenterDbContext db, ILogger<AuditWriter> logger)
 {
-    public async Task TryWriteAsync(
+    public async Task<Guid?> TryWriteAsync(
         string? actorUserId,
         string action,
         string recordType,
@@ -19,7 +19,7 @@ public sealed partial class AuditWriter(SportsCenterDbContext db, ILogger<AuditW
     {
         try
         {
-            db.ChangeHistory.Add(new ChangeRecord
+            var entry = db.ChangeHistory.Add(new ChangeRecord
             {
                 UserId = actorUserId,
                 Action = action,
@@ -32,10 +32,12 @@ public sealed partial class AuditWriter(SportsCenterDbContext db, ILogger<AuditW
                 CreatedAt = DateTime.UtcNow,
             });
             await db.SaveChangesAsync(cancellationToken);
+            return entry.Entity.ChangeId;
         }
         catch (DbUpdateException exception)
         {
             LogAuditFailure(logger, exception, action);
+            return null;
         }
     }
 

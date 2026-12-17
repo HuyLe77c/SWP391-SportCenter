@@ -6,7 +6,7 @@ import { createIdempotencyKey } from '@/api/axiosClient';
 import { ENV } from '@/config/env';
 import { formatVND } from '@/utils/format';
 import { notify } from '@/utils/notify';
-import { termLabel, validCash } from '@/utils/plan';
+import { expiryPreview, termLabel, validCash } from '@/utils/plan';
 
 export default function ProfilePayment({ intent, onClose }) {
   const { saveMembershipAtCounter, createTransaction } = useData();
@@ -54,6 +54,7 @@ export default function ProfilePayment({ intent, onClose }) {
       confirmLoading={sending} okButtonProps={{ disabled: !valid }}>
       <Alert showIcon type="info" message="Hồ sơ đã lưu. Chỉ xác nhận khi đã nhận đủ tiền." />
       <p className="my-4"><strong>{name}</strong> · {plan.name} · {termLabel(plan)}</p>
+      <p className="mb-2">Dự kiến hết hiệu lực nếu thanh toán ngay · {expiryPreview(plan)}</p>
       <p className="mb-2">Phải thu <strong>{formatVND(plan.price)}</strong></p>
       <InputNumber aria-label="Tiền thực nhận" className="w-full" placeholder="Nhập số tiền thực nhận (VND)"
         value={amount} onChange={setAmount} min={0} disabled={sending} />

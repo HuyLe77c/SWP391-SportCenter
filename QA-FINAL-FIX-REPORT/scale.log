@@ -1,0 +1,16 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+reports/members 200      
+reports/members 200      
+members 2003 all 1000 exported in 675 ms, first table in 493 ms
+members 201  Active    
+changed row count on page 2 detected
+slow response ignored 2026-06-17
+[
+  '0 giao dịch đã thanh toán (2020-01-01 → 2020-01-02)',
+  '0 giao dịch đã thanh toán'
+]
+empty dashboard shows zero
+payments 200    3 3 
+payment date 17/12/2026
+keyword + paid + date range CSV OK

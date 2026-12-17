@@ -18,6 +18,42 @@ public sealed class AiEndpointsTests
     private const string MemberEmail = "ai-member@example.test";
     private const string CoachEmail = "ai-coach@example.test";
 
+    [Theory]
+    [InlineData("""{"type":"GroupClass","value":4}""", "4 buổi/kỳ")]
+    [InlineData("""{"type":"GroupClass","weeklyLimit":1}""", "tối đa 1 buổi/tuần")]
+    [InlineData("""{"type":"GroupClass","value":10,"weeklyLimit":2}""", "10 buổi/kỳ, tối đa 2 buổi/tuần")]
+    [InlineData("""{"type":"GroupClass","isUnlimited":true}""", "Không giới hạn lớp")]
+    [InlineData("""{"type":"GymAccess","isUnlimited":true}""", "Có quyền tập gym, không đăng ký lớp")]
+    [InlineData("""{"type":"PersonalTraining","value":8}""", "Không có quyền đăng ký lớp")]
+    public async Task AssistantUsesPurchasedLimitsBeforeScheduledPlan(string benefit, string expected)
+    {
+        var fake = new FakeAiChatClient("QA");
+        using var factory = CreateFactory(fake);
+        var user = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        var member = await SeedMemberAsync(factory, user.Id, "QA Member");
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<SportsCenterDbContext>();
+        var now = DateTime.UtcNow;
+        foreach (var scheduled in new[] { true, false })
+        {
+            db.Memberships.Add(new Membership
+            {
+                MembershipId = Guid.NewGuid(), MemberId = member, PlanId = Guid.NewGuid(),
+                MembershipNumber = scheduled ? "QA-FUTURE" : "QA-NOW",
+                PlanNameAtPurchase = scheduled ? "Future plan" : "Purchased plan",
+                BenefitsAtPurchaseJson = scheduled ? "[]" : $"[{benefit}]",
+                StartAt = now.AddDays(scheduled ? 1 : -1), EndAt = now.AddDays(scheduled ? 31 : 1),
+                Status = scheduled ? "Scheduled" : "Active",
+            });
+        }
+        await db.SaveChangesAsync();
+        using var client = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var response = await client.PostAsJsonAsync("/api/v1/ai/assistant", new { question = "Gói của tôi cho học mấy buổi?" });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Purchased plan", fake.LastPrompt!.UserPrompt);
+        Assert.Contains($"Quyền khi mua: {expected}.", fake.LastPrompt.UserPrompt);
+    }
+
     [Fact]
     public async Task MemberAnswerUsesTheSignedInMembersOwnRecords()
     {

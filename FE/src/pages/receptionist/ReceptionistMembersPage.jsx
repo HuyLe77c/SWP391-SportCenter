@@ -1,5 +1,5 @@
 import ProfilePayment from '@/components/payment/ProfilePayment';
-import { validCash } from '@/utils/plan';
+import { expiryPreview, validCash } from '@/utils/plan';
 import { termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -363,7 +363,7 @@ export default function ReceptionistMembersPage() {
                 : 'text-[#6B7280] dark:text-[#9CA3AF]'
             }`}
           >
-            Hạn: {formatDate(r.membership.selected?.endAt)}
+            Hạn: {formatMembershipTime(r.membership.selected?.endAt)}
           </p>
           {r.membership.scheduled && (
             <p className="text-xs text-blue-600 dark:text-blue-300">
@@ -564,7 +564,7 @@ export default function ReceptionistMembersPage() {
               </Descriptions.Item>
               <Descriptions.Item label="Ngày hết hạn">
                 <Tag color={membershipColors[detailMember.membership.status]}>
-                  {formatDate(detailMember.membership.selected?.endAt)}
+                  {formatMembershipTime(detailMember.membership.selected?.endAt)}
                 </Tag>
               </Descriptions.Item>
               <Descriptions.Item label="Mục tiêu tập luyện">
@@ -575,7 +575,7 @@ export default function ReceptionistMembersPage() {
                   <ul>
                     {detailMember.membership.records.map((record) => (
                       <li key={record.membershipId}>
-                        {record.planName} · {membershipLabels[record.status]} · {formatDate(record.endAt)}
+                        {record.planName} · {membershipLabels[record.status]} · {formatMembershipTime(record.endAt)}
                       </li>
                     ))}
                   </ul>
@@ -754,7 +754,7 @@ export default function ReceptionistMembersPage() {
                 <strong>Gói hiện tại:</strong> {membershipName(renewMember.membership)}
               </p>
               <p className="mt-1">
-                <strong>Hạn hiện tại:</strong> {formatDate(renewMember.membership.selected?.endAt)}
+                <strong>Hạn hiện tại:</strong> {formatMembershipTime(renewMember.membership.selected?.endAt)}
               </p>
             </div>
             <Form.Item
@@ -770,6 +770,9 @@ export default function ReceptionistMembersPage() {
                 }))}
               />
             </Form.Item>
+            {targetPlan && <p className="mb-3">Dự kiến hết hiệu lực · {expiryPreview(
+              targetPlan, currentPlan, purchase || upgrading ? 'purchase' : 'renew'
+            )}</p>}
             {upgrading && <UpgradeNotice current={currentPlan} target={targetPlan} />}
             {targetPlan && (
               <Form.Item name="receivedAmount" label={'Tiền thực nhận · Phải thu ' + formatVND(targetPlan.price)}

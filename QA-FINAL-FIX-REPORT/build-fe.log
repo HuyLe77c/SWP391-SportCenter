@@ -1,0 +1,66 @@
+﻿npm.cmd : npm notice run swp391-sportcenter-fe@1.0.0 build
+At line:2 char:775
++ ... d; Get-Content "$out/fe.log" -Tail 10; npm.cmd run build 2>&1 | Out-F ...
++                                            ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...-fe@1.0.0 build:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run vite build
+vite v6.4.6 building for production...
+transforming...
+✓ 3794 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                         1.08 kB │ gzip:   0.57 kB
+dist/assets/ProfilePage-BeK2x9j7.css                    1.97 kB │ gzip:   0.66 kB
+dist/assets/PaymentTransactionsPage-BFnv7zBN.css        2.87 kB │ gzip:   1.05 kB
+dist/assets/index-C6YKVio8.css                         90.42 kB │ gzip:  14.95 kB
+dist/assets/PageHeader-CdN8Kpmr.js                      0.68 kB │ gzip:   0.40 kB
+dist/assets/UpgradeNotice-BkVoh-wB.js                   0.80 kB │ gzip:   0.54 kB
+dist/assets/authApi-DLv7spcH.js                         0.99 kB │ gzip:   0.35 kB
+dist/assets/DateRangeFilter-D7X328Y2.js                 1.09 kB │ gzip:   0.51 kB
+dist/assets/StatCard-Cmx65Sza.js                        1.96 kB │ gzip:   0.84 kB
+dist/assets/ProfilePayment-CQ1Xwgg-.js                  2.27 kB │ gzip:   1.30 kB
+dist/assets/ManagerAuditLogsPage-Bp0TCrUv.js            3.60 kB │ gzip:   1.82 kB
+dist/assets/ManagerRolesPage-YhDK-9t_.js                4.32 kB │ gzip:   2.14 kB
+dist/assets/ForgotPasswordPage-FlqXXhp_.js              5.74 kB │ gzip:   2.39 kB
+dist/assets/ResetPasswordPage-HEXORYYN.js               5.86 kB │ gzip:   2.39 kB
+dist/assets/MemberAiAssistantPage-BK2NAa-D.js           6.02 kB │ gzip:   2.75 kB
+dist/assets/ManagerPackagesPage-BYv-RhlD.js             8.32 kB │ gzip:   3.23 kB
+dist/assets/CoachSchedulePage-B5Kvt70y.js               8.35 kB │ gzip:   3.09 kB
+dist/assets/MemberTrainingPage-DAeCI0qh.js              8.69 kB │ gzip:   3.03 kB
+dist/assets/RegisterPage-CYVwv2pK.js                    9.72 kB │ gzip:   3.49 kB
+dist/assets/CoachResultsPage-jFYWYUqD.js                9.84 kB │ gzip:   3.81 kB
+dist/assets/MemberPackagesPage-4YKoR-O1.js             10.59 kB │ gzip:   3.87 kB
+dist/assets/CoachAttendancePage-CKsJCGyd.js            11.15 kB │ gzip:   4.00 kB
+dist/assets/CoachPlansPage-Bx3_ajfA.js                 11.53 kB │ gzip:   3.96 kB
+dist/assets/CoachStudentsPage-LYvWUdyg.js              11.67 kB │ gzip:   4.28 kB
+dist/assets/ReceptionistSupportPage-CDXPWF1F.js        11.67 kB │ gzip:   4.28 kB
+dist/assets/ManagerDashboardPage-3t8CiZBO.js           12.37 kB │ gzip:   4.49 kB
+dist/assets/ManagerUsersPage-CCfGjgtK.js               12.93 kB │ gzip:   4.82 kB
+dist/assets/MemberClassesPage-BSRXQGdr.js              12.95 kB │ gzip:   4.82 kB
+dist/assets/MemberNoticesPage-Bs2RpG35.js              13.16 kB │ gzip:   4.24 kB
+dist/assets/ProfilePage-BtczQXus.js                    15.86 kB │ gzip:   6.12 kB
+dist/assets/ReceptionistBookingPage-CnBaaf3B.js        16.98 kB │ gzip:   6.38 kB
+dist/assets/ReceptionistMembersPage-CGBfc2EZ.js        18.00 kB │ gzip:   6.39 kB
+dist/assets/WeeklyTimetable-CDoK2FhK.js                19.06 kB │ gzip:   5.97 kB
+dist/assets/PaymentTransactionsPage-Dp09PO8p.js        19.77 kB │ gzip:   6.71 kB
+dist/assets/OnlineCheckoutModal-4mOhTtiK.js            21.38 kB │ gzip:   6.52 kB
+dist/assets/ManagerClassesPage-BNkIIQIM.js             23.30 kB │ gzip:   7.47 kB
+dist/assets/MemberAutoPlannerPage-6qih3j5Q.js          24.39 kB │ gzip:   8.40 kB
+dist/assets/MemberHealthCalculatorPage-D2ncBe5S.js     27.19 kB │ gzip:   8.78 kB
+dist/assets/CoachAiRecommendPage-B3YXQ69w.js           27.56 kB │ gzip:   9.80 kB
+dist/assets/vendor-icons-CgpF8kky.js                   36.05 kB │ gzip:   7.02 kB
+dist/assets/MemberSchedulePage-CrIhXghM.js             48.05 kB │ gzip:  17.24 kB
+dist/assets/vendor-react-CE1xQGc6.js                  164.15 kB │ gzip:  53.73 kB
+dist/assets/ReceptionistCheckinPage-BumjZQh6.js       355.99 kB │ gzip: 106.97 kB
+dist/assets/index-Bo9bcUbZ.js                         419.45 kB │ gzip: 130.23 kB
+dist/assets/vendor-charts-DITGaeLf.js                 443.86 kB │ gzip: 117.58 kB
+dist/assets/vendor-antd-fIu4m2gz.js                 1,205.48 kB │ gzip: 375.31 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: 
+https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 7.27s

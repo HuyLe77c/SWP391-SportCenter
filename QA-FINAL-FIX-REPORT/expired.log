@@ -1,0 +1,13 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+members 201  Active    
+plans 201      
+members/eb7ac457-b7f9-f111-aa86-c73ba2f29c89/memberships 201  Active    
+reports/revenue 200      
+memberships 200    1 1 
+Expired 2026-11-17T01:15:37.716Z
+Initial Tự động tính khi chọn gói
+Selected previous plan 08:15 17/01/2027
+reports/revenue 200      
+Cancel without charging OK
+Expected date 17/01/2027

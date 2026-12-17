@@ -263,9 +263,9 @@ export default function MainLayout() {
       icon: <LogOut className="h-4 w-4" />,
       label: 'Đăng xuất',
       danger: true,
-      onClick: () => {
-        logout();
-        navigate('/login');
+      onClick: async () => {
+        await logout();
+        navigate('/login', { replace: true });
       },
     },
   ];

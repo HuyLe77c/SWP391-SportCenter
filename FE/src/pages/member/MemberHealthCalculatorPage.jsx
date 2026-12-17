@@ -1,5 +1,5 @@
 import { excludesGroupClasses } from '@/utils/membership';
-import { classLabel, termLabel } from '@/utils/plan';
+import { plannerAllowance, classLabel, termLabel } from '@/utils/plan';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -269,7 +269,10 @@ export default function MemberHealthCalculatorPage() {
         let score = 50;
         const reasons = [];
 
-        if (weeklyCap >= 99) {
+        if (pkg.totalClasses) {
+          reasons.push(classLabel(pkg.maxClassesPerWeek, pkg));
+          if (pkg.totalClasses >= targetSessions && (pkg.maxClassesPerWeek == null || weeklyCap >= targetSessions)) score += 10;
+        } else if (pkg.unlimited ?? (weeklyCap >= 99)) {
           score += targetSessions >= 4 ? 35 : 20;
           reasons.push('Không giới hạn số buổi/tuần');
         } else if (weeklyCap >= targetSessions) {
@@ -297,8 +300,9 @@ export default function MemberHealthCalculatorPage() {
 
   // Gợi ý lớp học đang mở (còn chỗ, chưa đăng ký) khớp mục tiêu từ dữ liệu thật
   const recommendedClasses = useMemo(() => {
+    const allowance = plannerAllowance(membership.selected, bookings);
     const openList = (classes || []).filter(
-      (c) => allowsSingle(c) && c.status === 'Open' && c.enrolled < c.capacity && !c.isPast
+      (c) => allowance.allows(c.raw?.startAt) && allowsSingle(c) && c.status === 'Open' && c.enrolled < c.capacity && !c.isPast
     );
     const keywords = goalMeta.sportKeywords;
 
@@ -320,7 +324,7 @@ export default function MemberHealthCalculatorPage() {
         return (b.capacity - b.enrolled) - (a.capacity - a.enrolled);
       })
       .slice(0, 4);
-  }, [classes, goalMeta.sportKeywords, myBookedClassIds]);
+  }, [classes, goalMeta.sportKeywords, myBookedClassIds, membership.selected, bookings]);
 
   const handleQuickBook = async (cls) => {
     if (!hasActivePackage) {

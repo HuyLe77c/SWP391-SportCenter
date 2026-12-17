@@ -1,5 +1,5 @@
 import { excludesGroupClasses } from '@/utils/membership';
-import { classLabel } from '@/utils/plan';
+import { plannerAllowance, purchasedClassLabel } from '@/utils/plan';
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -286,6 +286,7 @@ export default function MemberAutoPlannerPage() {
     scored.sort((a, b) => b.baseScore - a.baseScore);
 
     // Chọn tham lam có tối ưu giãn cách ngày tập (tránh xếp dồn liên tiếp nếu còn lựa chọn khác) & đa dạng bộ môn
+    const allowance = plannerAllowance(membership.selected, bookings);
     const picked = [];
     const pool = [...scored];
 
@@ -295,6 +296,7 @@ export default function MemberAutoPlannerPage() {
 
       for (let i = 0; i < pool.length; i += 1) {
         const cand = pool[i];
+        if (!allowance.allows(cand.cls.raw?.startAt)) continue;
         // Chặn trùng giờ với các buổi đã chọn trong combo
         if (picked.some((p) => sessionsOverlap(cand.cls, p.cls))) continue;
         // Nếu bật "Mỗi ngày tối đa 1 buổi", chặn trùng ngày
@@ -322,6 +324,7 @@ export default function MemberAutoPlannerPage() {
       }
 
       if (bestDynamicScore === -Infinity) break;
+      allowance.reserve(pool[bestIdx].cls.raw?.startAt);
       picked.push(pool[bestIdx]);
       pool.splice(bestIdx, 1);
     }
@@ -343,6 +346,8 @@ export default function MemberAutoPlannerPage() {
   }, [
     classes,
     bookedIdSet,
+    membership.selected,
+    bookings,
     existingBookedClasses,
     selectedDays,
     selectedSlots,
@@ -425,7 +430,7 @@ export default function MemberAutoPlannerPage() {
           `${idx + 1}) ${it.cls.name} (${it.cls.sportName || 'Thể thao'}) ${it.cls.dayOfWeek}${it.cls.sessionDate ? ` ${it.cls.sessionDate}` : ''} ${it.cls.startTime}-${it.cls.endTime}`
       )
       .join('; ');
-    const prompt = `Tôi định đăng ký combo ${selectedItems.length} buổi/tuần cho mục tiêu "${goalMeta.label}"${
+    const prompt = `Quyền đã mua: ${purchasedClassLabel(membership.selected, currentPkg)}. Tôi định đăng ký ${selectedItems.length} buổi cho mục tiêu "${goalMeta.label}"${
       savedBmiProfile?.weightKg ? ` (cân nặng ${savedBmiProfile.weightKg}kg)` : ''
     }: ${listText}. Tổng ~${summaryStats.totalMins} phút, ~${summaryStats.totalKcal} kcal. Hãy đánh giá ngắn gọn tính hợp lý của lịch này, gợi ý khởi động/hồi phục giữa các buổi và dinh dưỡng trước-sau tập bằng tiếng Việt.`;
 
@@ -620,11 +625,11 @@ export default function MemberAutoPlannerPage() {
                   setBookingSummary(null);
                 }}
               />
-              {currentPkg && (
+              {membership.selected && (
                 <p className="mt-1 text-[11px] text-slate-500">
-                  Gói hiện tại ({currentPkg.name}):{' '}
+                  Gói hiện tại ({membership.selected.planNameAtPurchase || membership.selected.planName || currentPkg?.name}):{' '}
                   <strong>
-                    {classLabel(currentPkg.maxClassesPerWeek, currentPkg)}
+                    {purchasedClassLabel(membership.selected, currentPkg)}
                   </strong>
                 </p>
               )}

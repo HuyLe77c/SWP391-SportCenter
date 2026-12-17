@@ -1,4 +1,6 @@
 import { termLabel } from '@/utils/plan';
+import DateRangeFilter from '@/components/common/DateRangeFilter';
+import { centreTime } from '@/utils/centreTime';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Alert,
@@ -58,6 +60,7 @@ export default function PaymentTransactionsPage() {
 
   const [keyword, setKeyword] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [dateRange, setDateRange] = useState(null);
   const [methodFilter, setMethodFilter] = useState('ALL');
 
   const [createOpen, setCreateOpen] = useState(false);
@@ -126,10 +129,14 @@ export default function PaymentTransactionsPage() {
 
   // Member chỉ xem giao dịch của mình; Staff xem tất cả
   const visibleTransactions = useMemo(() => {
+    const from = dateRange?.[0]?.format('YYYY-MM-DD');
+    const to = dateRange?.[1]?.format('YYYY-MM-DD');
     const base = isStaff ? transactions : transactions.filter((t) => t.memberId === (ENV.USE_MOCK ? user?.id : user?.memberId));
     return base.filter((t) => {
       if (statusFilter !== 'ALL' && t.status !== statusFilter) return false;
       if (methodFilter !== 'ALL' && t.method !== methodFilter) return false;
+      const date = t.createdAt?.slice(0, 10);
+      if ((from || to) && (!date || (from && date < from) || (to && date > to))) return false;
       if (keyword.trim()) {
         const q = keyword.trim().toLowerCase();
         const hit =
@@ -141,7 +148,7 @@ export default function PaymentTransactionsPage() {
       }
       return true;
     });
-  }, [transactions, isStaff, user, statusFilter, methodFilter, keyword]);
+  }, [transactions, isStaff, user, statusFilter, methodFilter, keyword, dateRange]);
 
   const stats = useMemo(() => {
     const paidList = visibleTransactions.filter((t) => t.status === 'Paid');
@@ -257,8 +264,8 @@ export default function PaymentTransactionsPage() {
         i + 1,
         t.id,
         t.receiptCode || (ENV.USE_MOCK && t.status === 'Paid' ? t.id : ''),
-        t.raw?.createdAt ? dayjs(t.raw.createdAt).format('YYYY-MM-DD HH:mm') : t.createdAt,
-        t.raw?.paidAt ? dayjs(t.raw.paidAt).format('YYYY-MM-DD HH:mm') : '',
+        t.raw?.createdAt ? centreTime(t.raw.createdAt) : t.createdAt,
+        centreTime(t.raw?.paidAt),
         t.memberName,
         t.itemName,
         t.method,
@@ -444,7 +451,7 @@ export default function PaymentTransactionsPage() {
         </div>
 
         <Card className="rounded-2xl border-slate-200/80 shadow-sm">
-          <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="mb-3 flex flex-col gap-3 md:flex-row md:items-center">
             <Input
               allowClear
               prefix={<Search className="h-4 w-4 text-slate-400" />}
@@ -476,6 +483,10 @@ export default function PaymentTransactionsPage() {
             />
           </div>
 
+          <div className="mb-4 flex flex-wrap items-center gap-2">
+            <span className="text-xs">Ngày thanh toán hoặc ngày tạo nếu chưa thanh toán</span>
+            <DateRangeFilter value={dateRange} onChange={setDateRange} />
+          </div>
           <Table
             rowKey="id"
             columns={columns}

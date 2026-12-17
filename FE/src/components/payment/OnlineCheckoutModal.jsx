@@ -1,4 +1,4 @@
-import { addPlanTerm, classLabel, termLabel } from '@/utils/plan';
+import { expiryPreview, classLabel, termLabel } from '@/utils/plan';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Button, Divider, Input, Modal, Radio, Spin, Steps, Tag } from 'antd';
 import { notify } from '@/utils/notify';
@@ -10,7 +10,7 @@ import { useTransferStatus } from './useTransferStatus';
 import { ENV } from '@/config/env';
 import UpgradeNotice from './UpgradeNotice';
 import { canUpgrade, membershipBlockReason, matchesPlan, planName } from '@/utils/membership';
-import { formatDate, formatVND } from '@/utils/format';
+import { formatMembershipTime, formatVND } from '@/utils/format';
 
 const PAYMENT_METHODS = [
   {
@@ -248,14 +248,8 @@ export default function OnlineCheckoutModal({
 
   const currentExpiryRaw = subscribedRecord?.endAt || currentMember?.membershipExpiry || null;
 
-  const previewExpiry = useMemo(() => {
-    if (!selectedPkg) return '—';
-    const base =
-      !upgrading && currentExpiryRaw && dayjs(currentExpiryRaw).isAfter(dayjs())
-        ? dayjs(currentExpiryRaw)
-        : dayjs();
-    return addPlanTerm(base, selectedPkg).format('HH:mm DD/MM/YYYY');
-  }, [selectedPkg, currentExpiryRaw, upgrading]);
+  const previewExpiry = expiryPreview(selectedPkg, subscribedRecord,
+    isRenew && !upgrading ? 'renew' : 'purchase');
 
   const isQrExpired = !ENV.USE_MOCK && remainingSeconds === 0;
 
@@ -364,10 +358,10 @@ export default function OnlineCheckoutModal({
                 className="rounded-xl"
                 message={
                   isRenew
-                    ? `Gói hiện tại: ${subscribedPlanName} (Hạn hiện tại: ${formatDate(currentExpiryRaw)})`
+                    ? `Gói hiện tại: ${subscribedPlanName} (Hạn hiện tại: ${formatMembershipTime(currentExpiryRaw)})`
                     : purchaseOnly
                       ? 'Chọn gói tập muốn đăng ký.'
-                      : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatDate(currentExpiryRaw)})`
+                      : `Gói hiện tại của bạn: ${currentMember?.membershipPackage || 'Chưa có'} (Hạn: ${formatMembershipTime(currentExpiryRaw)})`
                 }
                 description={
                   isRenew
@@ -448,7 +442,7 @@ export default function OnlineCheckoutModal({
                   <p className="mt-0.5 text-xs text-emerald-400">
                     {upgrading ? 'Kỳ mới bắt đầu ngay sau khi thanh toán thành công.' : isRenew ? (
                       <>
-                        Hạn hiện tại: <strong>{formatDate(currentExpiryRaw)}</strong> · Dự kiến sau gia hạn (+{termLabel(selectedPkg)}):{' '}
+                        Hạn hiện tại: <strong>{formatMembershipTime(currentExpiryRaw)}</strong> · Dự kiến sau gia hạn (+{termLabel(selectedPkg)}):{' '}
                         <strong>{previewExpiry}</strong>
                       </>
                     ) : purchaseOnly ? (

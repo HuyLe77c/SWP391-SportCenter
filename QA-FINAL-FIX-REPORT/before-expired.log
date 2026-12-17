@@ -1,0 +1,35 @@
+﻿auth/login 200      http://localhost:5173
+login OK
+members 201  Active    
+plans 201      
+members/79a233b1-b3f9-f111-aa86-c73ba2f29c89/memberships 201  Active    
+reports/revenue 200      
+memberships 200    1 1 
+Expired 2026-11-17T00:49:20.846Z
+Initial Tự động tính khi chọn gói
+Selected previous plan 07:49 17/11/2026
+reports/revenue 200      
+Cancel without charging OK
+Expected date 17/01/2027
+node : node:internal/modules/run_main:107
+At line:2 char:432
++ ... epurchase'){node --import ./QA-FINAL-FIX-REPORT/redirect.mjs "QA-RECH ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected new end date
+    at file:///C:/Users/Huy/Downloads/SWP391-SportCenter/QA-RECHECK-7026/expired.mjs:77:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

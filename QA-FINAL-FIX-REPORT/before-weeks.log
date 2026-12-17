@@ -1,0 +1,59 @@
+﻿auth/login 200      http://localhost:5173
+members 201  Active    
+members/b7e078d2-b6f9-f111-aa86-c73ba2f29c89/account 200  Active    
+employees 201  Active    
+employees 201  Active    
+auth/login 200      http://localhost:5173
+plans 201      
+reports/revenue 200      
+members/b7e078d2-b6f9-f111-aa86-c73ba2f29c89/memberships 201  Active    
+reports/revenue 200      
+receipts/83c74f55-ba1e-4269-abc7-08f0a4a0d35d 200   130000   
+membership + receipt + response loss replay OK
+sports 201      
+classes 201  Draft    
+classes/c010de4d-3a22-49da-b393-ee2df399129f/publish 200  Published    
+class-sessions 201  Open    
+class-sessions 201  Open    
+bookings 201  Confirmed    
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422    
+bookings/dcbc49f7-3a6a-4485-b61f-57fcf0380a31/cancel 200  Cancelled    
+bookings 201  Confirmed    
+weekly limit cancellation and rebooking OK
+class-sessions/1af6499e-b583-4af6-a8d7-82c61cab28e3/reschedule 409 COACH_TIME_CONFLICT 409    
+class-sessions/1af6499e-b583-4af6-a8d7-82c61cab28e3/reschedule 200  Full    
+notifications 200    1 1 
+class-sessions 201  Open    
+bookings 201  Confirmed    
+class-sessions/1af6499e-b583-4af6-a8d7-82c61cab28e3/reschedule 409 CLASS_SESSION_HAS_BOOKINGS 409    
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422    
+bookings/2882b674-5178-42db-ab1e-73110b1dfde8/cancel 200  Cancelled    
+class-sessions/1af6499e-b583-4af6-a8d7-82c61cab28e3/reschedule 200  Full    
+bookings 201  Confirmed    
+bookings 422 MEMBERSHIP_INSUFFICIENT_CREDIT 422    
+notifications 200    1 1 
+node : node:internal/modules/run_main:107
+At line:32 char:90
++ ... eq 0){$env:SPORTFIX_QA_DB+='suite';node "$out/weeks.mjs" 2>&1 | Out-F ...
++                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (node:internal/modules/run_main:107:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+1 !== 2
+
+    at file:///C:/Users/Huy/Downloads/SWP391-SportCenter/QA-FINAL-FIX-REPORT/weeks.mjs:109:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 1,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.18.0

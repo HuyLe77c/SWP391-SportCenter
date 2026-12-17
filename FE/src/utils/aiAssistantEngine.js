@@ -1,6 +1,6 @@
 import { classLabel, termLabel } from '@/utils/plan';
 import dayjs from 'dayjs';
-import { formatDate, formatVND } from '@/utils/format';
+import { formatMembershipTime, formatDate, formatVND } from '@/utils/format';
 
 export const QUICK_PROMPTS_MEMBER = [
   'Lịch tập tuần này của tôi gồm những lớp nào?',
@@ -135,11 +135,11 @@ export function buildContextAwareReply(question, ctx) {
       return 'Tài khoản hiện tại chưa gắn gói thành viên. Bạn có thể xem bảng giá các gói tập đang mở bán hoặc đăng ký trực tuyến ngay trên SportHub!';
     }
     const daysLeft = member?.membershipExpiry
-      ? dayjs(member.membershipExpiry).diff(dayjs(), 'day')
+      ? Math.ceil(dayjs(member.membershipExpiry).diff(dayjs(), 'day', true))
       : null;
-    return `### Thông tin gói thành viên hiện tại\n- **Hội viên:** ${member.fullName}\n- **Gói đang sử dụng:** ${member.membershipPackage || 'Chưa đăng ký'}\n- **Ngày hết hạn:** **${formatDate(member.membershipExpiry)}** ${
+    return `### Thông tin gói thành viên hiện tại\n- **Hội viên:** ${member.fullName}\n- **Gói đang sử dụng:** ${member.membershipPackage || 'Chưa đăng ký'}\n- **Ngày hết hạn:** **${formatMembershipTime(member.membershipExpiry)}** ${
       daysLeft !== null
-        ? daysLeft >= 0
+        ? dayjs(member.membershipExpiry).isAfter(dayjs())
           ? `(còn **${daysLeft} ngày**)`
           : '(đã hết hạn — vui lòng gia hạn)'
         : ''

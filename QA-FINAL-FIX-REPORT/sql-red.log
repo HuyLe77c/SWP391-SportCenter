@@ -1,0 +1,14 @@
+﻿QA_database migrations
+----------- ----------
+SportsCenterQA_Fix_dec17e8rcovhred 7
+Status StartAt EndAt
+------ ------- -----
+Expired 2026-10-17 00:49:20.846 2026-11-17 00:49:20.846
+Expired 2026-10-17 00:49:28.709 2026-11-17 00:49:28.709
+Active 2026-12-17 00:49:30.259 2027-01-17 00:49:30.259
+memberCount
+-----------
+2
+successCount totalPaid
+------------ ---------
+3 450000.00

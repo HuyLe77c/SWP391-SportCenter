@@ -345,7 +345,7 @@ export function DataProvider({ children }) {
               },
               users: prev.users.map((u) => u.memberId === user.memberId ? {
                 ...u, membershipPackage: current?.planName ?? null,
-                membershipExpiry: current?.endAt ? dayjs(current.endAt).format('YYYY-MM-DD') : null,
+                membershipExpiry: current?.endAt ?? null,
               } : u),
             };
           });
@@ -515,7 +515,7 @@ export function DataProvider({ children }) {
                     id: b.bookingId,
                     bookingId: b.bookingId,
                     bookingNumber: b.bookingNumber || '',
-                    memberId: b.memberId,
+                    memberId: b.memberId, membershipId: b.membershipId,
                     classId: b.sessionId || b.classId,
                     courseId: b.classId,
                     sessionId: b.sessionId,
@@ -679,10 +679,12 @@ export function DataProvider({ children }) {
             }
           }
         }
-        // Fallback sang gói gần nhất nếu hội viên không có gói Active (VD: Expired/Suspended)
-        for (const ms of allMemberships) {
-          if (ms.memberId && !activeMembershipByMemberId.has(ms.memberId)) {
-            activeMembershipByMemberId.set(ms.memberId, ms);
+        // A suspended contract or a scheduled term takes precedence over history.
+        for (const status of ['Suspended', 'Scheduled', 'Expired', 'Cancelled']) {
+          for (const ms of allMemberships) {
+            if (ms.status === status && ms.memberId && !activeMembershipByMemberId.has(ms.memberId)) {
+              activeMembershipByMemberId.set(ms.memberId, ms);
+            }
           }
         }
 
@@ -776,9 +778,7 @@ export function DataProvider({ children }) {
             ? {
                 ...currentUser,
                 membershipPackage: activeMembership?.planNameAtPurchase || activeMembership?.planName || null,
-                membershipExpiry: activeMembership?.endAt
-                  ? dayjs(activeMembership.endAt).format('YYYY-MM-DD')
-                  : null,
+                membershipExpiry: activeMembership?.endAt ?? null,
               }
             : null;
           const coaches =
@@ -822,7 +822,7 @@ export function DataProvider({ children }) {
             id: b.bookingId,
             bookingId: b.bookingId,
             bookingNumber: b.bookingNumber || '',
-            memberId: b.memberId,
+            memberId: b.memberId, membershipId: b.membershipId,
             classId: b.sessionId || b.classId,
             courseId: b.classId,
             sessionId: b.sessionId,
@@ -842,7 +842,7 @@ export function DataProvider({ children }) {
           next.bookings = coachSessionBookings.map((b) => ({
             id: b.bookingId,
             bookingId: b.bookingId,
-            memberId: b.memberId,
+            memberId: b.memberId, membershipId: b.membershipId,
             memberName: b.memberName,
             classId: b.sessionId || b.classId,
             courseId: b.classId,
