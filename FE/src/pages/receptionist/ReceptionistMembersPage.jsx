@@ -284,7 +284,7 @@ export default function ReceptionistMembersPage() {
             membershipId: purchase ? undefined : membershipId,
             upgradePrice: upgrading ? targetPlan.price : undefined,
             planId: values.packageId,
-            receivedAmount: values.receivedAmount,
+            receivedAmount: targetPlan.price,
             key: createIdempotencyKey('counter-membership'),
           });
       if (!result?.ok) {
@@ -743,9 +743,6 @@ export default function ReceptionistMembersPage() {
         {renewMember && (
           <Form
             form={renewForm}
-            onValuesChange={(changes) => {
-              if ('packageId' in changes) renewForm.setFieldValue('receivedAmount', null);
-            }}
             layout="vertical"
             requiredMark={false}
           >
@@ -775,10 +772,10 @@ export default function ReceptionistMembersPage() {
             )}</p>}
             {upgrading && <UpgradeNotice current={currentPlan} target={targetPlan} />}
             {targetPlan && (
-              <Form.Item name="receivedAmount" label={'Tiền thực nhận · Phải thu ' + formatVND(targetPlan.price)}
-                rules={[{ validator: (_, value) => validCash(value, targetPlan.price)
-                  ? Promise.resolve() : Promise.reject(new Error('Nhập đúng số tiền thực nhận bằng giá gói.')) }]}>
-                <InputNumber min={0} className="w-full" placeholder="Nhập số tiền thực nhận (VND)" />
+              <Form.Item label="Số tiền thu tại quầy">
+                <span className="font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+                  {formatVND(targetPlan.price)}
+                </span>
               </Form.Item>
             )}
             <Form.Item label="Phương thức thanh toán">

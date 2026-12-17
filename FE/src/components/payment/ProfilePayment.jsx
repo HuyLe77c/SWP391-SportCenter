@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Alert, InputNumber, Modal } from 'antd';
+import { Alert, Modal } from 'antd';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { createIdempotencyKey } from '@/api/axiosClient';
@@ -11,12 +11,12 @@ import { expiryPreview, termLabel, validCash } from '@/utils/plan';
 export default function ProfilePayment({ intent, onClose }) {
   const { saveMembershipAtCounter, createTransaction } = useData();
   const { user } = useAuth();
-  const [amount, setAmount] = useState(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
   const busy = useRef(false);
   const { plan, memberId, name } = intent;
-  const valid = validCash(amount, plan.price);
+  const amount = plan?.price;
+  const valid = validCash(amount, plan?.price);
 
   const confirm = async () => {
     if (!valid || !memberId || busy.current) return;
@@ -55,10 +55,7 @@ export default function ProfilePayment({ intent, onClose }) {
       <Alert showIcon type="info" message="Hồ sơ đã lưu. Chỉ xác nhận khi đã nhận đủ tiền." />
       <p className="my-4"><strong>{name}</strong> · {plan.name} · {termLabel(plan)}</p>
       <p className="mb-2">Dự kiến hết hiệu lực nếu thanh toán ngay · {expiryPreview(plan)}</p>
-      <p className="mb-2">Phải thu <strong>{formatVND(plan.price)}</strong></p>
-      <InputNumber aria-label="Tiền thực nhận" className="w-full" placeholder="Nhập số tiền thực nhận (VND)"
-        value={amount} onChange={setAmount} min={0} disabled={sending} />
-      {amount != null && !valid && <p role="alert">Số tiền thực nhận phải bằng giá gói.</p>}
+      <p className="mb-2">Số tiền thu tại quầy: <strong className="text-[#0F766E] dark:text-[#2DD4BF]">{formatVND(plan.price)}</strong></p>
       {error && <Alert type="error" className="mt-3" message={error} />}
     </Modal>
   );
