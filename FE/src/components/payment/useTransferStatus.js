@@ -30,7 +30,7 @@ export function useTransferStatus(paymentId, onUpdate) {
           throw new Error('Invalid payment response');
         }
         setWarning('');
-        retryDelay = waitForChange ? 0 : 1000;
+        retryDelay = waitForChange ? 0 : 1500;
         const tx = mapPaymentDto(dto);
         finished = tx.status !== 'Pending';
         if (finished) recordTransfer(tx);
@@ -38,9 +38,9 @@ export function useTransferStatus(paymentId, onUpdate) {
       } catch {
         // Older API deployments and proxies can still use ordinary polling.
         waitForChange = false;
-        retryDelay = Math.min(Math.max(retryDelay, 1000) * 2, 15000);
+        retryDelay = Math.min(Math.max(retryDelay, 1000) * 1.5, 3000);
         if (!controller.signal.aborted) {
-          setWarning('Chưa kiểm tra được giao dịch. Hệ thống sẽ thử lại. Nếu đã chuyển tiền, vui lòng không chuyển thêm.');
+          setWarning('Chưa kiểm tra được giao dịch. Hệ thống sẽ thử lại mỗi 3 giây. Nếu đã chuyển tiền, vui lòng không chuyển thêm.');
         }
       } finally {
         busy = false;

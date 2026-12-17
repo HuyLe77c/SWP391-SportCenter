@@ -90,6 +90,8 @@ export default function OnlineCheckoutModal({
   const [bankRetryKey, setBankRetryKey] = useState(0);
   const [remainingSeconds, setRemainingSeconds] = useState(null);
   const [qrLoadError, setQrLoadError] = useState(false);
+  const [paymentActivating, setPaymentActivating] = useState(false);
+  const activateTimerRef = useRef(null);
   const bankCreateAttemptedRef = useRef(false);
   const prevOpenRef = useRef(false);
   const confirmedUpgrade = useRef(null);
@@ -118,6 +120,8 @@ export default function OnlineCheckoutModal({
       setBankError('');
       setRemainingSeconds(null);
       setQrLoadError(false);
+      setPaymentActivating(false);
+      clearTimeout(activateTimerRef.current);
       bankCreateAttemptedRef.current = false;
     }
     prevOpenRef.current = open;
@@ -234,9 +238,13 @@ export default function OnlineCheckoutModal({
     (tx) => {
       if (tx.status === 'Pending') return;
       if (tx.status === 'Paid') {
-        notify.success('Đã nhận thanh toán. Hệ thống đang đồng bộ gói thành viên.');
-        onCloseRef.current?.();
-        onSuccessRef.current?.(tx);
+        setPaymentActivating(true);
+        notify.success('Đã nhận thanh toán. Đang kích hoạt gói thành viên...');
+        clearTimeout(activateTimerRef.current);
+        activateTimerRef.current = setTimeout(() => {
+          onCloseRef.current?.();
+          onSuccessRef.current?.(tx);
+        }, 1200);
       } else {
         setBankError(tx.status === 'Expired'
           ? 'Mã VietQR đã hết hạn. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi tạo mã mới.'
@@ -687,6 +695,19 @@ export default function OnlineCheckoutModal({
                       </Button>
                     }
                   />
+                ) : paymentActivating ? (
+                  <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 p-8 text-center">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500 text-white shadow-sm">
+                      <CheckCircle2 className="h-7 w-7" />
+                    </div>
+                    <p className="text-base font-extrabold text-emerald-800">
+                      Thanh toán thành công!
+                    </p>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-emerald-700">
+                      <Spin size="small" />
+                      <span>Đang kích hoạt gói thành viên và tạo hóa đơn...</span>
+                    </div>
+                  </div>
                 ) : !ENV.USE_MOCK && bankLoading ? (
                   <div className="flex flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-emerald-400 bg-emerald-50/40 p-8 text-sm text-slate-600">
                     <Spin />
@@ -765,9 +786,10 @@ export default function OnlineCheckoutModal({
                                   {mm !== null && ` (còn ${mm}:${ss})`}
                                 </p>
                               )}
-                              <p className="text-xs text-emerald-700">
-                                Hệ thống đang chờ xác nhận thanh toán và sẽ tự động cập nhật khi nhận được kết quả...
-                              </p>
+                              <div className="mt-2 flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50/90 px-3 py-2 text-xs font-semibold text-emerald-800">
+                                <Spin size="small" />
+                                <span>Đang chờ ngân hàng xác nhận thanh toán...</span>
+                              </div>
                             </>
                           );
                         })()
