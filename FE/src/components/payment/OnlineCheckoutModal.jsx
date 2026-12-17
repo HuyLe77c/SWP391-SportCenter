@@ -766,7 +766,7 @@ export default function OnlineCheckoutModal({
                                 </p>
                               )}
                               <p className="text-xs text-emerald-700">
-                                Hệ thống đang tự động kiểm tra trạng thái thanh toán mỗi 5 giây...
+                                Hệ thống đang chờ xác nhận thanh toán và sẽ tự động cập nhật khi nhận được kết quả...
                               </p>
                             </>
                           );

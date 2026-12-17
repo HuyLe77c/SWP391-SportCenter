@@ -12424,6 +12424,133 @@
         }
       }
     },
+    "/api/v1/payments/{id}/changes": {
+      "get": {
+        "tags": [
+          "Payments"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/PaymentResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/payments/{id}/cash-confirmation": {
       "post": {
         "tags": [

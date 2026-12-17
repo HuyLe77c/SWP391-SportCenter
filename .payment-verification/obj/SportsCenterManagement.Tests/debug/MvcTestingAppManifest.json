@@ -1,0 +1,6 @@
+{
+  "SportsCenterManagement.Api, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "K:\\pro\\BE\\src\\SportsCenterManagement.Api",
+  "SportsCenterManagement.Application, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "K:\\pro\\BE\\src\\SportsCenterManagement.Application",
+  "SportsCenterManagement.Domain, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "K:\\pro\\BE\\src\\SportsCenterManagement.Domain",
+  "SportsCenterManagement.Infrastructure, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null": "K:\\pro\\BE\\src\\SportsCenterManagement.Infrastructure"
+}

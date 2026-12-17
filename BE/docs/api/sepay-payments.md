@@ -4,6 +4,17 @@ Implemented method: `BankTransfer`, provider: `SePay`. This integration is bank 
 
 ## Create and poll
 
+For low-latency checkout updates, use authenticated `GET /api/v1/payments/{id}/changes`.
+It returns the normal payment response immediately for terminal statuses, or holds a
+pending request for up to 20 seconds. After a verified SePay settlement commits on
+the same API instance, waiting requests wake immediately and read the committed
+status. The endpoint checks ownership before waiting and sends `Cache-Control: no-store`.
+It also rechecks the database every second for expiry or settlement on another API
+instance. Reconnect after a pending response; cancel the request when checkout closes.
+If long polling fails (including an older backend or proxy timeout), the frontend
+falls back to ordinary `GET /api/v1/payments/{id}` polling with error backoff.
+Provider delivery latency still depends on the bank and SePay.
+
 Authenticated member checkout:
 
 ```http

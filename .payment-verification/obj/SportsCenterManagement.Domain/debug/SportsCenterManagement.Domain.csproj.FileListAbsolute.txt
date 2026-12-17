@@ -1,0 +1,12 @@
+K:\pro\.payment-verification\bin\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.deps.json
+K:\pro\.payment-verification\bin\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.dll
+K:\pro\.payment-verification\bin\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.pdb
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.GeneratedMSBuildEditorConfig.editorconfig
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.AssemblyInfoInputs.cache
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.AssemblyInfo.cs
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.csproj.CoreCompileInputs.cache
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.sourcelink.json
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.dll
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\refint\SportsCenterManagement.Domain.dll
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\SportsCenterManagement.Domain.pdb
+K:\pro\.payment-verification\obj\SportsCenterManagement.Domain\debug\ref\SportsCenterManagement.Domain.dll
