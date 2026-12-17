@@ -72,7 +72,6 @@ export default function PaymentTransactionsPage() {
   const [payMethod, setPayMethod] = useState('Quét mã VietQR');
   const [form] = Form.useForm();
   const [cashTarget, setCashTarget] = useState(null);
-  const [receivedAmount, setReceivedAmount] = useState(null);
   const [writing, setWriting] = useState(false);
   const [loadingReceiptId, setLoadingReceiptId] = useState(null);
   const writeInProgress = useRef(false);
@@ -166,7 +165,7 @@ export default function PaymentTransactionsPage() {
     if (pkg) {
       form.setFieldsValue({
         itemName: `Đăng ký / Gia hạn ${pkg.name}`,
-        amount: ENV.USE_MOCK ? pkg.price : undefined,
+        amount: pkg.price,
       });
     }
   };
@@ -185,6 +184,7 @@ export default function PaymentTransactionsPage() {
     try {
       const created = await createTransaction({
         ...values,
+        amount: selectedPlan?.price ?? values.amount,
         memberId: ENV.USE_MOCK ? member.id : member.memberId,
         memberName: member.fullName,
       }, `${user?.fullName} (${role})`);
@@ -345,10 +345,7 @@ export default function PaymentTransactionsPage() {
               size="small"
               type="primary"
               icon={<CheckCircle2 className="h-3.5 w-3.5" />}
-              onClick={() => {
-                setReceivedAmount(null);
-                setCashTarget(record);
-              }}
+              onClick={() => setCashTarget(record)}
             >
               Thu tiền
             </Button>
@@ -556,7 +553,9 @@ export default function PaymentTransactionsPage() {
           </Form.Item>
 
           {!ENV.USE_MOCK && selectedPlan?.price != null && (
-            <p className="mb-4">Giá gói niêm yết: {formatVND(selectedPlan.price)}</p>
+            <p className="mb-4 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+              Số tiền thu theo gói: {formatVND(selectedPlan.price)}
+            </p>
           )}
           {ENV.USE_MOCK && <Form.Item
             name="itemName"
@@ -567,9 +566,9 @@ export default function PaymentTransactionsPage() {
           </Form.Item>}
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {(ENV.USE_MOCK || (selectedMethod === 'Tiền mặt' && selectedStatus === 'Paid')) && <Form.Item
+            {ENV.USE_MOCK && !selectedPlan && <Form.Item
               name="amount"
-              label="Số tiền thực nhận (VND)"
+              label="Số tiền (VND)"
               preserve={false}
               rules={[{ required: true, message: 'Nhập số tiền' }]}
             >
@@ -577,7 +576,6 @@ export default function PaymentTransactionsPage() {
                 className="w-full"
                 min={0}
                 precision={2}
-                stringMode={!ENV.USE_MOCK}
               />
             </Form.Item>}
 
@@ -721,21 +719,18 @@ export default function PaymentTransactionsPage() {
         open={Boolean(cashTarget)}
         title="Xác nhận thu tiền mặt"
         onCancel={() => setCashTarget(null)}
-        onOk={() => handleConfirmPaid(cashTarget, 'Tiền mặt', receivedAmount)}
+        onOk={() => handleConfirmPaid(cashTarget, 'Tiền mặt', cashTarget?.amount)}
         confirmLoading={writing}
         closable={!writing}
         maskClosable={!writing}
         cancelButtonProps={{ disabled: writing }}
-        okButtonProps={{ disabled: !ENV.USE_MOCK && receivedAmount == null }}
+        okText="Xác nhận thu tiền mặt"
       >
         <p>{cashTarget?.id} · {cashTarget?.memberName}</p>
-        {cashTarget?.amount != null && <p>Số tiền cần thu: {formatVND(cashTarget.amount)}</p>}
-        {!ENV.USE_MOCK && (
-          <label>
-            Số tiền thực nhận (VND)
-            <InputNumber className="mt-1 w-full" min={0} precision={2} stringMode
-              value={receivedAmount} onChange={setReceivedAmount} disabled={writing} />
-          </label>
+        {cashTarget?.amount != null && (
+          <p className="mt-2 font-semibold text-[#0F766E] dark:text-[#2DD4BF]">
+            Số tiền thu tự động theo gói: {formatVND(cashTarget.amount)}
+          </p>
         )}
       </Modal>
 
