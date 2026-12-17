@@ -77,14 +77,16 @@ export function resolveFacilityImage({ room, roomName, sportName, className } = 
   const custom = getCustomRoomImage(room || roomName);
   if (custom) return custom;
 
-  const text = normalizeKey(`${sportName || ''} ${roomName || ''} ${className || ''}`);
+  const text = normalizeKey(
+    `${sportName || ''} ${roomName || room?.name || ''} ${room?.code || ''} ${room?.description || ''} ${className || ''}`
+  );
   if (/(boi|swim|aqua|ho boi|pool)/.test(text)) return '/images/aqua-pool.jpg';
   if (/(bong chuyen|volleyball)/.test(text)) return '/images/volleyball-court.jpg';
   if (/(bong da|football|soccer|futsal|san co)/.test(text)) return '/images/football-pitch.jpg';
   if (/(cau long|badminton)/.test(text)) return '/images/badminton-court.jpg';
   if (/(boxing|muay|kickbox|vo thuat)/.test(text)) return '/images/boxing-arena.jpg';
   if (/(yoga|pilates|gian co|stretch|zen)/.test(text)) return '/images/studio-wellness.jpg';
-  if (/(cardio|hiit|aerobic|cycling)/.test(text)) return '/images/cardio-lounge.jpg';
+  if (/(cardio|hiit|aerobic|cycling|studio_a|phong a)/.test(text)) return '/images/cardio-lounge.jpg';
   return '/images/hero-center.jpg';
 }
 
