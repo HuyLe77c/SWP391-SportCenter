@@ -18,6 +18,9 @@ namespace SportsCenterManagement.Infrastructure.Payments.SePay;
 public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePayOptions> options, NotificationPublisher notifications, PaymentStatusNotifier? statusNotifier = null) : ISePayPaymentService
 {
     private static readonly TimeZoneInfo BankTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+    // SePay transactionDate has one-second precision and may precede checkout creation
+    // by a small amount due to clock/processing skew between the bank and our API.
+    private static readonly TimeSpan CheckoutClockSkew = TimeSpan.FromMinutes(2);
 
     public async Task<SePayWebhookResult> ProcessAsync(SePayWebhookRequest request, string payloadDigest, CancellationToken cancellationToken)
     {
@@ -76,7 +79,7 @@ public sealed class SePayPaymentService(SportsCenterDbContext db, IOptions<SePay
                 (disposition, reason) = ("WrongAccount", "The destination does not match the checkout account snapshot.");
             else if (request.TransferAmount != payment.Amount)
                 (disposition, reason) = ("AmountMismatch", "The transferred amount differs from the order amount.");
-            else if (bankAt > now.AddMinutes(5) || bankAt < createdSecond || bankAt > payment.ExpiresAt)
+            else if (bankAt > now.AddMinutes(5) || bankAt < createdSecond - CheckoutClockSkew || bankAt > payment.ExpiresAt)
                 (disposition, reason) = ("LatePayment", "The bank transaction timestamp falls outside the valid checkout window.");
             else if (payment.Status == "Succeeded" || order.Status == "Paid"
                 || await db.Payments.AnyAsync(x => x.OrderId == payment.OrderId && x.Status == "Succeeded", cancellationToken))

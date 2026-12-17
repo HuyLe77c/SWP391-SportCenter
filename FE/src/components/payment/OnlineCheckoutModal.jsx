@@ -237,6 +237,10 @@ export default function OnlineCheckoutModal({
     open && step === 2 && method === 'Quét mã VietQR' ? bankPayment?.paymentId : null,
     (tx) => {
       if (tx.status === 'Pending') return;
+      if (tx.status === 'Expired') {
+        setBankError('Mã QR đã hết hạn. Nếu bạn đã chuyển khoản, hệ thống vẫn đang đối chiếu giao dịch; vui lòng không chuyển thêm.');
+        return;
+      }
       if (tx.status === 'Paid') {
         setPaymentActivating(true);
         notify.success('Đã nhận thanh toán. Đang kích hoạt gói thành viên...');
@@ -246,9 +250,7 @@ export default function OnlineCheckoutModal({
           onSuccessRef.current?.(tx);
         }, 1200);
       } else {
-        setBankError(tx.status === 'Expired'
-          ? 'Mã VietQR đã hết hạn. Nếu đã chuyển tiền, hãy liên hệ lễ tân trước khi tạo mã mới.'
-          : 'Giao dịch đã bị hủy hoặc thất bại. Nếu đã chuyển tiền, vui lòng liên hệ lễ tân.');
+        setBankError('Giao dịch đã bị hủy hoặc thất bại. Nếu đã chuyển tiền, vui lòng liên hệ lễ tân.');
         setBankPayment(null);
       }
     }

@@ -32,8 +32,11 @@ export function useTransferStatus(paymentId, onUpdate) {
         setWarning('');
         retryDelay = waitForChange ? 0 : 1500;
         const tx = mapPaymentDto(dto);
-        finished = tx.status !== 'Pending';
-        if (finished) recordTransfer(tx);
+        // Expiry closes the QR window, but a bank webhook can arrive later and
+        // still settle a transfer made within the checkout window. Keep polling
+        // this payment so the UI can observe that eventual settlement.
+        finished = !['Pending', 'Expired'].includes(tx.status);
+        if (tx.status !== 'Pending') recordTransfer(tx);
         callback.current(tx);
       } catch {
         // Older API deployments and proxies can still use ordinary polling.
