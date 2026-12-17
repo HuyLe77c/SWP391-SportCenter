@@ -2978,6 +2978,142 @@
         }
       }
     },
+    "/api/v1/members/{memberId}/bookings/course/{classId}": {
+      "post": {
+        "tags": [
+          "Bookings"
+        ],
+        "parameters": [
+          {
+            "name": "memberId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "classId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "required": [
+                    "success",
+                    "message",
+                    "data",
+                    "meta",
+                    "errors"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "data": {
+                      "$ref": "#/components/schemas/CourseBookingResponse"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "description": "Pagination: page,pageSize,totalCount,totalPages; lists return items in data.",
+                      "nullable": true
+                    },
+                    "errors": {
+                      "enum": [
+                        null
+                      ],
+                      "nullable": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/bookings/my": {
       "get": {
         "tags": [

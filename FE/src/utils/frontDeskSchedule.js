@@ -1,5 +1,22 @@
 import dayjs from 'dayjs';
-import { allowsSingle } from './registrationType.js';
+import { allowsCourse, allowsSingle } from './registrationType.js';
+
+// Match the course endpoint across all pages, including sessions outside the date filter.
+export function summarizeCourses(sessions, bookedIds, now = Date.now()) {
+  const courses = new Map();
+  for (const session of sessions) {
+    const { classId } = session;
+    const start = session.raw?.startAt ?? session.startAt;
+    if (!classId || !allowsCourse(session) || (session.classStatus && session.classStatus !== 'Published') ||
+        (session.sessionStatus ?? session.status) === 'Cancelled' ||
+        (start ? !(dayjs(start).valueOf() > now) : session.isPast || session.status === 'Closed')) continue;
+    const summary = courses.get(classId) ?? { pending: 0, booked: 0 };
+    if (bookedIds.has(session.sessionId ?? session.id)) summary.booked++;
+    else summary.pending++;
+    courses.set(classId, summary);
+  }
+  return courses;
+}
 
 const normalize = (value) => String(value ?? '').toLowerCase().normalize('NFD')
   .replace(/\p{M}/gu, '').replaceAll('đ', 'd').trim();
@@ -35,6 +52,7 @@ export function filterFrontDeskSchedule(classes, bookings, filters, now = Date.n
           allowsSingle(c) && (!c.classStatus || c.classStatus === 'Published'))) continue;
         if (availability === 'full' && !(upcoming && full)) continue;
         if (availability === 'course' && allowsSingle(c)) continue;
+        if (availability === 'allowsCourse' && !(upcoming && allowsCourse(c))) continue;
       }
       matches.push({ row, name, time, clock: c?.startTime ?? '' });
     }

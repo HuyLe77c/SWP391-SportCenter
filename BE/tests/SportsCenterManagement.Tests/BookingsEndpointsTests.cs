@@ -392,6 +392,48 @@ public sealed class BookingsEndpointsTests
         Assert.Equal(BookingErrorCodes.Duplicate, await CodeOfAsync(retry));
     }
 
+    [Theory]
+    [InlineData("FullCourse", 2, 0)]
+    [InlineData("Both", 1, 1)]
+    [InlineData("SingleSession", 0, 0)]
+    public async Task ReceptionistBooksOnlyMissingSessionsForSelectedMember(string mode, int added, int existing)
+    {
+        using var factory = TestApiFactory.Create();
+        var admin = await TestApiFactory.CreateUserAsync(factory, ManagerEmail, "CenterManager");
+        var user = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
+        var deskEmail = $"desk-{Guid.NewGuid():N}@example.test";
+        await TestApiFactory.CreateUserAsync(factory, deskEmail, "Receptionist");
+        using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
+        using var desk = await TestApiFactory.ClientForAsync(factory, deskEmail, TestApiFactory.Password);
+        using var owner = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
+        var member = await CreateMemberAsync(manager, "0901111131", user.Id);
+        await CreateMembershipAsync(factory, manager, admin.Id, member.PhoneNumber, user.Id, existingMemberId: member.MemberId);
+        var first = await CreateBookableSessionAsync(manager, 1, Slot(2, 18));
+        await CreateSessionAsync(manager, first.ClassId, Slot(3, 18), 1);
+        (await manager.PatchAsJsonAsync($"/api/v1/classes/{first.ClassId}", new { registrationType = mode }))
+            .EnsureSuccessStatusCode();
+        if (existing > 0) (await BookAsync(owner, first.SessionId)).EnsureSuccessStatusCode();
+
+        var path = $"/api/v1/members/{member.MemberId}/bookings/course/{first.ClassId}";
+        Assert.Equal(HttpStatusCode.Forbidden, (await owner.PostAsync(path, null)).StatusCode);
+        var result = await desk.PostAsync(path, null);
+        if (mode == "SingleSession")
+        {
+            Assert.Equal(HttpStatusCode.UnprocessableEntity, result.StatusCode);
+            Assert.Equal(BookingErrorCodes.RegistrationType, await CodeOfAsync(result));
+        }
+        else
+        {
+            Assert.Equal(HttpStatusCode.OK, result.StatusCode);
+            Assert.Equal(new CourseBookingResponse(added, existing), await result.Content.ReadFromJsonAsync<CourseBookingResponse>());
+            var retry = await desk.PostAsync(path, null);
+            Assert.Equal(new CourseBookingResponse(0, 2), await retry.Content.ReadFromJsonAsync<CourseBookingResponse>());
+        }
+        var mine = await owner.GetFromJsonAsync<BookingPageResponse>("/api/v1/bookings/my");
+        Assert.Equal(added + existing, mine!.TotalCount);
+        Assert.All(mine.Items, b => Assert.Equal(member.MemberId, b.MemberId));
+    }
+
     [Fact]
     public async Task CourseBooksAll24SessionsAndRetryDoesNotDuplicate()
     {
@@ -455,11 +497,20 @@ public sealed class BookingsEndpointsTests
         var memberUser = await TestApiFactory.CreateUserAsync(factory, MemberEmail, "Member");
         using var manager = await TestApiFactory.ClientForAsync(factory, ManagerEmail, TestApiFactory.Password);
 
-        await CreateMembershipAsync(factory, manager, managerUser.Id, "0901111124", memberUser.Id,
-            benefits: [new { type = "GroupClass", value = 10, weeklyLimit = 1, unit = "Session", isUnlimited = false }]);
+        var member = await CreateMemberAsync(manager, "0901111124", memberUser.Id);
+        await CreateMembershipAsync(factory, manager, managerUser.Id, member.PhoneNumber, memberUser.Id,
+            benefits: [new { type = "GroupClass", value = 10, weeklyLimit = 1, unit = "Session", isUnlimited = false }],
+            existingMemberId: member.MemberId);
         using var client = await TestApiFactory.ClientForAsync(factory, MemberEmail, TestApiFactory.Password);
         var first = await CreateBookableSessionAsync(manager, 1, Slot(1, 18));
         await CreateSessionAsync(manager, first.ClassId, Slot(1, 20), 1);
+
+        var deskEmail = $"desk-{Guid.NewGuid():N}@example.test";
+        await TestApiFactory.CreateUserAsync(factory, deskEmail, "Receptionist");
+        using var desk = await TestApiFactory.ClientForAsync(factory, deskEmail, TestApiFactory.Password);
+        var atDesk = await desk.PostAsync($"/api/v1/members/{member.MemberId}/bookings/course/{first.ClassId}", null);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, atDesk.StatusCode);
+        Assert.Equal(BookingErrorCodes.InsufficientCredit, await CodeOfAsync(atDesk));
 
         var response = await client.PostAsync($"/api/v1/bookings/course/{first.ClassId}", null);
         Assert.Equal(HttpStatusCode.UnprocessableEntity, response.StatusCode);

@@ -38,6 +38,16 @@ public sealed class BookingsController(IBookingService bookingService) : ApiCont
         return result.Response is null ? ToProblem(result.ErrorCode, result.Detail) : Ok(result.Response);
     }
 
+    [HttpPost("/api/v1/members/{memberId:guid}/bookings/course/{classId:guid}")]
+    [Authorize(Policy = AuthorizationPolicies.FrontDeskOperations)]
+    [EnableRateLimiting(RateLimitingExtensions.BusinessWritePolicy)]
+    public async Task<ActionResult<CourseBookingResponse>> BookCourseForMember(
+        Guid memberId, Guid classId, CancellationToken cancellationToken)
+    {
+        var result = await bookingService.BookCourseAsync(classId, Actor, RemoteIp, cancellationToken, memberId);
+        return result.Response is null ? ToProblem(result.ErrorCode, result.Detail) : Ok(result.Response);
+    }
+
     [HttpGet("my")]
     public async Task<ActionResult<BookingPageResponse>> My(
         [FromQuery] BookingQuery query,
@@ -89,6 +99,7 @@ public sealed class BookingsController(IBookingService bookingService) : ApiCont
     private static int StatusFor(string? errorCode) => errorCode switch
     {
         BookingErrorCodes.NotFound => StatusCodes.Status404NotFound,
+        BookingErrorCodes.MemberNotFound => StatusCodes.Status404NotFound,
         BookingErrorCodes.SessionNotFound => StatusCodes.Status404NotFound,
         BookingErrorCodes.ClassNotFound => StatusCodes.Status404NotFound,
         BookingErrorCodes.MembershipNotFound => StatusCodes.Status404NotFound,

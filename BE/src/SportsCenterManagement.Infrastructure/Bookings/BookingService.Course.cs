@@ -11,9 +11,17 @@ namespace SportsCenterManagement.Infrastructure.Bookings;
 public sealed partial class BookingService
 {
     public async Task<CourseBookingResult> BookCourseAsync(
-        Guid classId, BookingActor actor, string? ipAddress, CancellationToken cancellationToken)
+        Guid classId, BookingActor actor, string? ipAddress, CancellationToken cancellationToken,
+        Guid? targetMemberId = null)
     {
-        var member = await ResolveMemberAsync(actor, cancellationToken);
+        if (targetMemberId.HasValue && !actor.IsStaff)
+            return CourseBookingResult.Failure(BookingErrorCodes.Forbidden, "Front desk access required.");
+
+        var member = targetMemberId is Guid memberId
+            ? await db.Members.AsNoTracking().SingleOrDefaultAsync(m => m.MemberId == memberId, cancellationToken)
+            : await ResolveMemberAsync(actor, cancellationToken);
+        if (member is null && targetMemberId.HasValue)
+            return CourseBookingResult.Failure(BookingErrorCodes.MemberNotFound, "The member was not found.");
         if (member is null)
             return CourseBookingResult.Failure(BookingErrorCodes.Forbidden, "Member profile required.");
 
@@ -40,8 +48,9 @@ public sealed partial class BookingService
         if (result.Response.CreatedCount > 0)
         {
             var message = $"Confirmed {result.Response.CreatedCount} new class bookings.";
+            var auditMessage = targetMemberId.HasValue ? $"{message} MemberId: {member.MemberId}" : message;
             await auditWriter.TryWriteAsync(actor.UserId, "BookCourse", "Class", classId,
-                message, ipAddress, null, JsonSerializer.Serialize(result.Response), cancellationToken);
+                auditMessage, ipAddress, null, JsonSerializer.Serialize(result.Response), cancellationToken);
             await notifications.TryPublishAsync(member.UserId, NotificationTypes.BookingConfirmed,
                 "Course booking confirmed", message, "Class", classId, cancellationToken);
         }

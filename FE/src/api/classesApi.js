@@ -171,6 +171,9 @@ export const classesApi = {
   bookCourse: async (classId) =>
     unwrapData(await axiosClient.post('/bookings/course/' + classId)),
 
+  bookCourseForMember: async (classId, memberId) =>
+    unwrapData(await axiosClient.post(`/members/${memberId}/bookings/course/${classId}`)),
+
   createBooking: async ({ sessionId, membershipId, memberId }) => {
     const res = await axiosClient.post(
       '/bookings',

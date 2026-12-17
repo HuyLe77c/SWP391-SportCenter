@@ -1936,11 +1936,14 @@ export function DataProvider({ children }) {
   };
 
   // ===================== FLOW 2: MEMBER CLASS BOOKING =====================
-  const bookCourse = async (classId) => {
+  const bookCourse = async (classId, memberId) => {
+    const atDesk = role === ROLES.RECEPTIONIST || role === ROLES.MANAGER;
+    if (!classId || (atDesk && !memberId)) throw new Error('Vui lòng chọn lớp và hội viên cần đăng ký.');
     const course = state.classes.filter((c) => c.classId === classId);
     if (course.some((c) => !allowsCourse(c))) throw new Error('Lớp chỉ cho phép đăng ký từng buổi.');
     if (ENV.USE_MOCK) {
-      const booked = new Set(state.bookings.filter((b) => b.memberId === user.id && b.status === 'Confirmed')
+      const targetId = atDesk ? memberId : user.id;
+      const booked = new Set(state.bookings.filter((b) => b.memberId === targetId && b.status === 'Confirmed')
         .map((b) => b.classId));
       const upcoming = course.filter((c) => c.status !== 'Closed' && (!c.startAt || dayjs(c.startAt).isAfter(dayjs())));
       const pending = upcoming.filter((c) => !booked.has(c.id));
@@ -1950,7 +1953,7 @@ export function DataProvider({ children }) {
       const ids = new Set(pending.map((c) => c.id));
       const firstId = Math.max(Date.now(), ...state.bookings.map((b) => Number(b.id) || 0)) + 1;
       const newBookings = pending.map((c, i) => ({
-        id: firstId + i, memberId: user.id, classId: c.id, courseId: classId, bookedAt: nowStr(), status: 'Confirmed',
+        id: firstId + i, memberId: targetId, classId: c.id, courseId: classId, bookedAt: nowStr(), status: 'Confirmed',
       }));
       setState((prev) => ({
         ...prev,
@@ -1960,7 +1963,9 @@ export function DataProvider({ children }) {
       }));
       return { createdCount: pending.length, alreadyBookedCount: upcoming.length - pending.length };
     }
-    const result = await classesApi.bookCourse(classId);
+    const result = atDesk
+      ? await classesApi.bookCourseForMember(classId, memberId)
+      : await classesApi.bookCourse(classId);
     refreshSlice('bookings');
     return result;
   };

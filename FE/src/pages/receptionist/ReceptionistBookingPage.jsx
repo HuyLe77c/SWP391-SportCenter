@@ -15,7 +15,7 @@ import { classesApi } from '@/api';
 import { allowsSingle } from '@/utils/registrationType';
 import { ENV } from '@/config/env';
 import DateRangeFilter from '@/components/common/DateRangeFilter';
-import { filterFrontDeskSchedule } from '@/utils/frontDeskSchedule';
+import { filterFrontDeskSchedule, summarizeCourses } from '@/utils/frontDeskSchedule';
 import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { ROLES } from '@/constants/roles';
@@ -38,7 +38,7 @@ const sessionLabels = {
 const sessionColors = { Open: 'green', Full: 'red', Cancelled: 'red', InProgress: 'blue' };
 
 export default function ReceptionistBookingPage() {
-  const { users, classes, sports, bookings, bookClass, cancelBookingById, getMemberMembership, membershipSnapshot } = useData();
+  const { users, classes, sports, bookings, bookClass, bookCourse, cancelBookingById, getMemberMembership, membershipSnapshot } = useData();
 
   const members = useMemo(
     () => users.filter((u) => u.role === ROLES.MEMBER && u.status === 'Active')
@@ -54,6 +54,7 @@ export default function ReceptionistBookingPage() {
   const [memberBookings, setMemberBookings] = useState(null);
   const [availabilityResult, setAvailabilityResult] = useState(null);
   const [cancelTarget, setCancelTarget] = useState(null);
+  const [courseTarget, setCourseTarget] = useState(null);
   const [pending, setPending] = useState(null);
   const busy = useRef(false);
 
@@ -105,6 +106,10 @@ export default function ReceptionistBookingPage() {
   };
   const { classes: filteredClasses, bookings: filteredBookings, bookedIds } =
     useMemo(() => filterFrontDeskSchedule(sessions, bookingRows, filters), [sessions, bookingRows, filters]);
+  const courses = useMemo(() => summarizeCourses(sessions, bookedIds), [sessions, bookedIds]);
+  const targetId = ENV.USE_MOCK ? selectedMember?.id : memberId;
+  const canBookCourse = Boolean(targetId && !bookingsLoading && !currentBookings?.error &&
+    (ENV.USE_MOCK || entitlement.data?.allowed === true));
   const currentBookingPage = Math.min(bookingPage, Math.max(1, Math.ceil(filteredBookings.length / PAGE_SIZE)));
   const visibleBookings = filteredBookings.slice((currentBookingPage - 1) * PAGE_SIZE, currentBookingPage * PAGE_SIZE);
   const visiblePage = Math.min(page, Math.max(1, Math.ceil(filteredClasses.length / PAGE_SIZE)));
@@ -149,7 +154,6 @@ export default function ReceptionistBookingPage() {
     if (!ENV.USE_MOCK && entitlement.data?.allowed !== true) {
       return `Hội viên "${selectedMember.fullName}" chưa đăng ký gói thành viên hợp lệ hoặc gói đã hết hạn. Vui lòng đăng ký/gia hạn gói trước!`;
     }
-    if (!allowsSingle(session)) return 'Lớp này chỉ cho phép hội viên đăng ký cả khóa.';
     if (status === 'Cancelled') return 'Buổi học này đã bị hủy, không thể đặt lớp.';
     if (status === 'Completed' || status === 'InProgress') {
       return 'Buổi học này đang diễn ra hoặc đã kết thúc, không thể đăng ký.';
@@ -164,7 +168,7 @@ export default function ReceptionistBookingPage() {
     if (remaining !== undefined && remaining <= 0) {
       return 'Lớp học này đã đủ sĩ số, không còn chỗ trống.';
     }
-    if (!ENV.USE_MOCK && data && data.isBookable === false) {
+    if (allowsSingle(session) && !ENV.USE_MOCK && data && data.isBookable === false) {
       return 'Buổi học này hiện không thể đặt (đã qua giờ hoặc đã đóng đăng ký).';
     }
     return null;
@@ -187,6 +191,32 @@ export default function ReceptionistBookingPage() {
       if (result?.ok) notify.success(`Đã đặt lớp hộ ${selectedMember.fullName}.`);
       else notify.error(result?.message || 'Đăng ký lớp hộ thất bại.');
     } finally {
+      setRevision((value) => value + 1);
+      setPending(null);
+      busy.current = false;
+    }
+  };
+
+  const handleBookCourse = async () => {
+    if (busy.current || !canBookCourse || !courseTarget || courseTarget.memberId !== targetId) return;
+    busy.current = true;
+    setPending({ classId: courseTarget.classId });
+    try {
+      const { createdCount, alreadyBookedCount } = await bookCourse(courseTarget.classId, targetId);
+      notify.success(`${selectedMember.fullName}: đặt mới ${createdCount} buổi, đã có ${alreadyBookedCount} buổi trong khóa.`);
+      setBookingPage(1);
+    } catch (error) {
+      const reasons = {
+        MEMBERSHIP_EXPIRED: 'Gói cần còn hiệu lực đến buổi cuối cần đặt.',
+        MEMBERSHIP_INSUFFICIENT_CREDIT: 'Khóa học vượt hạn mức tuần hoặc số lượt còn lại của gói.',
+        CLASS_SESSION_FULL: 'Có buổi trong khóa đã hết chỗ.',
+        BOOKING_TIME_CONFLICT: 'Có buổi trùng với lịch của hội viên.',
+      };
+      const reason = reasons[error.code];
+      notify.error(reason ? reason + ' Không đặt thêm buổi nào.' :
+        error.message || 'Chưa xác nhận được kết quả. Vui lòng kiểm tra lại lịch hội viên.');
+    } finally {
+      setCourseTarget(null);
       setRevision((value) => value + 1);
       setPending(null);
       busy.current = false;
@@ -267,6 +297,7 @@ export default function ReceptionistBookingPage() {
               showSearch
               optionFilterProp="label"
               value={selectedMember?.id}
+              disabled={Boolean(pending || courseTarget)}
               onChange={(id) => { setSelectedMemberId(id); setPage(1); setBookingPage(1); }}
               className="mb-4 w-full"
               size="large"
@@ -361,6 +392,7 @@ export default function ReceptionistBookingPage() {
                   { value: 'open', label: 'Còn chỗ · Đặt từng buổi' },
                   { value: 'full', label: 'Đã đủ sĩ số' },
                   { value: 'course', label: 'Chỉ đăng ký cả khóa' },
+                  { value: 'allowsCourse', label: 'Cho phép đặt cả khóa' },
                 ]} />
               <Checkbox checked={filters.hideBooked} disabled={!selectedMember}
                 onChange={(e) => { setFilters({ ...filters, hideBooked: e.target.checked }); setPage(1); }}>
@@ -375,6 +407,7 @@ export default function ReceptionistBookingPage() {
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {visibleClasses.map((cls) => {
                   const isBooked = bookedIds.has(cls.sessionId ?? cls.id);
+                  const course = courses.get(cls.classId);
                   const result = availability?.get(cls.sessionId);
                   const data = result?.data;
                   const rawStatus = ENV.USE_MOCK ? cls.status : data ? data.status : cls.sessionStatus;
@@ -448,26 +481,37 @@ export default function ReceptionistBookingPage() {
                               ? result.error
                               : !isBooked && blockReason
                                 ? blockReason
-                                : `Còn ${remaining} chỗ · Có thể đặt lớp`}
+                                : `Còn ${remaining} chỗ · ${allowsSingle(cls) ? 'Đặt từng buổi' : 'Chỉ đăng ký cả khóa'}`}
                         </p>
                       )}
 
-                      <div className="mt-4">
+                      <div className="mt-4 space-y-2">
                         {isBooked ? (
                           <Button block disabled icon={<CalendarCheck className="h-4 w-4" />}>
-                            Hội viên đã đăng ký lớp này
+                            Hội viên đã đăng ký buổi này
                           </Button>
-                        ) : (
+                        ) : allowsSingle(cls) && (
                           <Button
                             type={canBook ? 'primary' : 'default'}
                             danger={!canBook}
                             block
                             icon={<Plus className="h-4 w-4" />}
-                            disabled={Boolean(pending) || !allowsSingle(cls) || bookingsLoading}
+                            disabled={Boolean(pending) || bookingsLoading}
                             loading={pending?.sessionId === cls.id}
                             onClick={() => handleBookForMember(cls, blockReason)}
                           >
-                            {allowsSingle(cls) ? 'Đặt lớp hộ' : 'Chỉ đăng ký cả khóa'}
+                            Đặt lớp hộ
+                          </Button>
+                        )}
+                        {course && !cls.isPast && status !== 'Cancelled' && (
+                          <Button
+                            type={allowsSingle(cls) ? 'default' : 'primary'}
+                            block
+                            disabled={Boolean(pending) || !canBookCourse || !course.pending}
+                            loading={pending?.classId === cls.classId}
+                            onClick={() => setCourseTarget({ ...course, classId: cls.classId, name: cls.name, memberId: targetId })}
+                          >
+                            {!course.pending ? 'Đã đặt đủ cả khóa' : 'Đặt cả khóa hộ'}
                           </Button>
                         )}
                       </div>
@@ -489,6 +533,25 @@ export default function ReceptionistBookingPage() {
           </Card>
         </div>
       </div>
+      <Modal
+        open={Boolean(courseTarget)}
+        title="Xác nhận đặt cả khóa hộ"
+        okText="Xác nhận đặt cả khóa"
+        cancelText="Quay lại"
+        okButtonProps={{ disabled: !canBookCourse || courseTarget?.memberId !== targetId }}
+        confirmLoading={Boolean(pending?.classId)}
+        onOk={handleBookCourse}
+        onCancel={() => { if (!busy.current) setCourseTarget(null); }}
+      >
+        {courseTarget && (
+          <div className="space-y-2">
+            <p>Hội viên: <strong>{selectedMember?.fullName} · {selectedMember?.memberNumber}</strong></p>
+            <p>Lớp: <strong>{courseTarget.name}</strong></p>
+            <p>Dự kiến đặt thêm <strong>{courseTarget.pending} buổi</strong>, giữ nguyên {courseTarget.booked} buổi đã đặt.</p>
+            <Alert type="info" showIcon message="Áp dụng cho tất cả buổi sắp tới của lớp, kể cả ngoài bộ lọc. Nếu có buổi không đủ điều kiện, hệ thống sẽ không đặt thêm buổi nào." />
+          </div>
+        )}
+      </Modal>
       <Modal
         open={Boolean(cancelTarget)}
         title="Xác nhận hủy lượt đặt"

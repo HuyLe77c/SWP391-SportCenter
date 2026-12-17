@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import dayjs from 'dayjs';
-import { filterFrontDeskSchedule } from '../src/utils/frontDeskSchedule.js';
+import { filterFrontDeskSchedule, summarizeCourses } from '../src/utils/frontDeskSchedule.js';
 
 const now = new Date('2026-12-15T10:00').getTime();
 const session = (id, startAt, extra = {}) => ({
@@ -36,6 +36,21 @@ test('coach, sport, accent insensitive search and date range apply to both panel
   assert.deepEqual(ids(result.bookings), [3]);
   assert.deepEqual(ids(filter({ dates }).classes), [3, 2]);
   assert.deepEqual(ids(filter({ keyword: 'BK-2' }).bookings), [2]);
+});
+
+test('course counts use all upcoming sessions by class ID, even outside the active filter', () => {
+  const rows = sessions.map(s => ({ ...s, classId: 'A' }));
+  rows.push(session(6, '2026-12-17T08:00', { classId: 'B', registrationType: 'SingleSession' }));
+  rows.push(session(7, '2026-12-17T08:00', { classId: 'C', registrationType: 'Both' }));
+  const filtered = filterFrontDeskSchedule(rows, [{ sessionId: 2 }], {
+    availability: 'allowsCourse', hideBooked: true,
+  }, now);
+  assert.deepEqual(ids(filtered.classes), [3, 4, 7]);
+  const summary = summarizeCourses(rows, filtered.bookedIds, now);
+  assert.deepEqual(summary.get('A'), { pending: 2, booked: 1 });
+  assert.equal(summary.has('B'), false);
+  assert.deepEqual(summary.get('C'), { pending: 1, booked: 0 });
+  assert.deepEqual(summarizeCourses(rows, new Set([2, 3, 4]), now).get('A'), { pending: 0, booked: 3 });
 });
 
 test('availability and hiding booked sessions leave cancellations accessible', () => {
