@@ -47,6 +47,7 @@ import {
   mapWorkoutResultDto,
 } from '@/api/mappers';
 import { summarizeMemberships } from '@/utils/membership';
+import { saveCustomRoomImage } from '@/utils/roomMedia';
 import { notify } from '@/utils/notify';
 
 const STORE_KEY = 'sporthub_mock_store_v2';
@@ -1515,6 +1516,12 @@ export function DataProvider({ children }) {
             if (wantActive) await classesApi.activateRoom(payload.roomId);
             else await classesApi.deactivateRoom(payload.roomId);
           }
+          if (payload.imageUrl !== undefined) {
+            saveCustomRoomImage(
+              { roomId: payload.roomId, code: existing?.code, name: cleanName },
+              payload.imageUrl || null
+            );
+          }
           setState((prev) => ({
             ...prev,
             rooms: prev.rooms.map((r) =>
@@ -1524,6 +1531,7 @@ export function DataProvider({ children }) {
                     name: cleanName,
                     capacity,
                     description: cleanDesc || '',
+                    ...(payload.imageUrl !== undefined ? { imageUrl: payload.imageUrl || null } : {}),
                     isActive: wantActive,
                     status: wantActive ? 'Active' : 'Maintenance',
                   }
@@ -1540,6 +1548,12 @@ export function DataProvider({ children }) {
           if (!wantActive && created?.roomId) {
             await classesApi.deactivateRoom(created.roomId);
           }
+          if (payload.imageUrl !== undefined) {
+            saveCustomRoomImage(
+              { roomId: created?.roomId, code: created?.code || cleanCode, name: cleanName },
+              payload.imageUrl || null
+            );
+          }
           if (created?.roomId) {
             setState((prev) => ({
               ...prev,
@@ -1547,6 +1561,7 @@ export function DataProvider({ children }) {
                 ...prev.rooms,
                 {
                   ...mapRoomDto(created),
+                  ...(payload.imageUrl ? { imageUrl: payload.imageUrl } : {}),
                   isActive: wantActive,
                   status: wantActive ? 'Active' : 'Maintenance',
                 },

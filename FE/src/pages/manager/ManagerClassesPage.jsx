@@ -17,21 +17,30 @@ import {
   Tabs,
   Tag,
   Tooltip,
+  Upload,
 } from 'antd';
 import {
   Building2,
   CalendarDays,
   Clock,
   Dumbbell,
+  Image as ImageIcon,
   LayoutGrid,
   Pencil,
   Plus,
   Power,
   Search,
   Trash2,
+  Upload as UploadIcon,
   UserCheck,
 } from 'lucide-react';
 import dayjs from 'dayjs';
+import {
+  PRESET_ROOM_IMAGES,
+  compressImageFile,
+  getCustomRoomImage,
+  resolveFacilityImage,
+} from '@/utils/roomMedia';
 import { registrationLabels, registrationOptions } from '@/utils/registrationType';
 import { groupManagerClasses, isCancelled, matchesManagerClass } from '@/utils/managerClassGroups';
 import { buildSchedule } from '@/utils/classSchedule';
@@ -118,6 +127,8 @@ export default function ManagerClassesPage() {
   const [savingClass, setSavingClass] = useState(false);
   const [savingSport, setSavingSport] = useState(false);
   const [savingRoom, setSavingRoom] = useState(false);
+  const [roomImagePreview, setRoomImagePreview] = useState(null);
+  const [previewRoomModal, setPreviewRoomModal] = useState(null);
   const [classForm] = Form.useForm();
 
   // Theo dõi realtime ngày/giờ/HLV/phòng để cảnh báo đỏ ngay khi bị trùng lịch
@@ -307,14 +318,35 @@ export default function ManagerClassesPage() {
     setEditingRoom(room);
     roomForm.resetFields();
     roomForm.setFieldsValue(room || { capacity: 20, status: 'Active' });
+    setRoomImagePreview(room ? getCustomRoomImage(room) || room.imageUrl || null : null);
     setRoomModalOpen(true);
+  };
+
+  const handleRoomImageUpload = async (file) => {
+    if (!file.type?.startsWith('image/')) {
+      notify.error('Vui lòng chọn file ảnh (JPG, PNG, WebP...).');
+      return Upload.LIST_IGNORE;
+    }
+    try {
+      const compressed = await compressImageFile(file);
+      setRoomImagePreview(compressed);
+      notify.success('Đã tải ảnh phòng tập.');
+    } catch (err) {
+      notify.error(err?.message || 'Không thể đọc file ảnh.');
+    }
+    return false;
   };
 
   const handleSaveRoom = async () => {
     try {
       const values = await roomForm.validateFields();
       setSavingRoom(true);
-      const res = await saveRoom(editingRoom ? { ...editingRoom, ...values } : values, actorName);
+      const payload = {
+        ...(editingRoom || {}),
+        ...values,
+        imageUrl: roomImagePreview,
+      };
+      const res = await saveRoom(payload, actorName);
       if (res && !res.ok) {
         notify.error(res.message || 'Lưu phòng tập thất bại.');
         return;
@@ -557,12 +589,25 @@ export default function ManagerClassesPage() {
       title: 'Tên phòng tập / Khu vực',
       dataIndex: 'name',
       key: 'name',
-      render: (v, r) => (
-        <div>
-          <strong>{v}</strong>
-          {r.description && <p className="mt-0.5 text-xs text-slate-500">{r.description}</p>}
-        </div>
-      ),
+      render: (v, r) => {
+        const thumbUrl = resolveFacilityImage({ room: r });
+        return (
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setPreviewRoomModal({ ...r, imageUrl: thumbUrl })}
+              className="group relative h-11 w-16 shrink-0 cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-slate-100"
+              title="Bấm để xem ảnh lớn"
+            >
+              <img src={thumbUrl} alt={v} className="h-full w-full object-cover transition group-hover:scale-105" />
+            </button>
+            <div>
+              <strong>{v}</strong>
+              {r.description && <p className="mt-0.5 text-xs text-slate-500">{r.description}</p>}
+            </div>
+          </div>
+        );
+      },
     },
     { title: 'Sức chứa tối đa', dataIndex: 'capacity', key: 'capacity', width: 140, render: (v) => `${v} người` },
     {
@@ -1004,7 +1049,87 @@ export default function ManagerClassesPage() {
               ]}
             />
           </Form.Item>
+          <Form.Item label="Ảnh phòng tập (hiển thị cho học viên khi đăng ký lớp)">
+            <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3 dark:border-[#242938] dark:bg-[#141822]">
+              <div className="flex flex-wrap items-center gap-3">
+                <div className="relative h-20 w-32 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white">
+                  <img
+                    src={roomImagePreview || resolveFacilityImage({ room: editingRoom, roomName: roomForm.getFieldValue('name') })}
+                    alt="Xem trước phòng tập"
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Upload accept="image/*" showUploadList={false} beforeUpload={handleRoomImageUpload}>
+                      <Button icon={<UploadIcon className="h-3.5 w-3.5" />}>
+                        Tải ảnh từ máy
+                      </Button>
+                    </Upload>
+                    {roomImagePreview && (
+                      <Button size="small" danger type="text" onClick={() => setRoomImagePreview(null)}>
+                        Dùng ảnh mặc định
+                      </Button>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-500">
+                    {roomImagePreview
+                      ? 'Đang dùng ảnh đã chọn / tải lên.'
+                      : 'Chưa chọn ảnh riêng — sẽ tự lấy ảnh theo tên phòng hoặc bộ môn.'}
+                  </p>
+                </div>
+              </div>
+              <div>
+                <p className="mb-1.5 flex items-center gap-1 text-[11px] font-semibold text-slate-600 dark:text-[#9CA3AF]">
+                  <ImageIcon className="h-3 w-3" /> Hoặc chọn nhanh ảnh mẫu:
+                </p>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {PRESET_ROOM_IMAGES.map((item) => {
+                    const selected = roomImagePreview === item.url;
+                    return (
+                      <button
+                        key={item.url}
+                        type="button"
+                        onClick={() => setRoomImagePreview(item.url)}
+                        className={`group relative overflow-hidden rounded-lg border text-left transition ${
+                          selected
+                            ? 'border-[#4F46E5] ring-2 ring-[#4F46E5]/30'
+                            : 'border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <img src={item.url} alt={item.label} className="h-10 w-full object-cover" />
+                        <span className="block truncate bg-white/95 px-1 py-0.5 text-[10px] font-medium text-slate-700">
+                          {item.label}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        open={Boolean(previewRoomModal)}
+        onCancel={() => setPreviewRoomModal(null)}
+        footer={null}
+        title={previewRoomModal?.name || 'Ảnh phòng tập'}
+        width={680}
+      >
+        {previewRoomModal && (
+          <div className="space-y-3">
+            <img
+              src={previewRoomModal.imageUrl}
+              alt={previewRoomModal.name}
+              className="max-h-[420px] w-full rounded-xl object-cover"
+            />
+            {previewRoomModal.description && (
+              <p className="text-sm text-slate-600">{previewRoomModal.description}</p>
+            )}
+          </div>
+        )}
       </Modal>
     </div>
   );

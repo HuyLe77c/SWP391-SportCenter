@@ -16,7 +16,7 @@ import {
   Tag,
 } from 'antd';
 import { notify } from '@/utils/notify';
-import { CalendarDays, CheckCircle2, Clock, MapPin, Search, UserCheck, Users, Wand2 } from 'lucide-react';
+import { CalendarDays, CheckCircle2, Clock, Image as ImageIcon, MapPin, Search, UserCheck, Users, Wand2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import WeeklyTimetable from '@/components/common/WeeklyTimetable';
 import { allowsCourse, allowsSingle, registrationLabels } from '@/utils/registrationType';
@@ -24,9 +24,10 @@ import PageHeader from '@/components/common/PageHeader';
 import { useData } from '@/contexts/DataContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { formatDate } from '@/utils/format';
+import { resolveFacilityImage } from '@/utils/roomMedia';
 
 export default function MemberClassesPage() {
-  const { classes, sports, users, bookings, bookClass, bookCourse, cancelBooking, getMemberMembership } = useData();
+  const { classes, sports, rooms, users, bookings, bookClass, bookCourse, cancelBooking, getMemberMembership } = useData();
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -37,6 +38,7 @@ export default function MemberClassesPage() {
   const [bookingCourseId, setBookingCourseId] = useState(null);
   const [scheduleClass, setScheduleClass] = useState(null);
   const [coachModal, setCoachModal] = useState(null);
+  const [roomPreview, setRoomPreview] = useState(null);
 
   // Lấy thông tin mới nhất của member từ store
   const currentMember = useMemo(
@@ -294,6 +296,15 @@ export default function MemberClassesPage() {
             const isFull = cls.enrolled >= cls.capacity || cls.status === 'Full';
             const pct = Math.round((cls.enrolled / (cls.capacity || 1)) * 100);
             const sport = sports.find((s) => s.id === cls.sportId);
+            const roomObj = (rooms || []).find(
+              (rm) => rm.id === cls.roomId || rm.roomId === cls.roomId || rm.name === cls.roomName
+            );
+            const roomImage = resolveFacilityImage({
+              room: roomObj,
+              roomName: cls.roomName,
+              sportName: cls.sportName,
+              className: cls.name,
+            });
 
             return (
               <Card
@@ -301,10 +312,34 @@ export default function MemberClassesPage() {
                 className="relative flex flex-col justify-between overflow-hidden rounded-2xl border-slate-200/90 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md"
               >
                 <div
-                  className="absolute inset-x-0 top-0 h-1.5"
+                  className="absolute inset-x-0 top-0 z-10 h-1.5"
                   style={{ backgroundColor: sport?.color || '#f97316' }}
                 />
                 <div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRoomPreview({
+                        name: cls.roomName || roomObj?.name || cls.sportName,
+                        sportName: cls.sportName,
+                        imageUrl: roomImage,
+                        capacity: roomObj?.capacity || cls.capacity,
+                        description: roomObj?.description || '',
+                      })
+                    }
+                    className="group relative mb-3 block h-36 w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200/80 bg-slate-100 text-left"
+                    title="Bấm để phóng to ảnh phòng tập"
+                  >
+                    <img
+                      src={roomImage}
+                      alt={cls.roomName || cls.sportName}
+                      className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      loading="lazy"
+                    />
+                    <span className="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-full bg-slate-900/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs">
+                      <ImageIcon className="h-3 w-3" /> Xem ảnh phòng
+                    </span>
+                  </button>
                   <div className="mb-3 flex items-center justify-between gap-2">
                     <Tag
                       className="m-0 rounded-full border-0 px-3 py-0.5 font-semibold text-white"
@@ -494,6 +529,31 @@ export default function MemberClassesPage() {
                 {classes.filter((c) => c.coachId === coachModal.id || c.coachName === coachModal.fullName).length} lớp sắp diễn ra tại trung tâm
               </p>
             </div>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={Boolean(roomPreview)}
+        onCancel={() => setRoomPreview(null)}
+        footer={null}
+        title={roomPreview ? `Không gian phòng tập — ${roomPreview.name}` : 'Ảnh phòng tập'}
+        width={680}
+      >
+        {roomPreview && (
+          <div className="space-y-3">
+            <img
+              src={roomPreview.imageUrl}
+              alt={roomPreview.name}
+              className="max-h-[420px] w-full rounded-xl object-cover"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 px-4 py-2.5 text-sm text-slate-700">
+              <span><strong>Bộ môn:</strong> {roomPreview.sportName || '—'}</span>
+              {roomPreview.capacity && <span><strong>Sức chứa:</strong> {roomPreview.capacity} học viên</span>}
+            </div>
+            {roomPreview.description && (
+              <p className="text-sm text-slate-600">{roomPreview.description}</p>
+            )}
           </div>
         )}
       </Modal>
