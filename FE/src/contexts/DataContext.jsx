@@ -2527,7 +2527,11 @@ export function DataProvider({ children }) {
         refreshFromApi({ silent: true });
         return { ok: true };
       } catch (err) {
-        return { ok: false, message: err.message || 'Lưu điểm danh thất bại.' };
+        const msg =
+          err?.code === 'CLASS_SESSION_CLOSED'
+            ? 'Chưa tới giờ học, chỉ có thể điểm danh khi buổi học đã bắt đầu.'
+            : err?.message || 'Lưu điểm danh thất bại.';
+        return { ok: false, message: msg };
       }
     }
 
